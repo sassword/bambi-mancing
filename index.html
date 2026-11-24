@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bambi: Mancing di Saguling</title>
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="720"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-box" id="hud-left">
+      <div id="hud-phone" title="HP Bambi (P)">📱</div>
+      <div id="hud-day">Hari 1</div>
+      <div id="hud-time">06:00</div>
+    </div>
+    <div class="hud-box" id="hud-loc">Dermaga</div>
+    <div class="hud-box" id="hud-right">
+      <div id="hud-money">Rp 0</div>
+      <div id="hud-cooler">🧊 0/8</div><div id="hud-tas" style="color:#ffd76a">🎒 I</div>
+    </div>
+  </div>
+  <div id="hint" class="hidden"></div>
+  <div id="guide" class="hidden"></div>
+  <div id="touch" class="hidden">
+    <div id="t-pad">
+      <button data-k="w" class="t-up">▲</button><button data-k="a" class="t-left">◀</button>
+      <button data-k="d" class="t-right">▶</button><button data-k="s" class="t-down">▼</button>
+    </div>
+    <div id="t-act">
+      <button data-k=" " class="t-big">🎣<br><small>SPASI</small></button>
+      <button data-k="e" class="t-mid">E</button>
+      <button data-k="q" class="t-sm">Q</button><button data-k="i" class="t-sm">🎒</button>
+      <button data-k="n" class="t-sm">💤</button><button data-k="p" class="t-sm">📱</button>
+      <button data-k="shift" class="t-sm">🏃</button>
+    </div>
+  </div>
+  <div id="phone" class="hidden">
+    <div id="phone-body">
+      <div id="phone-notch"></div>
+      <div id="phone-status"><span id="ph-time">06:00</span><span id="ph-title">HP Bambi</span><span>📶 🔋</span></div>
+      <div id="phone-screen"></div>
+      <div id="phone-nav"><button id="ph-back">◀</button><button id="ph-home">●</button><button id="ph-close">✕</button></div>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <div id="menu" class="hidden">
+    <div id="menu-card">
+      <div id="menu-head"><span id="menu-title"></span><button id="menu-close" title="Tutup (Esc)">✕</button></div>
+      <div id="menu-body"></div>
+    </div>
+  </div>
+
+  <div id="title">
+    <div id="title-inner">
+      <img src="assets/bambi/portrait.png" id="title-portrait" alt="Bambi">
+      <div>
+        <h1>Bambi</h1>
+        <h2>Mancing di Saguling</h2>
+        <p>Pancing ikan di waduk siang hari,<br>olah &amp; jual di Warung Sambelan Sunda malam hari.</p>
+        <div id="title-buttons">
+          <button id="btn-new">Main Baru</button>
+          <button id="btn-continue" class="hidden">Lanjutkan</button>
+          <button id="btn-slots" class="hidden">Muat Simpanan</button>
+        </div>
+        <div id="controls">
+          <b>Kontrol</b><br>
+          WASD / Panah — jalan &nbsp;·&nbsp; E — interaksi<br>
+          SPASI — lempar / sentak / gulung &nbsp;·&nbsp; F — buku ikan &nbsp;·&nbsp; I — tas &nbsp;·&nbsp; N — istirahat &nbsp;·&nbsp; P — HP Bambi (simpan, galeri ikan)<br>
+          Di perahu: A/D jalankan perahu · umpan di air: A/D geser, S turun, W tarik · Q — ke dermaga<br>Di warung: ambil hidangan di counter, antar ke meja pelanggan (E)
+        </div>
+        <div id="loading">Memuat aset...</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="game.js?v=58"></script>
+</body>
+</html>
