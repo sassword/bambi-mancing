@@ -4637,7 +4637,7 @@ const PLANTS = {
   lembur: [['bambu', 1230, 522, 540], ['pisang', 1640, 500, 450], ['kelapa', 2300, 372, 370], ['kelapa', 2440, 366, 335], ['pisang', 2245, 532, 285], ['pisang', 3062, 320, 245],
     ['semak', 300, 938, 110], ['semak', 1000, 940, 105], ['semak', 1900, 932, 100]],
   susur: [['pandan', 520, 938, 190], ['semak', 950, 932, 110], ['semak', 1650, 936, 110], ['pandan', 2150, 938, 180], ['semak', 2760, 934, 110], ['pandan', 3250, 942, 190]],
-  pantai: [['semak', 1560, 940, 100], ['semak', 2000, 940, 100], ['pisang', 1580, 728, 230]],
+  pantai: [['semak', 1560, 940, 100], ['semak', 2000, 940, 100], ['pandan', 1580, 728, 170]], // pantai: pandan laut, bukan pisang
   camp: [['semak', 1226, 592, 90], ['semak', 420, 738, 90], ['pisang', 655, 472, 200], ['semak', 557, 1356, 95], ['semak', 1254, 1376, 95]],
 };
 function drawPlants(items, sc, v0 = -1e9, v1 = 1e9) { const L = PLANTS[sc]; if (!L) return;
