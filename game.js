@@ -633,9 +633,32 @@ function walkUpdate(dt, speed, canStand, scaleFn) {
     P.t += dt * (keys['shift'] ? 14 : 10);
   }
 }
+// papan penunjuk kayu (sprite) untuk SEMUA jalan ke area tambahan — gaya seragam
+for (const k of ['lembur', 'dermaga', 'susur', 'kampung', 'puncak', 'camping', 'hutan', 'warung']) toLoad['papan_' + k] = `assets/extra/papan_${k}.webp`;
+toLoad.fx_kilau = 'assets/extra/fx_kilau.webp'; toLoad.fx_buih = 'assets/extra/fx_buih.webp';
+function signPost(x, yb, k, w = 118) { // papan bertulisan sudah digambar di sprite (OpenAI)
+  const im = IMG['papan_' + k]; if (!im) return; const h = w * im.height / im.width;
+  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x, yb - 3, w * 0.22, 4, 0, 0, 7); ctx.fill();
+  const cf = charFilter(); if (cf) ctx.filter = cf; ctx.drawImage(im, x - w / 2, yb - h, w, h); ctx.restore();
+}
+// kilau sprite (4 frame) untuk barang temuan
+function drawKilau(x, y, ph, z = 18) { const im = IMG.fx_kilau; if (!im) return; const f = Math.floor(now * 6 + ph) % 6; if (f > 3) return; ctx.drawImage(im, f * 64, 0, 64, 64, x - z / 2, y - z / 2, z, z); }
+// ikon barang yang dipungut melayang di atas kepala Bambi (+n), gambar sesuai barangnya
+const PICK_IMG = {}, PICKS = [];
+function pickImg(src) { if (!PICK_IMG[src]) { const im = new Image(); im.src = src; PICK_IMG[src] = im; } return PICK_IMG[src]; }
+const icoH = (src, emo) => src ? `<img src="${src}" alt="" style="height:24px;vertical-align:-6px;margin-right:2px">` : (emo || '');
+function pickGot(src, n, emo) { if (src) pickImg(src); PICKS.push({ src, n, emo, t0: now }); if (PICKS.length > 4) PICKS.shift(); }
+function drawPicks(scale) {
+  for (let i = PICKS.length - 1; i >= 0; i--) { const p = PICKS[i], t = now - p.t0; if (t > 1.6 || t < 0) { PICKS.splice(i, 1); continue; }
+    const a = t < 1.1 ? 1 : 1 - (t - 1.1) / 0.5, y = P.y - 150 * scale - t * 30 - i * 4, x = P.x, z = 34, im = p.src && PICK_IMG[p.src];
+    ctx.save(); ctx.globalAlpha = Math.max(0, a); const pop = t < 0.15 ? 0.6 + t / 0.15 * 0.4 : 1;
+    if (im && im.complete && im.naturalWidth) { const w = z * pop, h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, x - w - 2, y - h / 2, w, h); }
+    else if (p.emo) { ctx.font = `${Math.round(22 * pop)}px sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(p.emo, x - 2, y); }
+    ctx.restore(); ctx.save(); ctx.globalAlpha = Math.max(0, a); label('+' + p.n, x + 14, y, 16, '#fff6c8'); ctx.restore(); }
+}
 function drawPlayer(scale) {
   if (boardHide()) return; // sudah naik bus
-  shadow(P.x, P.y, 20 * scale);
+  shadow(P.x, P.y, 20 * scale); drawPicks(scale);
   if (EAT) { drawEat.sc = scale; drawEat(); return; }
   if (nap) { drawChar('sit', now * 2, P.x, P.y, scale * 0.95); return; }
   if (P.moving) drawChar('walk_' + P.dir, P.t, P.x, P.y, scale);
@@ -763,10 +786,23 @@ const lakeScale = (L, y) => 0.25 + clamp((y - L.yTop) / (L.yBot - L.yTop), 0, 1)
 function lakePoint(L) {
   for (let i = 0; i < 20; i++) {
     const x = rand(20, (L.ww || W) - 20), y = rand(L.yTop + 6, L.yBot - 4);
-    if (ctx.isPointInPath(L.path, x, y, 'evenodd')) return { x, y };
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const ok = ctx.isPointInPath(L.path, x, y, 'evenodd'); ctx.restore(); // tanpa skala layar, supaya titik benar-benar di air
+    if (ok) return { x, y };
   }
   return null;
 }
+// ikan yang boleh melompat di tiap perairan (harus masuk akal: tidak ada ikan laut di sawah, udang/kepiting/cumi tidak melompat)
+const JUMP_POOL = {
+  lembur: ['wader', 'wader', 'mujair', 'betok', 'nilem'],                 // ikan kecil sawah & selokan (mina padi)
+  dermaga: ['nila', 'nilem', 'tawes', 'ikan_mas', 'mujair', 'hampal'],    // Waduk Saguling
+  saguling: ['nila', 'nilem', 'tawes', 'ikan_mas', 'mujair', 'hampal'],
+  situ: ['nila', 'nilem', 'tawes', 'ikan_mas', 'betok'], camp: ['nila', 'nilem', 'tawes', 'ikan_mas', 'betok'], perahu_situ: ['nila', 'nilem', 'tawes', 'ikan_mas', 'betok'],
+  hutan: ['paray', 'beunteur', 'wader', 'nilem'], leuwi: ['paray', 'beunteur', 'wader', 'nilem', 'tawes'],   // sungai pegunungan
+  sarangan: ['nila', 'ikan_mas', 'tawes', 'nilem'],
+  pantai: ['belanak', 'belanak', 'tongkol', 'baronang', 'kuwe', 'layaran'], susur: ['belanak', 'belanak', 'tongkol', 'baronang', 'kuwe'],   // laut lepas
+  bedul: ['glodok', 'glodok', 'belanak', 'kakap_putih'], kayak: ['glodok', 'glodok', 'belanak', 'kakap_putih'], bakau: ['glodok', 'glodok', 'belanak', 'kakap_putih'],   // bakau
+};
+function jumpPool(key) { if (key === 'perahu') key = (typeof fishing !== 'undefined' && fishing.loc) || 'saguling'; return (JUMP_POOL[key] || []).filter(k => FISH[k] && IMG['f_' + k]); }
 function ambientUpdate(dt, key) {
   birdsUpdate(dt); catUpdate(dt);
   const L = LAKE[key];
@@ -781,9 +817,9 @@ function ambientUpdate(dt, key) {
       amb.jumpT = rand(3, 7);
       const p = lakePoint(L);
       if (p) {
-        const types = Object.keys(FISH), s = lakeScale(L, p.y);
-        amb.jumps.push({ type: types[Math.floor(Math.random() * types.length)], x: p.x, y: p.y, s, dir: Math.random() < .5 ? -1 : 1, t: 0, dur: 0.9 });
-        amb.fx.push({ kind: 'splash', x: p.x, y: p.y - 30 * s, s: s * 0.7, t: 0, a: 0.9 });
+        const types = jumpPool(key), s = lakeScale(L, p.y); 
+        if (types.length) { amb.jumps.push({ type: types[Math.floor(Math.random() * types.length)], x: p.x, y: p.y, s, dir: Math.random() < .5 ? -1 : 1, t: 0, dur: 0.9 });
+        amb.fx.push({ kind: 'splash', x: p.x, y: p.y - 30 * s, s: s * 0.7, t: 0, a: 0.9 }); }
       }
     }
   }
@@ -1543,11 +1579,8 @@ function dermagaDraw() {
   drawSway(['dermaga', 'dermaga_sore', 'dermaga_malam'], W / 1672, SWAY_DERMAGA);
   drawShiftRegion(['dermaga', 'dermaga_sore', 'dermaga_malam'], W / 1672, [898, 548, 1372, 732], 0, Math.sin(now * 1.5) * 1.6);   // perahu tertambat terayun
   drawWater('dermaga'); if (tod().malam < 0.5 && !isRaining()) drawBirds();
-  const sx = 1222, sy = 600;
-  ctx.fillStyle = '#5b3a1e'; ctx.fillRect(sx - 3, sy - 50, 6, 58);
-  roundRect(sx - 56, sy - 78, 112, 34, 6, '#8a5a2b', '#3a2310');
-  label('WARUNG ➜', sx, sy - 61, 15, '#ffe9b8');
-  { const lx = 74, ly = 618; ctx.fillStyle = '#5b3a1e'; ctx.fillRect(lx - 3, ly - 50, 6, 58); roundRect(lx - 52, ly - 78, 104, 34, 6, '#8a5a2b', '#3a2310'); label('⬅ LEMBUR', lx, ly - 61, 15, '#ffe9b8'); }
+  signPost(1222, 610, 'warung');
+  signPost(74, 628, 'lembur');
   // papan info harian (sprite) — digambar urut kedalaman dengan Bambi
   const boardFront = INFO_BOARD.y > P.y;
   if (!boardFront) drawInfoBoard();
@@ -1858,19 +1891,20 @@ function drawShiftRegion(layers, sc, [x0, y0, x1, y1], dx, dy) {
 }
 const bus = { y: -400, state: 'wait', t: rand(8, 20) };
 function busUpdate(dt) {
-  if (bus.state === 'wait') { bus.t -= dt; if (bus.t <= 0) { bus.state = 'in'; bus.y = -260; } }
+  if (bus.state === 'wait') { bus.t -= dt; if (bus.t <= 0) { bus.state = 'in'; bus.y = -260; bus.po = 'baraya'; } }
   else if (bus.state === 'in') { bus.y += 220 * dt; if (bus.y >= 420) { bus.y = 420; bus.state = 'stop'; bus.t = 3.5; } }
   else if (bus.state === 'stop') { bus.t -= dt; if (bus.t <= 0) bus.state = 'out'; }
   else { bus.y += 260 * dt; if (bus.y > 1150) { bus.state = 'wait'; bus.t = rand(35, 60); } }
 }
+for (const k of ['baraya', 'doaema', 'sugeng', 'gandroeng']) toLoad['busatas_' + k] = `assets/bus/atas_${k}.webp`;
 function drawBus() { // bus tampak atas (sprite), lewat di jalur kiri pengemudi & berhenti di halte (koordinat gambar pasar)
   if (bus.state === 'wait') return;
-  const im = IMG.bus_atas; if (!im) return;
+  const im = IMG['busatas_' + (bus.po || 'baraya')] || IMG.bus_atas; if (!im) return;
   const w = SX(66), h = w * im.height / im.width, x = SX(1372), y = SX(bus.y) + (bus.state === 'stop' ? Math.sin(now * 30) * 0.4 : 0);
   ctx.save(); const cf = charFilter();
   ctx.fillStyle = 'rgba(0,0,0,.28)'; roundRect(x - w / 2 + 5, y - h / 2 + 8, w - 2, h - 4, 10, 'rgba(0,0,0,.28)'); // bayangan
   if (cf) ctx.filter = cf; ctx.drawImage(im, x - w / 2, y - h / 2, w, h); ctx.filter = 'none';
-  { const tm = tod().malam; if (tm > 0.05 && IMG.bus_atas_malam) { ctx.globalAlpha = Math.min(1, tm * 1.3); ctx.drawImage(IMG.bus_atas_malam, x - w / 2, y - h / 2, w, h); ctx.globalAlpha = 1; } } // versi malam: jendela & lampu menyala
+  { const tm = tod().malam; if (tm > 0.05 && IMG.bus_atas_malam && false) { ctx.globalAlpha = Math.min(1, tm * 1.3); ctx.drawImage(IMG.bus_atas_malam, x - w / 2, y - h / 2, w, h); ctx.globalAlpha = 1; } } // versi malam: jendela & lampu menyala
   const t = tod(); if (t.malam > 0.2) { // lampu depan menyala saat gelap
     ctx.globalCompositeOperation = 'lighter'; const gy = y + h / 2 + 4;
     for (const dx of [-w * 0.3, w * 0.3]) { const g = ctx.createRadialGradient(x + dx, gy, 1, x + dx, gy + 26, 46); g.addColorStop(0, `rgba(255,230,160,${0.55 * t.malam})`); g.addColorStop(1, 'rgba(255,230,160,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x + dx, gy + 22, 22, 40, 0, 0, Math.PI * 2); ctx.fill(); }
@@ -2243,7 +2277,7 @@ const KP = (X, Y) => ({ x: X * SS, y: Y * SS }); // koordinat gambar gabungan �
 const KAMPUNG = { juragan: [1965, 566], rak: [2402, 548], kerang: [[2335, 356], [2405, 342], [2475, 326]] };
 const ASIN_JAM = 6, ASIN_MAX = 4;
 const absMin = () => G.day * 1440 + G.minute;
-const FORAGE = { kerang: { name: 'Kerang', ic: '🐚', price: 6000 }, kepiting: { name: 'Kepiting', ic: '🦀', price: 15000 }, mutiara: { name: 'Mutiara Kecil', ic: '⚪', price: 50000 } };
+const FORAGE = { kerang: { name: 'Kerang', ic: '🐚', price: 6000, src: 'assets/camp/ss_kerang.webp' }, kepiting: { name: 'Kepiting', ic: '🦀', price: 15000, src: 'assets/fish/kepiting.webp' }, mutiara: { name: 'Mutiara Kecil', ic: '⚪', price: 50000, src: 'assets/camp/ss_mutiara.webp' } };
 const WARGA = [
   { id: 'karta', name: 'Mang Karta', look: 32, at: [2080, 632], lines: ['Laut lagi tenang, Nak. Pagi-pagi enak cari kerang di pantai sebelah kanan, pas lagi surut.', 'Juragan di rumah merah beli ikan laut lebih mahal dari yang lain!', 'Perahu kami jukung, kuat dipakai ke tengah laut.'] },
   { id: 'onah', name: 'Bi Onah', look: 24, at: [2290, 580], lines: ['Ayo Nak, jemur ikan di rak. Enam jam lagi jadi ikan asin, mahal!', 'Ikan asin Ciletuh terkenal sampai Sukabumi.', 'Jangan lupa, ikan asin tidak boleh kehujanan ya.'] },
@@ -2312,7 +2346,7 @@ function kerangDig(i) {
   const k = r < 0.03 ? 'mutiara' : r < 0.33 ? 'kepiting' : r < 0.93 ? 'kerang' : null, n = k === 'kerang' ? 2 + Math.floor(Math.random() * 3) : 1;
   if (!k) { toast('🌊 Cuma pasir & ombak… tidak dapat apa-apa.'); sfx('splash'); return; }
   F[k] = (F[k] || 0) + n; sfx('catch'); gainXp(5, 'cari ' + FORAGE[k].name.toLowerCase());
-  toast(`${FORAGE[k].ic} Dapat <b>${FORAGE[k].name}</b> ×${n}! ${k === 'mutiara' ? '✨ Wah, langka!' : ''} Jual ke juragan.`, 3500);
+  pickGot(FORAGE[k].src, n, FORAGE[k].ic); toast(`${icoH(FORAGE[k].src, FORAGE[k].ic)} Dapat <b>${FORAGE[k].name}</b> ×${n}! ${k === 'mutiara' ? '✨ Wah, langka!' : ''} Jual ke juragan.`, 3500);
 }
 const kerangSpots = () => KAMPUNG.kerang.map(([X, Y], i) => ({ ...KP(X, Y), i }));
 function wargaPos(w) { // Dede mondar-mandir, yang lain diam
@@ -2767,7 +2801,7 @@ function woodInteract() {
   const s = woodSpots().map(s => ({ ...s, d: dist(P.x, P.y, s.x, s.y) })).sort((a, b) => a.d - b.d)[0];
   if (!s || s.d > 44) return false;
   hint(`<kbd>E</kbd> Pungut ${WOOD[s.k].ic} ${WOOD[s.k].name}`);
-  if (hit('e')) { const n = s.k === 'kayu' ? 1 : 2; woodBag()[s.k] += n; woodToday().done.push(s.i); sfx('pop'); toast(`${WOOD[s.k].ic} +${n} ${WOOD[s.k].name} · tas: 🍂${woodBag().daun} 🌿${woodBag().ranting} 🪵${woodBag().kayu}`, 2600); if (chill.on) santaiAdd(3, '🌿 Memungut ranting sambil menghirup udara hutan.'); }
+  if (hit('e')) { const n = s.k === 'kayu' ? 1 : 2; woodBag()[s.k] += n; woodToday().done.push(s.i); sfx('pop'); pickGot(`assets/camp/wood_${s.k}.webp`, n); toast(`${icoH(`assets/camp/wood_${s.k}.webp`)} +${n} ${WOOD[s.k].name} · tas: 🍂${woodBag().daun} 🌿${woodBag().ranting} 🪵${woodBag().kayu}`, 2600); if (chill.on) santaiAdd(3, '🌿 Memungut ranting sambil menghirup udara hutan.'); }
   return true;
 }
 function drawWood(items) {
@@ -3051,9 +3085,9 @@ function hutanUpdate(dt) {
 function hutanDraw() {
   drawTOD('hutan_siang', 'hutan_sore', 'hutan_malam', 0, 0, 1672, 941, 0, 0, W, H); drawWater('hutan');
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
-  label('⬆ PUNCAK', HUTAN_EXIT.puncak[0] * SS, 130 * SS + Math.sin(now * 3) * 2, 12, '#ffe9b8');
+  signPost(HUTAN_EXIT.puncak[0] * SS + 75, 175 * SS, 'puncak');
   label('🎣 LEUWI', LEUWI_PT[0] * SS, (LEUWI_PT[1] - 70) * SS + Math.sin(now * 3) * 2, 12, '#ffe9b8');
-  label('⬇ AREA CAMPING', HUTAN_EXIT.camp[0] * SS, 900 * SS + Math.sin(now * 3) * 2, 12, '#ffe9b8');
+  signPost(HUTAN_EXIT.camp[0] * SS + 85, 925 * SS, 'camping');
   { const items = []; drawCamp(items); drawDeer(items); drawNpcs(items); drawExtraCampers(items);
     if (camp.wakeT > 0 && !P.moving) { camp.wakeT -= 1 / 60; items.push({ y: P.y, d: () => drawBambiCamp(11, P.x, P.y) }); }
     else if (!camp.sit && !camp.pitch) { camp.wakeT = 0; items.push({ y: P.y, d: () => drawPlayer(campScale(P.y)) }); }
@@ -3097,7 +3131,7 @@ function awanScene() {
 }
 function puncakDraw() {
   drawTOD('puncak_siang', 'puncak_sore', 'puncak_malam', 0, 0, 1672, 941, 0, 0, W, H);
-  label('⬇ HUTAN PINUS', 230 * SS, 905 * SS + Math.sin(now * 3) * 2, 12, '#ffe9b8');
+  signPost(230 * SS + 85, 930 * SS, 'hutan');
   const items = []; drawPuncakFriends(items);
   if (camp.sit) items.push({ y: P.y, d: () => drawBambiCamp(tod().malam > 0.4 ? 9 : 0, P.x, P.y) }); else items.push({ y: P.y, d: () => drawPlayer(campScale(P.y)) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
@@ -3119,7 +3153,7 @@ function forageInteract() {
   const s = forageSpots().map(s => ({ ...s, d: dist(P.x, P.y, s.x, s.y) })).sort((a, b) => a.d - b.d)[0];
   if (!s || s.d > 44) return false; const F = HFORAGE[s.k], C = campState();
   hint(`<kbd>E</kbd> Petik ${F[1]} ${F[0]}`);
-  if (hit('e')) { C.items[s.k] = (C.items[s.k] || 0) + 1; forageToday().done.push(s.i); sfx('pop'); santaiAdd(3, '🍃 Memetik hasil hutan pelan-pelan…'); toast(`${F[1]} +1 ${F[0]} · punya 🍄${C.items.jamur || 0} 🌿${C.items.pakis || 0} · masak di api unggun`, 2800); }
+  if (hit('e')) { C.items[s.k] = (C.items[s.k] || 0) + 1; forageToday().done.push(s.i); sfx('pop'); santaiAdd(3, '🍃 Memetik hasil hutan pelan-pelan…'); pickGot(`assets/camp/${s.k}.webp`, 1); toast(`${icoH(`assets/camp/${s.k}.webp`)} +1 ${F[0]} · punya 🍄${C.items.jamur || 0} 🌿${C.items.pakis || 0} · masak di api unggun`, 2800); }
   return true;
 }
 function drawForage(items) {
@@ -4399,7 +4433,7 @@ function campSceneDraw() {
   drawWater('camp'); drawEgrets(); drawSparrows();
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   label('⬆ DANAU SITU', CP('gate').x, CP('gate').y - 8 + Math.sin(now * 3) * 2, 12, '#ffe9b8');
-  label('⬇ 🌲 HUTAN PINUS', 950 * SS, 1560 * SS + Math.sin(now * 3) * 2, 12, '#ffe9b8');
+  signPost(950 * SS + 85, 1590 * SS, 'hutan');
   if (tod().malam > 0.4) for (const [lx, ly] of CAMP_LAMPS) lampGlow(lx * SS, ly * SS);
   label('▼', CP('halte').x, CP('halte').y - 80 + Math.sin(now * 4) * 3, 14, '#ffd76a');
   { const items = []; drawCampBus(items); drawCamp(items); drawNpcs(items); drawAsep(items); drawTamu(items); drawExtraCampers(items);
@@ -4495,6 +4529,7 @@ function pantaiDraw() {
   drawWater('pantai'); drawSurf();
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   { const pp = pierPt(), b = Math.sin(now * 4) * 3; label('▼', pp.x, pp.y - 46 + b, 14, '#ffd76a'); label('▼', CP('halte').x, CP('halte').y - 86 + b, 14, '#ffd76a'); label('▼', CP('stall').x, CP('stall').y - 70 + b, 14, '#ffd76a'); }
+  if (PANTAI_EXT()) signPost(2425 * SS, 352 * SS, 'susur', 130);
   { const items = []; drawCamp(items);
     if (camp.wakeT > 0 && !P.moving) { camp.wakeT -= 1 / 60; items.push({ y: P.y, d: () => drawBambiCamp(11, P.x, P.y) }); }
     else if (!camp.sit && !camp.pitch) { camp.wakeT = 0; items.push({ y: P.y, d: () => drawPlayer(campScale(P.y)) }); }
@@ -4539,10 +4574,10 @@ const SWAY_LEMBUR = [[0, 0, 1000, 300, 'bottom', 0.5], [1000, 0, 1330, 525, 'bot
 const lbPage = ix => ix >= 2300 ? 2 : ix >= 1150 ? 1 : 0;
 const LBAHAN = { // id: [nama, emoji, ikon (assets/camp), halaman]
   jamur: ['Jamur Liar', '🍄', 'jamur', 0], pakis: ['Pucuk Pakis', '🌿', 'pakis', 0], cabai: ['Cabai Rawit Liar', '🌶️', 'lb_cabai', 0], madu: ['Madu Hutan', '🍯', 'lb_madu', 0],
-  rebung: ['Rebung', '🎍', 'lb_rebung', 1], jahe: ['Jahe Liar', '🫚', null, 1], daun: ['Daun Pisang', '🍃', null, 1], salam: ['Daun Salam', '🍂', 'lb_salam', 1],
+  rebung: ['Rebung', '🎍', 'lb_rebung', 1], jahe: ['Jahe Liar', '🫚', 'lb_jahe', 1], daun: ['Daun Pisang', '🍃', 'lb_daun', 1], salam: ['Daun Salam', '🍂', 'lb_salam', 1],
   kangkung: ['Kangkung', '🥬', 'lb_kangkung', 2], genjer: ['Genjer', '🌼', 'lb_genjer', 2], keong: ['Keong Sawah', '🐌', 'lb_keong', 2], bawang: ['Daun Bawang', '🧅', 'lb_bawang', 2],
 };
-for (const k of ['lb_rebung', 'lb_kangkung', 'lb_genjer', 'lb_keong', 'lb_bawang', 'lb_cabai', 'lb_salam', 'lb_madu', 'sayur_rebung', 'tumis_kangkung', 'tumis_genjer', 'keong_bakar', 'pisang_goreng', 'bala_bala', 'teh_manis', 'madu_toples'])
+for (const k of ['lb_jahe', 'lb_daun', 'lb_rebung', 'lb_kangkung', 'lb_genjer', 'lb_keong', 'lb_bawang', 'lb_cabai', 'lb_salam', 'lb_madu', 'sayur_rebung', 'tumis_kangkung', 'tumis_genjer', 'keong_bakar', 'pisang_goreng', 'bala_bala', 'teh_manis', 'madu_toples'])
   toLoad['cp_' + k] = `assets/camp/${k}.webp`;
 // titik bahan (koordinat gambar) di tepi jalan setapak: atas y≈585, bawah y≈752
 const LB_PTS = [[120, 586, 0], [340, 590, 0], [560, 584, 0], [760, 590, 0], [980, 586, 0], [250, 752, 0], [650, 756, 0], [900, 750, 0],
@@ -4584,10 +4619,23 @@ function lemburUpdate(dt) {
   if (s && s.d < 52) { const B = LBAHAN[s.k]; hint(`<kbd>E</kbd> Ambil ${B[1]} ${B[0]}`);
     if (hit('e')) { const C = campState(), n = s.k === 'keong' ? 3 : s.k === 'madu' ? 1 : hash01(G.day + s.i * 7) < 0.3 ? 2 : 1; C.items[s.k] = (C.items[s.k] || 0) + n; T.done.push(s.i); G.lbN = (G.lbN || 0) + n;
       sfx('pop'); santaiAdd(2, '🍃 Mencari bahan pelan-pelan di alam…'); if (typeof energyAdd === 'function') energyAdd(-2);
-      toast(`${B[1]} +${n} <b>${B[0]}</b>${s.k === 'madu' ? ' · langka!' : ''}<div class="sub">tas: ${lbHave()}</div>`, 2600); }
+      { const src = B[2] ? `assets/camp/${B[2]}.webp` : null; pickGot(src, n, B[1]); toast(`${icoH(src, B[1])} +${n} <b>${B[0]}</b>${s.k === 'madu' ? ' · langka!' : ''}<div class="sub">tas: ${lbHave()}</div>`, 2600); } }
     return; }
   hint(null);
 }
+// padi & rumput liar = sprite bergoyang (OpenAI, 4 frame), ditanam di petak sawah & pinggir jalan setapak
+toLoad.sw_padi = 'assets/extra/sw_padi.webp'; toLoad.sw_rumput = 'assets/extra/sw_rumput.webp';
+const LB_PADI = (() => { const pip = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const sawah = [[[2330, 405], [2700, 398], [3050, 408], [3250, 440], [3270, 480], [3210, 496], [2900, 490], [2400, 482], [2330, 452]], [[3005, 498], [3529, 498], [3529, 556], [3010, 552]], [[2390, 312], [2950, 312], [2950, 366], [2390, 366]],
+    [[1990, 410], [2320, 410], [2320, 480], [1990, 480]], [[1745, 300], [2000, 300], [2000, 360], [1745, 360]], [[2700, 832], [3380, 832], [3400, 941], [2680, 941]]];
+  const out = []; for (const pts of sawah) { const ys = pts.map(p => p[1]), xs = pts.map(p => p[0]);
+    for (let y = Math.min(...ys) + 10; y < Math.max(...ys) - 2; y += y < 420 ? 17 : 22) for (let x = Math.min(...xs) + 12; x < Math.max(...xs); x += y < 420 ? 30 : 38) { const xx = x + ((y / 17) % 2) * 15; if (pip(pts, xx, y)) out.push([xx, y]); } }
+  return out; })();
+const LB_GRASS = Array.from({ length: 70 }, (_, i) => [i * 50 + 18 + Math.floor(hash01(i * 7.3) * 26), i % 2 ? 594 + Math.floor(hash01(i * 3.1) * 6) : 748 + Math.floor(hash01(i * 5.7) * 10)]);
+function swFrame(x) { return [0, 1, 2, 3, 2, 1][Math.floor(now * 4.5 - x * 0.006 + 600) % 6]; }
+function lbDrawPadi(v0, v1) { const im = IMG.sw_padi; if (!im) return; const cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf;
+  for (const [x, y] of LB_PADI) { if (x < v0 || x > v1) continue; const h = (y < 420 ? 20 : y < 600 ? 27 : 40) , w = h * 0.75, f = swFrame(x);
+    ctx.drawImage(im, f * 96, 0, 96, 128, x * SS - w / 2, y * SS - h, w, h); } ctx.restore(); }
 function lemburDraw() {
   { const tg = clamp(P.x - W / 2, 0, lbWW() - W); lbCam = Math.abs(tg - lbCam) > 400 ? tg : lbCam + (tg - lbCam) * 0.12; }
   ctx.save(); ctx.translate(-Math.round(lbCam * RES) / RES, 0);
@@ -4596,12 +4644,15 @@ function lemburDraw() {
     const v0 = a - 40, v1 = a + W / SS + 40, rg = []; for (const r of SWAY_LEMBUR) { const x0 = Math.max(r[0], v0), x1 = Math.min(r[2], v1); if (x1 > x0) rg.push([x0, r[1], x1, r[3], r[4], r[5]]); }
     drawSway(['lembur_siang', 'lembur_sore', 'lembur_malam'], SS, rg); }
   drawWater('lembur', lbCam);
+  lbDrawPadi(lbCam / SS - 40, (lbCam + W) / SS + 40);
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   const items = [];
+  if (IMG.sw_rumput) for (const [gx, gy] of LB_GRASS) { const x = gx * SS, y = gy * SS; if (x < lbCam - 40 || x > lbCam + W + 40) continue;
+    items.push({ y, d: () => { const h = 30 * campObjScale(y), w = h * 0.75, cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG.sw_rumput, swFrame(gx) * 96, 0, 96, 128, x - w / 2, y - h, w, h); ctx.restore(); } }); }
   for (const s of lbSpots()) { const x = s.x * SS, y = s.y * SS; items.push({ y, d: () => { const B = LBAHAN[s.k], im = B[2] && IMG['cp_' + B[2]]; const z = 38 * campObjScale(y), tw = Math.sin(now * 3 + s.i) * 0.5 + 0.5;
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y, z * 0.4, z * 0.12, 0, 0, 7); ctx.fill();
     if (im) ctx.drawImage(im, x - z / 2, y - z * 0.9 + Math.sin(now * 2 + s.i) * 1, z, z); else label(B[1], x, y - z * 0.35, z * 0.8);
-    ctx.fillStyle = `rgba(255,250,200,${0.4 + tw * 0.6})`; ctx.fillRect(x + z * 0.3, y - z * (0.9 + tw * 0.2), 3, 3); ctx.fillRect(x - z * 0.35, y - z * (0.4 + (1 - tw) * 0.3), 2, 2); } }); }
+    drawKilau(x + z * 0.32, y - z * 0.85, s.i * 1.7); } }); }
   if (tod().malam < 0.7 && IMG.petani) { const x = LB_FARMER.x * SS, y = LB_FARMER.y * SS, tall = 92, kk = tall / 184, near = dist(P.x, P.y, x, y) < 110, cf = charFilter();
     const fr = near ? (now % 3 < 1.2 ? 2 : 3) : (now % 4 < 0.15 ? 1 : 0);
     items.push({ y, d: () => { shadow(x, y, tall * 0.17); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG.petani, fr * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk, 112 * kk, 184 * kk); ctx.restore();
@@ -4609,7 +4660,7 @@ function lemburDraw() {
   lbLife(items);
   items.push({ y: P.y, d: () => drawPlayer(lbScale(P.y)) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
-  if (P.x > lbWW() - 160) label('DERMAGA ➜', lbWW() - 70, 568 * SS + Math.sin(now * 4) * 3, 14, '#ffd76a');
+  signPost(lbWW() - 66, 590 * SS, 'dermaga');
   ctx.restore();
   if (tod().malam > 0.5 && typeof fireflyDraw === 'function') fireflyDraw(lbCam);
   drawWind(); drawRain();
@@ -4754,7 +4805,7 @@ function susurUpdate(dt) {
   if (s && s.d < 54) { const B = SSB[s.k]; hint(`<kbd>E</kbd> Ambil ${B[1]} ${B[0]}`);
     if (hit('e')) { const n = s.k === 'siput' ? 3 : s.k === 'rumput' && hash01(G.day + s.i) < 0.4 ? 2 : 1; if (B[3] === 'm') { const C = campState(); C.items[s.k] = (C.items[s.k] || 0) + n; } else { const K = ssKol(); K[s.k] = (K[s.k] || 0) + n; }
       T.done.push(s.i); T.n = (T.n || 0) + n; sfx('pop'); santaiAdd(2, '🐚 Menyusuri pantai, memungut temuan.'); energyAdd(-2);
-      toast(`${B[1]} +${n} <b>${B[0]}</b>${s.k === 'mutiara' ? ' · <b>SANGAT LANGKA!</b> ✨' : s.k === 'botol' ? ' · bacakan di Mang Oyo / menu koleksi' : ''}`, 2800); }
+      pickGot(`assets/camp/${B[2]}.webp`, n); toast(`${icoH(`assets/camp/${B[2]}.webp`)} +${n} <b>${B[0]}</b>${s.k === 'mutiara' ? ' · <b>SANGAT LANGKA!</b> ✨' : s.k === 'botol' ? ' · bacakan di Mang Oyo / menu koleksi' : ''}`, 2800); }
     return; }
   hint(null);
 }
@@ -4768,15 +4819,15 @@ function susurDraw() {
   drawWater('susur', ssCam);
   if (ssCam + W > 3100 * SS) drawFalls(3222, 3292, 150, 445, x => x * SS, y => y * SS, SS); // curug jatuh ke laut
   // buih ombak menyapu pantai (garis putih bergerak)
-  { const t = tod(), a0 = 0.55 * (1 - t.malam * 0.5); for (let i = 0; i < 26; i++) { const x = i * 58 + 10, ph = (now * 0.35 + i * 0.13) % 1, y = 300 + Math.sin(ph * Math.PI) * 22;
-    if ((x + 60) * SS < ssCam || x * SS > ssCam + W) continue; ctx.fillStyle = `rgba(255,255,255,${a0 * Math.sin(ph * Math.PI)})`; ctx.fillRect(x * SS, y * SS, 50 * SS, 2.2); } }
+  if (IMG.fx_buih) { const t = tod(), a0 = 0.8 * (1 - t.malam * 0.5); for (let i = 0; i < 9; i++) { const x = i * 165 + 20, ph = (now * 0.3 + i * 0.37) % 1, y = 300 + Math.sin(ph * Math.PI) * 18, f = Math.min(3, Math.floor(ph * 4));
+    if ((x + 180) * SS < ssCam || x * SS > ssCam + W) continue; ctx.save(); ctx.globalAlpha = a0 * Math.sin(ph * Math.PI); ctx.drawImage(IMG.fx_buih, 0, f * 40, 400, 40, x * SS, y * SS - 6, 150 * SS, 15 * SS); ctx.restore(); } }
   // camar
   if (tod().malam < 0.6 && IMG.camar) for (const g of SS_GULLS) { const span = SS_W + 400, xx = ((now * g.sp + g.off) % span) - 200, x = (g.dir > 0 ? xx : SS_W - xx) * SS, y = (g.y + Math.sin(now * 1.3 + g.off) * 10) * SS, f = Math.floor(now * 7 + g.off) % 4, w = 34, h = 22;
     if (x < ssCam - 40 || x > ssCam + W + 40) continue; ctx.save(); ctx.translate(x, y); if (g.dir < 0) ctx.scale(-1, 1); ctx.drawImage(IMG.camar, f * 112, 0, 112, 72, -w / 2, -h / 2, w, h); ctx.restore(); }
   const items = [], cf = charFilter();
   for (const s of ssSpots()) { const x = s.x * SS, y = s.y * SS; items.push({ y, d: () => { const im = IMG['cp_' + SSB[s.k][2]], z = 42 * campObjScale(y), tw = Math.sin(now * 3 + s.i) * 0.5 + 0.5;
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y, z * 0.4, z * 0.12, 0, 0, 7); ctx.fill(); if (im) ctx.drawImage(im, x - z / 2, y - z * 0.9 + Math.sin(now * 2 + s.i), z, z);
-    ctx.fillStyle = `rgba(255,250,200,${0.4 + tw * 0.6})`; ctx.fillRect(x + z * 0.3, y - z * (0.9 + tw * 0.2), 3, 3); ctx.fillRect(x - z * 0.35, y - z * (0.4 + (1 - tw) * 0.3), 2, 2); } }); }
+    drawKilau(x + z * 0.32, y - z * 0.85, s.i * 1.7); } }); }
   if (IMG.kepiting_jalan && tod().malam < 0.85) for (const c of SS_CRABS) { const x = c.x * SS, y = c.y * SS, f = c.flee > 0 ? Math.floor(now * 14) % 3 : (Math.floor(now * 4 + c.ph) % 8 === 0 ? 3 : Math.floor(now * 5 + c.ph) % 3), w = 36, h = 27;
     items.push({ y, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG.kepiting_jalan, f * 96, 0, 96, 72, x - w / 2, y - h, w, h); ctx.restore(); } }); }
   if (tod().malam < 0.7 && IMG.oyo) { const x = SS_OYO.x * SS, y = SS_OYO.y * SS, tall = 92, kk = tall / 184, near = dist(P.x, P.y, x, y) < 110, fr = near ? (now % 3 < 1.2 ? 2 : 3) : (now % 4 < 0.15 ? 1 : 0);
@@ -4784,7 +4835,7 @@ function susurDraw() {
       if (near) label('Mang Oyo', x, y - tall - 6, 11, '#ffe9b8'); else if (now % 11 < 3) speech(x, y - tall - 14, ['Ombakna nuju alus!', 'Milarian kerang, Jang?', 'Lauk nuju seueur…'][Math.floor(now / 11) % 3]); } }); }
   items.push({ y: P.y, d: () => drawPlayer(ssScale(P.y)) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
-  if (P.x < 160) label('⬅ KAMPUNG', 70, 545 * SS + Math.sin(now * 4) * 3, 14, '#ffd76a');
+  signPost(66, 562 * SS, 'kampung');
   ctx.restore();
   drawWind(); drawRain();
 }
@@ -5523,7 +5574,7 @@ function busBoard(from, dep) {
   { const L = lockOf(from); if (L && !isUnlocked(L.id)) { toast(`🔒 ${L.name} belum terbuka`); return; } }
   closeMenu(); menuOpen = true;
   BOARD = { from, dep, t: 0, ph: 'in', sc: scene, gone: false, wait: 0 };
-  if (scene === 'hub') { if (bus.state !== 'stop') { bus.state = 'in'; bus.y = 40; } }
+  if (scene === 'hub') { const pk = Object.keys(BUS_PO).find(k => BUS_PO[k] === poOf(from)) || 'baraya'; if (bus.state !== 'stop' || bus.po !== pk) { bus.state = 'in'; bus.y = 40; } bus.po = pk; } // bus yang datang = bus yang dinaiki
   else if (scene === 'camp') { if (!(cbus.state === 'stop' && cbus.up)) { cbus.up = true; cbus.state = 'in'; cbus.d = Math.max(0, CBUS_STOP - 520); cbus.v = 200; } }
   else { const po = poOf(from), R = BOARD_ROAD[scene] || { gy: P.y + 40, dir: 1 }, im = new Image(); BOARD.dir = R.dir; BOARD.gy = R.gy; BOARD.door = R.door;
     im.src = R.dir < 0 && /assets\/bus\//.test(po.img) ? po.img.replace('.webp', '_kiri.webp') : po.img; BOARD.im = im; BOARD.h = 150; BOARD.x = R.dir > 0 ? -700 : W + 40; BOARD.v = 520; }
@@ -5567,16 +5618,24 @@ function busRide(from, dep) {
   const bg = new Image(), bi = new Image(); bg.src = `assets/bus/jalan_${land}.webp`; bi.src = po.img;
   const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; let t0 = performance.now(), raf = 0;
   const filt = td.malam > 0.4 ? 'brightness(.42) saturate(.7) contrast(1.1)' : td.sore > 0.4 ? 'sepia(.35) saturate(1.25) brightness(.92) hue-rotate(-10deg)' : 'none';
+  // medan jalan per jurusan: tanjakan/turunan (kemiringan layar) & tikungan (bus bergeser kiri-kanan, kecepatan melambat)
+  const MEDAN = { sunda: { up: 0, hill: 0.045, hf: 0.55, curve: 46, cf: 0.9 }, jatim: { up: -0.035, hill: 0.03, hf: 0.4, curve: 60, cf: 1.25 }, bwi: { up: 0, hill: 0.012, hf: 0.3, curve: 22, cf: 0.5 } }[land];
+  const slope = t => MEDAN.up + Math.sin(t * MEDAN.hf) * MEDAN.hill + Math.sin(t * MEDAN.hf * 2.3 + 1) * MEDAN.hill * 0.4;
+  const curve = t => Math.sin(t * MEDAN.cf) * MEDAN.curve + Math.sin(t * MEDAN.cf * 2.7) * MEDAN.curve * 0.3;
+  let dist = 0, lastT = 0;
   const draw = () => { const el2 = (performance.now() - t0) / 1000; c.clearRect(0, 0, 1280, 720);
-    if (bg.complete && bg.width) { const k = 1280 / bg.width, h = bg.height * k, y0 = 720 - h, off = (el2 * 260) % (1280 * 2); c.filter = filt;
+    const sl = slope(el2), cv2 = curve(el2), turn = Math.abs(Math.cos(el2 * MEDAN.cf)), spd = 260 * (1 - Math.max(0, -sl) * 6) * (0.75 + 0.25 * (1 - turn * (MEDAN.curve / 60)));
+    dist += spd * (el2 - lastT); lastT = el2;
+    c.save(); c.translate(640, 400); c.rotate(sl); c.scale(1.12, 1.12); c.translate(-640, -400); // tanjakan: seluruh pemandangan miring
+    if (bg.complete && bg.width) { const k = 1280 / bg.width, h = bg.height * k, y0 = 720 - h, off = dist % (1280 * 2); c.filter = filt;
       for (let i = -1; i < 3; i++) { const x = i * 1280 - off, mir = ((i % 2) + 2) % 2 === 1; c.save(); if (mir) { c.translate(x + 1280, y0); c.scale(-1, 1); c.drawImage(bg, 0, 0, 1280, h); } else c.drawImage(bg, x, y0, 1280, h); c.restore(); }
       c.filter = 'none'; if (td.malam > 0.4) { c.fillStyle = 'rgba(20,30,80,.28)'; c.fillRect(0, 0, 1280, 720); } }
-    if (bi.complete && bi.width) { const bh = po.n === 'BARAYA' ? 190 : 205, bw = bh * bi.width / bi.height, bx = 640 - bw / 2 + Math.sin(el2 * 0.7) * 30, by = 690 - bh + Math.abs(Math.sin(el2 * 14)) * -2.5;
+    if (bi.complete && bi.width) { const bh = po.n === 'BARAYA' ? 190 : 205, bw = bh * bi.width / bi.height, bx = 640 - bw / 2 + cv2, by = 690 - bh + Math.abs(Math.sin(el2 * 14)) * -2.5;
       c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(bx + bw / 2, 690, bw * 0.48, 10, 0, 0, Math.PI * 2); c.fill();
       c.filter = td.malam > 0.4 ? 'brightness(.6)' : td.sore > 0.4 ? 'sepia(.2) brightness(.95)' : 'none'; c.drawImage(bi, bx, by, bw, bh); c.filter = 'none';
       if (IMG.fx_asap) { c.globalAlpha = 0.45; c.drawImage(IMG.fx_asap, (Math.floor(el2 * 6) % 4) * 128, 0, 128, 128, bx - 46, 690 - 62, 46, 46); c.globalAlpha = 1; }
       if (td.malam > 0.4) { c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(bx + bw, 690 - bh * 0.3, 2, bx + bw + 90, 690 - bh * 0.25, 160); g.addColorStop(0, 'rgba(255,230,160,.6)'); g.addColorStop(1, 'rgba(255,230,160,0)'); c.fillStyle = g; c.fillRect(bx + bw - 20, 690 - bh, 300, bh); c.globalCompositeOperation = 'source-over'; } }
-    raf = requestAnimationFrame(draw); };
+    c.restore(); raf = requestAnimationFrame(draw); };
   raf = requestAnimationFrame(draw);
   $('wrap').append(ov); menuOpen = true; sfx('bell');
   let done = false; const go = () => { if (done) return; done = true; cancelAnimationFrame(raf); ov.remove(); menuOpen = false; busRideGo(from, dep); };
