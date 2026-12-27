@@ -2905,17 +2905,19 @@ function campPackCheck() { // dipanggil saat bongkar tenda
 }
 const gearDisc = () => (campState().teladan || 0) >= 3 ? 0.9 : 1;
 // ---- BUMI PERKEMAHAN HUTAN PINUS + PUNCAK BUKIT (27 Des 2026) — peta 1672x941, koordinat gambar
-for (const t of ['siang', 'sore', 'malam']) { toLoad['hutan_' + t] = `assets/bg/hutan_${t}.webp`; toLoad['puncak_' + t] = `assets/bg/puncak_${t}.webp`; }
+for (const t of ['siang', 'sore', 'malam']) { toLoad['hutan_' + t] = `assets/bg/hutan_${t}.webp?k2`; toLoad['puncak_' + t] = `assets/bg/puncak_${t}.webp`; }
 toLoad.rusa = 'assets/npc/rusa.webp';
 Object.assign(BG_SETS, { hutan: /^hutan_/, puncak: /^puncak_/ });
 Object.assign(LOCNAME, { hutan: 'Lokasi 4 · Bumi Perkemahan Hutan Pinus', puncak: 'Lokasi 4 · Puncak Bukit Lautan Awan' });
 Object.assign(PLACE_NAME, { hutan: 'Camping Hutan Pinus', puncak: 'Puncak Bukit' });
 CAMP_SITES.hutan = { fire: [825, 500], fireBase: [825, 472], seatB: [722, 468], seatN: [925, 468], seatN2: [950, 565], stall: [215, 585], halte: [-9999, -9999],
-  spots: [{ id: 'A', x: 800, y: 300 }, { id: 'B', x: 530, y: 400 }, { id: 'C', x: 1075, y: 392 }] };
+  spots: [{ id: 'A', x: 480, y: 392, big: { cx: 480, cy: 400, rx: 165, ry: 60 } }, { id: 'B', x: 825, y: 292, big: { cx: 825, cy: 300, rx: 165, ry: 58 } },
+    { id: 'C', x: 1150, y: 392, big: { cx: 1150, cy: 400, rx: 150, ry: 58 } }, { id: 'D', x: 520, y: 642, big: { cx: 520, cy: 650, rx: 165, ry: 60 } },
+    { id: 'E', x: 1080, y: 632, big: { cx: 1080, cy: 640, rx: 150, ry: 58 } }] }; // 5 kavling besar mengelilingi api unggun (B khusus Bambi)
 const HUTAN_ZONE = [[110, 600], [260, 592], [305, 560], [305, 330], [380, 282], [560, 236], [700, 218], [900, 218], [1050, 232], [1150, 252], [1205, 178], [1250, 105], [1300, 96], [1322, 140], [1252, 232], [1302, 322], [1332, 402], [1302, 472], [1292, 562], [1236, 640], [1562, 698], [1584, 748], [1502, 762], [1212, 702], [1102, 762], [962, 792], [802, 802], [762, 941], [540, 941], [462, 832], [300, 722], [140, 682]];
 const HUTAN_OBST = [[825, 485, 78, 34], [730, 448, 50, 12], [922, 448, 50, 12], [750, 553, 50, 12], [662, 507, 20, 10], [995, 505, 20, 10], [945, 550, 20, 10]];
 const hutanStand = (x, y) => { const ix = x / SS, iy = y / SS; return inPoly(ix, iy, HUTAN_ZONE) && !HUTAN_OBST.some(([cx, cy, rx, ry]) => Math.hypot((ix - cx) / rx, (iy - cy) / ry) < 1); };
-const HUTAN_WOOD = [[420, 300], [620, 255], [985, 255], [1180, 330], [380, 640], [1120, 620], [350, 500], [700, 700], [1000, 700], [560, 560]];
+const HUTAN_WOOD = [[420, 300], [620, 255], [985, 255], [1180, 330], [360, 560], [1180, 520], [350, 500], [700, 700], [1000, 700], [560, 560]];
 const HUTAN_EXIT = { camp: [650, 935], puncak: [1275, 100] };
 // rusa di padang rumput (berkeliaran pelan, kabur kalau Bambi lari)
 const DEER = [{ x: 470, y: 660, tx: 470, ty: 660, t: 0, f: 1, mode: 'graze' }, { x: 900, y: 700, tx: 900, ty: 700, t: 2, f: -1, mode: 'graze' }];
@@ -2968,7 +2970,7 @@ function hutanDraw() {
   label('⬆ PUNCAK', HUTAN_EXIT.puncak[0] * SS, 130 * SS + Math.sin(now * 3) * 2, 12, '#ffe9b8');
   label('🎣 LEUWI', LEUWI_PT[0] * SS, (LEUWI_PT[1] - 70) * SS + Math.sin(now * 3) * 2, 12, '#ffe9b8');
   label('⬇ AREA CAMPING', HUTAN_EXIT.camp[0] * SS, 900 * SS + Math.sin(now * 3) * 2, 12, '#ffe9b8');
-  { const items = []; drawCamp(items); drawDeer(items); drawNpcs(items);
+  { const items = []; drawCamp(items); drawDeer(items); drawNpcs(items); drawExtraCampers(items);
     if (camp.wakeT > 0 && !P.moving) { camp.wakeT -= 1 / 60; items.push({ y: P.y, d: () => drawBambiCamp(11, P.x, P.y) }); }
     else if (!camp.sit && !camp.pitch) { camp.wakeT = 0; items.push({ y: P.y, d: () => drawPlayer(campScale(P.y)) }); }
     items.sort((a, b) => a.y - b.y).forEach(i => i.d()); }
@@ -3023,7 +3025,7 @@ for (const t of ['siang', 'sore', 'malam']) toLoad['pano_leuwi_' + t] = `assets/
 for (const k of ['jamur', 'pakis', 'jamur_bakar', 'tumis_pakis']) toLoad['cp_' + k] = `assets/camp/${k}.webp`;
 const LEUWI_PT = [1262, 525]; // tepi sungai di Hutan Pinus → naik perahu kecil ke leuwi (lubuk dalam di bawah curug)
 const HFORAGE = { jamur: ['Jamur Tiram Liar', '🍄'], pakis: ['Pucuk Pakis', '🌿'] };
-const FORAGE_PTS = [[335, 335], [470, 255], [640, 232], [1010, 232], [1170, 295], [345, 520], [300, 650], [560, 790], [880, 770], [1150, 690], [1215, 430], [700, 610]];
+const FORAGE_PTS = [[335, 335], [470, 255], [640, 232], [1010, 232], [1170, 295], [345, 520], [300, 650], [560, 790], [880, 770], [960, 740], [1215, 430], [700, 610]];
 function forageToday() { const C = campState(); if (!C.forage || C.forage.day !== G.day) C.forage = { day: G.day, done: [] }; return C.forage; }
 function forageSpots() {
   if (scene !== 'hutan') return []; const T = forageToday(), p = musim() === 'ngijih' ? 0.7 : 0.45; // musim hujan: jamur lebih banyak
@@ -3055,12 +3057,13 @@ const hutanTonight = () => CAMP_FRIENDS.filter(id => hGuest(id, G.day) && G.minu
 const hutanMorning = () => CAMP_FRIENDS.filter(id => hGuest(id, G.day - 1) && G.minute < 7 * 60 + 45);
 const HUTAN_TENT = { dimas: 'segitiga_biru', sari: 'segitiga_hijau' };
 function hutanOwners() {
-  const C = campState(), taken = new Set([C.tent && C.tent.site === 'hutan' && C.tent.spot, camp.pitch && camp.pitch.spot].filter(Boolean)), out = [];
+  const C = campState(), taken = new Set([C.tent && C.tent.site === 'hutan' && C.tent.spot, camp.pitch && camp.pitch.spot, CAMP_MINE.hutan].filter(Boolean)), out = [];
   for (const id of [...new Set([...hutanTonight().filter(() => G.minute >= 17 * 60 + 25), ...hutanMorning()])]) {
-    const pad = (id === 'dimas' ? ['A', 'B', 'C'] : ['B', 'A', 'C']).find(p => !taken.has(p)); if (!pad) continue; taken.add(pad);
+    const pad = (id === 'dimas' ? ['A', 'C', 'D', 'E'] : ['C', 'A', 'E', 'D']).find(p => !taken.has(p)); if (!pad) continue; taken.add(pad);
     const sp = CAMP_SITES.hutan.spots.find(q => q.id === pad), k = campObjScale(sp.y * SS);
     out.push({ who: id, tent: HUTAN_TENT[id], pad, prog: 1, show: true, tx: sp.x * SS, ty: sp.y * SS, side: [sp.x * SS + 62 * k, sp.y * SS + 6] });
   }
+  out.push(...extraCampers('hutan', taken, 0.5, 2)); // pekemah lain supaya bumi perkemahan tidak sepi
   return out;
 }
 function hutanWhere(id) {
@@ -4490,14 +4493,14 @@ const tukikOk = () => G.day % 2 === 0 && G.minute >= 16 * 60 && G.minute < 18 * 
 const ancoOk = () => G.minute >= 19 * 60 && G.minute < 23 * 60;
 
 // ---- PEKEMAH LAIN DI BEDUL: kavling A/C/D/E dipakai pekemah (acak per hari), kavling B (atas, dekat api) khusus Bambi
-const CAMP_MINE = { bedul: 'B', camp: 'B' }; // kavling khusus Bambi per lokasi
+const CAMP_MINE = { bedul: 'B', camp: 'B', hutan: 'B' }; // kavling khusus Bambi per lokasi
 const BK_GEAR = [['kursi', 'lentera'], ['kursi', 'pemanggang', 'lentera'], ['matras', 'lentera', 'kuali'], ['kursi', 'hammock'], ['kompor', 'kursi', 'lentera']];
 const BK_SAY = ['Monggo, Mas! Kemah di sini juga?', 'Tadi pagi ada lutung di pohon bakau, lho!', 'Hati-hati ke sungai sore-sore, katanya buaya suka muncul.', 'Kopinya masih panas, mampir sini, Mas!',
   'Besok mau ikut lepas tukik sama Pak Slamet.', 'Sepi ya di sini, cuma suara burung. Enak buat healing.', 'Dari Banyuwangi naik Gandroeng Asri juga, Mas?', 'Nanti malam bintangnya pasti bagus.'];
 const BK_FIRE_SAY = ['Api unggunnya hangat, Mas.', 'Ayo duduk, cerita-cerita.', 'Enak ya, kemah rame-rame begini.', 'Ikan bakarnya wangi banget!'];
 const BK_FIRE_OFF = [[-145, -35], [145, -35], [-99, 93], [99, 93]]; // posisi berdiri di sekitar api unggun (relatif ke titik api)
 function extraCampers(site, taken, p = 0.65, min = 2) { // pekemah acak per hari di kavling yang masih kosong (bukan kavling Bambi)
-  const out = [], S0 = { bedul: 7.3, camp: 5.1 }[site] || 3.7;
+  const out = [], S0 = { bedul: 7.3, camp: 5.1, hutan: 3.7 }[site] || 3.1;
   let pads = ['A', 'C', 'D', 'E'].filter((q, i) => hash01(G.day * S0 + i * 1.9) < p);
   { const free = ['A', 'C', 'D', 'E'].filter(q => !taken.has(q)), have = pads.filter(q => !taken.has(q)).length; // minimal beberapa kavling terisi supaya tidak sepi
     if (have < Math.min(min, free.length)) pads = [...new Set([...pads.filter(q => !taken.has(q)), ...free.sort((a, b) => hash01(G.day * S0 + a.charCodeAt(0)) - hash01(G.day * S0 + b.charCodeAt(0)))])].slice(0, Math.min(min, free.length)); }
