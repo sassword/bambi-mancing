@@ -196,7 +196,7 @@ Object.assign(DISH, { baksoikan: { name: 'Bakso Ikan', mult: 1.9, fish: ['tongko
   siomayikan: { name: 'Siomay Ikan', mult: 1.9, fish: ['tongkol', 'kakap', 'nila'], venue: 'kawi', tema: 'bakso' }, cwiemie: { name: 'Cwie Mie Malang', mult: 1, fish: [], venue: 'kawi', tema: 'bakso' } });
 const KAWI_DISHES = ['baksoikan', 'pentolbakar', 'siomayikan', 'cwiemie', 'gulaikakap', 'baladotongkol', 'gulaikepala', 'telurbalado', 'pepesikan', 'nilabakar', 'gabuscobek', 'asemsunda', 'pecellele', 'mujairpenyet', 'nilapenyet', 'waderkrispi', 'belutgoreng', 'ayampenyet', 'tahupenyet', 'sotolele', 'sotonila', 'rawonikan', 'sotoayam'];
 for (const k of ['i_nasi', 'i_ikan', 'i_kuah', 'i_koya']) toLoad['wh_f_' + k] = `assets/kawi/menu_${k}.webp`;
-toLoad.kawi_rm_soto = 'assets/bg/kawi_rm_soto.webp'; toLoad.kawi_rm_sunda = 'assets/bg/kawi_rm_sunda.webp'; toLoad.kawi_rm_padang = 'assets/bg/kawi_rm_padang.webp'; toLoad.kawi_rm_bakso = 'assets/bg/kawi_rm_bakso.webp'; toLoad.rooftop_siang = 'assets/bg/rooftop_siang.webp'; toLoad.rooftop_malam = 'assets/bg/rooftop_malam.webp'; toLoad.kw_tangga = 'assets/kawi/tangga.webp';
+toLoad.kawi_rm_soto = 'assets/bg/kawi_rm_soto.webp'; toLoad.kawi_rm_sunda = 'assets/bg/kawi_rm_sunda.webp'; toLoad.kawi_rm_padang = 'assets/bg/kawi_rm_padang.webp'; toLoad.kawi_rm_bakso = 'assets/bg/kawi_rm_bakso.webp'; toLoad.kw_bunting = 'assets/kawi/bunting.webp'; toLoad.rooftop_siang = 'assets/bg/rooftop_siang.webp'; toLoad.rooftop_malam = 'assets/bg/rooftop_malam.webp'; toLoad.kw_tangga = 'assets/kawi/tangga.webp';
 for (const n of ['bangun', 'jadi']) for (const t of ['siang', 'sore', 'malam']) toLoad[`kwa_${n}_${t}`] = `assets/kawi/annex_${n}_${t}.webp`;
 for (const n of ['kawi_rm', 'kawi_rm_soto', 'kawi_rm_sunda', 'kawi_rm_padang', 'kawi_rm_bakso']) toLoad[n + '_x'] = `assets/bg/${n}_x.webp`;
 for (const k of KAWI_DISHES) toLoad['wh_f_' + k] = `assets/kawi/menu_${k}.webp`;
@@ -6121,6 +6121,7 @@ function kawiDraw() {
       if (t.malam > 0 && IMG[`kwr${n}_malam`]) { ctx.globalAlpha = t.malam; ctx.drawImage(IMG[`kwr${n}_malam`], R.x * SS, R.y * SS, R.w * SS, R.h * SS); } ctx.globalAlpha = 1; } }
   if (K.st >= 5) annexDraw(t, null, null);
   if (K.st >= 5) roofLights(t);
+  festBunting(t);
   // lampu toko & lampu jalan di malam hari
   if (t.malam > 0.2) { ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (const [x0, y0, x1, y1] of [...KW_GLOW, [3150, 420, 3330, 600], ...(K.st >= 5 || (K.st === 4 && kwDone()) ? [[2160, 300, 2420, 640]] : [])]) { const cx = (x0 + x1) / 2 * SS, cy = (y0 + y1) / 2 * SS, r = (x1 - x0) * 0.62 * SS;
@@ -6694,7 +6695,7 @@ const resto = {
     energyAdd(-15); this.v = VENUE; const sh = shiftNow(VENUE) || SHIFTS[VENUE][SHIFTS[VENUE].length - 1];
     this.S = { shift: sh, m0: G.minute, dirty: new Set(), staff: [], t: 0, len: sh.len, spawnT: 1.5, cust: [], served: 0, lost: 0, income: 0, tips: 0, done: false, pops: [], kasirT: 0 };
     staffStart(this.S);
-    if (VENUE === 'kawi') { const M = kwRm(); if (dow(G.day) === 6) { this.S.malming = true; setTimeout(() => toast('🎉 <b>Malam Minggu!</b> Jalan Kawi ramai, pelanggan datang lebih cepat.', 3500), 2500); } if (!M.ibu) this.S.ibuWait = true; else if (Math.random() < 0.35) this.S.guestWait = KW_GUESTS[Math.floor(Math.random() * KW_GUESTS.length)];
+    if (VENUE === 'kawi') { const M = kwRm(); if (kwFestOn()) { this.S.fest = true; setTimeout(() => toast('🎪 <b>Festival Kuliner Kawi!</b> Pengunjung membludak, harga +20%. Masak sempurna sebanyak mungkin untuk juri!', 4500), 1200); } if (dow(G.day) === 6) { this.S.malming = true; setTimeout(() => toast('🎉 <b>Malam Minggu!</b> Jalan Kawi ramai, pelanggan datang lebih cepat.', 3500), 2500); } if (!M.ibu) this.S.ibuWait = true; else if (Math.random() < 0.35) this.S.guestWait = KW_GUESTS[Math.floor(Math.random() * KW_GUESTS.length)];
       if (G.love && G.love.wed && FRIENDS[G.love.id]) { this.S.spouse = FRIENDS[G.love.id].name; setTimeout(() => toast(`💞 ${this.S.spouse} ikut membantu di kasir malam ini`, 3000), 4600); } }
     toast(sh.ic + ' <b>' + sh.name + '</b> · ' + (VENUE === 'kawi' ? 'Penyetan Arek Bambi buka! Masak di <b>kompor kiri</b> (E), sendok dari panci, antar ke meja.' : VENUE === 'kafe' ? 'Saung Seafood buka! Turis berdatangan — sendok dari <b>panci</b>, antar ke meja dengan <b>E</b>.' : 'Warung buka! Sendok dari <b>panci</b> sesuai pesanan, antar ke meja dengan <b>E</b>.'), 4500);
   },
@@ -6710,7 +6711,7 @@ const resto = {
     const free = SEATS.filter(s => seatOpen(s) && !S.dirty.has(s) && !S.cust.some(c => c.seat === s)); // kursi dengan piring kotor harus dibersihkan dulu
     const inPot = new Set(pots().map(p => p.dish)), menu = VD().filter(d => this.avail(d) > 0 && inPot.has(d)); // hanya menu yang ada di panci
     if (S.t < S.len && S.spawnT <= 0 && free.length && menu.length) {
-      S.spawnT = Math.max(2, (rand(5, 9) - (G.stars || 1) * 0.6) * (G.today && G.today.event === 'festival' ? 0.6 : 1) * S.shift.spawn * (S.malming ? 0.75 : 1) * (mitraVenueLv(VENUE) >= 5 ? 0.85 : 1));
+      S.spawnT = Math.max(2, (rand(5, 9) - (G.stars || 1) * 0.6) * (G.today && G.today.event === 'festival' ? 0.6 : 1) * S.shift.spawn * (S.malming ? 0.75 : 1) * (S.fest ? 0.7 : 1) * (mitraVenueLv(VENUE) >= 5 ? 0.85 : 1));
       const occ = t => S.cust.filter(c => c.seat.t === t && c.state !== 'gone').length, mn = Math.min(...free.map(f => occ(f.t)));
       const pool = free.filter(f => occ(f.t) === mn), seat = pool[Math.floor(Math.random() * pool.length)]; // isi meja yang paling sepi dulu → semua meja terpakai
       const order = menu[Math.floor(Math.random() * menu.length)];
@@ -6771,7 +6772,7 @@ const resto = {
     const comboK = 1 + Math.min(10, S.combo - 1) * 0.05 + (fast >= 0.66 ? 0.15 : 0); // pelayanan beruntun tanpa ada yang kecewa & sajian cepat = tip lebih besar
     const tip = Math.round(c.price * (0.12 + G.upg.decor * 0.06) * fast * comboK / 500) * 500 + (c.gotDrink ? 2000 : 0);
     if (fast >= 0.66) S.pops.push({ x: c.x, y: c.y - 128, text: '⚡ Cepat!', t: 0 }); if (S.combo >= 3) S.pops.push({ x: c.x, y: c.y - 150, text: `🔥 Combo ×${S.combo}`, t: 0 });
-    const mult = (c.vip ? 1.8 : 1) * (1 + ((G.stars || 1) - 1) * 0.05) * (G.today && G.today.event === 'festival' ? 1.4 : 1) * (this.v === 'kafe' ? 1.5 : 1) * (this.v === 'warung' && hperk('bandrek') ? 1.2 : 1); // turis pantai: tip lebih besar · bandrek Ceu Euis
+    const mult = (c.vip ? 1.8 : 1) * (1 + ((G.stars || 1) - 1) * 0.05) * (G.today && G.today.event === 'festival' ? 1.4 : 1) * (S.fest ? 1.2 : 1) * (this.v === 'kafe' ? 1.5 : 1) * (this.v === 'warung' && hperk('bandrek') ? 1.2 : 1); // turis pantai: tip lebih besar · bandrek Ceu Euis
     const ml = mitraVenueLv(this.v), sh = S.shift || { price: 1, tip: 1 }, total = Math.round(((c.price + (c.drinkPrice || 0)) * (c.vip ? 1.8 : 1) * (this.v === 'kafe' ? 1.2 : 1) * sh.price * (ml >= 2 ? 1.05 : 1) + tip * mult * sh.tip * (ml >= 4 ? 1.15 : 1)) / 500) * 500;
     G.money += total; S.income += total - Math.round(tip * mult * sh.tip); S.tips += Math.round(tip * mult * sh.tip); S.served++; if (this.v === 'kawi') kwRmServe(c); G.rep += c.vip ? 2 : 1; if (loveIs('rani') && Math.random() < 0.35) G.rep++; if (loveIs('dewi')) { const kb = Math.round(total * 0.05); G.money += kb; S.income += kb; }
     if (c.critic) { G.rep += 6; toast('📝 Pengulas makanan puas! Ulasan bagus → reputasi naik besar ⭐', 4000); }
@@ -6832,7 +6833,7 @@ const resto = {
     const best = (S.staff || []).slice().sort((a, b) => (b.n || 0) - (a.n || 0))[0];
     for (const w of S.staff || []) w.s.mood = Math.max(0, Math.min(100, staffMood(w.s) - 8 + (w === best && (w.n || 0) > 0 ? 6 : 0)));
     for (const p of R.carry.filter(p => p.dish)) { G.dishes[p.dish]++; (G.dishPrices[p.dish] = G.dishPrices[p.dish] || []).unshift(p.price); }
-    R.carry = []; if (this.v === 'kawi') kwRmEnd(S); save();
+    R.carry = []; if (this.v === 'kawi') { const m0 = G.money; kwRmEnd(S); kwBook({ k: 'bambi', inc: S.income + S.tips + (S.allBonus || 0) + (G.money - m0), wage: S.wages, served: S.served }); } save();
     openMenu(`${sh.ic} ${sh.name} Selesai`, body => {
       body.append(el('div', { html: `<h3>${soldOut ? '🎉 Panci habis terjual!' : 'Rekap ' + sh.name}</h3>
         ${S.allBonus ? `<div style="background:#fff3c4;border:2px solid #d4ac0d;border-radius:6px;padding:6px 10px;margin:4px 0">🏆 <b>Semua terlayani!</b> Tidak ada yang kecewa → bonus <b>${rp(S.allBonus)}</b> & reputasi +3</div>` : S.lost ? `<div class="sub">⏰ ${S.lost} pelanggan pergi karena menunggu terlalu lama. Layani lebih cepat atau tambah pegawai!</div>` : ''}Pelanggan puas: <b>${S.served}</b> · ⚡ cepat <b>${S.fastN || 0}</b> · 🔥 combo terbaik <b>×${S.comboMax || 0}</b><br>Pelanggan kecewa: <b>${S.lost}</b><br>Meja dibersihkan: <b>${S.cleaned || 0}</b> 🧽<br>${S.staff && S.staff.length ? `Pegawai: ${S.staff.map(w => STAFF_ROLES[w.s.role].ic + ' ' + w.s.name).join(', ')} · mengantar <b>${S.stServed}</b>, bersih <b>${S.stClean}</b> · gaji <b>-${rp(S.wages)}</b><br>` : ''}
@@ -9690,13 +9691,14 @@ function kwRmHead(body) {
   const M = kwRm(), st = kwRmStars();
   body.append(el('div', { class: 'dlg-req', html: `${KW_TEMA[kwTema()].ic} <b>${kwRmName()}</b> · ${'★'.repeat(st)}${'☆'.repeat(5 - st)} · pelanggan <b>${M.served}</b>${M.served < 100 ? '/100' : ''} · masak sempurna ${M.perfect}<div class="sub">Di sini <b>Bambi sendiri yang memasak</b>: isi panci di bawah (masuk antrean), lalu masak di <b>kompor kiri</b> (tekan E): ${kwTema() === 'soto' ? 'racik mangkuk → tuang kuah → taburi koya' : 'goreng → ulek → penyet'}.${kwTemaReady() ? '' : ' Target: 100 pelanggan & ★4 (membuka tema baru).'}</div>` }));
   kwCatCard(body);
-  const F = frz(); body.append(el('div', { class: 'big-actions' }, button(`🍽️ Tema (${KW_TEMA[kwTema()].ic})`, 'orange', () => menuTema()), button(`🧊 Freezer (${F.frz.length}/${frzMax()})`, 'green', () => menuFreezer(false)), button('⬆️ Ikan freezer → cooler', '', () => { while (F.frz.length && G.cooler.length < coolerMax()) G.cooler.push(F.frz.shift()); menuRefresh(); }, !F.frz.length)));
+  if (kwTemaReady()) body.append(el('div', { class: 'sub', html: kwFestOn() ? '🎪 <b>Hari ini Festival Kuliner Kawi!</b> Masak sempurna ≥5 = 🥇 Juara 1.' : `🎪 Festival Kuliner Kawi berikutnya: hari ke-${kwFestNext()} (${kwFestNext() - G.day} hari lagi)` }));
+  const F = frz(); body.append(el('div', { class: 'big-actions' }, button(`🍽️ Tema (${KW_TEMA[kwTema()].ic})`, 'orange', () => menuTema()), button(kwRm().auto ? '🤝 Titip: otomatis' : '🤝 Titip pegawai', 'orange', () => menuTitip()), button(`🧊 Freezer (${F.frz.length}/${frzMax()})`, 'green', () => menuFreezer(false)), button('⬆️ Ikan freezer → cooler', '', () => { while (F.frz.length && G.cooler.length < coolerMax()) G.cooler.push(F.frz.shift()); menuRefresh(); }, !F.frz.length)));
 }
 function kwRmServe(c) { const M = kwRm(); M.served++; M.rep += c.q >= 3 ? 2 : 1;
   if (c.ibu) { M.ibu = true; G.money += 50000; toast('👩 Ibu: <i>"Enak, Le! Sambelmu kayak buatan Ibu. Ibu bangga!"</i> · +Rp 50.000 angpau syukuran', 5000); setTimeout(kwOpeningCG, 700); }
   if (c.guest) { G.money += 10000; toast(`⭐ <b>${c.guest[0]}</b>: <i>"${c.guest[2]}"</i> · tip istimewa +Rp 10.000`, 4500); M.rep += 2; }
   if (M.served === 100) toast('🏆 <b>100 pelanggan</b> Penyetan Arek Bambi terlayani!', 5000); }
-function kwRmEnd(S) { const M = kwRm(); M.nights++; let sp = '';
+function kwRmEnd(S) { const M = kwRm(); M.nights++; M.ranDay = G.day; let sp = S.fest ? kwFestEnd(S) : '';
   if (S.spouse) { const b = Math.round(S.income * 0.1 / 500) * 500; G.money += b; sp = `💞 ${S.spouse} membantu di kasir · bonus <b>${rp(b)}</b><br>`; }
   if (roofDone() && S.served) { const mm = S.malming ? 1.5 : 1, cups = Math.round(S.served * 0.7 * mm), inc = cups * 6000; G.money += inc; M.rfIncome = (M.rfIncome || 0) + inc; sp += `🧋 Kedai rooftop: ${cups} gelas · <b>${rp(inc)}</b>${S.malming ? ' (malam Minggu ×1,5)' : ''}<br>`; }
   S.kawiTxt = sp + kwReviews(S) + `🌶️ Penyetan: pelanggan total <b>${M.served}</b>/100 · ${'★'.repeat(kwRmStars())}${M.served >= 100 && kwRmStars() >= 4 ? ' · 🎉 <b>Target Tahap B tercapai!</b> Tema baru menyusul.' : ''}<br>`; }
@@ -9729,7 +9731,7 @@ function pgUpdate(dt) {
 function pgDone() {
   const sc = PG.score, q = sc >= 3 ? 1.2 : sc === 2 ? 1.05 : 0.95, nm = sc >= 3 ? 'SEMPURNA ✨' : sc === 2 ? 'Enak 😋' : 'Pas-pasan 🙂';
   let n = 0; for (let i = 0; i < G.cookQ.length && n < 3;) { const o = G.cookQ[i]; if (o.dish === PG.dish) { G.cookQ.splice(i, 1); cook.flies.push({ dish: o.dish, price: Math.round(o.price * q / 500) * 500, t: 0 }); n++; } else i++; }
-  if (sc >= 3) kwRm().perfect++; toast(`🍳 ${n}× <b>${DISH[PG.dish].name}</b> matang · ${nm}${sc >= 3 ? ' · harga +20%' : sc === 2 ? ' · harga +5%' : ''}`, 2600);
+  if (sc >= 3) kwRm().perfect++; if (sc >= 3 && resto.S && resto.S.fest) resto.S.festPerf = (resto.S.festPerf || 0) + 1; toast(`🍳 ${n}× <b>${DISH[PG.dish].name}</b> matang · ${nm}${sc >= 3 ? ' · harga +20%' : sc === 2 ? ' · harga +5%' : ''}`, 2600);
   sfx(sc >= 3 ? 'levelup' : 'pop'); PG = null;
 }
 function pgDraw() { // panel mini-game di atas kompor
@@ -10110,6 +10112,81 @@ function baksoDraw() {
 const RV_BAKSO = { 5: ['Bakso ikannya kenyal, kuahnya bening gurih. Malang banget!', 'Pentol bakarnya bikin nagih, rek!'], 4: ['Cwie mie-nya enak, porsinya pas.', 'Siomaynya lembut, bumbu kacangnya mantap.'] };
 DATES.rooftop = { name: '🌃 Makan malam di rooftop Kawi', min: 120, en: 20, ok: () => roofDone() && (G.minute >= 18 * 60 + 30 && G.minute < 23 * 60), why: 'rooftop Rumah Makan Bambi sudah jadi, malam 18:30–23:00' };
 
+// ---- KAWI TAHAP C5: usaha berjalan sendiri (titip ke pegawai), app Buku Kas, Festival Kuliner Kawi, adegan ending syukuran
+const kwBookArr = () => { const M = kwRm(); M.book = M.book || []; return M.book; };
+function kwBook(e) { const B = kwBookArr(); B.unshift(Object.assign({ d: G.day, tema: kwTema() }, e)); if (B.length > 40) B.length = 40; }
+const kwTitipStaff = () => staffHere('kawi').filter(s => (s.lv || 1) >= 5);
+const kwTitipOk = () => kwRmOpen() && kwTitipStaff().length > 0;
+function kwTitipRun(day) { // hasil malam yang dititipkan ke pegawai (±60% hasil Bambi sendiri)
+  const M = kwRm(), F = frz(), st = kwRmStars(), list = staffHere('kawi'), mm = dow(day) === 6 ? 1.3 : 1;
+  let por = Math.round((8 + st * 3) * rand(0.85, 1.15) * mm);
+  const need = Math.ceil(por * 0.6 / 3), used = Math.min(F.frz.length, need); F.frz.splice(0, used);
+  if (used < need) por = Math.min(por, used * 3 + 5);
+  const ds = VD().map(d => DISH_BASE[d] || 12000), avg = ds.reduce((a, b) => a + b, 0) / Math.max(1, ds.length);
+  const inc = Math.round(por * avg * 0.7 / 500) * 500 + (roofDone() ? Math.round(por * 0.5) * 6000 : 0), wage = list.reduce((a, s) => a + staffWage(s), 0);
+  G.money += inc - wage; M.served += por; M.rep += Math.round(por / 4); M.lastNight = day;
+  for (const s of list) s.mood = Math.max(0, Math.min(100, staffMood(s) - 8));
+  kwBook({ d: day, k: 'titip', inc, wage, served: por, fish: used });
+  toast(`🤝 <b>${kwRmName()}</b> dibuka pegawai (hari ${day}): ${por} porsi · ikan freezer terpakai ${used} · bersih <b>${rp(inc - wage)}</b>. Lihat HP › Buku Kas.`, 6500); save();
+}
+function menuTitip() {
+  const M = kwRm(), S0 = kwTitipStaff();
+  openMenu('🤝 Titip ke Pegawai', body => {
+    body.append(el('div', { class: 'sub', html: `Pegawai yang sudah <b>Lv 5</b> di Penyetan Kawi bisa membuka rumah makan tanpa Bambi (17:00–22:00). Hasilnya ±60% dibanding Bambi masak sendiri, memakai ikan dari <b>freezer</b>, dan gaji pegawai tetap dibayar. Bambi bebas mancing atau camping jauh.` }));
+    body.append(el('div', { class: 'dlg-req', html: S0.length ? `👥 Siap jaga: <b>${S0.map(s => s.name).join(', ')}</b> · 🧊 freezer ${frz().frz.length} ikan` : '🔒 Belum ada pegawai Lv 5 yang ditempatkan di <b>Penyetan Kawi</b>. Latih pegawai (HP › Pegawai) lalu pindahkan ke Penyetan Kawi.' }));
+    body.append(el('div', { class: 'big-actions' },
+      button(M.titip === G.day ? '✅ Malam ini dititipkan' : '🌙 Titip malam ini saja', 'green', () => { M.titip = G.day; save(); toast('🤝 Malam ini rumah makan dijaga pegawai. Hasilnya masuk jam 22:00.', 3500); menuRefresh(); }, !S0.length || M.titip === G.day || M.lastNight === G.day || G.minute >= 22 * 60),
+      button(M.auto ? '⏹️ Matikan titip otomatis' : '🔁 Titip otomatis tiap malam', M.auto ? 'orange' : 'green', () => { M.auto = !M.auto; M.autoSince = G.day; save(); toast(M.auto ? '🔁 Tiap malam yang tidak Bambi buka sendiri, pegawai yang menjaga.' : '⏹️ Titip otomatis dimatikan.', 3500); menuRefresh(); }, !S0.length && !M.auto),
+      button('Tutup', 'orange', closeMenu)));
+  });
+}
+// ---- Festival Kuliner Kawi: tiap hari ke-28, 56, … (lomba masak di Penyetan, dinilai dari masakan sempurna)
+const kwFestDay = d => d % 28 === 0;
+const kwFestOn = () => kwRmOpen() && kwTemaReady() && kwFestDay(G.day);
+const kwFestNext = () => { let d = G.day; while (!kwFestDay(d)) d++; return d; };
+const FEST_RANK = [[5, '🥇 Juara 1', 300000], [3, '🥈 Juara 2', 150000], [1, '🥉 Juara 3', 75000], [0, '🎗️ Juara Harapan', 25000]];
+function kwFestEnd(S) { const p = S.festPerf || 0, R0 = FEST_RANK.find(r => p >= r[0]), M = kwRm();
+  G.money += R0[2]; M.fest = M.fest || []; M.fest.push({ d: G.day, r: R0[1], p });
+  if (R0[0] >= 5) { G.trophies = G.trophies || []; G.trophies.push({ day: G.day, type: 'festival', kg: 0, nm: 'Festival Kuliner Kawi' }); M.rep += 10; }
+  M.festCG = { r: R0[1], p, prize: R0[2] };
+  return `🎪 <b>Festival Kuliner Kawi</b>: ${p} masakan sempurna → <b>${R0[1]}</b> · hadiah <b>${rp(R0[2])}</b><br>`; }
+function kwFestCG() { const F = kwRm().festCG; kwRm().festCG = null; if (!F) return;
+  loveCG('assets/kawi/festival.webp', '🎪 Festival Kuliner Kawi', [['n', 0, 'Tiga juri mencicipi masakan Bambi di panggung kecil Jalan Kawi. Warga bersorak.'], ['ibu', 1, F.p >= 5 ? 'Le! Juara siji! Ibu sampai nangis, iki lho anakku!' : 'Wis apik, Le. Taun ngarep mesti luwih apik maneh.'], ['b', 0, `${F.r}! Hadiah ${rp(F.prize)}. Ikan pancinganku sendiri dinilai juri, rek!`]], () => save()); }
+function festBunting(t) { if (!kwFestOn() || !IMG.kw_bunting) return; const I = IMG.kw_bunting, w = 800 * SS * 0.62, h = w * I.height / I.width;
+  for (let x = 1400; x < 3450; x += 510) { ctx.drawImage(I, x * SS, (118 + Math.sin(now * 1.3 + x) * 2) * SS, w, h); } }
+// ---- adegan ending: syukuran di rooftop
+const kwEndReady = () => { const M = kwRm(); return kwRmOpen() && Object.keys(KW_TEMA).every(k => (M.temas || {})[k] || k === 'penyet') && annexDone() && lt2Done() && roofDone() && kwRmStars() >= 5; };
+function kwEnding() {
+  const M = kwRm(); if (M.ending) return; M.ending = G.day; save();
+  const L = G.love || {}, sp = L.id && PASANGAN.includes(L.id) ? L.id : null, spk = sp ? SPK_OF[sp] : null;
+  const lines = [['n', 0, 'Malam syukuran di rooftop Rumah Makan Bambi. Tumpeng kuning berdiri di tengah meja, dikelilingi ikan bakar, bakso ikan, dan sate.'],
+    ['ibu', 1, 'Le, dulu kamu pulang kerja capek, mukamu pucet. Sekarang lihat, punya usaha sendiri, dikelilingi orang-orang baik. Ibu bangga.'],
+    ['u', 1, 'Si Bambi teh baheula mah budak leutik nu sieun cacing. Ayeuna? Juragan! Mang Ujang mah teu nyangka pisan.'],
+    ['b', 0, 'Semua ikan di bawah itu hasil belajar dari Mang Ujang. Warung Mang Dadang, Saung Abah Odo, semua tumbuh bareng. Matur suwun, rek, semuanya.']];
+  if (sp) lines.push([spk, 1, 'Dari tenda kecil sampai rooftop ini. Aku seneng bisa nemenin perjalananmu.']);
+  lines.push(['n', 0, 'Lampu kota Malang berkelip sampai kaki Gunung Arjuno. Di tengah tawa semua orang, Bambi menatap HP: ada email dari kantor yang belum dibalas.']);
+  const choose = () => openMenu('🌃 Babak baru Bambi', body => {
+    body.append(el('div', { class: 'sub', html: 'Usaha Bambi sudah berdiri kokoh: rumah makan 5 tema, ruko 2 lantai, rooftop, dan pegawai yang bisa dipercaya. Bambi memilih…' }));
+    body.append(el('div', { class: 'big-actions' },
+      button('🎣 Resign, jadi juragan ikan & kuliner', 'green', () => { closeMenu(); M.endPick = 'resign'; if (G.cuti) G.cuti.end = 'resign'; save();
+        narrate('🎣 Juragan Ikan & Kuliner', [['b', 1, 'Pak Hendra, terima kasih untuk semuanya. Mulai Senin saya resmi jadi juragan ikan dan pemilik rumah makan di Malang.'], ['n', 0, 'Pagi berikutnya, Bambi kembali ke dermaga Saguling dengan joran di tangan. Healing yang dulu cuma cuti, kini jadi hidupnya.']], once(() => { jingle('legenda'); toast('🏆 <b>TAMAT (ending utama)</b> · Terima kasih sudah bermain! Game tetap bisa dimainkan bebas.', 8000); save(); })); }),
+      button('🏢 Tetap kerja kantoran, usaha dikelola pegawai', 'orange', () => { closeMenu(); M.endPick = 'kantor'; M.auto = true; M.autoSince = G.day; if (G.cuti && !G.cuti.end) G.cuti.end = 'kantor'; save();
+        narrate('🏢 Dua dunia', [['b', 0, 'Senin sampai Jumat aku tetap di kantor. Tapi tiap malam rumah makan buka dijaga pegawai, dan akhir pekan aku pulang ke danau.'], ['n', 0, 'Titip otomatis ke pegawai menyala. Usaha Bambi berjalan sendiri sambil ia tetap menyimpan joran di bagasi.']], once(() => { jingle('level'); toast('🏆 <b>TAMAT (ending alternatif)</b> · Titip otomatis ke pegawai aktif. Game tetap bisa dimainkan bebas.', 8000); save(); })); })));
+  });
+  const play = () => loveCG('assets/kawi/syukuran.webp', '🌃 Syukuran di Rooftop', lines, () => setTimeout(choose, 300));
+  if (scene !== 'rooftop') roofEnter(), setTimeout(play, 1600); else play();
+}
+function kwC5Tick() {
+  if (!G || !kwRmOpen() || menuOpen || fadeTo) return; const M = kwRm(), mine = resto.active && VENUE === 'kawi';
+  // titip: malam ini (22:00) atau kemarin yang terlewat (Bambi tidur sebelum 22:00)
+  const due = d => (M.titip === d || (M.auto && (M.autoSince ?? 0) <= d)) && M.lastNight !== d && M.ranDay !== d;
+  if (!mine && kwTitipStaff().length) { if (G.minute >= 22 * 60 && due(G.day)) kwTitipRun(G.day); else if (G.minute < 22 * 60 && due(G.day - 1) && (M.lastNight ?? -1) < G.day - 1) kwTitipRun(G.day - 1); }
+  if (M.festCG && !resto.active) return kwFestCG();
+  if (kwFestOn() && M.festToast !== G.day && ['kawi', 'penyetan', 'sigura', 'rooftop'].includes(scene)) { M.festToast = G.day; toast('🎪 Hari ini <b>Festival Kuliner Kawi</b>! Buka rumah makan 17:00–22:00: tiap masakan sempurna dinilai juri.', 6000); }
+  if (!M.ending && kwEndReady() && ['kawi', 'rooftop', 'penyetan'].includes(scene) && !resto.active && G.minute >= 18 * 60 && G.minute < 23 * 60) kwEnding();
+}
+setInterval(kwC5Tick, 2500);
+
 // =====================================================================
 //  MENU BAMBI (Tab / tombol 📖) — buku catatan gaya Story of Seasons: Status · Teman · Peta Tokoh · Pencapaian · Koleksi
 // =====================================================================
@@ -10243,7 +10320,7 @@ addEventListener('keydown', e => { if (e.key !== 'Tab' || scene === 'title' || !
 addEventListener('keydown', e => { if (e.key === 'Escape' && BM.open) { e.stopPropagation(); bmClose(); } }, true);
 
 const APPS = [
-  { id: 'save', name: 'Simpan', ic: '💾', bg: '#2e86c1' }, { id: 'rasa', name: 'Rasa-Rasa', ic: '⭐', bg: '#e67e22', show: () => kwRmOpen() }, { id: 'kirim', name: 'Titip Kirim', ic: '📦', bg: '#2c7a7b', show: () => kwRmOpen() }, { id: 'gallery', name: 'Galeri Ikan', ic: '🐟', bg: '#16a085' },
+  { id: 'save', name: 'Simpan', ic: '💾', bg: '#2e86c1' }, { id: 'rasa', name: 'Rasa-Rasa', ic: '⭐', bg: '#e67e22', show: () => kwRmOpen() }, { id: 'kirim', name: 'Titip Kirim', ic: '📦', bg: '#2c7a7b', show: () => kwRmOpen() }, { id: 'kas', name: 'Buku Kas', ic: '📒', bg: '#6c5b3e', show: () => kwRmOpen() }, { id: 'gallery', name: 'Galeri Ikan', ic: '🐟', bg: '#16a085' },
   { id: 'tas', name: 'Tas', ic: '🎒', bg: '#d35400' }, { id: 'resep', name: 'Resep', ic: '📜', bg: '#8e5a2b' },
   { id: 'cuaca', name: 'Cuaca', ic: '🌦️', bg: '#5d6d7e' }, { id: 'peta', name: 'Peta', ic: '🗺️', bg: '#27ae60' },
   { id: 'misi', name: 'Misi', ic: '📋', bg: '#c0392b' }, { id: 'pesan', name: 'Pesan', ic: '💬', bg: '#1abc9c' }, { id: 'mitra', name: 'Mitra', ic: '🤝', bg: '#b9770e' },
@@ -10349,6 +10426,16 @@ function phoneShow(id, arg) {
     if (!M.rev.length) card('<div class="sub">Belum ada ulasan. Buka Penyetan malam hari (17:00–22:00)!</div>');
     for (const r of M.rev) card(`<b>${r.n}</b> <span style="color:#e6a400">${'★'.repeat(r.s)}${'☆'.repeat(5 - r.s)}</span> <span class="sub">hari ${r.d}</span><div>${r.t}</div>`);
   } else if (id === 'kirim') { phoneClose(); menuFreezer(true); return;
+  } else if (id === 'kas') {
+    h('📒 Buku Kas · ' + kwRmName()); const B = kwBookArr(), M = kwRm();
+    const wk = B.filter(e => e.d > G.day - 7), sum = (a, f) => a.reduce((x, e) => x + f(e), 0), net = e => e.inc - (e.wage || 0);
+    card(`<b>7 hari terakhir</b><div class="sub">pemasukan <b>${rp(sum(wk, e => e.inc))}</b> · gaji ${rp(sum(wk, e => e.wage || 0))} · untung bersih <b style="color:#1e8449">${rp(sum(wk, net))}</b> · ${sum(wk, e => e.served || 0)} pelanggan</div>${M.rfIncome ? `<div class="sub">🧋 kedai rooftop sejak buka: ${rp(M.rfIncome)}</div>` : ''}`);
+    const days = []; for (let d = G.day - 6; d <= G.day; d++) days.push([d, sum(B.filter(e => e.d === d), net)]); const mx = Math.max(1, ...days.map(x => x[1]));
+    card(`<b>Untung bersih harian</b><div style="display:flex;align-items:flex-end;gap:6px;height:96px;margin-top:6px">${days.map(([d, v]) => `<div style="flex:1;text-align:center;font-size:10px"><div style="height:${Math.max(2, Math.round(Math.max(0, v) / mx * 70))}px;background:${v > 0 ? '#27ae60' : '#ccc'};border-radius:3px 3px 0 0"></div>${d}</div>`).join('')}</div>`);
+    const per = {}; for (const e of B) per[e.tema] = (per[e.tema] || 0) + net(e);
+    if (Object.keys(per).length) card(`<b>Untung per tema</b> (catatan terakhir)<div class="sub">${Object.entries(per).map(([k, v]) => `${(KW_TEMA[k] || {}).ic || ''} ${(KW_TEMA[k] || {}).nm || k}: <b>${rp(v)}</b>`).join('<br>')}</div>`);
+    if (!B.length) card('<div class="sub">Belum ada catatan. Buka rumah makan atau titipkan ke pegawai.</div>');
+    for (const e of B.slice(0, 14)) card(`<b>Hari ${e.d}</b> · ${e.k === 'titip' ? '🤝 dijaga pegawai' : '👨‍🍳 Bambi masak'} · ${(KW_TEMA[e.tema] || {}).ic || ''}<div class="sub">${e.served || 0} pelanggan · masuk ${rp(e.inc)} · gaji ${rp(e.wage || 0)}${e.fish != null ? ` · ikan freezer ${e.fish}` : ''} · bersih <b>${rp(net(e))}</b></div>`);
   } else if (id === 'cuaca') {
     h('🌦️ Cuaca');
     const w = G.weather || {};
