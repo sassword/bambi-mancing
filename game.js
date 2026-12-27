@@ -6099,7 +6099,7 @@ function kawiDraw() {
   if (IMG.fx_asap && G.minute < 22 * 60) { const x = 2905 * SS, y = 560 * SS, f = Math.floor(now * 6) % 4; ctx.save(); ctx.globalAlpha = 0.35; ctx.drawImage(IMG.fx_asap, f * 128, 0, 128, 128, x - 16, y - 34 - Math.sin(now) * 2, 32, 32); ctx.restore(); }
   const items = [], cf = charFilter(), day = G.minute >= 7 * 60 && G.minute < 18 * 60;
   for (const c of KW.cars) kwVehicle(c, items, cf);
-  angDraw(items, cf, kwCam); carParked('kawi', items, cf, kwCam);
+  angDraw(items, cf, kwCam); carParked('kawi', items, cf, kwCam); actDraw('kawi', items);
   if (G.minute >= 8 * 60 && G.minute < 17 * 60) { const nb = dist(P.x, P.y, KW_BAYU[0] * SS, KW_BAYU[1] * SS) < 110; kwNpc('kw_bayu', ...KW_BAYU, 124, nb ? (now % 3 < 1.4 ? 2 : 3) : ((now + 0.7) % 4 < 0.15 ? 1 : 0), false, cf, items, 'Mas Bayu', nb); }
   for (const p of KW.peds) { const ws = WALKSHEET[p.look]; if (!ws || !IMG[ws[0]]) continue; const x = p.x * SS, y = p.y * SS; if (x < kwCam - 60 || x > kwCam + W + 60) continue;
     const tall = 112 * kwScale(y) * 0.9, kk = tall / 184, row = p.dir > 0 ? 2 : 1, fr = Math.floor(now * 6 + p.ph) % 4;
@@ -8479,6 +8479,7 @@ for (const n of ['rani', 'nirmala', 'wulan', 'dewi']) toLoad['pas_' + n] = `asse
 for (const t of ['siang', 'sore', 'malam']) { toLoad['sigura_' + t] = `assets/bg/sigura_${t}.webp`; for (const n of ['beli', 'renov']) toLoad[`rm_${n}_${t}`] = `assets/rumah/rumah_${n}_${t}.webp`; }
 Object.assign(toLoad, { rumah_dalam: 'assets/bg/rumah_dalam.webp?r2', sg_endah: 'assets/npc/sg_endah.webp', sg_darto: 'assets/npc/sg_darto.webp', sg_lumi: 'assets/npc/sg_lumi.webp', papan_sigura: 'assets/extra/papan_sigura.webp', papan_kawi: 'assets/extra/papan_kawi.webp' });
 for (const t of ['siang', 'sore', 'malam']) toLoad['kwsr_' + t] = `assets/kawi/showroom_${t}.webp?s2`; toLoad.kw_bayu = 'assets/npc/kawi_bayu.webp';
+toLoad.fx_aksi = 'assets/extra/fx_aksi.webp'; toLoad.papan_buka = 'assets/extra/papan_buka.webp'; // TITIK AKSI
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
   if (loadDone) return; loadDone = true;
@@ -9334,7 +9335,7 @@ function siguraDraw() {
   signPost(115 * SS, 668 * SS, 'kawi');
   const items = [], cf = charFilter();
   for (const c of SG.cars) kwVehicle(c, items, cf, sgCam);
-  angDraw(items, cf, sgCam); carParked('sigura', items, cf, sgCam);
+  angDraw(items, cf, sgCam); carParked('sigura', items, cf, sgCam); actDraw('sigura', items);
   for (const p of SG.peds) { const ws = WALKSHEET[p.look]; if (!ws || !IMG[ws[0]]) continue; const x = p.x * SS, y = p.y * SS; if (x < sgCam - 60 || x > sgCam + W + 60) continue;
     const tall = 112 * sgScale(y) * 0.9, kk = tall / 184, row = p.dir > 0 ? 2 : 1, fr = Math.floor(now * 6 + p.ph) % 4;
     items.push({ y, d: () => { shadow(x, y, tall * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG[ws[0]], (row * 4 + fr) * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk, 112 * kk, 184 * kk); ctx.restore(); } }); }
@@ -9380,7 +9381,7 @@ function rumahDraw() {
   if (homeState().cookT > now && IMG.fx_asap) { const f = Math.floor(now * 6) % 4; ctx.save(); ctx.globalAlpha = 0.45; ctx.drawImage(IMG.fx_asap, f * 128, 0, 128, 128, 270 * SS, 228 * SS - Math.sin(now) * 3, 36, 36); ctx.restore(); }
   const items = [];
   if (ibuVisit()) kwNpc('kw_ibu', 654, 641, 140, dist(P.x, P.y, 654 * SS, 641 * SS) < 140 ? (now % 3 < 1.4 ? 2 : 0) : ((now % 4) < 0.15 ? 1 : 0), false, null, items, 'Ibu', dist(P.x, P.y, 654 * SS, 641 * SS) < 140);
-  pasDraw('rumah', items, null);
+  pasDraw('rumah', items, null); actDraw('rumah', items);
   items.push({ y: P.y, d: () => drawPlayer(rmScale(P.y)) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   if (renovOk('lemari')) { const n = (G.trophies || []).length + Object.keys(G.badges || {}).length; label(`🏆 ${n}`, 1472 * SS, 169 * SS, 11, '#ffe9b8'); }
@@ -9555,6 +9556,43 @@ function carBuy(k, cost) {
 // mobil Bambi parkir di Jalan Kawi / Sigura-gura (tampak di jalan)
 function carParked(sc, items, cf, cam) { const C = G.car; if (!C || !C.type || C.at !== sc) return; const o = sc === 'kawi' ? { x: 2985, y: 752 } : { x: 1300, y: 752 }; kwVehicle({ k: C.type, dir: 1, x: o.x, y: o.y, ph: 0, v: 0 }, items, cf, cam); }
 function driveBtn() { return carType() ? el('div', { class: 'big-actions' }, button('🚗 Pakai mobil sendiri (bebas jadwal)', 'green', () => { closeMenu(); setTimeout(menuDrive, 50); })) : null; }
+
+// =====================================================================
+//  TITIK AKSI (27 Des 2026, permintaan pemilik): benda yang bisa dipencet diberi animasi sprite.
+//  - kilau aksi `fx_aksi` (4 frame) muncul di atas tempat yang bisa di-E saat Bambi mendekat, makin terang kalau sudah dekat
+//  - papan gantung `papan_buka` (BUKA bergoyang / TUTUP) di pintu toko & warung jajan
+// =====================================================================
+const hourIn = (a, b) => G.minute >= a * 60 && G.minute < b * 60;
+const sgShopOpen = k => k === 'uduk' ? hourIn(5.5, 10) || hourIn(17, 21.5) : k === 'contong' ? hourIn(16, 23) : k === 'rujak' ? hourIn(10, 17) : hourIn(6, 22);
+// [x, y kaki (gambar), tinggi tanda di atas tanah, syarat tampil]
+const ACT = {
+  kawi: () => [[150, 700, 150], [3430, 700, 150], [KW_SHOWROOM.cx, 705, 170, () => hourIn(8, 17)], ...Object.values(KW_SHOP).map(p => [p[0], p[1], 160, () => hourIn(7, 22)]),
+    [KW_RUKO.cx, 705, 200, () => (kawiState().st || 0) >= 1]],
+  sigura: () => [[115, 690, 150], [SG_RUMAH.cx, 690, 220], ...Object.keys(SG_SHOP).map(k => [SG_SHOP[k][0], SG_SHOP[k][1], 150, () => sgShopOpen(k)])],
+  rumah: () => ['dapur', 'meja', 'kasur', 'lemari'].map(k => [RM_PT[k][0], RM_PT[k][1], 150]).concat([[RM_PT.pintu[0], 905, 90]]),
+};
+// papan BUKA/TUTUP: [x braket, y braket (gambar), syarat buka]
+const SIGNS = {
+  kawi: () => [[981, 486, () => hourIn(7, 22)], [1436, 466, () => hourIn(7, 22)], [2655, 470, () => hourIn(7, 22)], [3078, 452, () => hourIn(8, 17)]],
+  // Sigura: lapak kaki lima sudah punya spanduk sendiri, papan gantung malah menutupi tulisan
+};
+function actDraw(sc, items, ws = SS) {
+  const im = IMG.fx_aksi, L = ACT[sc] ? ACT[sc]() : [];
+  if (im && !menuOpen) for (const [ix, iy, up, ok] of L) {
+    if (ok && !ok()) continue; const x = ix * ws, y = iy * ws, d = dist(P.x, P.y, x, y); if (d > 300) continue;
+    const near = d < 90, a = near ? 1 : clamp((300 - d) / 200, 0, 0.75), z = near ? 42 : 28, f = Math.floor(now * (near ? 6 : 3) + ix) % 4, my = y - up * ws - (near ? 4 : 0);
+    items.push({ y: 1e6, d: () => { ctx.save(); ctx.globalAlpha = a;
+      if (near) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.18 + 0.1 * Math.sin(now * 5); ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.ellipse(x, y, 34, 10, 0, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+      ctx.drawImage(im, f * 64, 0, 64, 64, x - z / 2, my - z / 2, z, z); ctx.restore(); } });
+  }
+  const pb = IMG.papan_buka; if (!pb || !SIGNS[sc]) return;
+  for (const [ix, iy, ok] of SIGNS[sc]()) {
+    const open = ok(), x = ix * ws, y = iy * ws, w = 92 * ws, h = 77 * ws;
+    const f = open ? [0, 1, 2, 1][Math.floor(now * 1.6 + ix) % 4] : 3;
+    items.push({ y: y + 400 * ws, d: () => { ctx.drawImage(pb, f * 120, 0, 120, 100, x, y, w, h);
+      if (open && tod().malam > 0.4) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 * tod().malam; ctx.fillStyle = '#ffd36a'; ctx.beginPath(); ctx.ellipse(x + w * 0.5, y + h * 0.7, w * 0.6, h * 0.45, 0, 0, 7); ctx.fill(); ctx.restore(); } } });
+  }
+}
 
 // =====================================================================
 //  MENU BAMBI (Tab / tombol 📖) — buku catatan gaya Story of Seasons: Status · Teman · Peta Tokoh · Pencapaian · Koleksi
