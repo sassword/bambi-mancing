@@ -2668,6 +2668,7 @@ function rainTent() {
   });
 }
 // ---- CAMPING SANTAI PAKET A: kayu bakar, nyalakan api sendiri, masak bertahap, momen makan (27 Des 2026)
+for (const k of ['kayu', 'ranting', 'daun']) toLoad['wood_' + k] = `assets/camp/wood_${k}.webp`; // gambar kayu bakar (OpenAI)
 const WOOD = { daun: { name: 'Daun Pinus Kering', ic: '🍂' }, ranting: { name: 'Ranting Kering', ic: '🌿' }, kayu: { name: 'Kayu Bakar', ic: '🪵' } };
 const WOOD_SPOTS = [[350, 440], [600, 412], [880, 655], [1150, 672], [1350, 470], [935, 335], [470, 470], [1250, 600]]; // koordinat gambar area camping
 function woodBag() { const C = campState(); return (C.wood = C.wood || { daun: 0, ranting: 0, kayu: 0 }); }
@@ -2685,7 +2686,8 @@ function drawWood(items) {
   for (const s of woodSpots()) items.push({ y: s.y, d: () => {
     const k = campScale(s.y) * 1.6, tw = Math.sin(now * 3 + s.i) * 0.5 + 0.5;
     ctx.save(); ctx.translate(s.x, s.y); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(0, 2, 14 * k, 4 * k, 0, 0, 7); ctx.fill();
-    if (s.k === 'kayu') { ctx.fillStyle = '#7a4a26'; ctx.strokeStyle = '#3a2210'; ctx.lineWidth = 1.5; for (const [dx, dy, r] of [[-7, -3, -0.2], [5, -4, 0.25], [-1, -9, 0.05]]) { ctx.save(); ctx.translate(dx * k, dy * k); ctx.rotate(r); ctx.fillRect(-10 * k, -3 * k, 20 * k, 6 * k); ctx.strokeRect(-10 * k, -3 * k, 20 * k, 6 * k); ctx.fillStyle = '#c99a62'; ctx.beginPath(); ctx.arc(10 * k, 0, 3 * k, 0, 7); ctx.fill(); ctx.fillStyle = '#7a4a26'; ctx.restore(); } }
+    const wim = IMG['wood_' + s.k]; if (wim) { const ww = 30 * k, wh = ww * wim.height / wim.width, cf = charFilter(); if (cf) ctx.filter = cf; ctx.drawImage(wim, -ww / 2, -wh + 3 * k, ww, wh); ctx.filter = 'none'; }
+    else if (s.k === 'kayu') { ctx.fillStyle = '#7a4a26'; ctx.strokeStyle = '#3a2210'; ctx.lineWidth = 1.5; for (const [dx, dy, r] of [[-7, -3, -0.2], [5, -4, 0.25], [-1, -9, 0.05]]) { ctx.save(); ctx.translate(dx * k, dy * k); ctx.rotate(r); ctx.fillRect(-10 * k, -3 * k, 20 * k, 6 * k); ctx.strokeRect(-10 * k, -3 * k, 20 * k, 6 * k); ctx.fillStyle = '#c99a62'; ctx.beginPath(); ctx.arc(10 * k, 0, 3 * k, 0, 7); ctx.fill(); ctx.fillStyle = '#7a4a26'; ctx.restore(); } }
     else if (s.k === 'ranting') { ctx.strokeStyle = '#6b4424'; ctx.lineWidth = 2; ctx.lineCap = 'round'; for (const [a, b, c, d] of [[-12, -2, 10, -6], [-8, -7, 12, 0], [-3, -1, 4, -9]]) { ctx.beginPath(); ctx.moveTo(a * k, b * k); ctx.lineTo(c * k, d * k); ctx.stroke(); } }
     else { for (let j = 0; j < 7; j++) { ctx.fillStyle = j % 2 ? '#c98a3a' : '#a8692a'; ctx.beginPath(); ctx.ellipse((j * 4 - 12) * k, (-2 - (j % 3) * 2) * k, 5 * k, 2 * k, j * 0.7, 0, 7); ctx.fill(); } }
     ctx.restore();
@@ -4441,7 +4443,7 @@ function busNext(from) { return busJadwal(from).find(b => b.t >= G.minute) || nu
 // Peta darat 'bedul' (dermaga + pondok ranger + bumi perkemahan, 1672x941) dan layar samping 'kayak' (susur lorong bakau).
 // Kayak: mancing udang (udang hanya mencolek umpan), bubu (dicek besok pagi), buaya muara (bisa menyambar isi keranjang kayak).
 for (const t of ['siang', 'sore', 'malam']) { toLoad['bedul_' + t] = `assets/bg/bedul_${t}.webp?k2`; toLoad['bedul2_' + t] = `assets/bg/bedul2_${t}.webp?k2`; } // bedul2 = sambungan kanan (zona kavling besar)
-for (const z of ['dangkal', 'tengah', 'lubuk']) toLoad["lorong_" + z] = `assets/bg/lorong_${z}.webp?a2`;
+for (const z of ['dangkal', 'tengah', 'lubuk']) toLoad["lorong_" + z] = `assets/bg/lorong_${z}.webp?a3`;
 Object.assign(toLoad, { ky_kayak: 'assets/bakau/kayak.webp', ky_buaya: 'assets/bakau/buaya.webp', ky_kura: 'assets/bakau/kura.webp', np_slamet_pose: 'assets/npc/slamet_pose.webp',
   cp_bubu: 'assets/camp/bubu.webp', cp_kentongan: 'assets/camp/kentongan.webp', cp_udang_bakar: 'assets/camp/udang_bakar.webp', cp_kepiting_saus: 'assets/camp/kepiting_saus.webp',
   cp_sup_kepiting: 'assets/camp/sup_kepiting.webp', cp_udang_mentah: 'assets/fish/udang_galah.webp', cp_kepiting_mentah: 'assets/fish/kepiting.webp' });
