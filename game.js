@@ -65,8 +65,8 @@ const toLoad = {
 for (const k in SPR) toLoad['b_' + k] = `assets/bambi_hd/${k}.webp`;
 const WARUNG_SPR = ['basket1','basket2','counter','curtain','cush3','d_esteh','d_teh','f_asap','f_asin','f_bakar','f_goreng','f_lalapan','f_pepes','f_pindang','f_sambal','f_sayurasem','f_sayurlodeh','f_tumiskangkung','heart1','heart2','heart3','lampshade1','lampshade2','lantern1','lantern2','painting','panel2','plant1','plant3','rack','shelf','spark1','spark2','spark3','steam1','steam2','table_vase','ui_menu','wall_batik','wall_weave','win_curtain','f_tahutempe'];
 for (const k of WARUNG_SPR) toLoad['w_' + k] = `assets/warung/${k}.webp`;
-const WARUNG2 = ['api1', 'api2', 'chef_a', 'chef_b', 'chef_c', 'chef_idle', 'coin', 'd_bandrek', 'd_cendol', 'd_esjeruk', 'd_kopi', 'kasir_b', 'kasir_idle', 'masak1', 'masak2', 'masak3', 'masak4', 'panci_isi', 'panci_kosong', 'stove3', 'uap1', 'uap2', 'uap3'];
-for (let i = 1; i <= 16; i++) WARUNG2.push('cust_' + i);
+const WARUNG2 = ['api1', 'api2', 'coin', 'd_bandrek', 'd_cendol', 'd_esjeruk', 'd_kopi', 'masak1', 'masak2', 'masak3', 'masak4', 'panci_isi', 'panci_kosong', 'stove3', 'uap1', 'uap2', 'uap3'];
+// (27 Des 2026) cust_1..16, chef_*, kasir_* lama tidak dimuat lagi: pelanggan memakai 8 sprite HD (WALKSHEET 17–24)
 for (const k of WARUNG2) toLoad['w_' + k] = `assets/warung2/${k}.webp`;
 for (const k of ['dadang', 'euis', 'abah_odo']) toLoad['wc_' + k] = `assets/warung_hd/${k}.webp`; // koki & kasir baru
 Object.assign(toLoad, { pg_pose: 'assets/pegawai/pose.webp', pg_jalan0: 'assets/pegawai/jalan0.webp', pg_jalan1: 'assets/pegawai/jalan1.webp', pg_jalan2: 'assets/pegawai/jalan2.webp', pg_jalan3: 'assets/pegawai/jalan3.webp', pg_nampan0: 'assets/pegawai/nampan0.webp', pg_nampan1: 'assets/pegawai/nampan1.webp', pg_nampan2: 'assets/pegawai/nampan2.webp', pg_nampan3: 'assets/pegawai/nampan3.webp',
@@ -1743,14 +1743,14 @@ function drawStalls(night) {
   if (!closed) { const cyc = now % 14, chop = !nearIkan && cyc > 11.6;            // memotong ikan ±2,4 dtk tiap 14 dtk
     const row = nearIkan ? 2 : chop ? 1 : 0;
     const f = row === 0 ? IDLE_SEQ[Math.floor(now * 1.6) % IDLE_SEQ.length] : Math.floor(now * (row === 1 ? 3.2 : 2)) % 4;
-    drawSheetNPC('npc_ikan', row, f, 322, 706, 100); }
+    drawSheetNPC('npc_ikan', row, f, 322, 706, 112); }
   if (nearIkan && !closed) speech(SX(330), SX(598), 'Ikan segar, Mas!');
   // ---- penjual bumbu (lapak kanan): ibu berhijab hijau
   if (!closed) { // ibu penjual sayur: diam / melambai saat Bambi dekat / sesekali menawarkan sayur
     const cyc = (now + 5) % 16, offer = !nearToko && cyc > 13.8;         // menawarkan sayur ±2 dtk tiap 16 dtk
     const row = nearToko ? 1 : offer ? 2 : 0;
     const f = row === 0 ? IDLE_SEQ[Math.floor((now + 0.7) * 1.6) % IDLE_SEQ.length] : Math.floor(now * 2.2) % 4;
-    drawSheetNPC('npc_sayur', row, f, 960, 668, 100); }
+    drawSheetNPC('npc_sayur', row, f, 960, 668, 112); }
   // isi nampan: ikut bentuk miring nampan asli, bahan ditumpuk dengan perspektif
   STALL_TRAYS.forEach((tr, ti) => {
     const q = tr.q.map(([x, y]) => [SX(x), SY(y)]);
@@ -1799,7 +1799,7 @@ function hubDraw() {
   drawBus();
   drawPedestrians('hub');
   if (ujang.here && ujang.here.y <= P.y) drawUjang();
-  drawCatBack(); drawPlayer(0.78); drawCatFront();
+  drawCatBack(); drawPlayer(HUB_K); drawCatFront();
   if (ujang.here && ujang.here.y > P.y) drawUjang();
   drawWind();
   drawRain();
@@ -1855,7 +1855,7 @@ function pedUpdate(dt, where) {
   peds[where] = L.filter(p => p.u < 1);
 }
 function drawPedestrians(where) {
-  const sc = where === 'hub' ? HS : 1, tall = where === 'hub' ? 74 : 104;
+  const sc = where === 'hub' ? HS : 1, tall = where === 'hub' ? 85 : 104;
   const cf = charFilter();
   for (const p of peds[where]) {
     const x = (p.a[0] + (p.b[0] - p.a[0]) * p.u) * sc, y = (p.a[1] + (p.b[1] - p.a[1]) * p.u) * sc;
@@ -1934,7 +1934,8 @@ function ujangWhere() { // {scene, x, y, mode:'walk'|'fish'|'jual', dir} atau nu
   }
   return null;
 }
-const ujTall = (sc, y) => 110 * (sc === 'dermaga' ? dermagaScale(y) : sc === 'situ' ? situScale(y) : 0.78);
+const HUB_K = 0.9; // skala orang di Pasar (27 Des 2026: dulu 0.78, terlalu kecil dibanding lapak)
+const ujTall = (sc, y) => 110 * (sc === 'dermaga' ? dermagaScale(y) : sc === 'situ' ? situScale(y) : sc === 'hub' ? HUB_K : 0.78);
 let ujOv = null; /* posisi Mang Ujang saat adegan pembuka (menunggu di kaki titian, lalu jalan ke tempat mancing) */
 function ujangUpdate(dt) {
   if (ujOv && scene === 'dermaga') { if (ujang.sayT > 0) ujang.sayT -= dt; const o = ujOv; let mode = 'stand';
@@ -5487,7 +5488,7 @@ function drawWalker0(c) {
     else if (c.mood && (c.state === 'out' || c.state === 'toPay')) label(c.mood, c.x, c.y - 100, 20);
     return;
   }
-  const im = wimg('cust_' + c.look), hd = IMG['wh_cust_' + c.look] || im;
+  const im = wimg('cust_' + c.look), hd = IMG['wh_cust_' + c.look] || im; if (!im) return;
   ctx.save(); ctx.translate(c.x, c.y - bob); ctx.rotate(sway);
   if (c.dir === 'l') ctx.scale(-1, 1);
   ctx.drawImage(hd, -im.width * 1.3 / 2, -im.height * 1.3, im.width * 1.3, im.height * 1.3); ctx.restore();
