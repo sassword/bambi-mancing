@@ -636,7 +636,7 @@ function walkUpdate(dt, speed, canStand, scaleFn) {
 // papan penunjuk kayu (sprite) untuk SEMUA jalan ke area tambahan — gaya seragam
 for (const k of ['lembur', 'dermaga', 'susur', 'kampung', 'puncak', 'camping', 'hutan', 'warung']) toLoad['papan_' + k] = `assets/extra/papan_${k}.webp`;
 toLoad.fx_kilau = 'assets/extra/fx_kilau.webp'; toLoad.fx_buih = 'assets/extra/fx_buih.webp';
-function signPost(x, yb, k, w = 118) { // papan bertulisan sudah digambar di sprite (OpenAI)
+function signPost(x, yb, k, w = 82) { // papan bertulisan sudah digambar di sprite (OpenAI)
   const im = IMG['papan_' + k]; if (!im) return; const h = w * im.height / im.width;
   ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x, yb - 3, w * 0.22, 4, 0, 0, 7); ctx.fill();
   const cf = charFilter(); if (cf) ctx.filter = cf; ctx.drawImage(im, x - w / 2, yb - h, w, h); ctx.restore();
@@ -4436,7 +4436,7 @@ function campSceneDraw() {
   signPost(950 * SS + 85, 1590 * SS, 'hutan');
   if (tod().malam > 0.4) for (const [lx, ly] of CAMP_LAMPS) lampGlow(lx * SS, ly * SS);
   label('▼', CP('halte').x, CP('halte').y - 80 + Math.sin(now * 4) * 3, 14, '#ffd76a');
-  { const items = []; drawCampBus(items); drawCamp(items); drawNpcs(items); drawAsep(items); drawTamu(items); drawExtraCampers(items);
+  { const items = []; drawPlants(items, 'camp'); drawCampBus(items); drawCamp(items); drawNpcs(items); drawAsep(items); drawTamu(items); drawExtraCampers(items);
     if (camp.wakeT > 0 && !P.moving) { camp.wakeT -= 1 / 60; items.push({ y: P.y, d: () => drawBambiCamp(11, P.x, P.y) }); } // bangun pagi menggeliat
     else if (!camp.sit && !camp.pitch) { camp.wakeT = 0; items.push({ y: P.y, d: () => drawPlayer(campScale(P.y)) }); }
     if (CAT.sc) items.push({ y: CAT.y, d: drawCat });
@@ -4529,8 +4529,8 @@ function pantaiDraw() {
   drawWater('pantai'); drawSurf();
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   { const pp = pierPt(), b = Math.sin(now * 4) * 3; label('▼', pp.x, pp.y - 46 + b, 14, '#ffd76a'); label('▼', CP('halte').x, CP('halte').y - 86 + b, 14, '#ffd76a'); label('▼', CP('stall').x, CP('stall').y - 70 + b, 14, '#ffd76a'); }
-  if (PANTAI_EXT()) signPost(2425 * SS, 352 * SS, 'susur', 130);
-  { const items = []; drawCamp(items);
+  if (PANTAI_EXT()) signPost(2448 * SS, 352 * SS, 'susur', 88);
+  { const items = []; drawPlants(items, 'pantai'); drawCamp(items);
     if (camp.wakeT > 0 && !P.moving) { camp.wakeT -= 1 / 60; items.push({ y: P.y, d: () => drawBambiCamp(11, P.x, P.y) }); }
     else if (!camp.sit && !camp.pitch) { camp.wakeT = 0; items.push({ y: P.y, d: () => drawPlayer(campScale(P.y)) }); }
     if (CAT.sc) items.push({ y: CAT.y, d: drawCat });
@@ -4546,7 +4546,7 @@ function pantaiDraw() {
 //  LEMBUR SAGULING — area cari bahan ala Harvest Moon: peta lebar 3 halaman bersambung
 //  (tepi hutan · kebun bambu · sawah), masuk dari ujung kiri Dermaga Saguling. Bahan masuk tas kemah (campState().items).
 // =====================================================================
-for (const t of ['siang', 'sore', 'malam']) toLoad['lembur_' + t] = `assets/bg/lembur_${t}.webp`;
+for (const t of ['siang', 'sore', 'malam']) toLoad['lembur_' + t] = `assets/bg/lembur_${t}.webp?l2`;
 Object.assign(BG_SETS, { lembur: /^lembur_/ });
 Object.assign(LOCNAME, { lembur: 'Lokasi 2 · Lembur Saguling (cari bahan)' });
 PLACE_NAME.lembur = 'Lembur Saguling';
@@ -4568,9 +4568,7 @@ const lbWW = () => LB_W * SS, lbScale = y => campScale(y) * 0.95;
 const lbStand = (x, y) => { const ix = x / SS, iy = y / SS; return ix > 14 && ix < LB_W - 14 && iy > 598 && iy < 735; };
 const LB_PAGE = [[0, '🌲 Tepi Hutan', 'Pohon tua, batang lapuk berjamur, cabai liar… kadang ada sarang lebah.'], [1150, '🎍 Kebun Bambu', 'Rumpun bambu berderit tertiup angin. Rebung muncul di sela-selanya.'], [2300, '🌾 Sawah', 'Pematang hijau, air jernih, keong dan genjer di tepi petak.']];
 // tanaman bergoyang tertiup angin (potongan gambar yang sama, digeser per baris): [x0, y0, x1, y1, pangkal, kuat]
-const SWAY_LEMBUR = [[0, 0, 1000, 300, 'bottom', 0.5], [1000, 0, 1330, 525, 'bottom', 0.8], [1430, 40, 1800, 440, 'bottom', 1.2], [2180, 270, 2360, 530, 'bottom', 1.3],
-  [2230, 0, 2560, 360, 'bottom', 1.6], [3230, 50, 3440, 335, 'bottom', 1.3], [3440, 40, 3529, 300, 'bottom', 1], [1720, 80, 1830, 300, 'bottom', 1],
-  [2330, 396, 3270, 500, 'bottom', 0.45], [3000, 496, 3529, 556, 'bottom', 0.45], [2680, 820, 3400, 941, 'bottom', 0.5], [0, 765, 3529, 941, 'bottom', 1.1], [0, 440, 2330, 590, 'bottom', 0.7]];
+const SWAY_LEMBUR = [[0, 0, 1000, 300, 'bottom', 0.5], [3230, 50, 3440, 335, 'bottom', 1.3], [3440, 40, 3529, 300, 'bottom', 1], [0, 765, 3529, 941, 'bottom', 1.1], [0, 440, 2330, 590, 'bottom', 0.7]]; // bambu, pisang, kelapa & padi sekarang sprite sendiri (PLANTS, LB_PADI)
 const lbPage = ix => ix >= 2300 ? 2 : ix >= 1150 ? 1 : 0;
 const LBAHAN = { // id: [nama, emoji, ikon (assets/camp), halaman]
   jamur: ['Jamur Liar', '🍄', 'jamur', 0], pakis: ['Pucuk Pakis', '🌿', 'pakis', 0], cabai: ['Cabai Rawit Liar', '🌶️', 'lb_cabai', 0], madu: ['Madu Hutan', '🍯', 'lb_madu', 0],
@@ -4632,6 +4630,19 @@ const LB_PADI = (() => { const pip = (pts, x, y) => { let c = false; for (let i 
     for (let y = Math.min(...ys) + 10; y < Math.max(...ys) - 2; y += y < 420 ? 17 : 22) for (let x = Math.min(...xs) + 12; x < Math.max(...xs); x += y < 420 ? 30 : 38) { const xx = x + ((y / 17) % 2) * 15; if (pip(pts, xx, y)) out.push([xx, y]); } }
   return out; })();
 const LB_GRASS = Array.from({ length: 70 }, (_, i) => [i * 50 + 18 + Math.floor(hash01(i * 7.3) * 26), i % 2 ? 594 + Math.floor(hash01(i * 3.1) * 6) : 748 + Math.floor(hash01(i * 5.7) * 10)]);
+// tanaman & pohon = sprite bergoyang sendiri (OpenAI, 4 frame): [jenis, x gambar, y dasar gambar, tinggi gambar]
+const SW_DIM = { kelapa: [200, 300], pisang: [180, 240], bambu: [180, 260], semak: [160, 120], pandan: [170, 190] };
+for (const k in SW_DIM) toLoad['sw_' + k] = `assets/extra/sw_${k}.webp?p3`;
+const PLANTS = {
+  lembur: [['bambu', 1230, 522, 540], ['pisang', 1640, 500, 450], ['kelapa', 2300, 372, 370], ['kelapa', 2440, 366, 335], ['pisang', 2245, 532, 285], ['pisang', 3062, 320, 245],
+    ['semak', 300, 938, 110], ['semak', 1000, 940, 105], ['semak', 1900, 932, 100]],
+  susur: [['pandan', 520, 938, 190], ['semak', 950, 932, 110], ['semak', 1650, 936, 110], ['pandan', 2150, 938, 180], ['semak', 2760, 934, 110], ['pandan', 3250, 942, 190]],
+  pantai: [['semak', 1560, 940, 100], ['semak', 2000, 940, 100], ['pisang', 1580, 728, 230]],
+  camp: [['semak', 1226, 592, 90], ['semak', 420, 738, 90], ['pisang', 655, 472, 200], ['semak', 557, 1356, 95], ['semak', 1254, 1376, 95]],
+};
+function drawPlants(items, sc, v0 = -1e9, v1 = 1e9) { const L = PLANTS[sc]; if (!L) return;
+  for (const [k, ix, iy, hh] of L) { const im = IMG['sw_' + k]; if (!im || ix < v0 || ix > v1) continue; const [cw, ch] = SW_DIM[k], h = hh * SS, w = h * cw / ch, x = ix * SS, y = iy * SS;
+    items.push({ y, d: () => { const cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, swFrame(ix) * cw, 0, cw, ch, x - w / 2, y - h, w, h); ctx.restore(); } }); } }
 function swFrame(x) { return [0, 1, 2, 3, 2, 1][Math.floor(now * 4.5 - x * 0.006 + 600) % 6]; }
 function lbDrawPadi(v0, v1) { const im = IMG.sw_padi; if (!im) return; const cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf;
   for (const [x, y] of LB_PADI) { if (x < v0 || x > v1) continue; const h = (y < 420 ? 20 : y < 600 ? 27 : 40) , w = h * 0.75, f = swFrame(x);
@@ -4647,6 +4658,7 @@ function lemburDraw() {
   lbDrawPadi(lbCam / SS - 40, (lbCam + W) / SS + 40);
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   const items = [];
+  drawPlants(items, 'lembur', lbCam / SS - 300, (lbCam + W) / SS + 300);
   if (IMG.sw_rumput) for (const [gx, gy] of LB_GRASS) { const x = gx * SS, y = gy * SS; if (x < lbCam - 40 || x > lbCam + W + 40) continue;
     items.push({ y, d: () => { const h = 30 * campObjScale(y), w = h * 0.75, cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG.sw_rumput, swFrame(gx) * 96, 0, 96, 128, x - w / 2, y - h, w, h); ctx.restore(); } }); }
   for (const s of lbSpots()) { const x = s.x * SS, y = s.y * SS; items.push({ y, d: () => { const B = LBAHAN[s.k], im = B[2] && IMG['cp_' + B[2]]; const z = 38 * campObjScale(y), tw = Math.sin(now * 3 + s.i) * 0.5 + 0.5;
@@ -4824,7 +4836,7 @@ function susurDraw() {
   // camar
   if (tod().malam < 0.6 && IMG.camar) for (const g of SS_GULLS) { const span = SS_W + 400, xx = ((now * g.sp + g.off) % span) - 200, x = (g.dir > 0 ? xx : SS_W - xx) * SS, y = (g.y + Math.sin(now * 1.3 + g.off) * 10) * SS, f = Math.floor(now * 7 + g.off) % 4, w = 34, h = 22;
     if (x < ssCam - 40 || x > ssCam + W + 40) continue; ctx.save(); ctx.translate(x, y); if (g.dir < 0) ctx.scale(-1, 1); ctx.drawImage(IMG.camar, f * 112, 0, 112, 72, -w / 2, -h / 2, w, h); ctx.restore(); }
-  const items = [], cf = charFilter();
+  const items = [], cf = charFilter(); drawPlants(items, 'susur', ssCam / SS - 300, (ssCam + W) / SS + 300);
   for (const s of ssSpots()) { const x = s.x * SS, y = s.y * SS; items.push({ y, d: () => { const im = IMG['cp_' + SSB[s.k][2]], z = 42 * campObjScale(y), tw = Math.sin(now * 3 + s.i) * 0.5 + 0.5;
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y, z * 0.4, z * 0.12, 0, 0, 7); ctx.fill(); if (im) ctx.drawImage(im, x - z / 2, y - z * 0.9 + Math.sin(now * 2 + s.i), z, z);
     drawKilau(x + z * 0.32, y - z * 0.85, s.i * 1.7); } }); }
