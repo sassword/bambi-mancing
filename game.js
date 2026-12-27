@@ -8199,7 +8199,7 @@ const LOC_TRACK = { hub: 'pasar', warung: 'pasar', pantai: 'pantai', kafe: 'pant
 LOC_TRACK.susur = 'pantai';
 const MUS_V = 4; // naikkan tiap ganti file lagu → browser tidak memakai lagu lama dari cache
 const IS_SAFARI = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
-const OGG_OK = !IS_SAFARI && !!document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"'); // Safari: OGG bisa terbaca tapi hening → selalu MP3
+const OGG_OK = !IS_SAFARI && !!document.createElement('audio').canPlayType('audio/ogg; codecs="opus"'); // musik OGG berformat Opus (lebih kecil) // Safari: OGG bisa terbaca tapi hening → selalu MP3
 const trk = { buf: {}, st: {}, src: {}, g: {}, bad: {} };
 const trackGet = (k, ext) => fetch(TRACKS[k] + ext + '?v=' + MUS_V).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
 // file lagu (versi terkompresi, kecil) diunduh sejak halaman dibuka dan DISIMPAN; versi siap-putar (besar di RAM) hanya dibuat
