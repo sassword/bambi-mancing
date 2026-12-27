@@ -5880,6 +5880,7 @@ function busRideGo(from, dep) {
 for (const t of ['siang', 'sore', 'malam']) { toLoad['kawi_' + t] = `assets/bg/kawi_${t}.webp`; for (let n = 1; n <= 4; n++) toLoad[`kwr${n}_${t}`] = `assets/kawi/ruko${n}_${t}.webp`; }
 Object.assign(toLoad, { kw_harto: 'assets/npc/kawi_harto.webp', kw_tejo: 'assets/npc/kawi_tejo.webp', kw_ibu: 'assets/npc/kawi_ibu.webp', kw_tukang: 'assets/npc/kawi_tukang.webp',
   kv_angkot: 'assets/kawi/v_angkot.webp', kv_becak: 'assets/kawi/v_becak.webp', kv_motor: 'assets/kawi/v_motor.webp', kv_bakso: 'assets/kawi/v_bakso.webp' });
+const KW_CARS = ['cross', 'suvbox', 'mpv', 'miniev', 'ev', 'jimny']; for (const c of KW_CARS) toLoad['kv_' + c] = `assets/kawi/v_${c}.webp`; // mobil pribadi umum di Indonesia (tanpa logo)
 Object.assign(BG_SETS, { kawi: /^kawi_/ });
 Object.assign(LOCNAME, { kawi: 'Lokasi 8 · Jalan Kawi, Malang' });
 PLACE_NAME.kawi = 'Jalan Kawi, Malang';
@@ -6009,14 +6010,14 @@ function kwEat(k) {
   });
 }
 // ---- suasana: kendaraan, pejalan kaki, pohon bergoyang, lampu malam
-const KV = { angkot: [150, 250], becak: [168, 62], motor: [122, 330], bakso: [140, 42] }; // tinggi (px gambar), kecepatan
+const KV = { angkot: [150, 250], becak: [168, 62], motor: [122, 330], bakso: [140, 42], cross: [122, 290], suvbox: [136, 270], mpv: [130, 265], miniev: [116, 220], ev: [120, 300], jimny: [134, 240] }; // tinggi (px gambar), kecepatan
 const KW = { cars: [], carT: 1, peds: [] };
 function kwLifeUpdate(dt) {
   KW.carT -= dt;
-  if (KW.carT <= 0) { const r = Math.random(), k = r < 0.32 ? 'angkot' : r < 0.72 ? 'motor' : r < 0.88 ? 'becak' : 'bakso', dir = k === 'bakso' ? -1 : Math.random() < 0.5 ? 1 : -1;
-    const lane = k === 'bakso' ? 792 : dir > 0 ? 835 : 905; if (KW.cars.length < 7) KW.cars.push({ k, dir, y: lane + (Math.random() * 10 - 5), x: dir > 0 ? -460 : KW_W + 40, v: KV[k][1] * (0.85 + Math.random() * 0.3), ph: Math.random() * 9 });
+  if (KW.carT <= 0) { const r = Math.random(), k = r < 0.2 ? 'angkot' : r < 0.48 ? 'motor' : r < 0.86 ? KW_CARS[Math.floor(Math.random() * KW_CARS.length)] : r < 0.95 ? 'becak' : 'bakso', dir = k === 'bakso' ? -1 : Math.random() < 0.5 ? 1 : -1;
+    const lane = k === 'bakso' ? 792 : dir > 0 ? 835 : 905; if (KW.cars.length < 8 && !KW.cars.some(o => o.dir === dir && Math.abs(o.x - (dir > 0 ? -460 : KW_W + 40)) < 520)) KW.cars.push({ k, dir, y: lane + (Math.random() * 10 - 5), x: dir > 0 ? -460 : KW_W + 40, v: KV[k][1] * (0.85 + Math.random() * 0.3), ph: Math.random() * 9 });
     if (k === 'becak' && Math.abs(P.x / SS - KW_W / 2) < 2000) sfx('bell', 0.35); KW.carT = tod().malam > 0.6 ? rand(3, 7) : rand(1.4, 4); }
-  for (const c of KW.cars) c.x += c.dir * c.v * dt;
+  for (const c of KW.cars) { let v = c.v; for (const o of KW.cars) { if (o === c || o.dir !== c.dir || Math.abs(o.y - c.y) > 25) continue; const gap = (o.x - c.x) * c.dir; if (gap > 0 && gap < 430) v = Math.min(v, gap < 360 ? o.v * 0.9 : o.v); } c.x += c.dir * v * dt; } // antre di belakang yang lebih pelan (tidak menembus)
   KW.cars = KW.cars.filter(c => c.x > -520 && c.x < KW_W + 520);
   const uniq = () => { for (let n = 0; n < 12; n++) { const l = regionLook('kawi', Math.random(), Math.random()); if (!KW.peds.some(q => q.look === l)) return l; } return [52, 55, 18, 19, 24][KW.peds.length % 5]; }; // tidak ada pejalan kembar
   if (!KW.peds.length) for (let i = 0; i < 5; i++) KW.peds.push({ look: uniq(), x: (i + Math.random() * 0.6) * KW_W / 5, y: 674 + (i % 3) * 9, dir: i % 2 ? -1 : 1, v: 34 + Math.random() * 26, ph: Math.random() * 9 });
