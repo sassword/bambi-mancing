@@ -4810,7 +4810,7 @@ function susurUpdate(dt) {
   walkUpdate(dt, 170, ssStand, ssScale);
   advanceTime(dt * 1.2);
   const ix = P.x / SS, T = ssToday(), pg = ssPage(ix);
-  if (T.page !== pg) { T.page = pg; const L = SS_PAGE[pg]; toast(`<b>${L[1]}</b> — ${L[2]}${pg === 1 ? (pasang() ? ' <i>(air sedang pasang)</i>' : ' <b>(air surut!)</b>') : ''}`, 3400); if (!(T.seen & (1 << pg))) { T.seen |= 1 << pg; gainXp(10, 'menjelajah ' + L[1]); } }
+  if (T.page !== pg) { T.page = pg; const L = SS_PAGE[pg]; toast(`<b>${L[1]}</b> — ${L[2]}${pg === 1 ? (pasang() ? ' <i>(air sedang pasang)</i>' : ' <b>(air surut!)</b>') + '<br>🤿 Cari papan <b>SNORKEL</b> di tepi air untuk menyelam.' : pg === 0 ? '<br>➡️ Terus ke kanan: karang & tempat <b>snorkeling</b>.' : ''}`, 4200); if (!(T.seen & (1 << pg))) { T.seen |= 1 << pg; gainXp(10, 'menjelajah ' + L[1]); } }
   if (ix < 40) { hint('<kbd>E</kbd> / terus ke kiri → kembali ke <b>kampung nelayan</b>'); if (hit('e') || ix < 22) goto('pantai', () => { advanceTime(5); P.x = 2440 * SS; P.y = 600 * SS; P.dir = 'left'; }); return; }
   if (dist(P.x, P.y, SS_OYO.x * SS, SS_OYO.y * SS) < 60 && tod().malam < 0.7) { hint('<kbd>E</kbd> 🎣 Ngobrol dengan Mang Oyo'); if (hit('e')) ssOyoTalk(); return; }
   if (dist(P.x, P.y, SL_ENTRY[0] * SS, SL_ENTRY[1] * SS) < 62) { hint('<kbd>E</kbd> 🤿 Snorkeling: menyelam di karang Ciletuh'); if (hit('e')) menuSelam(); return; }
@@ -4872,7 +4872,7 @@ for (const k of ['kerang', 'teripang', 'koin', 'peti', 'sampah', 'masker', 'fin'
 Object.assign(SSB, { kerang: ['Cangkang Kerang', '🐚', 'sl_kerang', 'k'], teripang: ['Teripang', '🥒', 'sl_teripang', 'k'], koin: ['Koin Kuno', '🪙', 'sl_koin', 'k'], sampah: ['Sampah Plastik', '🧴', 'sl_sampah', 'k'] });
 Object.assign(SS_PRICE, { kerang: 4000, teripang: 12000, koin: 25000, sampah: 2000 });
 const SL_W = 3529, SL_FARE = 20000, SL_OWN = 150000, SL_ENTRY = [1810, 568];
-const SL = { o2: 100, vx: 0, vy: 0, face: 1, gasp: 0, sting: 0, bub: 0, bubs: [], zone: -1, warn: 0, cam: 0, snow: [] };
+const SL = { bag: [], o2: 100, vx: 0, vy: 0, face: 1, gasp: 0, sting: 0, bub: 0, bubs: [], zone: -1, warn: 0, cam: 0, snow: [] };
 const slWW = () => SL_W * SS;
 const SL_ZONE = [[0, '🏝️ Perairan Dangkal', 'Pasir putih & karang kecil. Air jernih, cahaya matahari menembus.'], [1650, '🪸 Dinding Karang', 'Karang warna-warni, ada gua kecil… sepertinya ada yang bersembunyi.'], [2650, '⚓ Bangkai Perahu Tua', 'Perairan lebih dalam. Perahu nelayan tua tenggelam di sini.']];
 const slZone = ix => ix >= 2650 ? 2 : ix >= 1650 ? 1 : 0;
@@ -4901,10 +4901,12 @@ function menuSelam() {
   const T = slState(), m = G.minute, ok = m >= 7 * 60 && m < 16 * 60 + 30, paid = T.own || T.sewa === G.day;
   openMenu('🤿 Snorkeling Ciletuh', body => {
     body.append(el('div', { class: 'row' }, el('img', { src: 'assets/camp/sl_masker.webp', style: 'width:64px;height:64px' }), el('div', { class: 'grow', html: 'Berenang di antara karang Ciletuh: cari <b>kerang mutiara, teripang, koin kuno</b>, pungut sampah plastik, lihat penyu & ikan karang. Napas terbatas, naik ke permukaan untuk ambil napas.' })));
+    body.append(el('div', { style: 'background:#eaf7ff;border:2px solid #7cc4ea;border-radius:8px;padding:6px 10px;margin:6px 0;line-height:1.55', html:
+      '<b>📖 Cara main</b><br>🎒 Temuan masuk <b>tas selam</b>, baru aman setelah naik ke darat<br>🛟 Napas habis = pingsan, diselamatkan penjaga pantai: <b>isi tas hilang</b> & bangun sore/besok pagi<br>⬅️➡️⬆️⬇️ / WASD : berenang ke segala arah · <kbd>Shift</kbd> : cepat (oksigen boros)<br>🫧 <b>Oksigen</b> (kanan atas) berkurang di bawah air → berenang ke <b>atas</b> sampai permukaan untuk ambil napas<br>✨ Dekati benda berkilau, tekan <kbd>E</kbd> untuk mengambil<br>⚠️ Hindari <b>bulu babi</b> (bola ungu berduri) & <b>ubur-ubur</b><br>🏖️ Pulang: naik ke permukaan di <b>ujung kiri</b>, tekan <kbd>E</kbd> / <kbd>Q</kbd>' }));
     if (!ok) { body.append(el('div', { class: 'sub', html: '⏰ Snorkeling buka <b>07:00–16:30</b> (air jernih & aman).' })); return; }
     if (isRaining()) { body.append(el('div', { class: 'sub', html: '🌧️ Hujan, ombak keruh & berbahaya. Coba lagi kalau cerah.' })); return; }
     if ((G.energy ?? 100) < 12) { body.append(el('div', { class: 'sub', html: '⚡ Bambi terlalu capek untuk berenang. Ngemil atau istirahat dulu.' })); return; }
-    const go = () => { closeMenu(); energyAdd(-5, true); sfx('splash'); goto('selam', () => { P.x = 150 * SS; P.y = 70 * SS; SL.vx = SL.vy = 0; SL.o2 = 100; SL.face = 1; SL.zone = -1; SL.gasp = 0;
+    const go = () => { closeMenu(); energyAdd(-5, true); sfx('splash'); goto('selam', () => { P.x = 150 * SS; P.y = 70 * SS; SL.help = 12; SL.bag = []; SL.vx = SL.vy = 0; SL.o2 = 100; SL.face = 1; SL.zone = -1; SL.gasp = 0;
       if (!(T.n > 0) && !T.tut) { T.tut = 1; setTimeout(() => toast('🤿 <b>Tahan napas!</b> Bar 🫧 oksigen berkurang di bawah air. Naik ke permukaan untuk ambil napas. Dekati temuan lalu tekan <kbd>E</kbd>. Hati-hati bulu babi & ubur-ubur.', 7000), 700); } }); };
     if (paid) body.append(el('div', { class: 'big-actions' }, button(T.own ? '🤿 Pakai alat sendiri, nyebur!' : '🤿 Nyebur lagi (sudah sewa hari ini)', 'green', go)));
     else body.append(el('div', { class: 'big-actions' }, button(`🤿 Sewa masker & fin (${rp(SL_FARE)}/hari)`, 'green', () => { G.money -= SL_FARE; T.sewa = G.day; updateHUD(); go(); }, G.money < SL_FARE)));
@@ -4912,14 +4914,46 @@ function menuSelam() {
       button('Beli', 'orange', () => { G.money -= SL_OWN; T.own = true; updateHUD(); sfx('coin'); toast('🤿 Set selam sendiri! Masker & fin kuning siap dipakai.', 3000); closeMenu(); setTimeout(menuSelam, 80); }, G.money < SL_OWN)));
   });
 }
-function slExit(why) { sfx('splash'); goto('susur', () => { P.x = SL_ENTRY[0] * SS; P.y = (SL_ENTRY[1] + 20) * SS; P.dir = 'down'; if (why) toast(why, 3600); }); }
+function slBagSave() { const K = ssKol(); let cash = 0, nk = 0;
+  for (const b of SL.bag) { if (b.k === 'cash') { cash += b.n; G.money += b.n; } else if (b.k === 'lobster') { if (G.cooler.length < coolerMax()) G.cooler.push(b.f); else toast('🧊 Cooler penuh, lobster dilepas lagi.', 2400); } else { K[b.k] = (K[b.k] || 0) + b.n; nk += b.n; } }
+  const n = SL.bag.length; SL.bag = []; if (n) updateHUD(); return n; }
+function slExit(why) { const n = slBagSave(); if (why && n) why += ` · 🎒 isi tas selam (${n}) tersimpan`; sfx('splash'); goto('susur', () => { P.x = SL_ENTRY[0] * SS; P.y = (SL_ENTRY[1] + 20) * SS; P.dir = 'down'; if (why) toast(why, 3600); }); }
 function slCollect(s) {
   const T = slState(), K = ssKol(); let msg = '', src = `assets/camp/${s.k === 'peti' ? 'sl_peti' : SSB[s.k][2]}.webp`;
-  if (s.k === 'kerang') { if (hash01(G.day * 2.9 + s.i * 7.3) < 0.18) { K.mutiara = (K.mutiara || 0) + 1; src = 'assets/camp/ss_mutiara.webp'; msg = '🐚 Kerang dibuka… ada <b>MUTIARA</b>! ✨'; sfx('sparkle'); } else { K.kerang = (K.kerang || 0) + 1; msg = '🐚 +1 <b>Cangkang Kerang</b> (mutiaranya belum ada)'; } }
-  else if (s.k === 'peti') { T.peti = Math.floor(G.day / 7); const cash = 40000 + Math.floor(hash01(G.day * 5.1) * 7) * 10000; G.money += cash; K.koin = (K.koin || 0) + 2; msg = `🧰 <b>Peti tua di bangkai perahu!</b> Isinya ${rp(cash)} & 2 Koin Kuno`; sfx('legend'); gainXp(30, 'peti harta'); updateHUD(); }
-  else { K[s.k] = (K[s.k] || 0) + 1; msg = s.k === 'sampah' ? '🧴 Sampah plastik dipungut. Laut jadi lebih bersih! (setor ke Mang Oyo)' : `${SSB[s.k][1]} +1 <b>${SSB[s.k][0]}</b>`; }
+  if (s.k === 'kerang') { if (hash01(G.day * 2.9 + s.i * 7.3) < 0.18) { SL.bag.push({ k: 'mutiara', n: 1 }); src = 'assets/camp/ss_mutiara.webp'; msg = '🐚 Kerang dibuka… ada <b>MUTIARA</b>! ✨'; sfx('sparkle'); } else { SL.bag.push({ k: 'kerang', n: 1 }); msg = '🐚 +1 <b>Cangkang Kerang</b> (mutiaranya belum ada)'; } }
+  else if (s.k === 'peti') { T.peti = Math.floor(G.day / 7); const cash = 40000 + Math.floor(hash01(G.day * 5.1) * 7) * 10000; SL.bag.push({ k: 'cash', n: cash }, { k: 'koin', n: 2 }); msg = `🧰 <b>Peti tua di bangkai perahu!</b> Isinya ${rp(cash)} & 2 Koin Kuno`; sfx('legend'); gainXp(30, 'peti harta'); updateHUD(); }
+  else { SL.bag.push({ k: s.k, n: 1 }); msg = s.k === 'sampah' ? '🧴 Sampah plastik dipungut. Laut jadi lebih bersih! (setor ke Mang Oyo)' : `${SSB[s.k][1]} +1 <b>${SSB[s.k][0]}</b>`; }
   T.done.push(s.i); T.n = (T.n || 0) + 1; if (s.k !== 'peti') { sfx('pop'); gainXp(4, 'temuan bawah laut'); } santaiAdd(2, '🤿 Menyelam di karang Ciletuh.');
-  pickGot(src, 1); toast(`${icoH(src)} ${msg}`, 3000);
+  pickGot(src, 1); toast(`${icoH(src)} ${msg} <span style="opacity:.8">(masuk tas selam, aman setelah naik ke darat)</span>`, 3000);
+}
+SPK.j = { name: 'Kang Rahmat (penjaga pantai)', face: 'assets/npc/balawista_potret.webp' };
+function slRescue() {
+  const T = slState(), lost = SL.bag.filter(b => b.k !== 'cash').length, peti = SL.bag.some(b => b.k === 'cash'); SL.bag = []; SL.vx = SL.vy = 0; SL.o2 = 100;
+  if (peti) T.done = T.done.filter(i => i !== 60); // peti tenggelam lagi, bisa dicari lagi lain kali
+  T.rescueN = (T.rescueN || 0) + 1; const first = T.rescueN === 1, late = G.minute >= 14 * 60;
+  sfx('lose'); hint(null);
+  goto('susur', () => {
+    if (late) { G.day++; G.minute = 6 * 60 + 30; G.servedToday = false; resto.S = null; rollDay(); G.energy = 55; } else { G.minute = 18 * 60 + 30; G.energy = Math.max(25, Math.min(G.energy ?? 50, 40)); }
+    P.x = SL_ENTRY[0] * SS; P.y = (SL_ENTRY[1] + 24) * SS; P.dir = 'down'; updateHUD();
+    setTimeout(() => {
+      const ov = el('div', { class: 'meal-cg' }); ov.innerHTML = '<img src="assets/extra/selamat_pantai.webp" alt=""><div class="meal-title">🛟 Diselamatkan Penjaga Pantai</div>'; $('wrap').append(ov);
+      const L = first ? [
+        ['n', 0, 'Dada terasa sesak… pandangan Bambi menggelap. Gelembung terakhir naik ke permukaan.'],
+        ['n', 0, 'PRIIIT! Suara peluit. Sebuah pelampung merah meluncur, lalu sepasang tangan kuat menarik Bambi ke atas.'],
+        ['j', 2, 'Kang! Kang! Napas, napas… Alhamdulillah, sadar oge!'],
+        ['b', 2, 'Uhuk… uhuk… Aku… tadi pingsan, ya, Kang?'],
+        ['j', 0, 'Muhun. Kalau oksigen sudah tipis, naik atuh, jangan maksa. Laut mah sabar, nanti juga masih ada kerangnya.'],
+        ['b', 1, 'Iya, Kang… tas selamku hilang semua. Tapi aku masih hidup, itu yang penting.'],
+        ['j', 1, 'Nah, eta pinter. Sok, minum teh haneut heula. ' + (late ? 'Tidur di pos jaga saja malam ini, besok pagi baru jalan.' : 'Istirahat dulu sampai sore, nya.')],
+      ] : [
+        ['n', 0, ['PRIIIT! Lagi-lagi peluit Kang Rahmat yang menyelamatkan Bambi.', 'Pelampung merah, tangan kuat, pasir hangat… Bambi tersadar di bawah menara jaga lagi.', 'Bambi membuka mata. Wajah Kang Rahmat yang cemas sudah ada di atasnya.'][T.rescueN % 3]],
+        ['j', [2, 0, 1][T.rescueN % 3], ['Aduh, Kang Bambi… da ari oksigen tipis teh naik! Sudah dua kali ini.', 'Laut Ciletuh mah indah, tapi jangan sampai lupa napas, Kang.', 'Hehe, untung Akang lagi jaga. Lain kali perhatikan bar napasnya, nya.'][T.rescueN % 3]],
+        ['b', 1, ['Maaf, Kang… keasyikan lihat penyu.', 'Siap, Kang. Kapok… sampai besok.', 'Terima kasih, Kang. Tehnya enak.'][T.rescueN % 3]],
+      ];
+      narrate('🛟 Diselamatkan', L, () => { ov.remove(); document.body.classList.remove('scene-mode'); G.buff = G.buff || {}; G.buff.hangat = G.day; santaiAdd(4, '🍵 Teh hangat dari penjaga pantai.');
+        toast(`🛟 Selamat! ${lost ? `<b>${lost} temuan</b> di tas selam hilang` : 'Tas selam memang masih kosong'} · ${late ? `bangun di pos jaga, <b>Hari ${G.day} pagi</b>` : 'siuman menjelang <b>malam</b>'} · ⚡ lemas`, 6500); save(); });
+    }, 600);
+  });
 }
 function selamUpdate(dt) {
   const T = slState(), sh = keys['shift'];
@@ -4927,7 +4961,7 @@ function selamUpdate(dt) {
   for (const g of SL_SCHOOL) { const cx = g.cx + Math.sin(now * g.sp * 6 + g.ph) * g.ax, cy = g.cy + Math.sin(now * g.sp * 9 + g.ph) * g.ay, d = dist(P.x, P.y, (cx + g.fx) * SS, (cy + g.fy) * SS);
     if (d < 120) { const a = Math.atan2((cy + g.fy) * SS - P.y, (cx + g.fx) * SS - P.x); g.fx += Math.cos(a) * 260 * dt; g.fy += Math.sin(a) * 200 * dt; } g.fx *= 1 - dt * 0.4; g.fy *= 1 - dt * 0.4; }
   if (menuOpen) return;
-  advanceTime(dt * 1.2);
+  advanceTime(dt * 1.2); SL.help = Math.max(0, (SL.help || 0) - dt);
   const ix = P.x / SS, iy = P.y / SS, surf = iy < 82;
   // berenang: inersia, sedikit mengapung kalau diam
   let dx = 0, dy = 0; if (!EAT && SL.gasp <= 0) { if (down('a', 'arrowleft')) dx -= 1; if (down('d', 'arrowright')) dx += 1; if (down('w', 'arrowup')) dy -= 1; if (down('s', 'arrowdown')) dy += 1; }
@@ -4942,7 +4976,7 @@ function selamUpdate(dt) {
   else { SL.o2 -= 100 / (T.own ? 46 : 38) * [1, 1.15, 1.3][z] * (sh ? 1.6 : 1) * dt;
     SL.bub -= dt; if (SL.bub <= 0) { SL.bub = 0.5 + Math.random() * 0.9; for (let i = 0; i < 2 + (sh ? 2 : 0); i++) SL.bubs.push({ x: P.x + SL.face * 52, y: P.y - 18, r: 2 + Math.random() * 3, t: 0 }); } }
   if (SL.o2 < 25 && !surf) { SL.warn -= dt; if (SL.warn <= 0) { SL.warn = 1.2; sfx('tak', 0.6); } }
-  if (SL.o2 <= 0 && SL.gasp <= 0) { SL.o2 = 0; SL.gasp = 3; energyAdd(-8); toast('😮‍💨 <b>Napas habis!</b> Bambi buru-buru naik ke permukaan… ⚡−8', 3200); }
+  if (SL.o2 <= 0) { SL.o2 = 0; slRescue(); return; }
   if (z !== SL.zone) { SL.zone = z; const L = SL_ZONE[z]; toast(`<b>${L[1]}</b> — ${L[2]}`, 3200); if (!(T.seen & (1 << z))) { T.seen |= 1 << z; gainXp(12, 'menjelajah ' + L[1]); } }
   // bahaya: bulu babi & ubur-ubur
   SL.sting = Math.max(0, SL.sting - dt);
@@ -4954,9 +4988,9 @@ function selamUpdate(dt) {
   if (surf && ix < 260) { hint('<kbd>E</kbd> / <kbd>Q</kbd> naik ke darat (Susur Pantai)'); if (hit('e') || hit('q')) slExit(`🤿 Selesai snorkeling. Temuan hari ini: <b>${T.n || 0}</b>.`); return; }
   if (hit('q')) { if (surf) slExit(`🤿 Selesai snorkeling. Temuan hari ini: <b>${T.n || 0}</b>.`); else toast('Naik ke permukaan dulu (atas layar), baru bisa ke darat.', 2200); }
   if (!T.lob && dist(P.x, P.y, SL_CAVE[0] * SS, SL_CAVE[1] * SS) < 60 && hash01(G.day * 8.17) < 0.4) { hint('<kbd>E</kbd> 🦞 Ada lobster di dalam gua! Tangkap pelan-pelan');
-    if (hit('e')) { if (G.cooler.length >= coolerMax()) { toast('🧊 Cooler penuh! Lobsternya dilepas lagi.', 2400); T.lob = true; return; }
-      const kg = +(0.4 + Math.random() * 0.9).toFixed(2); G.cooler.push({ type: 'lobster', kg }); G.dex = G.dex || {}; const dx0 = G.dex.lobster = G.dex.lobster || { n: 0, max: 0 }; dx0.n++; dx0.max = Math.max(dx0.max, kg);
-      T.lob = true; sfx('catch'); gainXp(FISH_XP.Langka, 'lobster gua'); pickGot('assets/fish/lobster.webp', 1); toast(`${icoH('assets/fish/lobster.webp')} <b>Lobster Pasir ${kg} kg</b> masuk cooler!`, 3200); } return; }
+    if (hit('e')) { 
+      const kg = +(0.4 + Math.random() * 0.9).toFixed(2); SL.bag.push({ k: 'lobster', n: 1, f: { type: 'lobster', kg } }); G.dex = G.dex || {}; const dx0 = G.dex.lobster = G.dex.lobster || { n: 0, max: 0 }; dx0.n++; dx0.max = Math.max(dx0.max, kg);
+      T.lob = true; sfx('catch'); gainXp(FISH_XP.Langka, 'lobster gua'); pickGot('assets/fish/lobster.webp', 1); toast(`${icoH('assets/fish/lobster.webp')} <b>Lobster Pasir ${kg} kg</b> masuk tas selam!`, 3200); } return; }
   const s = slSpots().map(s => ({ ...s, d: dist(P.x, P.y, s.x * SS, s.y * SS) })).sort((a, b) => a.d - b.d)[0];
   if (s && s.d < 58) { hint(`<kbd>E</kbd> Ambil ${s.k === 'peti' ? '🧰 peti tua' : SSB[s.k][1] + ' ' + SSB[s.k][0]}`); if (hit('e')) slCollect(s); return; }
   hint(surf ? (SL.o2 < 100 ? '🫧 Ambil napas…' : null) : null);
@@ -5016,7 +5050,12 @@ function selamDraw() {
     ctx.fillStyle = 'rgba(10,30,50,0.6)'; ctx.fillRect(x - 6, y - 4, bw + 12, 30); ctx.fillStyle = low && Math.floor(now * 4) % 2 ? '#ff5a4a' : low ? '#ffb03a' : '#5fd7ff'; ctx.fillRect(x, y + 12, bw * o, 9);
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(x, y + 12, bw, 9);
     const dep = Math.max(0, (P.y / SS - 70) / 780 * [4, 8, 12][slZone(P.x / SS)]);
-    label(`🫧 Oksigen ${Math.round(SL.o2)}%  ·  ⬇ ${dep.toFixed(1)} m  ·  🎒 ${T.n || 0}`, x + bw / 2, y + 7, 12, '#fff'); }
+    label(`🫧 Oksigen ${Math.round(SL.o2)}%  ·  ⬇ ${dep.toFixed(1)} m  ·  🎒 ${SL.bag.filter(b => b.k !== 'cash').length}`, x + bw / 2, y + 7, 12, '#fff'); }
+  // petunjuk: oksigen menipis, arah pulang, panel kontrol di awal
+  if (SL.o2 < 30 && P.y / SS >= 82) { ctx.fillStyle = 'rgba(160,20,20,0.7)'; ctx.fillRect(W / 2 - 180, 222, 360, 36); label('⬆️ Oksigen menipis! Naik ke permukaan', W / 2, 240, 16, '#fff'); }
+  if (SL.cam < 300 * SS) { const x = Math.max(100, 150 * SS - SL.cam); ctx.fillStyle = 'rgba(20,60,40,0.75)'; ctx.fillRect(x - 92, 200, 184, 26); label('⬆️ 🏖️ Naik ke darat: permukaan sini', x, 213, 12, '#fff'); }
+  if (SL.help > 0) { ctx.save(); ctx.globalAlpha = Math.min(1, SL.help); ctx.fillStyle = 'rgba(10,30,50,0.72)'; ctx.fillRect(18, H - 150, 360, 112);
+    ['⬅️➡️⬆️⬇️ / WASD  berenang   ·   Shift  cepat', '✨ Benda berkilau → tekan E untuk ambil', '🫧 Oksigen habis? Naik ke permukaan (atas)', '⚠️ Hindari bulu babi & ubur-ubur', '🏖️ Pulang: permukaan ujung kiri → E / Q'].forEach((t, i) => label(t, 30, H - 132 + i * 20, 13, '#fff', 'left')); ctx.restore(); }
 }
 // ---------------------------------------------------------------- TELAGA SARANGAN (Magetan) — peta lebar 2 gambar, kamera ikut Bambi
 const SAR_W1 = 1672, SAR_W = 3088; // lebar gambar kiri & gambar gabungan (koordinat gambar, tinggi 941)
