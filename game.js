@@ -507,7 +507,8 @@ function button(label, cls, fn, disabled) {
   if (disabled) b.disabled = true; return b;
 }
 const LOCNAME = { dermaga: 'Lokasi 2 · Dermaga Saguling', perahu: 'Lokasi 1 · Di Atas Perahu', hub: 'Lokasi 3 · Halte, Pasar & Warung', warung: 'Lokasi 3 · Dalam Warung Sambelan Sunda', situ: 'Lokasi 4 · Situ Datar Buana', camp: 'Lokasi 4 · Area Camping Situ Datar Buana', pantai: 'Lokasi 5 · Pantai Palangpang, Geopark Ciletuh', kafe: 'Lokasi 5 · Dalam Saung Seafood Ciletuh', sarangan: 'Lokasi 6 · Telaga Sarangan, Magetan' };
-function updateHUD() {
+function debtPay() { if (!G || !(G.utang > 0) || G.money < G.utang) return; G.money -= G.utang; toast(`🧾 Utang ongkos bus ${rp(G.utang)} ke kernet sudah lunas. Hatur nuhun!`, 3500); G.utang = 0; }
+function updateHUD() { debtPay();
   $('hud-day').textContent = 'Hari ' + G.day;
   { const l = G.lv || 1, a = lvTotal(l), b = lvTotal(l + 1), pct = l >= LV_MAX ? 100 : Math.max(0, Math.min(100, ((G.xp || 0) - a) / (b - a) * 100));
     const ec = $('hud-cuti'); if (ec && G.cuti) { const L = cutiLeft(); ec.textContent = G.cuti.end ? (G.cuti.end === 'resign' ? '🎣 Pengusaha' : '🏢 Akhir pekan') : `🏖️ Cuti ${Math.max(0, L)}h`; ec.title = G.cuti.end ? 'Cerita cuti sudah selesai' : `Sisa cuti besar: ${Math.max(0, L)} hari`; ec.classList.toggle('low', !G.cuti.end && L <= 10); }
@@ -5656,7 +5657,8 @@ function busRide(from, dep) {
 function busRideGo(from, dep) {
   energyAdd(-6);
   { const L = lockOf(from); if (L && !isUnlocked(L.id)) { toast(`🔒 ${L.name} belum terbuka`); return; } }
-  G.money -= rFare(from); closeMenu();
+  if (G.bonFare === from) { G.utang = (G.utang || 0) + rFare(from); G.bonFare = null; toast(`🧾 Ongkos ${rp(rFare(from))} dicatat kernet. Dibayar otomatis begitu ada uang.`, 4000); } else G.money -= rFare(from);
+  closeMenu();
   const wait = Math.max(0, dep - G.minute);
   if (BUS_RUTE[from].dest === 'pantai') goto('pantai', () => { advanceTime(wait + rTrip(from)); P.x = 1240 * SS; P.y = 765 * SS; P.dir = 'up'; toast(`🏖️ Sampai di <b>Pantai Palangpang, Geopark Ciletuh</b> jam ${clock(G.minute)}! Dermaga ▲ untuk melaut · camping di padang rumput kiri.`, 5000); });
   else if (BUS_RUTE[from].dest === 'sarangan') goto('sarangan', () => { advanceTime(wait + rTrip(from)); P.x = SAR_HALTE[0] * SS + 40; P.y = SAR_HALTE[1] * SS; P.dir = 'right'; sarCam = 0; const first = !G.sarOk; G.sarOk = true;
@@ -5703,7 +5705,13 @@ function menuBus(from) {
         body.append(el('div', { class: 'big-actions' }, button(wait <= 0 ? `🚌 Naik ke ${BUS_KE[r.dest || r.ke] || r.tujuan} sekarang (${rp(fare)})` : `🚌 Ke ${BUS_KE[r.dest || r.ke] || r.tujuan} · bus jam ${clock(nx.t)} (${rp(fare)})`, 'green', () => busBoard(rk, nx.t), G.money < fare)));
         if (wait > 60) body.append(el('div', { class: 'sub' }, `⌛ Masih ${Math.floor(wait / 60)} jam ${Math.ceil(wait % 60)} menit lagi — bisa mancing / jalan-jalan dulu.`));
       } else body.append(el('div', { class: 'sub', html: `🌙 Bus hari ini sudah habis. Bus pertama besok jam <b>${r.jam[0]}</b>.${from !== 'pasar' ? ' Bisa menginap di tenda dulu.' : ''}` }));
-      if (G.money < fare) body.append(el('div', { class: 'sub' }, '⚠️ Uang kurang untuk ongkos bus — jual ikan dulu?'));
+      if (G.money < fare && from !== 'pasar' && nx) { // jangan sampai terjebak di tempat jauh: kernet mau kasih utang ongkos pulang
+        body.append(el('div', { class: 'sub', html: `⚠️ Uang kurang untuk ongkos pulang. ${(G.utang || 0) > 0 ? '' : 'Kernet: <i>"Ya udah, naik aja dulu. Bayarnya nanti kalau udah ada rezeki."</i>'}` }));
+        if (!(G.utang > 0)) body.append(el('div', { class: 'big-actions' }, button(`🙏 Naik dulu, ongkos ${rp(fare)} dibayar nanti`, 'orange', () => { G.bonFare = rk; busBoard(rk, nx.t); })));
+        else body.append(el('div', { class: 'sub' }, `Masih ada utang ongkos ${rp(G.utang)} yang belum dibayar. Jual ikan atau temuan dulu, ya.`)); }
+      else if (G.money < fare) body.append(el('div', { class: 'sub' }, '⚠️ Uang kurang untuk ongkos bus — jual ikan dulu?'));
+      if (from === 'pasar' && r.dest && G.money >= fare) { const back = BUS_RUTE[r.ke] ? rFare(r.ke) : fare; if (G.money - fare < back)
+        body.append(el('div', { class: 'sub', html: `⚠️ Setelah bayar, uangmu tinggal <b>${rp(G.money - fare)}</b>, kurang untuk ongkos pulang ${rp(back)}. Bawa ikan untuk dijual di sana, ya.` })); }
       const det = el('details', { class: 'bus-back' }, el('summary', {}, `Jadwal arah sebaliknya`)); det.append(busTable(r.ke, true)); body.append(det);
     }
     if (from === 'pasar') body.append(el('div', { class: 'sub', html: 'Untuk ke dermaga Saguling, jalan kaki ke kiri dari depan warung.' }));
