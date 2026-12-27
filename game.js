@@ -8777,6 +8777,128 @@ function badgeCheck() {
   if (n) { updateHUD(); save(); }
 }
 setInterval(() => { try { if (!menuOpen) badgeCheck(); } catch (e) {} }, 3000);
+// =====================================================================
+//  MENU BAMBI (Tab / tombol 📖) — buku catatan gaya Story of Seasons: Status · Teman · Peta Tokoh · Pencapaian · Koleksi
+// =====================================================================
+const MAP_LOC = { // posisi di gambar peta (persen) + nama + kunci lokasi
+  dermaga: [19.5, 31, '⛵ Dermaga Saguling'], hub: [32.5, 27, '🏪 Pasar & Warung'], lembur: [11.5, 42, '🌾 Lembur Saguling'], camp: [26.7, 49, '🏕️ Situ Datar Buana'], hutan: [34.5, 39, '🌲 Hutan Pinus'],
+  pantai: [30, 69, '🏖️ Pantai Ciletuh', 'pantai'], susur: [17.5, 62, '🪸 Susur Pantai', 'pantai'], sarangan: [56.6, 37, '🏔️ Telaga Sarangan', 'sarangan'], kawi: [76.8, 41, '🏠 Jalan Kawi, Malang', 'kawi'], bedul: [88.5, 61, '🐊 Bedul, Alas Purwo', 'bedul'],
+};
+MAP_LOC.camp[3] = 'situ'; MAP_LOC.hutan[3] = 'situ';
+function friendNow(id) { // [lokasi, kegiatan, aktif?] — mengikuti jam & hari
+  const m = G.minute, w = dow(G.day), H = (a, b) => m >= a * 60 && m < b * 60;
+  if (id === 'ujang') { for (const s of ujSchedule()) if (m >= s.from && m < s.to) return s.scene === 'hub' ? ['hub', s.act === 'jual' ? 'Jualan ikan hasil pancingan di Pasar' : 'Makan & ngopi di Warung Sambelan', true] : [s.scene === 'situ' ? 'camp' : 'dermaga', s.scene === 'situ' ? 'Mancing di Situ Datar Buana' : 'Mancing di titian Dermaga', true];
+    return ['dermaga', m < 6 * 60 ? 'Masih tidur di rumah dekat dermaga' : 'Istirahat di rumah dekat dermaga', false]; }
+  if (id === 'dadang') return H(6, 21.5) ? ['hub', 'Memasak di dapur Warung Sambelan', true] : ['hub', 'Sudah pulang, istirahat', false];
+  if (id === 'euis') return H(7, 21) ? ['hub', 'Di meja kasir Warung Sambelan', true] : ['hub', 'Sudah pulang ke rumah', false];
+  if (id === 'odo') return H(6, 21) ? ['pantai', 'Membakar ikan di Saung Seafood', true] : ['pantai', 'Tidur, besok subuh melaut', false];
+  if (id === 'asep') return H(7.5, 15.5) ? ['camp', 'Jualan ikan keliling di Area Camping', true] : H(5, 7.5) ? ['hub', 'Kulakan ikan di Pasar', true] : ['hub', 'Istirahat di rumah', false];
+  if (id === 'slamet') return H(5, 21) ? ['bedul', H(17, 19) ? 'Patroli sore di tepi bakau' : 'Berjaga di pondok ranger Dermaga Bedul', true] : ['bedul', 'Tidur di pondok ranger', false];
+  if (id === 'dimas' || id === 'sari') {
+    if (inviteNow(id)) { const hut = G.invite && G.invite.site === 'hutan'; return [hut ? 'hutan' : 'camp', `Berkemah bareng Bambi di ${hut ? 'Hutan Pinus' : 'Situ Datar Buana'}`, true]; }
+    if ((w === 6 || w === 7) && H(9, 22.5)) return ['camp', id === 'dimas' ? 'Berkemah & memotret di Area Camping' : 'Kemah pramuka di Area Camping', true];
+    return [null, id === 'dimas' ? 'Kerja di kota · biasanya datang akhir pekan' : 'Sekolah · biasanya datang akhir pekan', false];
+  }
+  return [null, '', false];
+}
+const BM = { tab: 'status', open: false };
+function bmCss() { if ($('bm-css')) return; document.head.append(el('style', { id: 'bm-css' }, `
+#bm{position:absolute;inset:0;z-index:70;background:rgba(10,8,4,.55);display:flex;align-items:center;justify-content:center;font-family:inherit}
+#bm .bm-book{width:min(94%,1100px);height:min(92%,660px);background:#fbf1d6;border:6px solid #7a4a22;border-radius:14px;box-shadow:0 8px 0 #4a2a10,0 0 0 3px #c99a5b inset;display:flex;flex-direction:column;overflow:hidden;color:#3b2a1a}
+#bm .bm-tabs{display:flex;gap:6px;padding:10px 12px 0;background:#c99a5b;border-bottom:4px solid #7a4a22}
+#bm .bm-tab{padding:8px 14px;border-radius:10px 10px 0 0;background:#e8c98f;border:3px solid #7a4a22;border-bottom:none;cursor:pointer;font-weight:700;color:#5a3412;font-size:15px}
+#bm .bm-tab.on{background:#fbf1d6;transform:translateY(4px)}
+#bm .bm-x{margin-left:auto;padding:6px 12px;border-radius:8px;background:#c0392b;color:#fff;border:3px solid #7a1f14;cursor:pointer;font-weight:700;align-self:center;margin-bottom:6px}
+#bm .bm-body{flex:1;overflow:auto;padding:14px 18px}
+#bm .bm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
+#bm .bm-card{background:#fff8e7;border:3px solid #d8b47a;border-radius:10px;padding:9px 11px;display:flex;gap:10px;align-items:flex-start}
+#bm .bm-face{width:64px;height:64px;flex:none;border-radius:10px;border:3px solid #c99a5b;background:#f3dfb4 0 0/300% auto no-repeat;display:flex;align-items:center;justify-content:center;font-size:34px}
+#bm .sub{font-size:12.5px;color:#6b5236;margin-top:2px}
+#bm .bm-stat{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
+#bm .bm-stat div{background:#fff8e7;border:3px solid #d8b47a;border-radius:10px;padding:8px 10px;font-size:14px}
+#bm .bm-stat b{display:block;font-size:20px;color:#7a4a22}
+#bm .bm-map{position:relative;width:100%;max-width:min(960px,calc((92vh - 230px)*1.5));margin:0 auto;aspect-ratio:3/2;border-radius:10px;overflow:hidden;border:4px solid #7a4a22;background:#bfe0f0 center/100% 100% no-repeat}
+#bm .bm-pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:auto;cursor:pointer}
+#bm .bm-pin .nm{background:rgba(59,42,26,.86);color:#ffe9b8;font-size:11.5px;padding:2px 6px;border-radius:6px;white-space:nowrap;font-weight:700}
+#bm .bm-pin.lock .nm{background:rgba(70,70,70,.8);color:#ddd}
+#bm .bm-pin.here .nm{background:#e67e22;color:#fff}
+#bm .bm-faces{display:flex;gap:2px;margin-bottom:2px}
+#bm .bm-mini{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.35);background:#f3dfb4 0 0/300% auto no-repeat;display:flex;align-items:center;justify-content:center;font-size:17px}
+#bm .bm-mini.off{filter:grayscale(.8) brightness(.8)}
+#bm .bm-info{margin-top:8px;min-height:40px;background:#fff8e7;border:3px solid #d8b47a;border-radius:10px;padding:8px 12px;font-size:14px}
+#bm .bm-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+#bm .bar{height:7px;background:#e8d5ad;border-radius:4px;overflow:hidden;margin-top:4px} #bm .bar i{display:block;height:100%;background:#e67e22}
+`)); }
+const faceStyle = F => F.face ? `background-image:url(${F.face})${F.fs === 2 ? ';background-size:200% auto;background-position:0 8%' : ''}` : '';
+function bmOpen(tab) { if (scene === 'title' || !G) return; if (phone.open) phoneClose(); bmCss(); BM.open = true; menuOpen = true; hint(null); if (tab) BM.tab = tab; sfx('bite'); bmRender(); }
+function bmClose() { BM.open = false; const d = $('bm'); if (d) d.remove(); menuOpen = false; save(); }
+function bmRender() {
+  let d = $('bm'); if (!d) { d = el('div', { id: 'bm' }); $('wrap').append(d); d.onclick = e => { if (e.target === d) bmClose(); }; }
+  d.innerHTML = ''; const book = el('div', { class: 'bm-book' }), tabs = el('div', { class: 'bm-tabs' }), body = el('div', { class: 'bm-body' });
+  for (const [k, t] of [['status', '👤 Status'], ['teman', '💞 Teman'], ['peta', '🗺️ Peta Tokoh'], ['badge', '🏅 Pencapaian'], ['koleksi', '📚 Koleksi']]) { const b = el('div', { class: 'bm-tab' + (BM.tab === k ? ' on' : '') }, t); b.onclick = () => { BM.tab = k; sfx('pop'); bmRender(); }; tabs.append(b); }
+  const x = el('div', { class: 'bm-x' }, '✕ Tutup (Tab)'); x.onclick = bmClose; tabs.append(x);
+  book.append(tabs, body); d.append(book);
+  ({ status: bmStatus, teman: bmTeman, peta: bmPeta, badge: bmBadge, koleksi: bmKoleksi })[BM.tab](body);
+}
+function bmStatus(B) {
+  const S = statOf(), l = G.lv || 1, a = lvTotal(l), b = lvTotal(l + 1), pct = l >= LV_MAX ? 100 : ((G.xp || 0) - a) / (b - a) * 100, fr = Object.keys(FRIENDS), best = fr.reduce((p, q) => fHearts(q) > fHearts(p) ? q : p, fr[0]);
+  B.append(el('div', { class: 'bm-card', html: `<div class="bm-face" style="background-image:url(assets/bambi_hd/bambi_potret.webp?v=2);width:96px;height:96px"></div><div style="flex:1"><div style="font-size:22px;font-weight:700">Bambi <span class="sub" style="font-size:14px">· arek Malang, cuti besar dari kantor</span></div>
+    <div>🎣 <b>Level ${l}</b> · <i>${lvTitle()}</i> <span class="sub">${G.xp || 0}${l < LV_MAX ? ' / ' + b : ''} XP</span></div><div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="sub" style="margin-top:6px">📅 Hari ke-${G.day} (${HARI[dow(G.day)]}) · ${clock(G.minute)} · ${musimOf(G.day).ic} ${musimOf(G.day).name}${G.cuti && !G.cuti.end ? ' · sisa cuti ' + Math.max(0, cutiLeft()) + ' hari' : ''}</div>
+    <div class="sub">📍 ${PLACE_NAME[G.scene] || G.scene} · 💰 ${rp(G.money)} · ⚡ ${Math.round(G.energy ?? 100)}/100 · ⭐ Warung bintang ${G.stars || 1}</div></div>` }));
+  const st = [['🐟 Ikan ditangkap', S.any || 0], ['✨ Ikan langka', S.rare || 0], ['📖 Jenis ikan', Object.keys(G.dex || {}).length + ' / ' + Object.keys(FISH).length], ['😋 Pelanggan puas', S.serve || 0], ['🍳 Masakan dibuat', S.cook || 0],
+    ['💰 Total penghasilan', rp(S.earn || 0)], ['⛺ Malam berkemah', S.camp || 0], ['🧭 Tempat dikunjungi', (S.visit || []).length], ['🤿 Menyelam', S.selam || 0], ['🏅 Pencapaian', Object.keys(G.badges || {}).length + ' / ' + BADGES.length],
+    ['💞 Paling akrab', FRIENDS[best].name + ' ' + fIcS(best) + fHearts(best)], ['🏆 Piala turnamen', (G.trophies || []).length]];
+  const g = el('div', { class: 'bm-stat' }); for (const [k, v] of st) g.append(el('div', { html: `${k}<b>${v}</b>` })); B.append(g);
+  if (G.kawi && G.kawi.st) B.append(el('div', { class: 'bm-card', style: 'margin-top:10px', html: `🏠 <b>Rumah Makan Jalan Kawi:</b> ${G.kawi.st >= 5 ? 'sudah diresmikan 🎉' : `tahap ${G.kawi.st} dari 5`}` }));
+}
+function bmTeman(B) {
+  B.append(el('div', { class: 'sub', style: 'margin-bottom:8px', html: 'Ngobrol tiap hari (+1), beri hadiah kesukaan (+3, 1× sehari), bantu permintaan. ★ = sahabat, ♥ = teman perempuan. Di ★/♥ tertentu muncul <b>adegan khusus</b>.' }));
+  const gName = k => { const [kd, key] = k.split(':'); return kd === 'fish' ? (FISH[key] || {}).name || key : DISH[key] ? DISH[key].name : key; }, g = el('div', { class: 'bm-grid' });
+  for (const id in FRIENDS) { const F = FRIENDS[id], h = fHearts(id), D = fData(id) || {}, K = (G.giftKnow || {})[id] || {}, [loc, act, on] = friendNow(id);
+    const likes = Object.keys(K).filter(k => K[k] >= 2).map(gName), no = Object.keys(K).filter(k => K[k] < 0).map(gName), L = SCENES[id], nx = sceneNext(id);
+    const sTxt = !L ? '' : !nx ? '🎬 Semua adegan sudah dilihat' : h >= nx.h ? `❗ <b>${nx.title}</b>: ${nx.hint}` : `🔒 Adegan berikutnya di ${fIcS(id)}${nx.h}`;
+    g.append(el('div', { class: 'bm-card', html: `<div class="bm-face" style="${faceStyle(F)}">${F.face ? '' : F.ic}</div><div style="flex:1;min-width:0"><b>${F.name}</b> <span class="sub">${F.role}</span>
+      <div>${heartStr(h, id)}</div><div class="sub">${D.lastTalk === G.day ? '✅ Sudah ngobrol hari ini' : '💬 Belum ngobrol hari ini'} · 🎉 hari spesial ${HARI[F.day]}${fSpecial(id) ? ' <b>(hari ini!)</b>' : ''}</div>
+      <div class="sub">📍 Sekarang: ${loc ? MAP_LOC[loc][2] + ' · ' : ''}${act}</div>
+      <div class="sub">💖 ${likes.length ? 'Suka: ' + likes.join(', ') : 'Kesukaan belum diketahui'}${no.length ? ` · 😖 ${no.join(', ')}` : ''}</div>${sTxt ? `<div class="sub">${sTxt}</div>` : ''}</div>` })); }
+  B.append(g);
+}
+function bmPeta(B) {
+  const here = scene === 'perahu' ? ({ situ: 'camp', pantai: 'pantai', sarangan: 'sarangan', leuwi: 'hutan', bakau: 'bedul' }[fishing.loc] || 'dermaga') : ({ kayak: 'bedul', selam: 'susur', warung: 'hub', kafe: 'pantai', situ: 'camp', puncak: 'hutan' }[scene] || scene);
+  const map = el('div', { class: 'bm-map', style: 'background-image:url(assets/extra/peta_dunia.webp)' }), info = el('div', { class: 'bm-info', html: `🕐 ${HARI[dow(G.day)]}, ${clock(G.minute)} · Klik wajah atau nama tempat untuk melihat keterangan. Wajah abu-abu = sedang istirahat/tidur.` });
+  const at = {}; for (const id in FRIENDS) { const [loc, act, on] = friendNow(id); if (loc) (at[loc] = at[loc] || []).push([id, act, on]); }
+  if (G.kawiOk) (at.kawi = at.kawi || []).push(['ibu', G.minute >= 7 * 60 && G.minute < 18 * 60 ? 'Menunggu di depan Pecel Mbok Kawi' : 'Di rumah', G.minute >= 7 * 60 && G.minute < 18 * 60]);
+  for (const k in MAP_LOC) { const [px, py, nm, lk] = MAP_LOC[k], lock = lk && !isUnlocked(lk), pin = el('div', { class: 'bm-pin' + (lock ? ' lock' : '') + (here === k ? ' here' : ''), style: `left:${px}%;top:${py}%` });
+    const fc = el('div', { class: 'bm-faces' }); for (const [id, act, on] of lock ? [] : at[k] || []) { const F = FRIENDS[id] || { name: 'Ibu', face: 'assets/npc/kawi_ibu_potret.webp', ic: '🧕' }, f = el('div', { class: 'bm-mini' + (on ? '' : ' off'), style: faceStyle(F), title: F.name }, F.face ? '' : F.ic);
+      f.onclick = e => { e.stopPropagation(); sfx('pop'); info.innerHTML = `<b>${F.name}</b> ${id !== 'ibu' ? heartStr(fHearts(id), id) : ''}<br>📍 ${nm} · ${act}`; }; fc.append(f); }
+    pin.append(fc, el('div', { class: 'nm' }, (lock ? '🔒 ' : '') + nm + (here === k ? ' · kamu di sini' : '')));
+    pin.onclick = () => { const list = lock ? [] : at[k] || []; info.innerHTML = lock ? `🔒 <b>${nm}</b> belum terbuka.` : `<b>${nm}</b>${here === k ? ' (kamu di sini)' : ''}<br>${list.length ? list.map(([id, act]) => `• ${(FRIENDS[id] || { name: 'Ibu' }).name}: ${act}`).join('<br>') : 'Tidak ada teman di sini sekarang.'}`; };
+    map.append(pin); }
+  B.append(map, info);
+  const away = Object.keys(FRIENDS).filter(id => !friendNow(id)[0]); if (away.length) B.append(el('div', { class: 'sub', style: 'margin-top:6px', html: '🚌 Tidak di peta: ' + away.map(id => `<b>${FRIENDS[id].name}</b> (${friendNow(id)[1]})`).join(' · ') }));
+}
+function bmBadge(B) {
+  const got = G.badges || {}, n = BADGES.filter(b => got[b[0]]).length; B.append(el('div', { style: 'font-weight:700;margin-bottom:8px', html: `🏅 ${n} / ${BADGES.length} pencapaian · tiap pencapaian memberi hadiah uang` }));
+  const g = el('div', { class: 'bm-badges' });
+  for (const [id, nm, ds, fn, tg, rw] of BADGES) { let v = 0; try { v = fn(); } catch (e) {} const ok = !!got[id], pct = Math.min(100, v / tg * 100), fmt = x => tg >= 100000 ? rp(Math.min(x, tg)) : Math.min(x, tg);
+    g.append(el('div', { class: 'bm-card', style: ok ? '' : 'opacity:.85', html: `<img src="assets/badge/${id}.webp" style="width:56px;height:56px;flex:none${ok ? '' : ';filter:grayscale(1) brightness(.75)'}"><div style="flex:1"><b>${nm}</b><div class="sub">${ds}</div>${ok ? `<div class="sub">✅ Hari ${got[id]} · +${rp(rw)}</div>` : `<div class="bar"><i style="width:${pct}%"></i></div><div class="sub">${fmt(v)} / ${fmt(tg)} · hadiah ${rp(rw)}</div>`}</div>` })); }
+  B.append(g);
+}
+function bmKoleksi(B) {
+  const dex = G.dex || {}, fk = Object.keys(FISH), K = G.koleksi || {}, R = G.rasi || {}, M = campState().meals || {};
+  B.append(el('div', { style: 'font-weight:700', html: `🐟 Galeri Ikan · ${fk.filter(k => dex[k]).length} / ${fk.length}` }));
+  const g = el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin:6px 0 12px' });
+  for (const k of fk) { const ok = dex[k]; g.append(el('div', { title: ok ? `${FISH[k].name} · ${FISH[k].rar} · terbesar ${(dex[k].max || 0).toFixed ? dex[k].max.toFixed(2) : dex[k].max} kg` : '???', style: 'background:#fff8e7;border:2px solid #d8b47a;border-radius:8px;padding:4px;text-align:center;font-size:10.5px', html: `<img src="${toLoad['f_' + k] || 'assets/fish/' + k + '.webp'}" onerror="this.style.visibility='hidden'" style="width:60px;height:34px;object-fit:contain${ok ? '' : ';filter:brightness(0) opacity(.35)'}"><div>${ok ? FISH[k].name : '???'}</div>` })); }
+  B.append(g);
+  const kol = ['bintang', 'cangkang', 'mutiara', 'botol', 'kerang', 'teripang', 'koin', 'sampah'].filter(k => SSB[k]);
+  B.append(el('div', { class: 'bm-card', html: `<div style="flex:1"><b>🐚 Koleksi Pantai & Laut</b><div class="sub">${kol.map(k => `${SSB[k][1]} ${SSB[k][0]} ×${K[k] || 0}`).join(' · ')}</div></div>` }));
+  B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: `<div style="flex:1"><b>✨ Rasi Bintang</b> ${Object.keys(R).length}/${RASI.length}<div class="sub">${RASI.map(r => R[r.id] ? '✨ ' + r.name : '❔ ???').join(' · ')}</div></div>` }));
+  B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: `<div style="flex:1"><b>🍽️ Masakan Kemah</b> ${Object.keys(M).length}/${Object.keys(COOK).length}<div class="sub">${Object.keys(COOK).map(k => M[k] ? COOK[k].name : '???').join(' · ')}</div></div>` }));
+}
+addEventListener('keydown', e => { if (e.key !== 'Tab' || scene === 'title' || !G) return; if (BM.open) bmClose(); else if (!menuOpen || phone.open) bmOpen(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && BM.open) { e.stopPropagation(); bmClose(); } }, true);
+
 const APPS = [
   { id: 'save', name: 'Simpan', ic: '💾', bg: '#2e86c1' }, { id: 'gallery', name: 'Galeri Ikan', ic: '🐟', bg: '#16a085' },
   { id: 'tas', name: 'Tas', ic: '🎒', bg: '#d35400' }, { id: 'resep', name: 'Resep', ic: '📜', bg: '#8e5a2b' },
@@ -9014,6 +9136,7 @@ function phoneShow(id, arg) {
 $('ph-back').onclick = phoneBack; $('ph-home').onclick = () => { phone.stack = []; phoneShow('home'); }; $('ph-close').onclick = phoneClose;
 $('phone').onclick = e => { if (e.target.id === 'phone') phoneClose(); };
 $('hud-phone').onclick = e => { e.stopPropagation(); if (!menuOpen) phoneOpen(); };
+$('hud-book') && ($('hud-book').onclick = e => { e.stopPropagation(); if (!menuOpen) bmOpen(); });
 // layar judul: muat dari slot
 function titleSlots() {
   const box = document.createElement('div'); box.id = 'slot-pick';

@@ -242,3 +242,5 @@ body.scene-mode #wrap::after { bottom: 0; }
 #hud-en { display: flex; align-items: center; gap: 4px; font-size: 13px; cursor: pointer; }
 #hud-en .enbar { display: block; width: 46px; height: 8px; border-radius: 4px; background: rgba(0,0,0,.35); overflow: hidden; }
 #hud-en .enbar i { display: block; height: 100%; transition: width .4s; }
+
+#hud-book { pointer-events: auto; cursor: pointer; font-size: 20px; }
