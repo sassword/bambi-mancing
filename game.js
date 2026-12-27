@@ -1883,8 +1883,8 @@ const WALKSHEET = { 17: ['wh_walk_blue', 5], 18: ['wh_walk_hijab', 6], 19: ['wh_
 toLoad.kayak_samping = 'assets/bakau/kayak_samping.webp';
 for (let i = 1; i <= 6; i++) toLoad['pk_walk' + i] = `assets/npc/walk_pekemah${i}.webp`;
 // NPC khas daerah (look 46-51): 46 nelayan & 47 wisatawan pantai Ciletuh, 48 bapak & 49 ibu wisatawan Jawa Timur (Sarangan), 50 warga Osing Banyuwangi & 51 backpacker taman nasional (Bedul)
-for (let i = 1; i <= 6; i++) { toLoad['nd_walk' + i] = `assets/npc/walk_daerah${i}.webp`; WALKSHEET[45 + i] = ['nd_walk' + i, 10]; }
-const REGION_LOOKS = { sunda: [40, 41, 42, 43, 44, 45], pantai: [46, 47, 46, 47, 40, 43], sarangan: [48, 49, 48, 49], bedul: [50, 51, 50, 51, 42, 45], pasar: [17, 18, 19, 20, 21, 22, 23, 24] };
+for (let i = 1; i <= 11; i++) { toLoad['nd_walk' + i] = `assets/npc/walk_daerah${i}.webp`; WALKSHEET[45 + i] = ['nd_walk' + i, 10]; } // 52-56: nenek bakul, pemuda jaket merah, siswi SMP, bapak berpeci, ibu menggendong anak
+const REGION_LOOKS = { sunda: [40, 41, 42, 43, 44, 45], pantai: [46, 47, 46, 47, 40, 43], sarangan: [48, 49, 48, 49, 53, 54, 56], bedul: [50, 51, 50, 51, 42, 45], pasar: [17, 18, 19, 20, 21, 22, 23, 24, 52, 53, 54, 55, 56] };
 const LOOK_REGION = { camp: 'sunda', situ: 'sunda', hutan: 'sunda', dermaga: 'pasar', hub: 'pasar', pantai: 'pantai', sarangan: 'sarangan', bedul: 'bedul' };
 function regionLook(where, r1, r2) { // sesekali (±12%) tamu dari daerah lain
   const home = LOOK_REGION[where] || 'sunda', keys = Object.keys(REGION_LOOKS).filter(k => k !== home && k !== 'pasar');
@@ -1899,12 +1899,18 @@ const PED_PATHS = {
 };
 function pedUpdate(dt, where) {
   const L = peds[where];
-  if (L.length < (where === 'hub' ? 3 : where === 'sarangan' ? 4 : 1) && Math.random() < dt * (where === 'sarangan' ? 0.4 : 0.25) && !isRaining()) {
+  if (L.length < (where === 'hub' ? 6 : where === 'sarangan' ? 7 : 2) && Math.random() < dt * (where === 'sarangan' ? 0.7 : where === 'hub' ? 0.6 : 0.25) && !isRaining()) {
     const path = PED_PATHS[where][Math.floor(Math.random() * PED_PATHS[where].length)], rev = Math.random() < 0.5;
     const [a, b] = rev ? [path[1], path[0]] : path;
-    L.push({ a, b, u: 0, look: where === 'sarangan' ? regionLook('sarangan', Math.random(), Math.random()) : pickLook(), sp: rand(0.05, 0.08), t: 0 });
+    // jangan muncul berdempetan di jalur yang sama, dan jangan ada dua orang kembar di layar
+    if (!L.some(p => p.a === a && p.u < 0.12)) {
+      const pool = where === 'sarangan' ? null : REGION_LOOKS.pasar; let look = 0;
+      for (let i = 0; i < 14; i++) { look = pool ? pool[Math.floor(Math.random() * pool.length)] : regionLook('sarangan', Math.random(), Math.random()); if (!L.some(p => p.look === look) && look !== peds['_last' + where]) break; }
+      peds['_last' + where] = look;
+      L.push({ a, b, u: 0, look, sp: rand(0.05, 0.08), t: 0, v: rand(0.85, 1.15) });
+    }
   }
-  for (const p of L) { const len = Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]); p.u += dt * 70 / len; p.t += dt; }
+  for (const p of L) { const len = Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]); p.u += dt * 70 * (p.v || 1) / len; p.t += dt; }
   peds[where] = L.filter(p => p.u < 1);
 }
 function drawPedestrians(where) {
@@ -4709,7 +4715,7 @@ function drawSpeedboat() { const im = IMG.speedboat; if (!SPEED || !im) return; 
   ctx.translate(p.x, p.y + bob); if (!p.right) ctx.scale(-1, 1); ctx.rotate(-0.03 + Math.sin(now * 5) * 0.02); ctx.drawImage(im, -w / 2, -h * 0.85, w, h); ctx.restore(); }
 // pertokoan Telaga Sarangan hidup: penjual di tiap lapak, kuda tunggang bergerak, wisatawan lalu-lalang
 for (const k of ['kuda_coklat', 'kuda_krem']) toLoad[k] = `assets/npc/${k}.webp`;
-for (const k of ['sarmi', 'toko', 'kusir', 'gino']) toLoad['sar_' + k] = `assets/npc/sar_${k}.webp`;
+for (const k of ['sarmi', 'toko', 'kusir', 'gino']) toLoad['sar_' + k] = `assets/npc/sar_${k}.webp${k === 'gino' ? '?g2' : ''}`;
 const SAR_NPC = [
   { img: 'sar_toko', x: 560, y: 712, name: 'Mas Yanto', say: ['Monggo, oleh-oleh khas Magetan!', 'Ada wingko sama keripik, Mas.', 'Sandal kulit Magetan, awet!'] },
   { img: 'sar_sarmi', x: 1062, y: 712, name: 'Bu Sarmi', say: ['Sate kelinci anget, Le!', 'Monggo, mampir makan dulu.', 'Bumbu kacangnya resep simbah.'], fan: true },
@@ -4742,6 +4748,10 @@ function saranganUpdate(dt) {
   if (sarNear(SAR_SEWA, 85)) { hint('<kbd>E</kbd> 🚤 Pondok Sewa Perahu'); if (hit('e')) menuSewaSar(); return; }
   hint(null);
 }
+// kebun sayur & tanaman Sarangan bergoyang tertiup angin (per baris sayur, pangkal di bawah) — koordinat gambar kiri
+const SWAY_SAR = (() => { const r = [], band = (x0, x1, y0, y1, amp) => { for (let y = y0; y < y1; y += 22) r.push([x0, y, x1, Math.min(y1, y + 22), 'bottom', amp]); };
+  band(405, 640, 740, 806, 2.2); band(640, 812, 750, 790, 2.2); band(505, 812, 790, 858, 2.2);
+  r.push([315, 700, 425, 862, 'bottom', 0.9], [700, 852, 960, 941, 'bottom', 1.1], [0, 760, 300, 900, 'bottom', 0.8]); return r; })();
 function sarDrawBG() { // gambar hanya bagian yang terlihat dari tiap gambar
   for (const [k, off, wd] of [['sarangan', 0, SAR_W1], ['sarangan2', SAR_W1 - 4, SAR_W - SAR_W1 + 4]]) { // gambar kanan mulai 4 px lebih awal (tumpang-tindih) → tanpa garis sambungan
     const o = off * SS, w = wd * SS, a = Math.max(sarCam, o), b = Math.min(sarCam + W, o + w); if (b <= a) continue;
@@ -4754,7 +4764,7 @@ const SAR_GLINT = Array.from({ length: 46 }, (_, i) => { const r = n => ((Math.s
 function saranganDraw() {
   { const tg = clamp((SPEED ? speedPos(SPEED.t).x : P.x) - W / 2, 0, sarWW() - W); sarCam = Math.abs(tg - sarCam) > 400 && !SPEED ? tg : sarCam + (tg - sarCam) * (SPEED ? 0.06 : 0.12); } // kamera halus
   ctx.save(); ctx.translate(-Math.round(sarCam * RES) / RES, 0);
-  sarDrawBG(); drawWater('sarangan', sarCam); drawSpeedboat();
+  sarDrawBG(); if (sarCam < 1000 * SS) drawSway(['sarangan_siang', 'sarangan_sore', 'sarangan_malam'], SS, SWAY_SAR); drawWater('sarangan', sarCam); drawSpeedboat();
   { const t = tod(), a0 = (1 - t.malam * 0.75) * (isRaining() ? 0.4 : 1); // kilau air telaga
     for (const [x, y, ph, len] of SAR_GLINT) { const a = Math.max(0, Math.sin(now * 1.3 + ph)) * 0.45 * a0; if (a < 0.03) continue;
       ctx.fillStyle = `rgba(235,250,255,${a})`; ctx.fillRect((x + Math.sin(now * 0.5 + ph) * 6) * SS, y * SS, len * SS, 1.6); } }
@@ -4795,8 +4805,8 @@ function rideUpdate(dt) { const R0 = RIDE; R0.t += dt;
   sarCam += (clamp(R0.x * SS - W / 2, 0, sarWW() - W) - sarCam) * Math.min(1, dt * 3);
   if (hit('e') || hit('escape') || hit('q')) rideEnd(); hint('🐴 Menunggang kuda… <kbd>E</kbd> turun'); }
 function rideEnd() { RIDE = null; menuOpen = false; hint(null); advanceTime(30); P.x = (SAR_KUDA[0] + 60) * SS; P.y = SAR_KUDA[1] * SS; P.dir = 'left'; gainXp(20, 'keliling Telaga Sarangan'); santaiAdd && santaiAdd(18, '🐴 Naik kuda keliling Telaga Sarangan.'); toast('🐴 Terima kasih, Pak Darmo! Kelilingnya seru.', 3000); }
-function drawRide() { const im = IMG.bambi_kuda; if (!RIDE || !im) return; const cw = im.width / 4, f = Math.floor(RIDE.t * 6) % 4, h = 132, w = h * cw / im.height, x = RIDE.x * SS, y = RIDE_Y * SS, cf = charFilter();
-  shadow(x, y - 2, w * 0.32); ctx.save(); if (cf) ctx.filter = cf; ctx.translate(x, y); if (RIDE.dir < 0) ctx.scale(-1, 1); ctx.drawImage(im, f * cw, 0, cw, im.height, -w / 2, -h + Math.abs(Math.sin(RIDE.t * 12)) * -1.5, w, h); ctx.restore(); }
+function drawRide() { const im = IMG.bambi_kuda; if (!RIDE || !im) return; const cw = im.width / 4, f = Math.floor(RIDE.t * 5) % 4, h = 132, w = h * cw / im.height, x = RIDE.x * SS, y = RIDE_Y * SS, cf = charFilter();
+  shadow(x, y - 2, w * 0.32); ctx.save(); if (cf) ctx.filter = cf; ctx.translate(x, y); if (RIDE.dir < 0) ctx.scale(-1, 1); ctx.drawImage(im, f * cw, 0, cw, im.height, -w / 2, -h, w, h); ctx.restore(); }
 function menuKudaSar() {
   openMenu('🐴 Kuda Tunggang Telaga', body => {
     const pr = 30000, done = G.kudaDay === G.day;
