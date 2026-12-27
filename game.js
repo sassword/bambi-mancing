@@ -3899,9 +3899,9 @@ function friendMark(id, x, headY, near = 120, title) {
   if (d < near) { const t = `${nm}  ${fIcS(id)}${h}`; ctx.save(); ctx.font = '700 12px system-ui, sans-serif'; const w = ctx.measureText(t).width + 16; ctx.restore();
     roundRect(x - w / 2, headY - 26, w, 19, 9, 'rgba(60,25,40,.82)'); ctx.strokeStyle = FEM_F.has(id) ? '#ff9fb8' : '#f5c542'; ctx.lineWidth = 1.5; ctx.strokeRect(x - w / 2 + 3, headY - 23, w - 6, 13);
     label(t, x, headY - 12, 12, '#ffe3ec'); return; }
-  const by = headY - 12 + Math.sin(now * 3 + x) * 3;
-  if (sceneReadySoon(id)) label('❗', x, by, 18, '#ffd23a');
-  else if (fData(id) && fData(id).lastTalk !== G.day) label('💬', x, by, 15, '#fff');
+  const by = headY - 14; // penanda diam (tidak memantul), tidak bikin pusing
+  if (sceneReadySoon(id)) label('❗', x, by, 15, '#ffd23a');
+  else if (fData(id) && fData(id).lastTalk !== G.day) { ctx.save(); ctx.globalAlpha = 0.85; label('💬', x, by, 12, '#fff'); ctx.restore(); }
   else label(fIcS(id), x, headY - 8, 11, FEM_F.has(id) ? 'rgba(255,150,180,.85)' : 'rgba(245,197,66,.9)');
 }
 function sceneNext(id) { const L = SCENES[id]; if (!L) return null; G.scenes = G.scenes || {}; return L.find(s => !G.scenes[s.id]) || null; }
