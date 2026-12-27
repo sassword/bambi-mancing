@@ -288,7 +288,7 @@ function upgResep(d) {
 }
 // ---------------------------------------------------------------- LEVEL PEMANCING & lokasi terbuka bertahap
 const LV_MAX = 25;
-const lvNeed = l => 100 + (l - 1) * 70;                                    // XP dari level l ke l+1
+const lvNeed = l => 70 + (l - 1) * 45;                                       // XP dari level l ke l+1
 const lvTotal = l => { let t = 0; for (let i = 1; i < l; i++) t += lvNeed(i); return t; };
 const LOCKS = [
   { id: 'situ', ic: '🏕️', name: 'Situ Datar Buana & Area Camping', lv: 3, route: 'pasar', giver: '🎣 Mang Ujang',
@@ -315,11 +315,11 @@ const LV_PERKS = {
   13: { t: '📜 Resep gratis: Ikan Asap', give: () => lvRecipe('asap') },
   14: { t: '👥 Pegawai ke-2' },
   15: { t: '🐟 Ikan 20% lebih berat (total)' },
-  16: { t: '🏔️ Situ Patenggang (segera hadir)', soon: true },
+  16: { t: '🎁 Bekal Mang Ujang: 8 Udang Hidup + 8 Pelet', give: () => { baitCur(); G.bait.inv.udang = (G.bait.inv.udang || 0) + 8; G.bait.inv.pelet = (G.bait.inv.pelet || 0) + 8; } },
   17: { t: '🏷️ Diskon upgrade jadi 20%' },
   18: { t: '✨ Ikan Legenda 50% lebih sering' },
   19: { t: '💡 Bonus +3 Ilham Koki', give: () => { G.ilham = (G.ilham || 0) + 3; } },
-  20: { t: '🏝️ Pangandaran (segera hadir) · gelar "Juragan Ikan"', soon: true },
+  20: { t: '🏅 Gelar "Juragan Ikan" · bonus +3 Ilham Koki', give: () => { G.ilham = (G.ilham || 0) + 3; } },
   21: { t: '💰 Harga ikan +10% (total)' },
   22: { t: '🧊 Cooler +2 slot lagi' },
   23: { t: '📜 Resep gratis: Pindang', give: () => lvRecipe('pindang') },
@@ -411,7 +411,7 @@ function drawXpFx() { // +XP melayang di bawah HUD kanan (uang)
     if (a <= 0) continue; ctx.globalAlpha = a; label(`+${f.n} XP · ${f.why}`, W - 24, 96 + i * 22 - Math.min(f.t, 1) * 6, 14, '#9cff8a', 'right'); ctx.globalAlpha = 1; }
   while (xpFx.length && xpFx[0].t > 2.2) xpFx.shift();
 }
-const FISH_XP = { Umum: 6, Sedang: 10, Langka: 22, Legenda: 45, Invasif: 4 };
+const FISH_XP = { Umum: 8, Sedang: 13, Langka: 26, Legenda: 50, Invasif: 5 };
 function gainIlham(n, why) { G.ilham = (G.ilham || 0) + n; setTimeout(() => toast(`💡 +${n} Ilham Koki — ${why}`, 3800), 1200); }
 // area crop ikon hidangan dari gambar pasar (koordinat gambar asli 1670x942)
 const DISH_CROP = {
@@ -421,9 +421,9 @@ const DISH_CROP = {
 const UPG = {
   rod:    { name: 'Joran',          desc: 'Bambu → Fiber → Karbon → Pro → Legenda. Kekuatan ★ joran vs ★ ikan: ikan lebih kuat dari joran = senar cepat tegang', max: 4, cost: [40000, 90000, 180000, 320000] },
   line:   { name: 'Senar',          desc: 'Umpan bisa turun lebih dalam (ikan langka!)',   max: 4, cost: [30000, 80000, 160000, 300000] },
-  cooler: { name: 'Cooler Box',     desc: 'Muat lebih banyak ikan (+4)',                    max: 4, cost: [25000, 60000, 120000, 220000] },
+  cooler: { name: 'Cooler Box',     desc: 'Muat lebih banyak ikan (+4)',                    max: 6, cost: [25000, 60000, 120000, 220000, 380000, 600000] },
   bait:   { name: 'Umpan Racikan',  desc: 'Ikan lebih cepat makan umpan & peluang langka',  max: 3, cost: [35000, 100000, 220000] },
-  decor:  { name: 'Dekor Warung',   desc: 'Pelanggan lebih sabar & tip lebih besar',        max: 3, cost: [50000, 130000, 260000] },
+  decor:  { name: 'Dekor Warung',   desc: 'Pelanggan lebih sabar & tip lebih besar (Lv 4–5: renovasi besar)', max: 5, cost: [50000, 130000, 260000, 480000, 850000] },
   kacamata: { name: 'Kacamata Polarisasi', desc: 'Ikan di bawah air terlihat jelas jenisnya (tanpa kacamata cuma bayangan)', max: 1, cost: [75000] },
 };
 
@@ -3146,7 +3146,7 @@ const HFORAGE = { jamur: ['Jamur Tiram Liar', '🍄'], pakis: ['Pucuk Pakis', '�
 const FORAGE_PTS = [[335, 335], [470, 255], [640, 232], [1010, 232], [1170, 295], [345, 520], [300, 650], [560, 790], [880, 770], [960, 740], [1215, 430], [700, 610]];
 function forageToday() { const C = campState(); if (!C.forage || C.forage.day !== G.day) C.forage = { day: G.day, done: [] }; return C.forage; }
 function forageSpots() {
-  if (scene !== 'hutan') return []; const T = forageToday(), p = musim() === 'ngijih' ? 0.7 : 0.45; // musim hujan: jamur lebih banyak
+  if (scene !== 'hutan') return []; const T = forageToday(), p = musim() === 'ngijih' ? 0.45 : 0.3; // musim hujan: jamur lebih banyak
   return FORAGE_PTS.map(([x, y], i) => ({ i, x: x * SS, y: y * SS, k: hash01(G.day * 2.3 + i * 1.7) < 0.55 ? 'jamur' : 'pakis', on: hash01(G.day * 7.7 + i * 3.1) < p })).filter(s => s.on && !T.done.includes(s.i));
 }
 function forageInteract() {
@@ -4587,8 +4587,8 @@ function lbSpots() {
   const T = lbToday(), wet = musim() === 'ngijih';
   const out = LB_PTS.map(([x, y, pg], i) => { let k = LB_KIND[pg][Math.floor(hash01(G.day * 4.1 + i * 2.9) * 6)];
     if (wet && pg === 0 && k === 'cabai') k = 'jamur'; if (!wet && pg === 1 && k === 'rebung' && hash01(G.day + i) < 0.4) k = 'jahe'; // hujan: jamur & rebung · kemarau: cabai & jahe
-    return { i, x, y, k, on: hash01(G.day * 8.3 + i * 5.7) < (wet ? 0.62 : 0.5) }; });
-  if (hash01(G.day * 1.9) < (wet ? 0.2 : 0.4)) out.push({ i: 99, x: 262, y: 590, k: 'madu', on: true }); // madu hutan langka, di bawah sarang lebah
+    return { i, x, y, k, on: hash01(G.day * 8.3 + i * 5.7) < (wet ? 0.4 : 0.32) }; }); // ±8–10 titik per hari
+  if (hash01(G.day * 1.9) < (wet ? 0.12 : 0.25)) out.push({ i: 99, x: 262, y: 590, k: 'madu', on: true }); // madu hutan langka, di bawah sarang lebah
   return out.filter(s => s.on && !T.done.includes(s.i));
 }
 const lbHave = () => { const C = campState(); return Object.keys(LBAHAN).filter(k => C.items[k] > 0).map(k => `${LBAHAN[k][1]}${C.items[k]}`).join(' '); };
@@ -4615,7 +4615,7 @@ function lemburUpdate(dt) {
   if (dist(P.x, P.y, LB_FARMER.x * SS, LB_FARMER.y * SS) < 60 && tod().malam < 0.7) { hint('<kbd>E</kbd> 🌾 Ngobrol dengan Abah Karta'); if (hit('e')) lbFarmerTalk(); return; }
   const s = lbSpots().map(s => ({ ...s, d: dist(P.x, P.y, s.x * SS, s.y * SS) })).sort((a, b) => a.d - b.d)[0];
   if (s && s.d < 52) { const B = LBAHAN[s.k]; hint(`<kbd>E</kbd> Ambil ${B[1]} ${B[0]}`);
-    if (hit('e')) { const C = campState(), n = s.k === 'keong' ? 3 : s.k === 'madu' ? 1 : hash01(G.day + s.i * 7) < 0.3 ? 2 : 1; C.items[s.k] = (C.items[s.k] || 0) + n; T.done.push(s.i); G.lbN = (G.lbN || 0) + n;
+    if (hit('e')) { const C = campState(), n = s.k === 'keong' ? 1 + (hash01(G.day + s.i * 3) < 0.5 ? 1 : 0) : s.k === 'madu' ? 1 : hash01(G.day + s.i * 7) < 0.15 ? 2 : 1; C.items[s.k] = (C.items[s.k] || 0) + n; T.done.push(s.i); G.lbN = (G.lbN || 0) + n;
       sfx('pop'); santaiAdd(2, '🍃 Mencari bahan pelan-pelan di alam…'); if (typeof energyAdd === 'function') energyAdd(-2);
       { const src = B[2] ? `assets/camp/${B[2]}.webp` : null; pickGot(src, n, B[1]); toast(`${icoH(src, B[1])} +${n} <b>${B[0]}</b>${s.k === 'madu' ? ' · langka!' : ''}<div class="sub">tas: ${lbHave()}</div>`, 2600); } }
     return; }
@@ -4767,9 +4767,9 @@ function ssToday() { if (!G.susur || G.susur.day !== G.day) G.susur = { day: G.d
 const ssKol = () => (G.koleksi = G.koleksi || {});
 function ssSpots() {
   const T = ssToday(), surut = !pasang();
-  const out = SS_PTS.map(([x, y, pg], i) => ({ i, x, y, pg, k: SS_KIND[pg][Math.floor(hash01(G.day * 3.7 + i * 2.3) * 6)], on: hash01(G.day * 9.1 + i * 4.9) < (pg === 1 ? (surut ? 0.8 : 0.25) : 0.5) }));
-  if (hash01(G.day * 2.71) < 0.3) out.push({ i: 90, x: 600 + Math.floor(hash01(G.day * 5.3) * 2400), y: 552, pg: 0, k: 'botol', on: true }); // botol pesan terdampar
-  if (surut && hash01(G.day * 6.13) < 0.12) out.push({ i: 91, x: 1960, y: 548, pg: 1, k: 'mutiara', on: true }); // mutiara sangat langka, hanya saat surut
+  const out = SS_PTS.map(([x, y, pg], i) => ({ i, x, y, pg, k: SS_KIND[pg][Math.floor(hash01(G.day * 3.7 + i * 2.3) * 6)], on: hash01(G.day * 9.1 + i * 4.9) < (pg === 1 ? (surut ? 0.55 : 0.15) : 0.3) }));
+  if (hash01(G.day * 2.71) < 0.18) out.push({ i: 90, x: 600 + Math.floor(hash01(G.day * 5.3) * 2400), y: 552, pg: 0, k: 'botol', on: true }); // botol pesan terdampar
+  if (surut && hash01(G.day * 6.13) < 0.06) out.push({ i: 91, x: 1960, y: 548, pg: 1, k: 'mutiara', on: true }); // mutiara sangat langka, hanya saat surut
   return out.filter(s => s.on && !T.done.includes(s.i));
 }
 const SS_BOTOL = [['📜 "Kalau air surut sore hari, kolam karang penuh harta. — Pak Engkos, 1998"', 0], ['📜 "Untuk siapa pun yang menemukan ini: hidup itu seperti ombak, datang dan pergi. Nikmati saja."', 0],
@@ -4815,7 +4815,7 @@ function susurUpdate(dt) {
   if (Math.abs(ix - 3290) < 70 && P.y / SS < 600) { hint('<kbd>E</kbd> 🪑 Duduk di bangku, menikmati curug & laut'); if (hit('e')) { advanceTime(20); energyAdd(8); santaiAdd(12, '🏞️ Duduk di bangku tebing, memandangi curug jatuh ke laut.'); toast('🏞️ Angin laut, suara curug, mercusuar tua… Bambi menarik napas panjang. <b>⚡+8</b>', 3600); } return; }
   const s = ssSpots().map(s => ({ ...s, d: dist(P.x, P.y, s.x * SS, s.y * SS) })).sort((a, b) => a.d - b.d)[0];
   if (s && s.d < 54) { const B = SSB[s.k]; hint(`<kbd>E</kbd> Ambil ${B[1]} ${B[0]}`);
-    if (hit('e')) { const n = s.k === 'siput' ? 3 : s.k === 'rumput' && hash01(G.day + s.i) < 0.4 ? 2 : 1; if (B[3] === 'm') { const C = campState(); C.items[s.k] = (C.items[s.k] || 0) + n; } else { const K = ssKol(); K[s.k] = (K[s.k] || 0) + n; }
+    if (hit('e')) { const n = s.k === 'siput' ? 1 + (hash01(G.day + s.i * 5) < 0.5 ? 1 : 0) : s.k === 'rumput' && hash01(G.day + s.i) < 0.2 ? 2 : 1; if (B[3] === 'm') { const C = campState(); C.items[s.k] = (C.items[s.k] || 0) + n; } else { const K = ssKol(); K[s.k] = (K[s.k] || 0) + n; }
       T.done.push(s.i); T.n = (T.n || 0) + n; sfx('pop'); santaiAdd(2, '🐚 Menyusuri pantai, memungut temuan.'); energyAdd(-2);
       pickGot(`assets/camp/${B[2]}.webp`, n); toast(`${icoH(`assets/camp/${B[2]}.webp`)} +${n} <b>${B[0]}</b>${s.k === 'mutiara' ? ' · <b>SANGAT LANGKA!</b> ✨' : s.k === 'botol' ? ' · bacakan di Mang Oyo / menu koleksi' : ''}`, 2800); }
     return; }
@@ -6051,7 +6051,7 @@ const STAFF_FEM = new Set(['Neng Lilis', 'Teh Imas', 'Euis Kartika', 'Rina', 'Ii
 const staffRow = s => (STAFF_FEM.has(s.name) ? 1 : 0); // baris sprite pelayan L/P (koki hanya satu: koki utama restoran)
 const staffFix = () => { for (const s of G.staff || []) if (s.role === 'koki') s.role = 'minuman'; }; // simpanan lama: asisten koki → peracik minuman
 const staffMax = () => devOn() ? 3 : (G.stars || 1) >= 5 ? 3 : (G.stars || 1) >= 3 ? 2 : ((G.stars || 1) >= 2 || (G.lv || 1) >= 6) ? ((G.lv || 1) >= 14 ? 2 : 1) : 0;
-const staffWage = s => 12000 + s.lv * 4000 + (s.st.cepat + s.st.ramah + s.st.masak) * 500;
+const staffWage = s => 12000 + s.lv * 5000 + (s.st.cepat + s.st.ramah + s.st.masak) * 500;
 const staffHireCost = s => 20000 + (s.st.cepat + s.st.ramah + s.st.masak) * 3000;
 const staffTrainCost = s => (s.lv < 5 ? { money: s.lv * 25000, ilham: 1 } : { money: s.lv * 45000, ilham: 2 });
 function staffRoll() { // kandidat acak
