@@ -718,6 +718,17 @@ const LAKE = {
     poly: sc([[0, 212], [282, 212], [272, 300], [232, 360], [240, 470], [262, 520], [300, 540], [420, 580], [520, 622], [600, 662], [640, 702], [700, 760], [760, 802], [800, 862], [860, 941], [0, 941]]),
     holes: [sc([[40, 378], [272, 378], [272, 502], [40, 502]]), sc([[226, 588], [452, 588], [452, 702], [226, 702]]), sc([[0, 640], [150, 636], [300, 770], [470, 856], [500, 941], [0, 941]])],
     yTop: 212 * k, yBot: 941 * k, flowA: 0.8, sparkA: 0.9 }; })(),
+  // air beranimasi di area lain (koordinat peta 1672 → layar; ww = lebar dunia untuk peta berkamera)
+  hutan: (() => { const k = W / 1672, sc = pts => pts.map(([x, y]) => [x * k, y * k]); return { // sungai di kanan Bumi Perkemahan Hutan Pinus
+    poly: sc([[1460, 180], [1530, 140], [1672, 140], [1672, 941], [1380, 941], [1290, 880], [1300, 820], [1400, 780], [1470, 720], [1450, 640], [1510, 570], [1530, 480], [1490, 390], [1470, 300]]),
+    holes: [sc([[1250, 600], [1600, 640], [1600, 760], [1250, 720]])], yTop: 140 * k, yBot: 941 * k, flowA: 0.5, sparkA: 0.8 }; })(),
+  sarangan: (() => { const k = W / 1672, sc = pts => pts.map(([x, y]) => [x * k, y * k]), o = 1672; return { // Telaga Sarangan (peta lebar 2 bagian)
+    poly: sc([[290, 330], [360, 300], [500, 292], [o + 1100, 290], [o + 1000, 330], [o + 940, 400], [o + 1000, 440], [o + 1180, 500], [o + 1240, 560], [o + 900, 580], [o + 820, 600], [1672, 600], [1250, 590], [1170, 560], [1170, 500], [560, 495], [450, 450], [340, 400]]),
+    holes: [sc([[o + 530, 300], [o + 880, 300], [o + 870, 380], [o + 520, 380]])], yTop: 290 * k, yBot: 600 * k, flowA: 0.55, sparkA: 0.9, ww: (1672 + 1420) * k }; })(),
+  bedul: (() => { const k = W / 1672, sc = pts => pts.map(([x, y]) => [x * k, y * k]); return { // sungai bakau di dermaga Bedul
+    poly: sc([[0, 0], [560, 0], [520, 60], [560, 120], [620, 200], [700, 380], [840, 560], [860, 700], [640, 740], [560, 800], [400, 700], [280, 620], [120, 600], [0, 580]]),
+    holes: [sc([[120, 340], [600, 330], [860, 560], [860, 660], [700, 660], [420, 440], [120, 420]])], yTop: 0, yBot: 800 * k, flowA: 0.55, sparkA: 0.8 }; })(),
+  kayak: { poly: [[0, 420], [W, 420], [W, H], [0, H]], holes: [], yTop: 420, yBot: H, flowA: 0.4, sparkA: 0.7 }, // lorong bakau (layar samping)
 };
 for (const k in LAKE) {
   const L = LAKE[k], p = new Path2D();
@@ -729,7 +740,7 @@ function ambientReset() { wind.leaves = []; wind.streaks = []; amb.fx = []; amb.
 const lakeScale = (L, y) => 0.25 + clamp((y - L.yTop) / (L.yBot - L.yTop), 0, 1) * 0.75;
 function lakePoint(L) {
   for (let i = 0; i < 20; i++) {
-    const x = rand(20, W - 20), y = rand(L.yTop + 6, L.yBot - 4);
+    const x = rand(20, (L.ww || W) - 20), y = rand(L.yTop + 6, L.yBot - 4);
     if (ctx.isPointInPath(L.path, x, y, 'evenodd')) return { x, y };
   }
   return null;
@@ -772,7 +783,7 @@ function ambientUpdate(dt, key) {
   amb.birds = amb.birds.filter(b => b.x > -200 && b.x < W + 200);
 }
 // overlay arus & kilau air (8 frame) di dalam area danau
-function drawWater(key) {
+function drawWater(key, ox = 0) { // ox = posisi kamera (peta yang bisa digulir)
   const L = LAKE[key];
   ctx.save(); ctx.clip(L.path, 'evenodd');
   const ff = Math.floor(now * 6) % 8, sf = Math.floor(now * 7) % 8;
@@ -780,9 +791,9 @@ function drawWater(key) {
   for (let y = L.yTop; y < L.yBot;) {
     const s = lakeScale(L, y) * 0.55, size = 512 * s, drift = (now * 14 * s) % size;
     ctx.globalAlpha = L.flowA;
-    for (let x = -size + drift; x < W; x += size) ctx.drawImage(IMG.flow, ff * 512, 0, 512, 512, x, y, size, size);
+    for (let x = ox - size - ((ox % size) || 0) + drift; x < ox + W; x += size) ctx.drawImage(IMG.flow, ff * 512, 0, 512, 512, x, y, size, size);
     ctx.globalAlpha = L.sparkA; ctx.globalCompositeOperation = 'lighter';
-    for (let x = -size - drift * 0.5; x < W + size; x += size) { ctx.drawImage(IMG.sparkle, sf * 512, 0, 512, 512, x, y, size, size); ctx.drawImage(IMG.sparkle, ((sf + 4) % 8) * 512, 0, 512, 512, x + size / 2, y + size / 4, size, size); }
+    for (let x = ox - size - ((ox % size) || 0) - drift * 0.5; x < ox + W + size; x += size) { ctx.drawImage(IMG.sparkle, sf * 512, 0, 512, 512, x, y, size, size); ctx.drawImage(IMG.sparkle, ((sf + 4) % 8) * 512, 0, 512, 512, x + size / 2, y + size / 4, size, size); }
     ctx.globalCompositeOperation = 'source-over';
     y += size * 0.5;
   }
@@ -1847,7 +1858,10 @@ const peds = { hub: [], dermaga: [] };
 // pelanggan dengan sprite jalan 4 arah: [gambar, baris atas kepala di frame]
 const WALKSHEET = { 17: ['wh_walk_blue', 5], 18: ['wh_walk_hijab', 6], 19: ['wh_walk_bapak', 10], 20: ['wh_walk_topi', 31],
   21: ['wh_walk_turis', 10], 22: ['wh_walk_anak_sd', 31], 23: ['wh_walk_petani', 6], 24: ['wh_walk_ibu', 11], 25: ['wh_walk_ujang', 8],
+  40: ['pk_walk1', 10], 41: ['pk_walk2', 10], 42: ['pk_walk3', 10], 43: ['pk_walk4', 10], 44: ['pk_walk5', 10], 45: ['pk_walk6', 10], // 40-45 = pekemah (ransel, jaket outdoor)
   30: ['tw_walk0', 8], 31: ['tw_walk1', 8], 32: ['tw_walk2', 8], 33: ['tw_walk3', 8], 34: ['tw_walk4', 8], 35: ['tw_walk5', 8] }; // 30-35 = pengunjung pantai (Saung Seafood) // 25 = Mang Ujang (khusus)
+toLoad.kayak_samping = 'assets/bakau/kayak_samping.webp';
+for (let i = 1; i <= 6; i++) toLoad['pk_walk' + i] = `assets/npc/walk_pekemah${i}.webp`;
 function pickLook() { return 17 + Math.floor(Math.random() * 8); } // hanya karakter yang punya animasi jalan 4 arah
 const PED_PATHS = {
   hub: [[[80, 395], [1260, 395]], [[675, 410], [675, 820]], [[1250, 380], [120, 380]]],      // koordinat gambar pasar
@@ -2329,7 +2343,7 @@ function campOcc(id) { const C = campState(); if (C.tent && C.tent.spot === id &
 const hash01 = n => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 const TAMU_TENTS = ['dome_biru', 'dome_merah', 'dome_oranye', 'tunnel_putih', 'segitiga_kuning', 'segitiga_batik', 'tunnel_gelap', 'segitiga_krem'];
 function tamuPlan(day) { if (day < 1 || hash01(day * 3.1) > 0.5) return null;
-  return { look: 17 + Math.floor(hash01(day * 5.7) * 8), tent: TAMU_TENTS[Math.floor(hash01(day * 9.3) * TAMU_TENTS.length)], arr: 13 * 60 + 30 + Math.floor(hash01(day * 2.2) * 150), prefs: hash01(day * 4.4) < 0.5 ? ['D', 'E', 'A', 'C'] : ['E', 'D', 'C', 'A'] }; }
+  return { look: 40 + Math.floor(hash01(day * 5.7) * 6), tent: TAMU_TENTS[Math.floor(hash01(day * 9.3) * TAMU_TENTS.length)], arr: 13 * 60 + 30 + Math.floor(hash01(day * 2.2) * 150), prefs: hash01(day * 4.4) < 0.5 ? ['D', 'E', 'A', 'C'] : ['E', 'D', 'C', 'A'] }; }
 function campOwners() {
   if (G && scene === 'hutan') return hutanOwners();
   if (G && scene === 'bedul') return bedulOwners();
@@ -2950,7 +2964,7 @@ function deerInteract() {
 function hutanEnter() { }
 function hutanUpdate(dt) {
   if (!G.hutanSeen) G.hutanSeen = G.day;
-  ambientUpdate(dt, null); windUpdate(dt, 'leaf'); deerUpdate(dt);
+  ambientUpdate(dt, 'hutan'); windUpdate(dt, 'leaf'); deerUpdate(dt);
   if (campTick(dt) || menuOpen) { if (!menuOpen) advanceTime(dt * chillSpeed()); return; }
   walkUpdate(dt, 170, hutanStand, y => campScale(y));
   advanceTime(dt * 1.2);
@@ -2967,7 +2981,7 @@ function hutanUpdate(dt) {
   else hint(null);
 }
 function hutanDraw() {
-  drawTOD('hutan_siang', 'hutan_sore', 'hutan_malam', 0, 0, 1672, 941, 0, 0, W, H);
+  drawTOD('hutan_siang', 'hutan_sore', 'hutan_malam', 0, 0, 1672, 941, 0, 0, W, H); drawWater('hutan');
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   label('⬆ PUNCAK', HUTAN_EXIT.puncak[0] * SS, 130 * SS + Math.sin(now * 3) * 2, 12, '#ffe9b8');
   label('🎣 LEUWI', LEUWI_PT[0] * SS, (LEUWI_PT[1] - 70) * SS + Math.sin(now * 3) * 2, 12, '#ffe9b8');
@@ -4324,7 +4338,7 @@ const SAR_GLINT = Array.from({ length: 46 }, (_, i) => { const r = n => ((Math.s
 function saranganDraw() {
   { const tg = clamp(P.x - W / 2, 0, sarWW() - W); sarCam = Math.abs(tg - sarCam) > 400 ? tg : sarCam + (tg - sarCam) * 0.12; } // kamera halus
   ctx.save(); ctx.translate(-Math.round(sarCam * RES) / RES, 0);
-  sarDrawBG();
+  sarDrawBG(); drawWater('sarangan', sarCam);
   { const t = tod(), a0 = (1 - t.malam * 0.75) * (isRaining() ? 0.4 : 1); // kilau air telaga
     for (const [x, y, ph, len] of SAR_GLINT) { const a = Math.max(0, Math.sin(now * 1.3 + ph)) * 0.45 * a0; if (a < 0.03) continue;
       ctx.fillStyle = `rgba(235,250,255,${a})`; ctx.fillRect((x + Math.sin(now * 0.5 + ph) * 6) * SS, y * SS, len * SS, 1.6); } }
@@ -4509,7 +4523,7 @@ function extraCampers(site, taken, p = 0.65, min = 2) { // pekemah acak per hari
   { const free = ALL.filter(q => !taken.has(q)), have = pads.filter(q => !taken.has(q)).length; // minimal beberapa kavling terisi supaya tidak sepi
     if (have < Math.min(min, free.length)) pads = [...new Set([...pads.filter(q => !taken.has(q)), ...free.sort((a, b) => hash01(G.day * S0 + a.charCodeAt(0)) - hash01(G.day * S0 + b.charCodeAt(0)))])].slice(0, Math.min(min, free.length)); }
   pads.forEach((pad, i) => { if (taken.has(pad)) return; taken.add(pad); const sp = CAMP_SITES[site].spots.find(q => q.id === pad), k = campObjScale(sp.y * SS), n = G.day * 13 + i * 5 + S0;
-    out.push({ who: 'bkemah', pad, prog: 1, show: true, i, tent: TAMU_TENTS[Math.floor(hash01(n * 1.7) * TAMU_TENTS.length)], look: 17 + (Math.floor(hash01(G.day * 3.3 + S0) * 8) + i * 3) % 8,
+    out.push({ who: 'bkemah', pad, prog: 1, show: true, i, tent: TAMU_TENTS[Math.floor(hash01(n * 1.7) * TAMU_TENTS.length)], look: 40 + (Math.floor(hash01(G.day * 3.3 + S0) * 6) + i * 2) % 6,
       gear: BK_GEAR[Math.floor(hash01(n * 2.3) * BK_GEAR.length)], say: Math.floor(hash01(n * 4.1) * BK_SAY.length), tx: sp.x * SS, ty: sp.y * SS, side: [sp.x * SS + 62 * k, sp.y * SS + 6], sp }); });
   return out;
 }
@@ -4548,7 +4562,7 @@ function drawExtraCampers(items) {
 
 function bedulUpdate(dt) {
   bakau(); if (!G.bedulSeen) { G.bedulSeen = G.day; }
-  ambientUpdate(dt, null); windUpdate(dt, 'leaf');
+  ambientUpdate(dt, 'bedul'); windUpdate(dt, 'leaf');
   if (campTick(dt) || menuOpen) { if (!menuOpen) advanceTime(dt * chillSpeed()); return; }
   walkUpdate(dt, 170, bedulStand, y => campScale(y));
   advanceTime(dt * 1.2);
@@ -4576,6 +4590,7 @@ function bedulDraw() {
   for (const [k, off, wd] of [['bedul', 0, 1672], ['bedul2', 1672, BEDUL_WW - 1672]]) { if (!IMG[k + '_siang']) continue;
     const a = Math.max(bedulCam, off * SS), b = Math.min(bedulCam + W, (off + wd) * SS); if (b <= a) continue;
     drawTOD(k + '_siang', k + '_sore', k + '_malam', a / SS - off, 0, (b - a) / SS, 941, a, 0, b - a, H); }
+  drawWater('bedul', bedulCam);
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   const bob = Math.sin(now * 3) * 2;
   label('🛶 KAYAK', BEDUL_PT.kayak[0] * SS, (BEDUL_PT.kayak[1] - 60) * SS + bob, 12, '#ffe9b8');
@@ -4712,14 +4727,11 @@ function kyGain(type, kg, dest = 'basket') {
   const rec = recordCheck(f, prevMax, 'bakau');
   return { f, isNew, rec, medal: medalOf(type, kg) };
 }
-function drawKayakHull(x, y, fl, front) { // kayak merah tampak samping (layar mancing), front = lambung depan + dayung menutupi kaki
-  ctx.save(); ctx.translate(x, y + Math.sin(now * 1.6) * 1.2); if (!fl) ctx.scale(-1, 1);
-  const L = 118, Hh = 34;
-  if (!front) { ctx.fillStyle = 'rgba(0,30,40,.25)'; ctx.beginPath(); ctx.ellipse(0, 6, L * 0.95, 8, 0, 0, 7); ctx.fill(); }
-  ctx.beginPath(); ctx.moveTo(-L, -Hh * 0.55); ctx.quadraticCurveTo(-L * 0.6, Hh * 0.9, 0, Hh * 0.75); ctx.quadraticCurveTo(L * 0.6, Hh * 0.9, L, -Hh * 0.7); ctx.quadraticCurveTo(0, -Hh * 0.15, -L, -Hh * 0.55); ctx.closePath();
-  const g = ctx.createLinearGradient(0, -Hh, 0, Hh); g.addColorStop(0, '#f05a3c'); g.addColorStop(1, '#a8261a'); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#5c140c'; ctx.stroke();
-  ctx.strokeStyle = '#ffd7c4'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-L * 0.92, -Hh * 0.42); ctx.quadraticCurveTo(0, -Hh * 0.05, L * 0.92, -Hh * 0.55); ctx.stroke();
-  if (front) { ctx.fillStyle = '#f2b632'; ctx.strokeStyle = '#6b4a10'; ctx.lineWidth = 2; ctx.save(); ctx.rotate(-0.12); ctx.fillRect(-70, -Hh * 0.6, 140, 5); for (const ex of [-78, 78]) { ctx.beginPath(); ctx.ellipse(ex, -Hh * 0.6 + 2, 16, 7, 0, 0, 7); ctx.fill(); ctx.stroke(); } ctx.restore(); }
+function drawKayakHull(x, y, fl, front) { // kayak merah tampak samping (sprite pixel), front = digambar di depan Bambi (menutupi kaki)
+  const im = IMG.kayak_samping; ctx.save(); ctx.translate(x, y + Math.sin(now * 1.6) * 1.2);
+  if (!front) { ctx.fillStyle = 'rgba(0,30,40,.25)'; ctx.beginPath(); ctx.ellipse(0, 22, 130, 8, 0, 0, 7); ctx.fill(); ctx.restore(); return; }
+  if (fl) ctx.scale(-1, 1); ctx.rotate(Math.sin(now * 1.1) * 0.012);
+  if (im) ctx.drawImage(im, -im.width * 0.86 / 2, -26, im.width * 0.86, im.height * 0.86 * 1.15);
   ctx.restore();
 }
 function kyCast() { // mancing di kayak memakai mini-game mancing yang sama dengan perahu (tarik-ulur, ikan lari, tegangan senar)
@@ -4819,7 +4831,7 @@ function rescueScene() {
 }
 function crocEnd() { KY.croc = null; KY.crocCd = rand(28, 55); }
 function kayakUpdate(dt) {
-  KY.shake = Math.max(0, KY.shake - dt);
+  KY.shake = Math.max(0, KY.shake - dt); ambientUpdate(dt, 'kayak');
   if (menuOpen) return;
   advanceTime(dt * 1.2);
   if (G.minute >= 19 * 60 && !KY.leaving) { KY.leaving = true; toast('📣 Pak Slamet dari kejauhan: <i>"Mas Bambi! Sudah magrib, buaya mulai aktif. Pulang dulu!"</i>', 4000); kayakReturn(true); return; }
@@ -4851,6 +4863,7 @@ function kayakDraw() {
     ctx.save(); if (i % 2) { ctx.translate(x + KY_TW, 0); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, KY_TW, H); } else ctx.drawImage(im, x, 0, KY_TW, H); ctx.restore(); }
   for (const b of [2, 4]) { const bx = b * KY_TW - cam, im = IMG['lorong_' + KY_TILES[b]]; if (!im || bx < -10 || bx > W + 260) continue; const s = im.width / KY_TW; // peralihan halus antar lorong
     for (let d = 0; d < 260; d += 6) { ctx.globalAlpha = 1 - d / 260; ctx.drawImage(im, d * s, 0, 6 * s, im.height, bx - d - 6, 0, 6.5, H); } ctx.globalAlpha = 1; }
+  drawWater('kayak');
   { const T = tod(); if (T.sore > 0) { ctx.fillStyle = `rgba(255,120,40,${T.sore * 0.2})`; ctx.fillRect(0, 0, W, H); } if (T.malam > 0) { ctx.fillStyle = `rgba(10,20,50,${T.malam * 0.55})`; ctx.fillRect(0, 0, W, H); } }
   if (isRaining()) { ctx.fillStyle = 'rgba(40,60,70,.25)'; ctx.fillRect(0, 0, W, H); }
   // kura-kura berjemur di akar
