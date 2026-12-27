@@ -57,12 +57,12 @@ const toLoad = {
   perahu: 'assets/bg/perahu_noboat.webp', dalam: 'assets/bg/dalam.webp', boat: 'assets/bg/boat.webp',
   bus_img: 'assets/extra/bus.webp', bus_atas: 'assets/extra/bus_atas.webp', bus_atas_malam: 'assets/extra/bus_atas_malam.webp', bus_anim: 'assets/extra/bus_anim.webp', papan_info: 'assets/extra/papan_info.webp', burung: 'assets/extra/burung.webp', kucing: 'assets/extra/kucing.webp', papan_seru: 'assets/extra/papan_seru.webp', bus_anim_m: 'assets/extra/bus_anim_m.webp', situ_siang: 'assets/bg/situ_siang.webp', situ_sore: 'assets/bg/situ_sore.webp', situ_malam: 'assets/bg/situ_malam.webp', pano_siang: 'assets/bg/pano_siang.webp', pano_sore: 'assets/bg/pano_sore.webp', pano_malam: 'assets/bg/pano_malam.webp', camp_siang: 'assets/bg/camp_siang.webp?k2', pantai_siang: 'assets/bg/pantai_siang.webp?k2', pantai_sore: 'assets/bg/pantai_sore.webp?k2', pantai_malam: 'assets/bg/pantai_malam.webp?k2', pano_pantai_siang: 'assets/bg/pano_pantai_siang.webp', pano_pantai_sore: 'assets/bg/pano_pantai_sore.webp', pano_pantai_malam: 'assets/bg/pano_pantai_malam.webp', camp_sore: 'assets/bg/camp_sore.webp?k2', camp_malam: 'assets/bg/camp_malam.webp?k2', sarangan_siang: 'assets/bg/sarangan_siang.webp', sarangan_sore: 'assets/bg/sarangan_sore.webp', sarangan_malam: 'assets/bg/sarangan_malam.webp', sarangan2_siang: 'assets/bg/sarangan2_siang.webp', sarangan2_sore: 'assets/bg/sarangan2_sore.webp', sarangan2_malam: 'assets/bg/sarangan2_malam.webp', pano_sar_siang: 'assets/bg/pano_sar_siang.webp', pano_sar_sore: 'assets/bg/pano_sar_sore.webp', pano_sar_malam: 'assets/bg/pano_sar_malam.webp',
   dermaga_sore: 'assets/bg/dermaga_sore.webp', dermaga_malam: 'assets/bg/dermaga_malam.webp',
-  perahu_sore: 'assets/bg/perahu_sore.webp', perahu_malam: 'assets/bg/perahu_malam.webp', wh_walk_blue: 'assets/warung_hd/walk_blue.webp', wh_walk_hijab: 'assets/warung_hd/walk_hijab.webp', wh_walk_bapak: 'assets/warung_hd/walk_bapak.webp', wh_walk_topi: 'assets/warung_hd/walk_topi.webp', wh_walk_turis: 'assets/warung_hd/walk_turis.webp', wh_walk_anak_sd: 'assets/warung_hd/walk_anak_sd.webp', wh_walk_petani: 'assets/warung_hd/walk_petani.webp', wh_walk_ibu: 'assets/warung_hd/walk_ibu.webp', wh_walk_ujang: 'assets/warung_hd/walk_ujang.webp', titian_kayu: 'assets/extra/titian_kayu.webp', titian_bambu: 'assets/extra/titian_bambu.webp', ujang_mancing: 'assets/warung_hd/ujang_mancing.webp', rakit: 'assets/extra/rakit.webp', rakit_samping: 'assets/extra/rakit_samping.webp',
+  perahu_sore: 'assets/bg/perahu_sore.webp', perahu_malam: 'assets/bg/perahu_malam.webp', wh_walk_blue: 'assets/warung_hd/walk_blue.webp?b2', wh_walk_hijab: 'assets/warung_hd/walk_hijab.webp?s3', wh_walk_bapak: 'assets/warung_hd/walk_bapak.webp?s3', wh_walk_topi: 'assets/warung_hd/walk_topi.webp?s3', wh_walk_turis: 'assets/warung_hd/walk_turis.webp?s3', wh_walk_anak_sd: 'assets/warung_hd/walk_anak_sd.webp?s3', wh_walk_petani: 'assets/warung_hd/walk_petani.webp?s3', wh_walk_ibu: 'assets/warung_hd/walk_ibu.webp?s3', wh_walk_ujang: 'assets/warung_hd/walk_ujang.webp?s3', titian_kayu: 'assets/extra/titian_kayu.webp', titian_bambu: 'assets/extra/titian_bambu.webp', ujang_mancing: 'assets/warung_hd/ujang_mancing.webp', rakit: 'assets/extra/rakit.webp', rakit_samping: 'assets/extra/rakit_samping.webp',
   waiter: 'assets/warung_hd/waiter.webp', pelayan: 'assets/warung_hd/bambi_pelayan.webp',
   npc_sayur: 'assets/warung_hd/npc_sayur.webp', npc_ikan: 'assets/warung_hd/npc_ikan.webp',
   splash: 'assets/fx/splash.webp', ripple: 'assets/fx/ripple.webp', flow: 'assets/fx/flow.webp', sparkle: 'assets/fx/sparkle.webp',
 };
-for (const k in SPR) toLoad['b_' + k] = `assets/bambi_hd/${k}.webp`;
+for (const k in SPR) toLoad['b_' + k] = `assets/bambi_hd/${k}.webp?s3`; // ?s3 = gaya seragam Mas Tejo
 const WARUNG_SPR = ['basket1','basket2','counter','curtain','cush3','d_esteh','d_teh','f_asap','f_asin','f_bakar','f_goreng','f_lalapan','f_pepes','f_pindang','f_sambal','f_sayurasem','f_sayurlodeh','f_tumiskangkung','heart1','heart2','heart3','lampshade1','lampshade2','lantern1','lantern2','painting','panel2','plant1','plant3','rack','shelf','spark1','spark2','spark3','steam1','steam2','table_vase','ui_menu','wall_batik','wall_weave','win_curtain','f_tahutempe'];
 for (const k of WARUNG_SPR) toLoad['w_' + k] = `assets/warung/${k}.webp`;
 const WARUNG2 = ['api1', 'api2', 'coin', 'd_bandrek', 'd_cendol', 'd_esjeruk', 'd_kopi', 'masak1', 'masak2', 'masak3', 'masak4', 'panci_isi', 'panci_kosong', 'stove3', 'uap1', 'uap2', 'uap3'];
@@ -71,7 +71,7 @@ for (const k of WARUNG2) toLoad['w_' + k] = `assets/warung2/${k}.webp`;
 for (const k of ['dadang', 'euis', 'abah_odo']) toLoad['wc_' + k] = `assets/warung_hd/${k}.webp`;
 for (const k of ['dadang_hawu', 'wajan_aduk', 'odo_bakar']) toLoad[k] = `assets/warung_hd/${k}.webp`; // Mang Dadang masak di hawu (tampak belakang) + wajan di lubang tungku // koki & kasir baru
 Object.assign(toLoad, { pg_pose: 'assets/pegawai/pose.webp', pg_jalan0: 'assets/pegawai/jalan0.webp', pg_jalan1: 'assets/pegawai/jalan1.webp', pg_jalan2: 'assets/pegawai/jalan2.webp', pg_jalan3: 'assets/pegawai/jalan3.webp', pg_nampan0: 'assets/pegawai/nampan0.webp', pg_nampan1: 'assets/pegawai/nampan1.webp', pg_nampan2: 'assets/pegawai/nampan2.webp', pg_nampan3: 'assets/pegawai/nampan3.webp',
-  tr_depan: 'assets/kafe/turis/turis_depan.webp', tr_belakang: 'assets/kafe/turis/turis_belakang.webp', tr_samping: 'assets/kafe/turis/turis_samping.webp', tw_walk0: 'assets/kafe/turis/walk_turis0.webp', tw_walk1: 'assets/kafe/turis/walk_turis1.webp', tw_walk2: 'assets/kafe/turis/walk_turis2.webp', tw_walk3: 'assets/kafe/turis/walk_turis3.webp', tw_walk4: 'assets/kafe/turis/walk_turis4.webp', tw_walk5: 'assets/kafe/turis/walk_turis5.webp',
+  tr_depan: 'assets/kafe/turis/turis_depan.webp', tr_belakang: 'assets/kafe/turis/turis_belakang.webp', tr_samping: 'assets/kafe/turis/turis_samping.webp', tw_walk0: 'assets/kafe/turis/walk_turis0.webp?s3', tw_walk1: 'assets/kafe/turis/walk_turis1.webp?s3', tw_walk2: 'assets/kafe/turis/walk_turis2.webp?s3', tw_walk3: 'assets/kafe/turis/walk_turis3.webp?s3', tw_walk4: 'assets/kafe/turis/walk_turis4.webp?s3', tw_walk5: 'assets/kafe/turis/walk_turis5.webp?s3',
   kafe_bg: 'assets/bg/kafe_bg.webp', warung_bg: 'assets/bg/warung_bg.webp', warung_fg: 'assets/bg/warung_fg.webp', meja_set: 'assets/warung_hd/meja_set.webp', meja_depan: 'assets/warung_hd/meja_depan.webp', pelanggan_duduk: 'assets/warung_hd/pelanggan_duduk.webp' });
 // versi HD (3x, dipertajam) untuk tampilan dalam warung
 for (const k of WARUNG_SPR.concat(WARUNG2)) toLoad['wh_' + k] = `assets/warung_hd/${k}.webp`;
@@ -1925,9 +1925,9 @@ const WALKSHEET = { 17: ['wh_walk_blue', 5], 18: ['wh_walk_hijab', 6], 19: ['wh_
   40: ['pk_walk1', 10], 41: ['pk_walk2', 10], 42: ['pk_walk3', 10], 43: ['pk_walk4', 10], 44: ['pk_walk5', 10], 45: ['pk_walk6', 10], // 40-45 = pekemah (ransel, jaket outdoor)
   30: ['tw_walk0', 8], 31: ['tw_walk1', 8], 32: ['tw_walk2', 8], 33: ['tw_walk3', 8], 34: ['tw_walk4', 8], 35: ['tw_walk5', 8] }; // 30-35 = pengunjung pantai (Saung Seafood) // 25 = Mang Ujang (khusus)
 toLoad.kayak_samping = 'assets/bakau/kayak_samping.webp';
-for (let i = 1; i <= 6; i++) toLoad['pk_walk' + i] = `assets/npc/walk_pekemah${i}.webp`;
+for (let i = 1; i <= 6; i++) toLoad['pk_walk' + i] = `assets/npc/walk_pekemah${i}.webp?s3`;
 // NPC khas daerah (look 46-51): 46 nelayan & 47 wisatawan pantai Ciletuh, 48 bapak & 49 ibu wisatawan Jawa Timur (Sarangan), 50 warga Osing Banyuwangi & 51 backpacker taman nasional (Bedul)
-for (let i = 1; i <= 11; i++) { toLoad['nd_walk' + i] = `assets/npc/walk_daerah${i}.webp`; WALKSHEET[45 + i] = ['nd_walk' + i, 10]; } // 52-56: nenek bakul, pemuda jaket merah, siswi SMP, bapak berpeci, ibu menggendong anak
+for (let i = 1; i <= 11; i++) { toLoad['nd_walk' + i] = `assets/npc/walk_daerah${i}.webp?s3`; WALKSHEET[45 + i] = ['nd_walk' + i, 10]; } // 52-56: nenek bakul, pemuda jaket merah, siswi SMP, bapak berpeci, ibu menggendong anak
 const REGION_LOOKS = { sunda: [40, 41, 42, 43, 44, 45], pantai: [46, 47, 46, 47, 40, 43], sarangan: [48, 49, 48, 49, 53, 54, 56], bedul: [50, 51, 50, 51, 42, 45], pasar: [17, 18, 19, 20, 21, 22, 23, 24, 52, 53, 54, 55, 56] };
 const LOOK_REGION = { camp: 'sunda', situ: 'sunda', hutan: 'sunda', dermaga: 'pasar', hub: 'pasar', pantai: 'pantai', sarangan: 'sarangan', bedul: 'bedul' };
 function regionLook(where, r1, r2) { // sesekali (±12%) tamu dari daerah lain
@@ -2194,7 +2194,7 @@ function prologStep(i) {
   if (i >= PROLOG.length) { G.prolog = true; ujDialogClose(); if (ujOv) { ujOv.pts = [[UJ_ST.dermaga[0], 660], UJ_ST.dermaga.slice()]; ujSay('Ayo, Nak! Mamang ke titian dulu 🎣', 3); } toast('🎣 Liburan dimulai! Ikuti petunjuk tutorial di kiri atas.', 4000); return; }
   const [who, face, text, fx] = PROLOG[i];
   menuOpen = true; hint(null); ujang.dlg = true; $('dlg').classList.remove('hidden');
-  $('dlg-face').style.backgroundImage = `url(assets/${who === 'u' ? 'warung_hd/ujang_potret.webp' : 'bambi_hd/bambi_potret.webp?v=2'})`; $('dlg-face').style.backgroundPosition = `${face * 50}% 0`;
+  $('dlg-face').style.backgroundImage = `url(assets/${who === 'u' ? 'warung_hd/ujang_potret.webp' : 'bambi_hd/bambi_potret.webp?v=3'})`; $('dlg-face').style.backgroundPosition = `${face * 50}% 0`;
   $('dlg-name').innerHTML = who === 'u' ? 'Mang Ujang <span class="dlg-heart">🎣 Nelayan Saguling</span>' : 'Bambi <span class="dlg-heart">🏖️ lagi cuti</span>';
   $('dlg-text').innerHTML = text + (fx === 'rod' ? '<div class="dlg-perk">🎁 Dapat <b>Joran Awi Mang Ujang</b>!</div>' : '');
   if (fx === 'rod') { sfx('catch'); G.joranUjang = true; }
@@ -2216,7 +2216,7 @@ function dadangStep(i) {
   if (i >= DADANG_TALK.length) { ujDialogClose(); toast('🍲 <b>Warung terbuka!</b> Masak ikan di panci, lalu buka warung di papan menu saat jam shift.', 5000); return; }
   const [who, face, text, fx] = DADANG_TALK[i];
   menuOpen = true; hint(null); ujang.dlg = true; $('dlg').classList.remove('hidden');
-  $('dlg-face').style.backgroundImage = `url(assets/${who === 'd' ? 'warung_hd/dadang_potret.webp?v=2' : 'bambi_hd/bambi_potret.webp?v=2'})`; $('dlg-face').style.backgroundPosition = `${face * 50}% 0`;
+  $('dlg-face').style.backgroundImage = `url(assets/${who === 'd' ? 'warung_hd/dadang_potret.webp?v=2' : 'bambi_hd/bambi_potret.webp?v=3'})`; $('dlg-face').style.backgroundPosition = `${face * 50}% 0`;
   $('dlg-name').innerHTML = who === 'd' ? 'Mang Dadang <span class="dlg-heart">👨‍🍳 Koki Warung Sambelan Sunda</span>' : 'Bambi <span class="dlg-heart">🏖️ lagi cuti</span>';
   $('dlg-text').innerHTML = text + (fx === 'warung' ? '<div class="dlg-perk">🔓 Fitur <b>Warung</b> terbuka: masak & jualan!</div>' : '');
   if (fx === 'warung') { sfx('catch'); G.warungOk = true; gainXp(40, 'warung terbuka'); save(); } else sfx('pop');
@@ -3431,7 +3431,7 @@ function drawCamp(items) { // menambahkan objek camping ke daftar gambar (diurut
 }
 // Bambi camping HD (bambi_hd/camp.png, 12 pose): 0 duduk, 1-2 panggang ikan, 3 aduk kuali, 4 makan, 5 ngopi, 6-7 palu pasak, 8 hangatkan tangan, 9 lihat bintang, 10 tidur di sleeping bag, 11 bangun menggeliat
 const CAMP_HD = { w: 295, h: 377, ax: 157, k: 4.023 };
-toLoad.bambi_camp_hd = 'assets/bambi_hd/camp.webp';
+toLoad.bambi_camp_hd = 'assets/bambi_hd/camp.webp?s3';
 function drawBambiCamp(pose, x, y, kneel) {
   const im = IMG.bambi_camp_hd, cf = charFilter();
   if (!im) { const o = IMG.cp_bambi_camping; if (!o) return; const k = 96 * campScale(y) * 0.9 / 206; ctx.drawImage(o, Math.min(pose, 7) * 240, 0, 240, 206, x - 120 * k, y - 204 * k, 240 * k, 206 * k); return; }
@@ -3481,7 +3481,7 @@ const NPCS = {
   dimas: { name: 'Kang Dimas', walk: 'np_walk_dimas', pose: 'np_dimas_pose', face: 'assets/npc/dimas_potret.webp', scale: 1.0 },
   sari: { name: 'Neng Sari', walk: 'np_walk_sari', pose: 'np_sari_pose', face: 'assets/npc/sari_potret.webp', scale: 0.86 },
 };
-for (const id in NPCS) { toLoad[NPCS[id].walk] = `assets/npc/walk_${id}.webp`; toLoad[NPCS[id].pose] = `assets/npc/${id}_pose.webp`; }
+for (const id in NPCS) { toLoad[NPCS[id].walk] = `assets/npc/walk_${id}.webp?s3`; toLoad[NPCS[id].pose] = `assets/npc/${id}_pose.webp`; }
 const npcData = id => { G.npc = G.npc || {}; return (G.npc[id] = G.npc[id] || { f: 0, lastTalk: -1, req: null }); };
 const npcHearts = id => Math.min(HEART_MAX, Math.floor(npcData(id).f / HEART_PTS));
 const npcPerk = (id, h) => G && npcHearts(id) >= h;
@@ -3855,7 +3855,7 @@ function friendHead(body, id) { // dipakai di menu koki (Mang Dadang / Abah Odo)
 
 // ---- ADEGAN HATI: baris = [pembicara, wajah, teks]; pembicara u = Mang Ujang, b = Bambi, n = narasi
 //      pilihan = { ask, opts: [{ t, gain, then: [baris…], need?, act?, later? }] } — later: adegan ditunda (dicoba lagi lain waktu)
-const SPK = { u: { name: 'Mang Ujang', face: 'assets/warung_hd/ujang_potret.webp' }, b: { name: 'Bambi', face: 'assets/bambi_hd/bambi_potret.webp?v=2' }, n: { name: '', face: null, ic: '🌿' } };
+const SPK = { u: { name: 'Mang Ujang', face: 'assets/warung_hd/ujang_potret.webp' }, b: { name: 'Bambi', face: 'assets/bambi_hd/bambi_potret.webp?v=3' }, n: { name: '', face: null, ic: '🌿' } };
 const ujFishing = () => ujang.here && ujang.here.mode === 'fish';
 const WARM_DISH = ['pepes', 'pindang', 'pecak', 'sayurasem', 'sayurlodeh'];
 const SCENES = {
@@ -4880,7 +4880,7 @@ Object.assign(LBAHAN, { rumput: ['Rumput Laut', '🌱', 'ss_rumput', 0], siput: 
 toLoad.selam_bg = 'assets/bg/selam.webp';
 Object.assign(BG_SETS, { selam: /^selam_bg$/ });
 PLACE_NAME.selam = 'Bawah Laut Ciletuh';
-toLoad.selam_bambi = 'assets/npc/selam_bambi.webp'; toLoad.penyu = 'assets/npc/penyu.webp'; toLoad.ubur = 'assets/npc/ubur.webp'; toLoad.ikan_belang = 'assets/npc/ikan_belang.webp';
+toLoad.selam_bambi = 'assets/npc/selam_bambi.webp?s3'; toLoad.penyu = 'assets/npc/penyu.webp'; toLoad.ubur = 'assets/npc/ubur.webp'; toLoad.ikan_belang = 'assets/npc/ikan_belang.webp';
 for (const k of ['kelp', 'lamun', 'anemon']) toLoad['uwsw_' + k] = `assets/uw/sw_${k}.webp`;
 for (const k of ['kerang', 'teripang', 'koin', 'peti', 'sampah', 'masker', 'fin', 'bulubabi']) toLoad['cp_sl_' + k] = `assets/camp/sl_${k}.webp`;
 Object.assign(SSB, { kerang: ['Cangkang Kerang', '🐚', 'sl_kerang', 'k'], teripang: ['Teripang', '🥒', 'sl_teripang', 'k'], koin: ['Koin Kuno', '🪙', 'sl_koin', 'k'], sampah: ['Sampah Plastik', '🧴', 'sl_sampah', 'k'] });
@@ -5194,7 +5194,7 @@ function menuTokoSar() {
   });
 }
 // ---- naik kuda sungguhan: Bambi menunggang si Coklat menyusuri tepi telaga (pergi lalu kembali), kamera mengikuti
-let RIDE = null; toLoad.bambi_kuda = 'assets/npc/bambi_kuda.webp';
+let RIDE = null; toLoad.bambi_kuda = 'assets/npc/bambi_kuda.webp?s3';
 const RIDE_X0 = 1335, RIDE_X1 = 2560, RIDE_Y = 812, RIDE_SP = 135; // koordinat dunia (gambar)
 const RIDE_SAY = [[1.5, '🐴 Pak Darmo: "Pegangan talinya, Mas. Si Coklat jinak kok."'], [6, '🌲 Angin sejuk, bau pinus… Gunung Lawu berselimut awan.'], [11, '🛶 Perahu-perahu wisata berjajar di tepi telaga.'], [16, '🐴 Si Coklat berbalik pulang, langkahnya santai.'], [22, '😌 Hati Bambi terasa ringan.']];
 function rideStart() { RIDE = { t: 0, x: RIDE_X0, dir: 1, said: -1, puff: [] }; menuOpen = true; sfx('stepgrass'); }
@@ -5909,7 +5909,7 @@ BUS_RUTE.pasar_kawi = { title: '🚌 Halte Pasar — Bus Antarkota ke Malang', k
 BUS_RUTE.kawi = { title: '🚌 Halte Jalan Kawi — Bus ke Saguling', ke: 'pasar_kawi', dest: 'hub', tujuan: 'Pasar & Warung (Lokasi 3)', desc: 'bus antarkota, turun di depan halte pasar', trip: 140, fare: 50000,
   jam: ['07:00', '10:00', '13:00', '16:00'], libur: ['18:30'] };
 BUS_KE.kawi = '🏠 Malang'; BUS_KE.pasar_kawi = '🏪 Pasar'; ROUTES_FROM.pasar.push('pasar_kawi'); ROUTES_FROM.kawi = ['kawi'];
-BOARD_ROAD.kawi = { gy: 650, dir: 1 };
+BOARD_ROAD.kawi = { gy: 768 * SS, dir: 1 }; // lajur atas = lajur kiri arah ke kanan (lalu lintas kiri), tidak menginjak marka tengah (y 783)
 
 const KW_W = 3529, KW_K = 941 / 1024; let kwCam = 0;
 const kwWW = () => KW_W * SS, kwScale = y => campObjScale(y) * 0.66;
@@ -6029,7 +6029,7 @@ function kwEat(k) {
 // ---- suasana: kendaraan, pejalan kaki, pohon bergoyang, lampu malam
 const KV = { angkot: [150, 250], becak: [168, 62], motor: [122, 330], bakso: [140, 42], cross: [122, 290], suvbox: [136, 270], mpv: [130, 265], miniev: [116, 220], ev: [120, 300], jimny: [134, 240] }; // tinggi (px gambar), kecepatan
 const KW = { cars: [], carT: 1, peds: [] };
-function kwLifeUpdate(dt, S = KW, o = { where: 'kawi', lanes: [835, 905, 792], pedY: 674 }) {
+function kwLifeUpdate(dt, S = KW, o = { where: 'kawi', lanes: [768, 885, 922], pedY: 674 }) {
   S.carT -= dt;
   if (S.carT <= 0) { const r = Math.random(), k = r < 0.2 ? 'angkot' : r < 0.48 ? 'motor' : r < 0.86 ? KW_CARS[Math.floor(Math.random() * KW_CARS.length)] : r < 0.95 ? 'becak' : 'bakso', dir = k === 'bakso' ? -1 : Math.random() < 0.5 ? 1 : -1;
     const lane = k === 'bakso' ? o.lanes[2] : dir > 0 ? o.lanes[0] : o.lanes[1]; if (S.cars.length < 8 && !S.cars.some(o => o.dir === dir && Math.abs(o.x - (dir > 0 ? -460 : KW_W + 40)) < 520)) S.cars.push({ k, dir, y: lane + (Math.random() * 10 - 5), x: dir > 0 ? -460 : KW_W + 40, v: KV[k][1] * (0.85 + Math.random() * 0.3), ph: Math.random() * 9 });
@@ -6049,7 +6049,7 @@ function kwVehicle(c, items, cf, cam = kwCam) {
       const gx = hx + c.dir * 26, g = ctx.createRadialGradient(gx, hy + 4, 1, gx, hy + 4, 52); g.addColorStop(0, 'rgba(255,240,190,1)'); g.addColorStop(1, 'rgba(255,220,150,0)'); ctx.fillStyle = g; ctx.fillRect(gx - 52, hy - 48, 104, 104); ctx.restore(); } } });
 }
 function kwNpc(key, ix, iy, tall, fr, flip, cf, items, name, near) {
-  const I = IMG[key]; if (!I) return; const fw = I.width / 4, x = ix * SS, y = iy * SS, k = tall * SS / I.height;
+  const I = IMG[key]; if (!I) return; if (scene !== 'rumah') tall *= 0.88; const fw = I.width / 4, x = ix * SS, y = iy * SS, k = tall * SS / I.height; // ×0.88: sebanding tinggi Bambi
   items.push({ y, d: () => { shadow(x, y, tall * SS * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(I, fr * fw, 0, fw, I.height, -fw * k / 2, -I.height * k, fw * k, I.height * k); ctx.restore();
     if (name && near) label(name, x, y - tall * SS - 8, 11, '#ffe9b8'); } });
 }
@@ -6102,7 +6102,7 @@ function kawiDraw() {
   angDraw(items, cf, kwCam); carParked('kawi', items, cf, kwCam);
   if (G.minute >= 8 * 60 && G.minute < 17 * 60) { const nb = dist(P.x, P.y, KW_BAYU[0] * SS, KW_BAYU[1] * SS) < 110; kwNpc('kw_bayu', ...KW_BAYU, 124, nb ? (now % 3 < 1.4 ? 2 : 3) : ((now + 0.7) % 4 < 0.15 ? 1 : 0), false, cf, items, 'Mas Bayu', nb); }
   for (const p of KW.peds) { const ws = WALKSHEET[p.look]; if (!ws || !IMG[ws[0]]) continue; const x = p.x * SS, y = p.y * SS; if (x < kwCam - 60 || x > kwCam + W + 60) continue;
-    const tall = 112 * kwScale(y) * 0.98, kk = tall / 184, row = p.dir > 0 ? 2 : 1, fr = Math.floor(now * 6 + p.ph) % 4;
+    const tall = 112 * kwScale(y) * 0.9, kk = tall / 184, row = p.dir > 0 ? 2 : 1, fr = Math.floor(now * 6 + p.ph) % 4;
     items.push({ y, d: () => { shadow(x, y, tall * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG[ws[0]], (row * 4 + fr) * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk, 112 * kk, 184 * kk); ctx.restore(); } }); }
   const nearP = p => dist(P.x, P.y, p[0] * SS, p[1] * SS) < 110, blink = o => (now + o) % 4 < 0.15 ? 1 : 0;
   if (day) kwNpc('kw_ibu', ...KW_NPC.ibu, 118, nearP(KW_NPC.ibu) ? (now % 3 < 1.4 ? 2 : 0) : blink(0), false, cf, items, 'Ibu', nearP(KW_NPC.ibu));
@@ -7311,8 +7311,8 @@ function drawPelayan(row, f, x, y, flip) {
 const PELHD = { pel_d: { w: 147, h: 297, n: 4, ax: 76 }, pel_r: { w: 163, h: 290, n: 4, ax: 87 }, pel_l: { w: 167, h: 290, n: 4, ax: 77 }, pel_u: { w: 149, h: 301, n: 4, ax: 78 }, pelb_d: { w: 146, h: 291, n: 4, ax: 72 }, pelb_r: { w: 202, h: 289, n: 4, ax: 88 }, pelb_u: { w: 148, h: 286, n: 4, ax: 73 }, pel_serve: { w: 230, h: 345, n: 4, ax: 103 } }, PEL_K = 3.3409;
 // nampan kosong (dibuat dari pelb_d / pelb_r): isi nampan digambar sesuai menu yang dibawa. TRAY = pusat permukaan nampan per frame (koordinat sprite)
 PELHD.pelb_d_kosong = { ...PELHD.pelb_d }; PELHD.pelb_r_kosong = { ...PELHD.pelb_r };
-const TRAY = { pelb_d: [[70, 176], [70, 174], [70, 175], [70, 175]], pelb_r: [[141, 156], [139, 157], [139, 158], [138, 158]] }, TRAY_W = { pelb_d: 105, pelb_r: 98 };
-for (const k in PELHD) toLoad[k] = `assets/bambi_hd/${k}.webp`; // termasuk pelb_d_kosong / pelb_r_kosong
+const TRAY = { pelb_d: [[70, 146], [73, 145], [71, 147], [72, 145]], pelb_r: [[132, 141], [141, 141], [127, 135], [129, 133]] }, TRAY_W = { pelb_d: 105, pelb_r: 84 }; // sprite seragam ?s3
+for (const k in PELHD) toLoad[k] = `assets/bambi_hd/${k}.webp?s3`; // termasuk pelb_d_kosong / pelb_r_kosong
 function drawPelHD(n, f, x, y, flip = false) {
   const s = PELHD[n], im = IMG[n]; if (!im) return; const q = 1 / PEL_K;
   ctx.save(); ctx.translate(px(x), px(y)); if (flip) ctx.scale(-1, 1);
@@ -8475,7 +8475,7 @@ function pngFallback(im) { if (!im.src.includes('.webp') || im.dataset.png) retu
 const OPTIONAL_IMG = { lvup_badge: 'assets/ui/lvup_badge.webp', pantai2_siang: 'assets/bg/pantai2_siang.webp', pantai2_sore: 'assets/bg/pantai2_sore.webp', pantai2_malam: 'assets/bg/pantai2_malam.webp' };
 for (const k in FISH) if (FISH[k].opt) OPTIONAL_IMG['f_' + k] = `assets/fish/${k}.webp`; // sprite asli ikan Jatiluhur (kalau sudah ada)
 function loadOptional() { for (const k in OPTIONAL_IMG) { if (k.startsWith('f_')) { const im = new Image(), t = k.slice(2); im.onload = () => { im.hd = im.width / (FISH_LW[t] || 110); FISH_REAL[t] = true; IMG[k] = im; toLoad[k] = im.src; delete fishSilC[t]; }; im.onerror = () => { pngFallback(im); }; im.src = OPTIONAL_IMG[k]; continue; } const im = new Image(); im.onload = () => { IMG[k] = im; if (Object.keys(BG_ORIG).length) BG_ORIG[k] = im; }; im.onerror = () => { pngFallback(im); }; im.src = OPTIONAL_IMG[k]; } }
-for (const n of ['rani', 'nirmala', 'wulan', 'dewi']) toLoad['pas_' + n] = `assets/npc/pas_${n}.webp`; // calon pasangan (blok CALON PASANGAN)
+for (const n of ['rani', 'nirmala', 'wulan', 'dewi']) toLoad['pas_' + n] = `assets/npc/pas_${n}.webp?c3`; // calon pasangan (v3 semi-chibi gaya Mas Tejo) (blok CALON PASANGAN)
 for (const t of ['siang', 'sore', 'malam']) { toLoad['sigura_' + t] = `assets/bg/sigura_${t}.webp`; for (const n of ['beli', 'renov']) toLoad[`rm_${n}_${t}`] = `assets/rumah/rumah_${n}_${t}.webp`; }
 Object.assign(toLoad, { rumah_dalam: 'assets/bg/rumah_dalam.webp?r2', sg_endah: 'assets/npc/sg_endah.webp', sg_darto: 'assets/npc/sg_darto.webp', sg_lumi: 'assets/npc/sg_lumi.webp', papan_sigura: 'assets/extra/papan_sigura.webp', papan_kawi: 'assets/extra/papan_kawi.webp' });
 for (const t of ['siang', 'sore', 'malam']) toLoad['kwsr_' + t] = `assets/kawi/showroom_${t}.webp?s2`; toLoad.kw_bayu = 'assets/npc/kawi_bayu.webp';
@@ -8858,7 +8858,7 @@ function pasNow(id) { // untuk Peta Tokoh: [lokasi, kegiatan, aktif]
 }
 function pasDraw(sc, items, cf) { // items = daftar urut-kedalaman; tanpa items (dermaga) digambar langsung
   for (const id of PASANGAN) { const S = spotOf(id); if (S.scene !== sc || !pasAt(id) || !IMG['pas_' + id]) continue;
-    const I = IMG['pas_' + id], fw = I.width / 4, tall = 92 * S.sc(S.y), k = tall / I.height, near = dist(P.x, P.y, S.x, S.y) < 120;
+    const I = IMG['pas_' + id], fw = I.width / 4, tall = 96 * S.sc(S.y), k = tall / I.height, near = dist(P.x, P.y, S.x, S.y) < 120;
     const fr = near ? (now % 4 < 1.3 ? 2 : 3) : (now % 5 < 0.15 ? 1 : 0), flip = P.x < S.x - 30;
     const d = () => { shadow(S.x, S.y, tall * 0.17); ctx.save(); if (cf) ctx.filter = cf; ctx.translate(S.x, S.y); if (flip && fr !== 3) ctx.scale(-1, 1); ctx.drawImage(I, fr * fw, 0, fw, I.height, -fw * k / 2, -tall, fw * k, tall); ctx.restore();
       friendMark(id, S.x, S.y - tall, 120, FRIENDS[id].name); };
@@ -9215,8 +9215,8 @@ function angArrive(sc) { if (sc === 'sigura') { P.x = 150 * SS; P.y = 700 * SS; 
 function angStart(to, bon) {
   if (bon) { G.utang = (G.utang || 0) + ANG_FARE; toast(`🧾 Sopir angkot: <i>"Wis, gampang, Mas. Bayar besok ae."</i> (utang ${rp(ANG_FARE)})`, 3600); } else { G.money -= ANG_FARE; updateHUD(); }
   const dir = scene === 'kawi' ? -1 : 1, ww = scene === 'kawi' ? KW_W : SG_W, stop = clamp(P.x / SS + (dir > 0 ? -150 : 150), 200, ww - 200);
-  ANG = { to, sc: scene, dir, x: dir > 0 ? P.x / SS - 1400 : P.x / SS + 1400, stop, y: scene === 'kawi' ? 835 : 790, ph: 'in', t: 0, v: 280, k: 'angkot', gone: false }; ANG.ph2 = 0;
-  if (dir < 0) ANG.y = scene === 'kawi' ? 905 : 880;
+  ANG = { to, sc: scene, dir, x: dir > 0 ? P.x / SS - 1400 : P.x / SS + 1400, stop, y: 768, ph: 'in', t: 0, v: 280, k: 'angkot', gone: false }; ANG.ph2 = 0;
+  if (dir < 0) ANG.y = 885;
   menuOpen = true; toast('🚐 Angkot datang… (E untuk lewati)', 2000);
 }
 function angUpdate(dt) {
@@ -9292,7 +9292,7 @@ setInterval(homeTick, 2500);
 const ibuVisit = () => homeOwn() && renovOk('tamu') && dow(G.day) === 0 && G.minute >= 9 * 60 && G.minute < 17 * 60;
 
 // ---- area luar: Jalan Sigura-gura
-const SG = { cars: [], carT: 1, peds: [] }, SG_OPT = { where: 'sigura', lanes: [790, 880, 760], pedY: 648, quiet: true };
+const SG = { cars: [], carT: 1, peds: [] }, SG_OPT = { where: 'sigura', lanes: [768, 885, 922], pedY: 648, quiet: true };
 const SWAY_SIGURA = [[150, 0, 900, 440, 'bottom', 2.0], [900, 0, 1120, 300, 'bottom', 1.6], [1412, 190, 1700, 470, 'bottom', 1.8], [2180, 0, 2560, 500, 'bottom', 1.8], [2470, 0, 2740, 300, 'bottom', 2.6], [2880, 0, 3140, 300, 'bottom', 2.6], [3060, 0, 3330, 340, 'bottom', 1.6]];
 const SG_GLOW = [[340, 450, 600, 640], [620, 470, 870, 640], [3110, 400, 3260, 560], [3370, 380, 3529, 630]];
 function siguraUpdate(dt) {
@@ -9336,7 +9336,7 @@ function siguraDraw() {
   for (const c of SG.cars) kwVehicle(c, items, cf, sgCam);
   angDraw(items, cf, sgCam); carParked('sigura', items, cf, sgCam);
   for (const p of SG.peds) { const ws = WALKSHEET[p.look]; if (!ws || !IMG[ws[0]]) continue; const x = p.x * SS, y = p.y * SS; if (x < sgCam - 60 || x > sgCam + W + 60) continue;
-    const tall = 112 * sgScale(y) * 0.98, kk = tall / 184, row = p.dir > 0 ? 2 : 1, fr = Math.floor(now * 6 + p.ph) % 4;
+    const tall = 112 * sgScale(y) * 0.9, kk = tall / 184, row = p.dir > 0 ? 2 : 1, fr = Math.floor(now * 6 + p.ph) % 4;
     items.push({ y, d: () => { shadow(x, y, tall * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG[ws[0]], (row * 4 + fr) * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk, 112 * kk, 184 * kk); ctx.restore(); } }); }
   const nearP = p => dist(P.x, P.y, p[0] * SS, p[1] * SS) < 110, blink = o => (now + o) % 4 < 0.15 ? 1 : 0;
   if (!HS.own && m >= 7 * 60 && m < 17 * 60) kwNpc('sg_endah', ...SG_NPC.endah, 116, nearP(SG_NPC.endah) ? (now % 3 < 1.4 ? 2 : 3) : blink(0.4), false, cf, items, 'Bu Endah', nearP(SG_NPC.endah));
@@ -9553,7 +9553,7 @@ function carBuy(k, cost) {
     () => { jingle('level'); toast(`🚗 <b>${CAR_SHOP[k][0].slice(2)}</b> milikmu! Di halte mana pun (atau titik angkot di Malang) ada tombol <b>🚗 Pakai mobil sendiri</b>.`, 6000); save(); });
 }
 // mobil Bambi parkir di Jalan Kawi / Sigura-gura (tampak di jalan)
-function carParked(sc, items, cf, cam) { const C = G.car; if (!C || !C.type || C.at !== sc) return; const o = sc === 'kawi' ? { x: 2985, y: 800 } : { x: 1300, y: 760 }; kwVehicle({ k: C.type, dir: 1, x: o.x, y: o.y, ph: 0, v: 0 }, items, cf, cam); }
+function carParked(sc, items, cf, cam) { const C = G.car; if (!C || !C.type || C.at !== sc) return; const o = sc === 'kawi' ? { x: 2985, y: 752 } : { x: 1300, y: 752 }; kwVehicle({ k: C.type, dir: 1, x: o.x, y: o.y, ph: 0, v: 0 }, items, cf, cam); }
 function driveBtn() { return carType() ? el('div', { class: 'big-actions' }, button('🚗 Pakai mobil sendiri (bebas jadwal)', 'green', () => { closeMenu(); setTimeout(menuDrive, 50); })) : null; }
 
 // =====================================================================
@@ -9624,7 +9624,7 @@ function bmRender() {
 }
 function bmStatus(B) {
   const S = statOf(), l = G.lv || 1, a = lvTotal(l), b = lvTotal(l + 1), pct = l >= LV_MAX ? 100 : ((G.xp || 0) - a) / (b - a) * 100, fr = Object.keys(FRIENDS), best = fr.reduce((p, q) => fHearts(q) > fHearts(p) ? q : p, fr[0]);
-  B.append(el('div', { class: 'bm-card', html: `<div class="bm-face" style="background-image:url(assets/bambi_hd/bambi_potret.webp?v=2);width:96px;height:96px"></div><div style="flex:1"><div style="font-size:22px;font-weight:700">Bambi <span class="sub" style="font-size:14px">· arek Malang, cuti besar dari kantor</span></div>
+  B.append(el('div', { class: 'bm-card', html: `<div class="bm-face" style="background-image:url(assets/bambi_hd/bambi_potret.webp?v=3);width:96px;height:96px"></div><div style="flex:1"><div style="font-size:22px;font-weight:700">Bambi <span class="sub" style="font-size:14px">· arek Malang, cuti besar dari kantor</span></div>
     <div>🎣 <b>Level ${l}</b> · <i>${lvTitle()}</i> <span class="sub">${G.xp || 0}${l < LV_MAX ? ' / ' + b : ''} XP</span></div><div class="bar"><i style="width:${pct}%"></i></div>
     <div class="sub" style="margin-top:6px">📅 Hari ke-${G.day} (${HARI[dow(G.day)]}) · ${clock(G.minute)} · ${musimOf(G.day).ic} ${musimOf(G.day).name}${G.cuti && !G.cuti.end ? ' · sisa cuti ' + Math.max(0, cutiLeft()) + ' hari' : ''}</div>
     <div class="sub">📍 ${PLACE_NAME[G.scene] || G.scene} · 💰 ${rp(G.money)} · ⚡ ${Math.round(G.energy ?? 100)}/100 · ⭐ Warung bintang ${G.stars || 1}</div></div>` }));
