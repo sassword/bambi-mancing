@@ -4818,7 +4818,31 @@ Object.assign(MEAL_SAY, {
 });
 const coolerIdx = types => { let best; G.cooler.forEach((f, i) => { if (types.includes(f.type) && (best === undefined || f.kg < G.cooler[best].kg)) best = i; }); return best; };
 
+// PO bus per jurusan (nama plesetan + ciri daerah tujuan)
+const BUS_PO = {
+  baraya:    { n: 'BARAYA', img: 'assets/extra/bus.webp', tag: 'minibus antar-jemput, "baraya" = saudara', say: ['Situ, Situ! Hayu, Kang, masih kosong!', 'Pasar, Pasar! Mangga, Kang, naik!'], dalan: '#7fae5a' },
+  doaema:    { n: 'Doa Ema', img: 'assets/bus/doaema.webp', tag: 'bus kebanggaan Sukabumi, bergambar curug & ombak Ciletuh', say: ['Ciletuh, Palangpang! Hayu, Kang, berangkat!', 'Bismillah… Doa Ema mah selalu nyampe, Kang!'], dalan: '#6aa257' },
+  sugeng:    { n: 'Sugeng Rawuh', img: 'assets/bus/sugeng.webp', tag: 'bus antarkota Jawa Timur, bermotif parang & Gunung Lawu', say: ['Sarangan, Sarangan! Monggo, Mas, mlebet!', 'Lungguh sing anteng nggih, Mas. Dalane munggah!'], dalan: '#8a9b5c' },
+  gandroeng: { n: 'Gandroeng Asri', img: 'assets/bus/gandroeng.webp', tag: 'bus malam Banyuwangi, berhias penari Gandrung', say: ['Banyuwangi, Alas Purwo! Ayo, Mas, sik longgar!', 'Sesuk esuk wis tekan Blambangan, Mas. Turu sik ae!'], dalan: '#5c8a4e' },
+};
+function poOf(rk) { const d = BUS_RUTE[rk].dest, k = BUS_RUTE[rk].ke; const x = [rk, d, k].join(' '); return BUS_PO[/pantai/.test(x) ? 'doaema' : /sarangan/.test(x) ? 'sugeng' : /bedul/.test(x) ? 'gandroeng' : 'baraya']; }
 function busRide(from, dep) {
+  { const L = lockOf(from); if (L && !isUnlocked(L.id)) { toast(`🔒 ${L.name} belum terbuka`); return; } }
+  const po = poOf(from), r = BUS_RUTE[from]; closeMenu();
+  if (!document.getElementById('po-css')) document.head.append(el('style', { id: 'po-css' }, '@keyframes poRoad{from{background-position:0 0}to{background-position:-240px 0}}@keyframes poBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes poHill{from{background-position:0 0}to{background-position:-600px 0}}'));
+  const t = tod(), sky = t.malam > 0.4 ? 'linear-gradient(#0e1a3a,#2b3a6b)' : t.sore > 0.4 ? 'linear-gradient(#f7a35c,#fbd38d)' : 'linear-gradient(#7cc6f2,#cdeefd)';
+  const ov = el('div', { style: `position:absolute;inset:0;z-index:60;background:${sky};overflow:hidden;cursor:pointer` });
+  ov.innerHTML = `<div style="position:absolute;left:0;right:0;bottom:30%;height:22%;background:radial-gradient(ellipse 160px 70px at 80px 100%,${po.dalan} 98%,transparent 100%) repeat-x;background-size:300px 100%;opacity:.75;animation:poHill 9s linear infinite"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(#6b6b6b,#4a4a4a)"></div><div style="position:absolute;left:0;right:0;bottom:12%;height:7px;background:repeating-linear-gradient(90deg,#f2e6b8 0 80px,transparent 80px 240px);background-size:240px 7px;animation:poRoad .45s linear infinite"></div><div style="position:absolute;left:0;right:0;bottom:30%;height:5px;background:#c9b98a"></div>
+    <img src="${po.img}" style="position:absolute;left:50%;bottom:17%;width:46%;transform-origin:center;margin-left:-23%;animation:poBob .35s ease-in-out infinite">
+    <div style="position:absolute;top:7%;left:0;right:0;text-align:center;color:#fff;text-shadow:0 2px 4px #000;font-size:26px;font-weight:700">🚌 PO ${po.n}</div>
+    <div style="position:absolute;top:15%;left:0;right:0;text-align:center;color:#fff;text-shadow:0 2px 4px #000;font-size:16px">${clock(G.minute)} · menuju <b>${r.tujuan}</b> · ${rTrip(from)} menit</div>
+    <div style="position:absolute;top:22%;left:50%;transform:translateX(-50%);background:#fff8e7;border:2px solid #8a5a2b;border-radius:12px;padding:8px 14px;font-size:15px;max-width:70%;color:#3b2a1a">🧢 Kernet: <i>"${po.say[G.day % po.say.length]}"</i></div>`;
+  $('wrap').append(ov); menuOpen = true; sfx('bell');
+  let done = false; const go = () => { if (done) return; done = true; ov.remove(); menuOpen = false; busRideGo(from, dep); };
+  ov.onclick = go; setTimeout(go, po.n === 'BARAYA' ? 1800 : 3000);
+}
+function busRideGo(from, dep) {
   { const L = lockOf(from); if (L && !isUnlocked(L.id)) { toast(`🔒 ${L.name} belum terbuka`); return; } }
   G.money -= rFare(from); closeMenu();
   const wait = Math.max(0, dep - G.minute);
@@ -4836,7 +4860,7 @@ function busTable(from, small) {
   tb.append(el('tr', {}, el('th', {}, 'Berangkat'), el('th', {}, 'Tiba'), el('th', {}, 'Keterangan')));
   for (const b of busJadwal(from)) {
     const past = b.t < G.minute, isNext = nx && b.t === nx.t;
-    const ket = past ? 'sudah lewat' : isNext ? (b.t - G.minute <= 0 ? '🟢 sedang ngetem' : `⏳ berikutnya · ${b.t - G.minute} mnt lagi`) : b.extra ? '🎉 tambahan akhir pekan' : '';
+    const ket = past ? 'sudah lewat' : isNext ? (b.t - G.minute <= 0 ? '🟢 sedang ngetem' : `⏳ berikutnya · ${Math.ceil(b.t - G.minute)} mnt lagi`) : b.extra ? '🎉 tambahan akhir pekan' : '';
     tb.append(el('tr', { class: past ? 'past' : isNext ? 'next' : '' }, el('td', {}, clock(b.t)), el('td', {}, clock(b.t + rTrip(from))), el('td', {}, ket)));
   }
   return tb;
@@ -4851,20 +4875,21 @@ function lockCard(L) { // kartu syarat lokasi terkunci
 function menuBus(from) {
   const routes = ROUTES_FROM[from] || [from];
   openMenu(BUS_RUTE[routes[0]].title, body => {
-    body.append(el('img', { src: 'assets/extra/bus.webp', style: 'display:block;margin:2px auto 6px;height:76px' }));
+    if (routes.length === 1) { const po = poOf(routes[0]); body.append(el('img', { src: po.img, style: 'display:block;margin:2px auto 2px;height:76px;max-width:90%;object-fit:contain' }), el('div', { class: 'sub', style: 'text-align:center', html: `<b>PO ${po.n}</b> — ${po.tag}` })); }
     body.append(el('div', { class: 'sub', html: `Sekarang jam <b>${clock(G.minute)}</b>${isLibur() ? ' · 🎉 akhir pekan: ada bus tambahan' : ''}` }));
     for (const rk of routes) {
       const r = BUS_RUTE[rk], fare = rFare(rk);
       if (routes.length > 1) body.append(el('h3', {}, (r.dest === 'pantai' ? '🏖️ ' : r.dest === 'sarangan' ? '🏔️ ' : r.dest === 'bedul' ? '🐊 ' : '🏕️ ') + r.tujuan));
       const L = lockOf(rk);
       if (L && !isUnlocked(L.id)) { body.append(lockCard(L)); continue; }
+      if (routes.length > 1) { const po = poOf(rk); body.append(el('div', { style: 'display:flex;align-items:center;gap:10px' }, el('img', { src: po.img, style: 'height:44px;max-width:130px;object-fit:contain' }), el('div', { class: 'sub', html: `<b>PO ${po.n}</b><br>${po.tag}` }))); }
       body.append(el('div', { html: `Tujuan: <b>${r.tujuan}</b> — ${r.desc}.<br><span class="sub">Ongkos ${rp(fare)} · perjalanan ${rTrip(rk)} menit</span>` }));
       body.append(busTable(rk));
       const nx = busNext(rk);
       if (nx) {
         const wait = nx.t - G.minute;
         body.append(el('div', { class: 'big-actions' }, button(wait <= 0 ? `🚌 Naik ke ${BUS_KE[r.dest || r.ke] || r.tujuan} sekarang (${rp(fare)})` : `🚌 Ke ${BUS_KE[r.dest || r.ke] || r.tujuan} · bus jam ${clock(nx.t)} (${rp(fare)})`, 'green', () => busRide(rk, nx.t), G.money < fare)));
-        if (wait > 60) body.append(el('div', { class: 'sub' }, `⌛ Masih ${Math.floor(wait / 60)} jam ${wait % 60} menit lagi — bisa mancing / jalan-jalan dulu.`));
+        if (wait > 60) body.append(el('div', { class: 'sub' }, `⌛ Masih ${Math.floor(wait / 60)} jam ${Math.ceil(wait % 60)} menit lagi — bisa mancing / jalan-jalan dulu.`));
       } else body.append(el('div', { class: 'sub', html: `🌙 Bus hari ini sudah habis. Bus pertama besok jam <b>${r.jam[0]}</b>.${from !== 'pasar' ? ' Bisa menginap di tenda dulu.' : ''}` }));
       if (G.money < fare) body.append(el('div', { class: 'sub' }, '⚠️ Uang kurang untuk ongkos bus — jual ikan dulu?'));
       const det = el('details', { class: 'bus-back' }, el('summary', {}, `Jadwal arah sebaliknya`)); det.append(busTable(r.ke, true)); body.append(det);
