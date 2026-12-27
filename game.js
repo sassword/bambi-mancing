@@ -745,6 +745,10 @@ const LAKE = {
       sc([[1745, 300], [2000, 300], [2000, 360], [1745, 360]]), sc([[2700, 832], [3380, 832], [3400, 941], [2680, 941]]),
       sc([[1300, 290], [1360, 280], [1420, 330], [1520, 378], [1580, 395], [1560, 422], [1450, 420], [1400, 382], [1330, 332]])],
     yTop: 280 * k, yBot: 941 * k, flowA: 0.35, sparkA: 0.75, ww: 3529 * k }; })(),
+  susur: (() => { const k = W / 1672, sc = pts => pts.map(([x, y]) => [x * k, y * k]); return { // laut & kolam karang Susur Pantai (peta lebar 3529)
+    poly: sc([[0, 112], [2960, 112], [2920, 200], [2860, 300], [2880, 420], [2760, 470], [2560, 470], [2470, 400], [2330, 330], [1700, 320], [1460, 312], [1000, 300], [0, 290]]),
+    holes: [], extra: [sc([[1730, 330], [1900, 328], [2050, 380], [2000, 462], [1850, 462], [1740, 420]]), sc([[2050, 412], [2200, 410], [2280, 470], [2100, 482]])],
+    yTop: 112 * k, yBot: 480 * k, flowA: 0.5, sparkA: 0.9, ww: 3529 * k }; })(),
   kayak: { poly: [[0, 420], [W, 420], [W, H], [0, H]], holes: [], yTop: 420, yBot: H, flowA: 0.4, sparkA: 0.7 }, // lorong bakau (layar samping)
 };
 for (const k in LAKE) {
@@ -4430,6 +4434,7 @@ function pantaiUpdate(dt) {
     else { hint('<kbd>E</kbd> Naik perahu jukung → <b>mancing di laut Ciletuh</b>'); if (hit('e')) { fishing.loc = 'pantai'; goto('perahu'); } }
     return;
   }
+  if (PANTAI_EXT() && P.x / SS > 2470 && P.y / SS > 320 && P.y / SS < 650) { hint('<kbd>E</kbd> / terus ke kanan → <b>Susur Pantai Ciletuh</b> · karang, kolam pasang, curug & temuan'); if (hit('e') || P.x / SS > 2486 && down('d', 'arrowright')) goto('susur', () => { advanceTime(5); P.x = 90 * SS; P.y = 630 * SS; P.dir = 'right'; ssCam = 0; }); return; }
   if (kampungInteract()) return;
   if (campInteract()) return;
   hint(null);
@@ -4625,11 +4630,11 @@ Object.assign(MEAL_SAY, { rebung: ['Rebungnya empuk, kuahnya gurih…', 'Rasa ma
 // =====================================================================
 SPR.ngemil = { w: 160, h: 257, n: 4, ax: 80, k: 2.7128 }; toLoad.b_ngemil = 'assets/bambi_hd/ngemil.webp';
 const SNACK = { // id: [nama, harga, ikon (assets/camp), energi]
-  pisang: ['Pisang Goreng', 3000, 'pisang_goreng', 25], balabala: ['Bala-bala', 2000, 'bala_bala', 18], teh: ['Teh Manis Hangat', 2000, 'teh_manis', 12], madu: ['Madu Hutan', 0, 'madu_toples', 35],
+  kelapa: ['Kelapa Muda', 0, 'ss_kelapa', 22], pisang: ['Pisang Goreng', 3000, 'pisang_goreng', 25], balabala: ['Bala-bala', 2000, 'bala_bala', 18], teh: ['Teh Manis Hangat', 2000, 'teh_manis', 12], madu: ['Madu Hutan', 0, 'madu_toples', 35],
 };
 const energy = () => (G.energy === undefined ? (G.energy = 100) : G.energy);
 const energyK = () => energy() <= 0 ? 0.7 : energy() < 25 ? 0.85 : 1;
-const snackHave = k => k === 'madu' ? (campState().items.madu || 0) : ((G.snack || {})[k] || 0);
+const snackHave = k => k === 'madu' || k === 'kelapa' ? (campState().items[k] || 0) : ((G.snack || {})[k] || 0);
 function energyAdd(n, quiet) {
   const b = energy(); G.energy = clamp(b + n, 0, 100);
   if (n < 0 && b >= 25 && G.energy < 25) toast('😮‍💨 Bambi mulai capek… makan camilan (<kbd>G</kbd>) atau istirahat (<kbd>N</kbd>).', 3800);
@@ -4659,7 +4664,7 @@ function menuSnack() {
 }
 let EAT = null;
 function snackEat(k) {
-  if (k === 'madu') campState().items.madu--; else G.snack[k]--;
+  if (k === 'madu' || k === 'kelapa') campState().items[k]--; else G.snack[k]--;
   EAT = { k, t: 0 }; sfx('pop');
 }
 function eatUpdate(dt) {
@@ -4671,6 +4676,124 @@ function drawEnergyPops() {
   for (const p of enPops) { p.t += 1 / 60; const a = 1 - p.t / 1.4; if (a <= 0) continue; label(`⚡ +${p.n}`, W / 2, H * 0.42 - p.t * 40, 22, `rgba(120,240,150,${a})`); }
   enPops = enPops.filter(p => p.t < 1.4);
 }
+// =====================================================================
+//  SUSUR PANTAI CILETUH — area jelajah 3 halaman (pantai perahu · karang & kolam pasang · tebing & curug geopark),
+//  masuk dari ujung kanan kampung nelayan. Ombak, curug, camar, kepiting, nelayan Mang Oyo, barang temuan & koleksi.
+// =====================================================================
+for (const t of ['siang', 'sore', 'malam']) toLoad['susur_' + t] = `assets/bg/susur_${t}.webp`;
+Object.assign(BG_SETS, { susur: /^susur_/ });
+Object.assign(LOCNAME, { susur: 'Lokasi 5 · Susur Pantai Ciletuh' });
+PLACE_NAME.susur = 'Susur Pantai Ciletuh';
+toLoad.oyo = 'assets/npc/oyo.webp'; toLoad.kepiting_jalan = 'assets/npc/kepiting.webp'; toLoad.camar = 'assets/npc/camar.webp';
+for (const k of ['bintang', 'kelapa', 'rumput', 'cangkang', 'siput', 'pandan', 'mutiara', 'botol']) toLoad['cp_ss_' + k] = `assets/camp/ss_${k}.webp`;
+const SS_W = 3529; let ssCam = 0;
+const ssWW = () => SS_W * SS, ssScale = y => campScale(y) * 0.95;
+const ssStand = (x, y) => { const ix = x / SS, iy = y / SS; return ix > 14 && ix < SS_W - 14 && iy > 560 && iy < 705 && !(ix > 2955 && ix < 3290 && iy < 575); };
+const SS_PAGE = [[0, '🛶 Pantai Perahu', 'Perahu jukung berjajar, jaring dijemur, ombak berbuih.'], [1450, '🪸 Karang & Kolam Pasang', 'Kolam kecil di sela karang. Saat surut, banyak yang bisa ditemukan!'], [2550, '🏞️ Tebing Geopark', 'Tebing Ciletuh, curug jatuh ke laut, mercusuar tua di atasnya.']];
+const ssPage = ix => ix >= 2550 ? 2 : ix >= 1450 ? 1 : 0;
+const SSB = { // id: [nama, emoji, ikon, jenis] jenis: m = bahan masak/camilan (tas kemah), k = koleksi (bisa dijual ke Mang Oyo)
+  kelapa: ['Kelapa Muda', '🥥', 'ss_kelapa', 'm'], pandan: ['Daun Pandan', '🌿', 'ss_pandan', 'm'], rumput: ['Rumput Laut', '🌱', 'ss_rumput', 'm'], siput: ['Siput Laut', '🐚', 'ss_siput', 'm'],
+  bintang: ['Bintang Laut', '⭐', 'ss_bintang', 'k'], cangkang: ['Cangkang Triton', '🐚', 'ss_cangkang', 'k'], mutiara: ['Mutiara', '⚪', 'ss_mutiara', 'k'], botol: ['Botol Pesan', '🍾', 'ss_botol', 'k'],
+};
+const SS_PRICE = { bintang: 8000, cangkang: 15000, mutiara: 60000 };
+const SS_PTS = [[150, 552, 0], [420, 548, 0], [700, 552, 0], [980, 550, 0], [1250, 552, 0], [300, 716, 0], [800, 712, 0], [1200, 718, 0],
+  [1540, 550, 1], [1720, 548, 1], [1900, 552, 1], [2080, 548, 1], [2280, 552, 1], [2450, 550, 1], [1650, 716, 1], [2050, 712, 1], [2400, 716, 1],
+  [2620, 548, 2], [2820, 552, 2], [3000, 585, 2], [3350, 560, 2], [2700, 716, 2], [3100, 712, 2], [3420, 716, 2]];
+const SS_KIND = [['kelapa', 'kelapa', 'pandan', 'siput', 'bintang', 'rumput'], ['rumput', 'rumput', 'siput', 'siput', 'bintang', 'cangkang'], ['pandan', 'pandan', 'kelapa', 'rumput', 'cangkang', 'siput']];
+function ssToday() { if (!G.susur || G.susur.day !== G.day) G.susur = { day: G.day, done: [], gift: false, seen: (G.susur && G.susur.seen) || 0, n: (G.susur && G.susur.n) || 0 }; return G.susur; }
+const ssKol = () => (G.koleksi = G.koleksi || {});
+function ssSpots() {
+  const T = ssToday(), surut = !pasang();
+  const out = SS_PTS.map(([x, y, pg], i) => ({ i, x, y, pg, k: SS_KIND[pg][Math.floor(hash01(G.day * 3.7 + i * 2.3) * 6)], on: hash01(G.day * 9.1 + i * 4.9) < (pg === 1 ? (surut ? 0.8 : 0.25) : 0.5) }));
+  if (hash01(G.day * 2.71) < 0.3) out.push({ i: 90, x: 600 + Math.floor(hash01(G.day * 5.3) * 2400), y: 552, pg: 0, k: 'botol', on: true }); // botol pesan terdampar
+  if (surut && hash01(G.day * 6.13) < 0.12) out.push({ i: 91, x: 1960, y: 548, pg: 1, k: 'mutiara', on: true }); // mutiara sangat langka, hanya saat surut
+  return out.filter(s => s.on && !T.done.includes(s.i));
+}
+const SS_BOTOL = [['📜 "Kalau air surut sore hari, kolam karang penuh harta. — Pak Engkos, 1998"', 0], ['📜 "Untuk siapa pun yang menemukan ini: hidup itu seperti ombak, datang dan pergi. Nikmati saja."', 0],
+  ['📜 Peta kecil bergambar ikan di dekat curug… "Ikan besar suka bersembunyi di bawah air terjun."', 0], ['📜 Ada uang lama terselip di dalam botol!', 15000], ['📜 "Semoga kamu menemukan tempat untuk pulang." Ditulis tangan, tintanya luntur.', 0],
+  ['📜 Surat anak SD: "Aku mau jadi nelayan kayak Bapak." Bambi tersenyum.', 0], ['📜 Kupon lama Saung Seafood… masih bisa dipakai? Abah Odo pasti tertawa.', 10000]];
+function ssOpenBottle() { const K = ssKol(); K.botolBaca = (K.botolBaca || 0) + 1; const [txt, rp0] = SS_BOTOL[(K.botolBaca - 1) % SS_BOTOL.length];
+  if (rp0) G.money += rp0; santaiAdd(6, '🍾 Membaca pesan dalam botol.');
+  openMenu('🍾 Pesan dalam Botol', body => { body.append(el('div', { html: `<i>${txt}</i>${rp0 ? `<div class="dlg-req">💰 +${rp(rp0)}</div>` : ''}` })); body.append(el('div', { class: 'big-actions' }, button('Simpan di koleksi', 'green', closeMenu))); }); }
+// nelayan lokal Mang Oyo (NPC latar ramah): tips + jual koleksi + hadiah ikan asin/siput
+const SS_OYO = { x: 1080, y: 556 };
+const OYO_TIPS = ['Kalau air surut, kolam karang di sebelah sana penuh siput sama bintang laut, Jang.', 'Rumput laut enak dibikin sup. Bilas dulu sampai bersih, ya.',
+  'Kelapa muda paling seger diminum siang-siang. Langsung segar lagi badan!', 'Konon ada mutiara di kolam karang. Abah mah belum pernah nemu, hehe.',
+  'Botol terdampar kadang ada pesannya. Baca, siapa tahu jodoh… eh, rezeki!', 'Camar terbang rendah tandanya ikan lagi banyak di pinggir.', 'Jangan ambil karang hidup, ya. Itu rumah ikan.'];
+function ssOyoTalk() {
+  const T = ssToday(), K = ssKol(), C = campState(); T.oyo = (T.oyo || 0) + 1; let extra = '';
+  if (!T.gift) { T.gift = true; const k = ['siput', 'rumput', 'kelapa'][G.day % 3]; C.items[k] = (C.items[k] || 0) + 2; extra = `<div class="dlg-req">🎁 Mang Oyo memberi ${SSB[k][1]} 2 ${SSB[k][0]}</div>`; sfx('pop'); }
+  openMenu('🎣 Mang Oyo (nelayan Ciletuh)', body => {
+    body.append(el('div', { class: 'row' }, el('div', { style: 'width:64px;height:96px;flex:none;background:url(assets/npc/oyo.webp) -' + ((T.oyo % 2 ? 2 : 3) * 64) + 'px 0/256px 105px no-repeat' }), el('div', { class: 'grow', html: `<i>"${OYO_TIPS[(G.day + T.oyo) % OYO_TIPS.length]}"</i>${extra}` })));
+    const sell = Object.keys(SS_PRICE).filter(k => K[k] > 0);
+    if (sell.length) { body.append(el('h3', {}, '🐚 Jual temuan ke pengepul kerajinan')); for (const k of sell) body.append(el('div', { class: 'row' }, el('img', { src: `assets/camp/${SSB[k][2]}.webp` }), el('div', { class: 'grow', html: `<b>${SSB[k][0]}</b> ×${K[k]} · ${rp(SS_PRICE[k])}/buah` }),
+      button('Jual 1', 'green', () => { K[k]--; G.money += SS_PRICE[k]; updateHUD(); toast(`💰 +${rp(SS_PRICE[k])}`, 1600); }))); }
+    if (K.botol > 0) body.append(el('div', { class: 'row' }, el('img', { src: 'assets/camp/ss_botol.webp' }), el('div', { class: 'grow', html: `<b>Botol Pesan</b> ×${K.botol} belum dibaca` }), button('📜 Baca', 'orange', () => { K.botol--; closeMenu(); setTimeout(ssOpenBottle, 60); })));
+    body.append(el('div', { class: 'big-actions' }, button('Hatur nuhun, Mang!', 'green', closeMenu)));
+  });
+}
+// hewan & suasana
+const SS_CRABS = [[500, 690], [1150, 575], [1820, 690], [2350, 580], [2900, 690], [3300, 580]].map(([x, y], i) => ({ x0: x, x, y, ph: i * 1.7, flee: 0 }));
+const SS_GULLS = Array.from({ length: 5 }, (_, i) => ({ y: 60 + i * 28, sp: 40 + i * 9, off: i * 900, dir: i % 2 ? -1 : 1 }));
+const SS_SPRAY = [[1470, 300], [1850, 250], [2060, 240], [2850, 450], [2560, 330]];
+const SWAY_SUSUR = [[0, 0, 430, 470, 'bottom', 1.4], [1100, 0, 1470, 380, 'bottom', 1.4], [2200, 0, 2430, 370, 'bottom', 1.4], [2420, 100, 2570, 410, 'bottom', 1.1], [3370, 150, 3529, 470, 'bottom', 1.1], [0, 700, 3529, 941, 'bottom', 1.1]];
+function susurUpdate(dt) {
+  ambientUpdate(dt, 'susur'); windUpdate(dt, 'leaf');
+  { const c = Math.floor(now / 3.2); if (ssToday().wc !== c) { ssToday().wc = c; sfx('wave', 0.6); const [sx, sy] = SS_SPRAY[c % SS_SPRAY.length]; amb.fx.push({ kind: 'splash', x: sx * SS, y: sy * SS, s: 0.9, t: 0, a: 0.85 }); } }
+  for (const c of SS_CRABS) { const d = Math.abs(P.x - c.x * SS) < 90 && Math.abs(P.y - c.y * SS) < 60; if (d) c.flee = 1.2; c.flee = Math.max(0, c.flee - dt);
+    c.x += (c.flee > 0 ? Math.sign(c.x * SS - P.x || 1) * 140 : Math.sin(now * 0.8 + c.ph) * 18) * dt; c.x = clamp(c.x, c.x0 - 260, c.x0 + 260); }
+  if (menuOpen) return;
+  walkUpdate(dt, 170, ssStand, ssScale);
+  advanceTime(dt * 1.2);
+  const ix = P.x / SS, T = ssToday(), pg = ssPage(ix);
+  if (T.page !== pg) { T.page = pg; const L = SS_PAGE[pg]; toast(`<b>${L[1]}</b> — ${L[2]}${pg === 1 ? (pasang() ? ' <i>(air sedang pasang)</i>' : ' <b>(air surut!)</b>') : ''}`, 3400); if (!(T.seen & (1 << pg))) { T.seen |= 1 << pg; gainXp(10, 'menjelajah ' + L[1]); } }
+  if (ix < 40) { hint('<kbd>E</kbd> / terus ke kiri → kembali ke <b>kampung nelayan</b>'); if (hit('e') || ix < 22) goto('pantai', () => { advanceTime(5); P.x = 2440 * SS; P.y = 600 * SS; P.dir = 'left'; }); return; }
+  if (dist(P.x, P.y, SS_OYO.x * SS, SS_OYO.y * SS) < 60 && tod().malam < 0.7) { hint('<kbd>E</kbd> 🎣 Ngobrol dengan Mang Oyo'); if (hit('e')) ssOyoTalk(); return; }
+  if (Math.abs(ix - 3290) < 70 && P.y / SS < 600) { hint('<kbd>E</kbd> 🪑 Duduk di bangku, menikmati curug & laut'); if (hit('e')) { advanceTime(20); energyAdd(8); santaiAdd(12, '🏞️ Duduk di bangku tebing, memandangi curug jatuh ke laut.'); toast('🏞️ Angin laut, suara curug, mercusuar tua… Bambi menarik napas panjang. <b>⚡+8</b>', 3600); } return; }
+  const s = ssSpots().map(s => ({ ...s, d: dist(P.x, P.y, s.x * SS, s.y * SS) })).sort((a, b) => a.d - b.d)[0];
+  if (s && s.d < 54) { const B = SSB[s.k]; hint(`<kbd>E</kbd> Ambil ${B[1]} ${B[0]}`);
+    if (hit('e')) { const n = s.k === 'siput' ? 3 : s.k === 'rumput' && hash01(G.day + s.i) < 0.4 ? 2 : 1; if (B[3] === 'm') { const C = campState(); C.items[s.k] = (C.items[s.k] || 0) + n; } else { const K = ssKol(); K[s.k] = (K[s.k] || 0) + n; }
+      T.done.push(s.i); T.n = (T.n || 0) + n; sfx('pop'); santaiAdd(2, '🐚 Menyusuri pantai, memungut temuan.'); energyAdd(-2);
+      toast(`${B[1]} +${n} <b>${B[0]}</b>${s.k === 'mutiara' ? ' · <b>SANGAT LANGKA!</b> ✨' : s.k === 'botol' ? ' · bacakan di Mang Oyo / menu koleksi' : ''}`, 2800); }
+    return; }
+  hint(null);
+}
+function susurDraw() {
+  { const tg = clamp(P.x - W / 2, 0, ssWW() - W); ssCam = Math.abs(tg - ssCam) > 400 ? tg : ssCam + (tg - ssCam) * 0.12; }
+  ctx.save(); ctx.translate(-Math.round(ssCam * RES) / RES, 0);
+  { const k2 = IMG.susur_siang ? IMG.susur_siang.height / 941 : 1, a = ssCam / SS;
+    drawTOD('susur_siang', 'susur_sore', 'susur_malam', a * k2, 0, W / SS * k2, 941 * k2, ssCam, 0, W, H);
+    const v0 = a - 40, v1 = a + W / SS + 40, rg = []; for (const r of SWAY_SUSUR) { const x0 = Math.max(r[0], v0), x1 = Math.min(r[2], v1); if (x1 > x0) rg.push([x0, r[1], x1, r[3], r[4], r[5]]); }
+    drawSway(['susur_siang', 'susur_sore', 'susur_malam'], SS, rg); }
+  drawWater('susur', ssCam);
+  if (ssCam + W > 3100 * SS) drawFalls(3222, 3292, 150, 445, x => x * SS, y => y * SS, SS); // curug jatuh ke laut
+  // buih ombak menyapu pantai (garis putih bergerak)
+  { const t = tod(), a0 = 0.55 * (1 - t.malam * 0.5); for (let i = 0; i < 26; i++) { const x = i * 58 + 10, ph = (now * 0.35 + i * 0.13) % 1, y = 300 + Math.sin(ph * Math.PI) * 22;
+    if ((x + 60) * SS < ssCam || x * SS > ssCam + W) continue; ctx.fillStyle = `rgba(255,255,255,${a0 * Math.sin(ph * Math.PI)})`; ctx.fillRect(x * SS, y * SS, 50 * SS, 2.2); } }
+  // camar
+  if (tod().malam < 0.6 && IMG.camar) for (const g of SS_GULLS) { const span = SS_W + 400, xx = ((now * g.sp + g.off) % span) - 200, x = (g.dir > 0 ? xx : SS_W - xx) * SS, y = (g.y + Math.sin(now * 1.3 + g.off) * 10) * SS, f = Math.floor(now * 7 + g.off) % 4, w = 34, h = 22;
+    if (x < ssCam - 40 || x > ssCam + W + 40) continue; ctx.save(); ctx.translate(x, y); if (g.dir < 0) ctx.scale(-1, 1); ctx.drawImage(IMG.camar, f * 112, 0, 112, 72, -w / 2, -h / 2, w, h); ctx.restore(); }
+  const items = [], cf = charFilter();
+  for (const s of ssSpots()) { const x = s.x * SS, y = s.y * SS; items.push({ y, d: () => { const im = IMG['cp_' + SSB[s.k][2]], z = 42 * campObjScale(y), tw = Math.sin(now * 3 + s.i) * 0.5 + 0.5;
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y, z * 0.4, z * 0.12, 0, 0, 7); ctx.fill(); if (im) ctx.drawImage(im, x - z / 2, y - z * 0.9 + Math.sin(now * 2 + s.i), z, z);
+    ctx.fillStyle = `rgba(255,250,200,${0.4 + tw * 0.6})`; ctx.fillRect(x + z * 0.3, y - z * (0.9 + tw * 0.2), 3, 3); ctx.fillRect(x - z * 0.35, y - z * (0.4 + (1 - tw) * 0.3), 2, 2); } }); }
+  if (IMG.kepiting_jalan && tod().malam < 0.85) for (const c of SS_CRABS) { const x = c.x * SS, y = c.y * SS, f = c.flee > 0 ? Math.floor(now * 14) % 3 : (Math.floor(now * 4 + c.ph) % 8 === 0 ? 3 : Math.floor(now * 5 + c.ph) % 3), w = 36, h = 27;
+    items.push({ y, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG.kepiting_jalan, f * 96, 0, 96, 72, x - w / 2, y - h, w, h); ctx.restore(); } }); }
+  if (tod().malam < 0.7 && IMG.oyo) { const x = SS_OYO.x * SS, y = SS_OYO.y * SS, tall = 92, kk = tall / 184, near = dist(P.x, P.y, x, y) < 110, fr = near ? (now % 3 < 1.2 ? 2 : 3) : (now % 4 < 0.15 ? 1 : 0);
+    items.push({ y, d: () => { shadow(x, y, tall * 0.17); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG.oyo, fr * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk, 112 * kk, 184 * kk); ctx.restore();
+      if (near) label('Mang Oyo', x, y - tall - 6, 11, '#ffe9b8'); else if (now % 11 < 3) speech(x, y - tall - 14, ['Ombakna nuju alus!', 'Milarian kerang, Jang?', 'Lauk nuju seueur…'][Math.floor(now / 11) % 3]); } }); }
+  items.push({ y: P.y, d: () => drawPlayer(ssScale(P.y)) });
+  items.sort((a, b) => a.y - b.y).forEach(i => i.d());
+  if (P.x < 160) label('⬅ KAMPUNG', 70, 545 * SS + Math.sin(now * 4) * 3, 14, '#ffd76a');
+  ctx.restore();
+  drawWind(); drawRain();
+}
+Object.assign(COOK, {
+  rumput: { name: 'Sup Rumput Laut', dur: 8, img: ['tungku_kuali', 'tungku_kuali', 'ss_rumput', 'kastrol_gosong'], pose: [3, 3], eat: 4, use: [['rumput', 2]], kuali: 1 },
+  siput:  { name: 'Siput Laut Bakar', dur: 7, img: ['ss_siput', 'ss_siput', 'ss_siput', 'ikan_tusuk_gosong'], pose: [1, 2], eat: 4, use: [['siput', 3]] },
+});
+Object.assign(LB_COOK_FX, { rumput: [14, '🌱 Sup rumput laut hangat, rasa laut Ciletuh.'], siput: [12, '🐚 Siput laut bakar, dicungkil satu-satu.'] });
+Object.assign(LBAHAN, { rumput: ['Rumput Laut', '🌱', 'ss_rumput', 0], siput: ['Siput Laut', '🐚', 'ss_siput', 0], kelapa: ['Kelapa Muda', '🥥', 'ss_kelapa', 0], pandan: ['Daun Pandan', '🌿', 'ss_pandan', 0] });
 // ---------------------------------------------------------------- TELAGA SARANGAN (Magetan) — peta lebar 2 gambar, kamera ikut Bambi
 const SAR_W1 = 1672, SAR_W = 3088; // lebar gambar kiri & gambar gabungan (koordinat gambar, tinggi 941)
 const SAR_HALTE = [300, 792], SAR_PIER = [2125, 596], SAR_SATE = [960, 716], SAR_TOKO = [630, 706], SAR_KUDA = [1335, 780], SAR_SEWA = [2730, 780];
@@ -7482,6 +7605,7 @@ const musicStyle = () => localStorage.getItem('bambi_music_style') === 'funky' ?
 const TRACKS = { intro: 'assets/music/intro', dermaga: 'assets/music/dermaga', mancing: 'assets/music/mancing', pasar: 'assets/music/pasar', resto: 'assets/music/resto', pantai: 'assets/music/pantai', resto_pantai: 'assets/music/resto_pantai', situ: 'assets/music/situ', sarangan: 'assets/music/sarangan', malam: 'assets/music/malam' };
 // lagu per lokasi: lokasi yang belum punya lagu sendiri memakai lagu dermaga ("Dawn over the Lake")
 const LOC_TRACK = { hub: 'pasar', warung: 'pasar', pantai: 'pantai', kafe: 'pantai', situ: 'situ', camp: 'situ', sarangan: 'sarangan' }; // contoh nanti: { hub: 'pasar', warung: 'pasar', pantai: 'pantai', kafe: 'pantai' }
+LOC_TRACK.susur = 'pantai';
 const MUS_V = 4; // naikkan tiap ganti file lagu → browser tidak memakai lagu lama dari cache
 const IS_SAFARI = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
 const OGG_OK = !IS_SAFARI && !!document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"'); // Safari: OGG bisa terbaca tapi hening → selalu MP3
@@ -7710,6 +7834,7 @@ function frame(ts) {
       else if (scene === 'pantai') pantaiUpdate(dt);
       else if (scene === 'sarangan') saranganUpdate(dt);
       else if (scene === 'lembur') lemburUpdate(dt);
+      else if (scene === 'susur') susurUpdate(dt);
       ujangUpdate(dt);
     }
     ctx.setTransform(RES, 0, 0, RES, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -7726,6 +7851,7 @@ function frame(ts) {
     else if (scene === 'pantai') pantaiDraw();
     else if (scene === 'sarangan') saranganDraw();
     else if (scene === 'lembur') lemburDraw();
+    else if (scene === 'susur') susurDraw();
     boardDraw(); drawChill(); drawXpFx(); drawLvUp(); drawEnergyPops();
     if (nap) { drawNap(); hint(null); }
     if (menuOpen) hint(null);
@@ -7769,6 +7895,7 @@ function start(g) {
   else if (G.scene === 'situ') { scene = 'situ'; P.x = SITU.boat.x + 40; P.y = SITU.boat.y; }
   else if (G.scene === 'camp') { scene = 'camp'; P.x = 1470 * SS; P.y = 470 * SS; }
   else if (G.scene === 'pantai') { scene = 'pantai'; CAMP_PT = CAMP_SITES.pantai; P.x = 1240 * SS; P.y = 760 * SS; }
+  else if (G.scene === 'susur') { scene = 'susur'; P.x = 120 * SS; P.y = 630 * SS; }
   else if (G.scene === 'lembur') { scene = 'lembur'; P.x = (LB_W - 90) * SS; P.y = 660 * SS; }
   else if (G.scene === 'sarangan') { scene = 'sarangan'; P.x = SAR_HALTE[0] * SS + 40; P.y = SAR_HALTE[1] * SS; }
   else if (G.scene === 'hutan' || G.scene === 'puncak') { scene = 'hutan'; CAMP_PT = CAMP_SITES.hutan; P.x = 650 * SS; P.y = 820 * SS; }
