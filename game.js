@@ -1870,6 +1870,15 @@ const WALKSHEET = { 17: ['wh_walk_blue', 5], 18: ['wh_walk_hijab', 6], 19: ['wh_
   30: ['tw_walk0', 8], 31: ['tw_walk1', 8], 32: ['tw_walk2', 8], 33: ['tw_walk3', 8], 34: ['tw_walk4', 8], 35: ['tw_walk5', 8] }; // 30-35 = pengunjung pantai (Saung Seafood) // 25 = Mang Ujang (khusus)
 toLoad.kayak_samping = 'assets/bakau/kayak_samping.webp';
 for (let i = 1; i <= 6; i++) toLoad['pk_walk' + i] = `assets/npc/walk_pekemah${i}.webp`;
+// NPC khas daerah (look 46-51): 46 nelayan & 47 wisatawan pantai Ciletuh, 48 bapak & 49 ibu wisatawan Jawa Timur (Sarangan), 50 warga Osing Banyuwangi & 51 backpacker taman nasional (Bedul)
+for (let i = 1; i <= 6; i++) { toLoad['nd_walk' + i] = `assets/npc/walk_daerah${i}.webp`; WALKSHEET[45 + i] = ['nd_walk' + i, 10]; }
+const REGION_LOOKS = { sunda: [40, 41, 42, 43, 44, 45], pantai: [46, 47, 46, 47, 40, 43], sarangan: [48, 49, 48, 49], bedul: [50, 51, 50, 51, 42, 45], pasar: [17, 18, 19, 20, 21, 22, 23, 24] };
+const LOOK_REGION = { camp: 'sunda', situ: 'sunda', hutan: 'sunda', dermaga: 'pasar', hub: 'pasar', pantai: 'pantai', sarangan: 'sarangan', bedul: 'bedul' };
+function regionLook(where, r1, r2) { // sesekali (±12%) tamu dari daerah lain
+  const home = LOOK_REGION[where] || 'sunda', keys = Object.keys(REGION_LOOKS).filter(k => k !== home && k !== 'pasar');
+  const pool = r2 < 0.12 ? REGION_LOOKS[keys[Math.floor(r2 / 0.12 * keys.length) % keys.length]] : REGION_LOOKS[home];
+  return pool[Math.floor(r1 * pool.length) % pool.length];
+}
 function pickLook() { return 17 + Math.floor(Math.random() * 8); } // hanya karakter yang punya animasi jalan 4 arah
 const PED_PATHS = {
   hub: [[[80, 395], [1260, 395]], [[675, 410], [675, 820]], [[1250, 380], [120, 380]]],      // koordinat gambar pasar
@@ -1881,7 +1890,7 @@ function pedUpdate(dt, where) {
   if (L.length < (where === 'hub' ? 3 : where === 'sarangan' ? 4 : 1) && Math.random() < dt * (where === 'sarangan' ? 0.4 : 0.25) && !isRaining()) {
     const path = PED_PATHS[where][Math.floor(Math.random() * PED_PATHS[where].length)], rev = Math.random() < 0.5;
     const [a, b] = rev ? [path[1], path[0]] : path;
-    L.push({ a, b, u: 0, look: pickLook(), sp: rand(0.05, 0.08), t: 0 });
+    L.push({ a, b, u: 0, look: where === 'sarangan' ? regionLook('sarangan', Math.random(), Math.random()) : pickLook(), sp: rand(0.05, 0.08), t: 0 });
   }
   for (const p of L) { const len = Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]); p.u += dt * 70 / len; p.t += dt; }
   peds[where] = L.filter(p => p.u < 1);
@@ -4738,7 +4747,7 @@ function extraCampers(site, taken, p = 0.65, min = 2) { // pekemah acak per hari
   { const free = ALL.filter(q => !taken.has(q)), have = pads.filter(q => !taken.has(q)).length; // minimal beberapa kavling terisi supaya tidak sepi
     if (have < Math.min(min, free.length)) pads = [...new Set([...pads.filter(q => !taken.has(q)), ...free.sort((a, b) => hash01(G.day * S0 + a.charCodeAt(0)) - hash01(G.day * S0 + b.charCodeAt(0)))])].slice(0, Math.min(min, free.length)); }
   pads.forEach((pad, i) => { if (taken.has(pad)) return; taken.add(pad); const sp = CAMP_SITES[site].spots.find(q => q.id === pad), k = campObjScale(sp.y * SS), n = G.day * 13 + i * 5 + S0;
-    out.push({ who: 'bkemah', pad, prog: 1, show: true, i, tent: TAMU_TENTS[Math.floor(hash01(n * 1.7) * TAMU_TENTS.length)], look: 40 + (Math.floor(hash01(G.day * 3.3 + S0) * 6) + i * 2) % 6,
+    out.push({ who: 'bkemah', pad, prog: 1, show: true, i, tent: TAMU_TENTS[Math.floor(hash01(n * 1.7) * TAMU_TENTS.length)], look: regionLook(site, hash01(G.day * 3.3 + S0 + i * 2.7), hash01(G.day * 6.1 + S0 + i * 4.3)),
       gear: BK_GEAR[Math.floor(hash01(n * 2.3) * BK_GEAR.length)], say: Math.floor(hash01(n * 4.1) * BK_SAY.length), tx: sp.x * SS, ty: sp.y * SS, side: [sp.x * SS + 62 * k, sp.y * SS + 6], sp }); });
   return out;
 }
