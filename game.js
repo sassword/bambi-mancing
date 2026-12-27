@@ -55,7 +55,7 @@ const IMG = {};
 const toLoad = {
   dermaga: 'assets/bg/dermaga.webp', hub_siang: 'assets/bg/hub_siang.webp?s2', hub_malam: 'assets/bg/hub_malam.webp?s2',
   perahu: 'assets/bg/perahu_noboat.webp', dalam: 'assets/bg/dalam.webp', boat: 'assets/bg/boat.webp',
-  bus_img: 'assets/extra/bus.webp', bus_atas: 'assets/extra/bus_atas.webp', bus_atas_malam: 'assets/extra/bus_atas_malam.webp', bus_anim: 'assets/extra/bus_anim.webp', papan_info: 'assets/extra/papan_info.webp', burung: 'assets/extra/burung.webp', kucing: 'assets/extra/kucing.webp', papan_seru: 'assets/extra/papan_seru.webp', bus_anim_m: 'assets/extra/bus_anim_m.webp', situ_siang: 'assets/bg/situ_siang.webp', situ_sore: 'assets/bg/situ_sore.webp', situ_malam: 'assets/bg/situ_malam.webp', pano_siang: 'assets/bg/pano_siang.webp', pano_sore: 'assets/bg/pano_sore.webp', pano_malam: 'assets/bg/pano_malam.webp', camp_siang: 'assets/bg/camp_siang.webp', pantai_siang: 'assets/bg/pantai_siang.webp', pantai_sore: 'assets/bg/pantai_sore.webp', pantai_malam: 'assets/bg/pantai_malam.webp', pano_pantai_siang: 'assets/bg/pano_pantai_siang.webp', pano_pantai_sore: 'assets/bg/pano_pantai_sore.webp', pano_pantai_malam: 'assets/bg/pano_pantai_malam.webp', camp_sore: 'assets/bg/camp_sore.webp', camp_malam: 'assets/bg/camp_malam.webp', sarangan_siang: 'assets/bg/sarangan_siang.webp', sarangan_sore: 'assets/bg/sarangan_sore.webp', sarangan_malam: 'assets/bg/sarangan_malam.webp', sarangan2_siang: 'assets/bg/sarangan2_siang.webp', sarangan2_sore: 'assets/bg/sarangan2_sore.webp', sarangan2_malam: 'assets/bg/sarangan2_malam.webp', pano_sar_siang: 'assets/bg/pano_sar_siang.webp', pano_sar_sore: 'assets/bg/pano_sar_sore.webp', pano_sar_malam: 'assets/bg/pano_sar_malam.webp',
+  bus_img: 'assets/extra/bus.webp', bus_atas: 'assets/extra/bus_atas.webp', bus_atas_malam: 'assets/extra/bus_atas_malam.webp', bus_anim: 'assets/extra/bus_anim.webp', papan_info: 'assets/extra/papan_info.webp', burung: 'assets/extra/burung.webp', kucing: 'assets/extra/kucing.webp', papan_seru: 'assets/extra/papan_seru.webp', bus_anim_m: 'assets/extra/bus_anim_m.webp', situ_siang: 'assets/bg/situ_siang.webp', situ_sore: 'assets/bg/situ_sore.webp', situ_malam: 'assets/bg/situ_malam.webp', pano_siang: 'assets/bg/pano_siang.webp', pano_sore: 'assets/bg/pano_sore.webp', pano_malam: 'assets/bg/pano_malam.webp', camp_siang: 'assets/bg/camp_siang.webp?k2', pantai_siang: 'assets/bg/pantai_siang.webp', pantai_sore: 'assets/bg/pantai_sore.webp', pantai_malam: 'assets/bg/pantai_malam.webp', pano_pantai_siang: 'assets/bg/pano_pantai_siang.webp', pano_pantai_sore: 'assets/bg/pano_pantai_sore.webp', pano_pantai_malam: 'assets/bg/pano_pantai_malam.webp', camp_sore: 'assets/bg/camp_sore.webp?k2', camp_malam: 'assets/bg/camp_malam.webp?k2', sarangan_siang: 'assets/bg/sarangan_siang.webp', sarangan_sore: 'assets/bg/sarangan_sore.webp', sarangan_malam: 'assets/bg/sarangan_malam.webp', sarangan2_siang: 'assets/bg/sarangan2_siang.webp', sarangan2_sore: 'assets/bg/sarangan2_sore.webp', sarangan2_malam: 'assets/bg/sarangan2_malam.webp', pano_sar_siang: 'assets/bg/pano_sar_siang.webp', pano_sar_sore: 'assets/bg/pano_sar_sore.webp', pano_sar_malam: 'assets/bg/pano_sar_malam.webp',
   dermaga_sore: 'assets/bg/dermaga_sore.webp', dermaga_malam: 'assets/bg/dermaga_malam.webp',
   perahu_sore: 'assets/bg/perahu_sore.webp', perahu_malam: 'assets/bg/perahu_malam.webp', wh_walk_blue: 'assets/warung_hd/walk_blue.webp', wh_walk_hijab: 'assets/warung_hd/walk_hijab.webp', wh_walk_bapak: 'assets/warung_hd/walk_bapak.webp', wh_walk_topi: 'assets/warung_hd/walk_topi.webp', wh_walk_turis: 'assets/warung_hd/walk_turis.webp', wh_walk_anak_sd: 'assets/warung_hd/walk_anak_sd.webp', wh_walk_petani: 'assets/warung_hd/walk_petani.webp', wh_walk_ibu: 'assets/warung_hd/walk_ibu.webp', wh_walk_ujang: 'assets/warung_hd/walk_ujang.webp', titian_kayu: 'assets/extra/titian_kayu.webp', titian_bambu: 'assets/extra/titian_bambu.webp', ujang_mancing: 'assets/warung_hd/ujang_mancing.webp', rakit: 'assets/extra/rakit.webp', rakit_samping: 'assets/extra/rakit_samping.webp',
   waiter: 'assets/warung_hd/waiter.webp', pelayan: 'assets/warung_hd/bambi_pelayan.webp',
@@ -2133,21 +2133,25 @@ function dadangStep(i) {
 // Koordinat gambar Situ (x SS). Nanti tinggal diganti saat peta camping baru masuk.
 // AREA CAMPING (scene 'camp', peta 1672x941, masuk lewat gerbang "SITU DATAR BUANA" dari Situ / halte)
 const CAMP_SITES = {
-  camp: { fire: [730, 531], seatB: [652, 486], seatN: [812, 488], seatN2: [856, 532], stall: [1105, 356], knot: [470, 440], gate: [850, 240],
-    halte: [1480, 470], boat: [600, 612], shore: [560, 560], fireBase: [730, 503],
-    spots: [{ id: 'A', x: 1075, y: 428 }, { id: 'B', x: 1232, y: 490 }, { id: 'C', x: 1205, y: 595 }] },
+  camp: { fire: [905, 1049], seatB: [902, 973], seatN: [1032, 1052], seatN2: [774, 1052], stall: [1105, 356], knot: [470, 440], gate: [850, 240],
+    halte: [1480, 470], boat: [600, 612], shore: [560, 560], fireBase: [905, 1022],
+    spots: [{ id: 'A', x: 638, y: 827, big: { cx: 638, cy: 835, rx: 178, ry: 74 } }, { id: 'B', x: 1203, y: 826, big: { cx: 1203, cy: 834, rx: 175, ry: 74 } },
+      { id: 'C', x: 510, y: 1150, big: { cx: 510, cy: 1158, rx: 175, ry: 78 } }, { id: 'D', x: 1283, y: 1150, big: { cx: 1283, cy: 1158, rx: 168, ry: 76 } },
+      { id: 'E', x: 910, y: 1286, big: { cx: 910, cy: 1295, rx: 190, ry: 84 } }] }, // peta diperpanjang ke bawah: api unggun di tengah, 5 kavling besar (B khusus Bambi)
   pantai: { fire: [451, 754], seatB: [571, 702], stall: [1333, 578], halte: [1240, 748], pier: [722, 362], fireBase: [451, 712],
     spots: [{ id: 'A', x: 237, y: 657 }, { id: 'B', x: 167, y: 757 }, { id: 'C', x: 327, y: 850 }] },
 };
 let CAMP_PT = CAMP_SITES.camp;                                      // lokasi camping aktif (ikut scene)
 const campSite = () => scene === 'pantai' ? 'pantai' : scene === 'hutan' ? 'hutan' : scene === 'bedul' ? 'bedul' : 'camp';
 const CP = k => ({ x: CAMP_PT[k][0] * SS, y: CAMP_PT[k][1] * SS });
-const CAMP_ZONE = [[815, 222], [890, 222], [905, 300], [1000, 342], [1230, 354], [1365, 402], [1400, 386], [1580, 386], [1612, 470], [1580, 560], [1430, 560], [1380, 600], [1340, 650], [1290, 705], [800, 705], [700, 640], [560, 560], [420, 500], [250, 446], [300, 412], [380, 402], [420, 412], [560, 398], [640, 362], [700, 332], [780, 300]];
+const CAMP_ZONE = [[815, 222], [890, 222], [905, 300], [1000, 342], [1230, 354], [1365, 402], [1400, 386], [1580, 386], [1612, 470], [1580, 560], [1430, 560], [1380, 600], [1360, 700], [1420, 780], [1500, 800], [1505, 1000], [1495, 1330], [1350, 1370], [1050, 1390], [1010, 1674], [890, 1674], [870, 1420], [560, 1420], [360, 1330], [320, 1150], [330, 950], [400, 790], [640, 745], [790, 712], [700, 640], [560, 560], [420, 500], [250, 446], [300, 412], [380, 402], [420, 412], [560, 398], [640, 362], [700, 332], [780, 300]];
 const campObjScale = y => (0.95 + clamp((y / SS - 300) / 400, -0.3, 1.2) * 0.35) * (scene === 'hutan' || scene === 'puncak' || scene === 'bedul' ? 1.15 : 1);   // ukuran benda (tenda, makanan)
 const campScale = y => campObjScale(y) * (scene === 'camp' ? 0.65 : scene === 'hutan' || scene === 'puncak' || scene === 'bedul' ? 0.7 : 0.72); // camp: orang lebih kecil supaya sebanding pos jaga & halte                                        // ukuran orang (lebih kecil supaya proporsional)
 function inPoly(x, y, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
 const fireBase = () => ({ x: CAMP_PT.fireBase[0] * SS, y: CAMP_PT.fireBase[1] * SS }); // pusat tumpukan kayu api unggun di peta aktif
-const CAMP_OBST = [[652, 468, 40, 14], [810, 468, 40, 14], [606, 515, 15, 9], [857, 513, 15, 9], [826, 551, 15, 9]]; // kayu duduk & tunggul (koordinat gambar)
+const CAMP_OBST = [[902, 955, 62, 15], [899, 1106, 64, 15], [774, 1031, 17, 42], [1032, 1031, 17, 42], [400, 958, 14, 10], [1495, 1243, 14, 10], [1355, 703, 14, 10]]; // kayu duduk & tiang lampu (koordinat gambar)
+const CAMP_HH = 1674; let campCamY = 0; // tinggi peta Area Camping (diperpanjang ke bawah) & kamera naik-turun
+const CAMP_LAMPS = [[400, 930], [1495, 1214], [1355, 676]];
 const campStand = (x, y) => { const F = fireBase(), ix = x / SS, iy = y / SS; return inPoly(ix, iy, CAMP_ZONE) && Math.hypot((x - F.x) / 48, (y - F.y - 4) / 26) > 1 && !CAMP_OBST.some(([cx, cy, rx, ry]) => ((ix - cx) / rx) ** 2 + ((iy - cy) / ry) ** 2 < 1); }; // lingkaran batu api tidak bisa dimasuki
 // ---- PANTAI PALANGPANG (Geopark Ciletuh): zona pijak (koordinat peta 1672)
 const PANTAI_ZONES = [
@@ -2324,18 +2328,18 @@ function campOcc(id) { const C = campState(); if (C.tent && C.tent.spot === id &
 const hash01 = n => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 const TAMU_TENTS = ['dome_biru', 'dome_merah', 'dome_oranye', 'tunnel_putih', 'segitiga_kuning', 'segitiga_batik', 'tunnel_gelap', 'segitiga_krem'];
 function tamuPlan(day) { if (day < 1 || hash01(day * 3.1) > 0.5) return null;
-  return { look: 17 + Math.floor(hash01(day * 5.7) * 8), tent: TAMU_TENTS[Math.floor(hash01(day * 9.3) * TAMU_TENTS.length)], arr: 13 * 60 + 30 + Math.floor(hash01(day * 2.2) * 150), prefs: hash01(day * 4.4) < 0.5 ? ['A', 'C', 'B'] : ['C', 'A', 'B'] }; }
+  return { look: 17 + Math.floor(hash01(day * 5.7) * 8), tent: TAMU_TENTS[Math.floor(hash01(day * 9.3) * TAMU_TENTS.length)], arr: 13 * 60 + 30 + Math.floor(hash01(day * 2.2) * 150), prefs: hash01(day * 4.4) < 0.5 ? ['D', 'E', 'A', 'C'] : ['E', 'D', 'C', 'A'] }; }
 function campOwners() {
   if (G && scene === 'hutan') return hutanOwners();
   if (G && scene === 'bedul') return bedulOwners();
   if (!G || scene !== 'camp') return []; /* pekemah lain hanya di Area Camping Situ */ const m = G.minute, w = dow(G.day), out = [];
-  if ((w === 6 || w === 7) && m >= 15 * 60) out.push({ who: 'dimas', tent: 'segitiga_biru', prefs: ['B', 'A', 'C'], arr: 15 * 60, pitch: [15 * 60 + 4, 15 * 60 + 20] });
-  if ((w === 7 || w === 1) && m < 6 * 60 + 40) out.push({ who: 'dimas', tent: 'segitiga_biru', prefs: ['B', 'A', 'C'], pack: [6 * 60 + 30, 6 * 60 + 40] });
-  if (w === 6 && m >= 16 * 60) out.push({ who: 'sari', tent: 'segitiga_hijau', prefs: ['C', 'A', 'B'], arr: 16 * 60, pitch: [16 * 60 + 5, 16 * 60 + 20] });
-  if (w === 7 && m < 6 * 60 + 15) out.push({ who: 'sari', tent: 'segitiga_hijau', prefs: ['C', 'A', 'B'], pack: [6 * 60, 6 * 60 + 15] });
+  if ((w === 6 || w === 7) && m >= 15 * 60) out.push({ who: 'dimas', tent: 'segitiga_biru', prefs: ['A', 'C', 'E', 'D'], arr: 15 * 60, pitch: [15 * 60 + 4, 15 * 60 + 20] });
+  if ((w === 7 || w === 1) && m < 6 * 60 + 40) out.push({ who: 'dimas', tent: 'segitiga_biru', prefs: ['A', 'C', 'E', 'D'], pack: [6 * 60 + 30, 6 * 60 + 40] });
+  if (w === 6 && m >= 16 * 60) out.push({ who: 'sari', tent: 'segitiga_hijau', prefs: ['C', 'A', 'D', 'E'], arr: 16 * 60, pitch: [16 * 60 + 5, 16 * 60 + 20] });
+  if (w === 7 && m < 6 * 60 + 15) out.push({ who: 'sari', tent: 'segitiga_hijau', prefs: ['C', 'A', 'D', 'E'], pack: [6 * 60, 6 * 60 + 15] });
   const tp = tamuPlan(G.day - 1); if (tp && m < 7 * 60 + 12) out.push({ who: 'tamu', ...tp, pack: [7 * 60, 7 * 60 + 12] });
   const tt = tamuPlan(G.day); if (tt && m >= tt.arr) out.push({ who: 'tamu', ...tt, pitch: [tt.arr + 6, tt.arr + 20] });
-  const C = campState(), taken = new Set([C.tent && C.tent.spot, camp.pitch && camp.pitch.spot].filter(Boolean));
+  const C = campState(), taken = new Set([C.tent && (C.tent.site || 'camp') === 'camp' && C.tent.spot, camp.pitch && camp.pitch.spot, CAMP_MINE.camp].filter(Boolean));
   for (const o of out) {
     o.pad = o.prefs.find(p => !taken.has(p)); if (!o.pad) { o.skip = true; continue; } taken.add(o.pad);
     o.prog = o.pitch ? clamp((m - o.pitch[0]) / (o.pitch[1] - o.pitch[0]), 0, 1) : 1 - clamp((m - o.pack[0]) / (o.pack[1] - o.pack[0]), 0, 1);
@@ -2344,7 +2348,7 @@ function campOwners() {
     const sp = CAMP_PT.spots.find(q => q.id === o.pad), k = campObjScale(sp.y * SS);
     o.tx = sp.x * SS; o.ty = sp.y * SS; o.side = [sp.x * SS + 62 * k, sp.y * SS + 6];
   }
-  return out.filter(o => !o.skip);
+  return [...out.filter(o => !o.skip), ...extraCampers('camp', taken, 0.5, Math.max(1, 3 - taken.size + 1))];
 }
 const campOwner = who => campOwners().find(o => o.who === who);
 function campNearest() {
@@ -2670,7 +2674,7 @@ function rainTent() {
 // ---- CAMPING SANTAI PAKET A: kayu bakar, nyalakan api sendiri, masak bertahap, momen makan (27 Des 2026)
 for (const k of ['kayu', 'ranting', 'daun']) toLoad['wood_' + k] = `assets/camp/wood_${k}.webp`; // gambar kayu bakar (OpenAI)
 const WOOD = { daun: { name: 'Daun Pinus Kering', ic: '🍂' }, ranting: { name: 'Ranting Kering', ic: '🌿' }, kayu: { name: 'Kayu Bakar', ic: '🪵' } };
-const WOOD_SPOTS = [[350, 440], [600, 412], [880, 655], [1150, 672], [1350, 470], [935, 335], [470, 470], [1250, 600]]; // koordinat gambar area camping
+const WOOD_SPOTS = [[350, 440], [600, 412], [700, 960], [1150, 980], [1350, 470], [935, 335], [470, 470], [1400, 1300]]; // koordinat gambar area camping
 function woodBag() { const C = campState(); return (C.wood = C.wood || { daun: 0, ranting: 0, kayu: 0 }); }
 function woodToday() { if (!G.woodDay || G.woodDay.day !== G.day) G.woodDay = { day: G.day, done: [] }; return G.woodDay; }
 const woodKind = i => ['daun', 'ranting', 'ranting', 'kayu'][Math.floor(hash01(G.day * 2.9 + i * 5.3) * 4)];
@@ -2947,7 +2951,7 @@ function hutanUpdate(dt) {
   walkUpdate(dt, 170, hutanStand, y => campScale(y));
   advanceTime(dt * 1.2);
   const ex = HUTAN_EXIT, px = P.x / SS, py = P.y / SS;
-  if (py > 915 && Math.abs(px - ex.camp[0]) < 80) { goto('camp', () => { advanceTime(25); P.x = 1110 * SS; P.y = 680 * SS; P.dir = 'up'; toast('🏕️ Kembali ke Area Camping Situ Datar Buana (jalan kaki 25 menit)', 3000); }); return; }
+  if (py > 915 && Math.abs(px - ex.camp[0]) < 80) { goto('camp', () => { advanceTime(25); P.x = 950 * SS; P.y = 1600 * SS; P.dir = 'up'; toast('🏕️ Kembali ke Area Camping Situ Datar Buana (jalan kaki 25 menit)', 3000); }); return; }
   if (py < 118 && Math.abs(px - ex.puncak[0]) < 60) { goto('puncak', () => { advanceTime(35); P.x = 230 * SS; P.y = 880 * SS; P.dir = 'up'; toast('⛰️ Mendaki 35 menit… sampai di <b>Puncak Bukit</b>!', 3000); }); return; }
   if (deerInteract()) return;
   { const n = npcNear(); if (n) { hint(`<kbd>E</kbd> Ngobrol sama <b>${NPCS[n.id].name}</b>`); if (hit('e')) npcTalk(n.id); return; } }
@@ -3015,7 +3019,7 @@ function puncakDraw() {
 }
 
 // ---- LEUWI (mancing sungai) + JAMUR & PAKIS HUTAN (27 Des 2026)
-for (const t of ['siang', 'sore', 'malam']) toLoad['pano_leuwi_' + t] = `assets/bg/pano_leuwi_${t}.webp`;
+for (const t of ['siang', 'sore', 'malam']) toLoad['pano_leuwi_' + t] = `assets/bg/pano_leuwi_${t}.webp?t2`;
 for (const k of ['jamur', 'pakis', 'jamur_bakar', 'tumis_pakis']) toLoad['cp_' + k] = `assets/camp/${k}.webp`;
 const LEUWI_PT = [1262, 525]; // tepi sungai di Hutan Pinus → naik perahu kecil ke leuwi (lubuk dalam di bawah curug)
 const HFORAGE = { jamur: ['Jamur Tiram Liar', '🍄'], pakis: ['Pucuk Pakis', '🌿'] };
@@ -3333,7 +3337,7 @@ function npcWhere(id) {
   if (!G) return null; if (scene === 'hutan') return hutanWhere(id); const m = G.minute, w = dow(G.day);
   const halte = [CAMP_PT.halte[0] * SS, CAMP_PT.halte[1] * SS], seat = id === 'dimas' ? CP('seatN') : CP('seatN2'), S = (x, y) => [x * SS, y * SS];
   const o = campOwner(id); if (!o) return inviteWhere(id, seat, halte, S);
-  const side = o.side, in2 = [halte, S(1400, 470), side], out2 = [side, S(1400, 470), halte];
+  const side = o.side, in2 = [halte, S(1400, 470), S(950, 700), side], out2 = [side, S(950, 700), S(1400, 470), halte];
   if (id === 'dimas') {
     if (o.pitch) {
       const a = walkAt(in2, o.arr); if (a) return a;
@@ -3365,9 +3369,9 @@ function npcWhere(id) {
 // pekemah tamu (karakter jalan acak)
 function tamuWhere() {
   const o = campOwner('tamu'); if (!o) return null; const m = G.minute, halte = [CAMP_PT.halte[0] * SS, CAMP_PT.halte[1] * SS], S = (x, y) => [x * SS, y * SS];
-  const side = o.side, front = [o.tx + 10, o.ty + 22], fire = [CP('fire').x + 10, CP('fire').y + 42];
+  const side = o.side, front = [o.tx + 10, o.ty + 22], fire = [CP('fire').x + 10, CP('fire').y + 100 * SS]; // di depan bangku bawah, tidak menginjak api
   if (o.pitch) {
-    const a = walkAt([halte, S(1400, 470), side], o.arr, 50); if (a) return { ...a, look: o.look };
+    const a = walkAt([halte, S(1400, 470), S(950, 700), side], o.arr, 50); if (a) return { ...a, look: o.look };
     if (m < o.pitch[1]) return { x: side[0], y: side[1], mode: 'stand', dir: 'l', bob: true, look: o.look };
     if (m < 18 * 60 + 30) return { x: front[0], y: front[1], mode: 'stand', dir: 'd', look: o.look };
     if (m < 18 * 60 + 40) { const a = walkAt([front, fire], 18 * 60 + 30, 50); if (a) return { ...a, look: o.look }; }
@@ -3377,7 +3381,7 @@ function tamuWhere() {
   if (m < 6 * 60 + 45) return null;
   if (m < o.pack[0]) return { x: front[0], y: front[1], mode: 'stand', dir: 'd', look: o.look };
   if (m < o.pack[1]) return { x: side[0], y: side[1], mode: 'stand', dir: 'l', bob: true, look: o.look };
-  const a = walkAt([side, S(1400, 470), halte], o.pack[1], 50); return a ? { ...a, look: o.look } : null;
+  const a = walkAt([side, S(950, 700), S(1400, 470), halte], o.pack[1], 50); return a ? { ...a, look: o.look } : null;
 }
 function drawTamu(items) {
   if (scene !== 'camp') return; const w = tamuWhere(); if (!w) return; const ws = WALKSHEET[w.look]; if (!ws || !IMG[ws[0]]) return;
@@ -3882,7 +3886,7 @@ const CAMP_FRIENDS = ['dimas', 'sari'];
 const inviteOk = id => CAMP_FRIENDS.includes(id) && fHearts(id) >= 4 && G.minute < 17 * 60 && !(G.invite && G.invite.day === G.day);
 const inviteNow = id => !!(G && G.invite && G.invite.day === G.day && (G.invite.id === id || (hperk('regu') && CAMP_FRIENDS.includes(id))));
 function inviteWhere(id, seat, halte, S) {
-  if (!inviteNow(id) || invSite() !== 'camp') return null; const m = G.minute, t0 = 17 * 60, t1 = 21 * 60 + 30, st = [seat.x, seat.y], path = [halte, S(1400, 470), st];
+  if (!inviteNow(id) || invSite() !== 'camp') return null; const m = G.minute, t0 = 17 * 60, t1 = 21 * 60 + 30, st = [seat.x, seat.y], path = [halte, S(1400, 470), S(950, 700), st];
   if (m < t0) return null;
   if (m < t1) { const a = walkAt(path, t0, 55); if (a) return a; return { x: seat.x, y: seat.y, mode: 'pose', pose: id === 'dimas' ? [0, 1, 2, 3][Math.floor(m / 20) % 4] : [0, 1, 2, 1][Math.floor(m / 15) % 4], dir: 'l', fire: true }; }
   return walkAt(path.slice().reverse(), t1, 55);
@@ -4150,24 +4154,27 @@ function campSceneUpdate(dt) {
   if (asep.sellT > 0) asep.sellT -= dt;
   if (asepNear()) { hint('<kbd>E</kbd> 🛒 <b>Kang Asep</b> — jual ikan di sini'); if (hit('e')) asepTalk(); return; }
   { const n = npcNear(); if (n) { hint(sceneReady(n.id) ? `<kbd>E</kbd> ✨ ${NPCS[n.id].name} ingin bercerita…` : `<kbd>E</kbd> Ngobrol sama <b>${NPCS[n.id].name}</b>`); if (hit('e')) npcTalk(n.id); return; } }
-  if (Math.hypot(P.x / SS - 1110, P.y / SS - 705) < 60) { hint('<kbd>E</kbd> 🥾 Jalan setapak → <b>Bumi Perkemahan Hutan Pinus</b> (25 menit)'); if (hit('e')) goto('hutan', () => { advanceTime(25); P.x = 650 * SS; P.y = 880 * SS; P.dir = 'up'; toast('🌲 Sampai di <b>Bumi Perkemahan Hutan Pinus</b>. Udaranya sejuk sekali!', 3500); }); return; }
+  if (P.y / SS > 1580 && Math.abs(P.x / SS - 950) < 70) { hint('<kbd>E</kbd> 🥾 Jalan setapak → <b>Bumi Perkemahan Hutan Pinus</b> (25 menit)'); if (hit('e')) goto('hutan', () => { advanceTime(25); P.x = 650 * SS; P.y = 880 * SS; P.dir = 'up'; toast('🌲 Sampai di <b>Bumi Perkemahan Hutan Pinus</b>. Udaranya sejuk sekali!', 3500); }); return; }
   if (campInteract()) return;
   if (P.y / SS < 300 && Math.abs(P.x / SS - 852) < 70) hint('⬆ Lewat gerbang → <b>danau Situ Datar Buana</b>'); else hint(null);
 }
 function campSceneDraw() {
-  drawTOD('camp_siang', 'camp_sore', 'camp_malam', 0, 0, 1672, 941, 0, 0, W, H);
+  { const hh = CAMP_HH * SS, tg = clamp(P.y - H * 0.55, 0, hh - H); campCamY = Math.abs(tg - campCamY) > 400 ? tg : campCamY + (tg - campCamY) * 0.12; } // kamera halus naik-turun
+  ctx.save(); ctx.translate(0, -Math.round(campCamY * RES) / RES);
+  { const hs = IMG.camp_siang.height, a = campCamY / SS, b = Math.min(hs, a + H / SS + 2); drawTOD('camp_siang', 'camp_sore', 'camp_malam', 0, a, 1672, b - a, 0, campCamY, W, (b - a) * SS); }
   drawWater('camp'); drawEgrets(); drawSparrows();
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   label('⬆ DANAU SITU', CP('gate').x, CP('gate').y - 8 + Math.sin(now * 3) * 2, 12, '#ffe9b8');
-  label('⬇ 🌲 HUTAN PINUS', 1110 * SS, 650 * SS + Math.sin(now * 3) * 2, 12, '#ffe9b8');
+  label('⬇ 🌲 HUTAN PINUS', 950 * SS, 1560 * SS + Math.sin(now * 3) * 2, 12, '#ffe9b8');
+  if (tod().malam > 0.4) for (const [lx, ly] of CAMP_LAMPS) lampGlow(lx * SS, ly * SS);
   label('▼', CP('halte').x, CP('halte').y - 80 + Math.sin(now * 4) * 3, 14, '#ffd76a');
-  { const items = []; drawCampBus(items); drawCamp(items); drawNpcs(items); drawAsep(items); drawTamu(items);
+  { const items = []; drawCampBus(items); drawCamp(items); drawNpcs(items); drawAsep(items); drawTamu(items); drawExtraCampers(items);
     if (camp.wakeT > 0 && !P.moving) { camp.wakeT -= 1 / 60; items.push({ y: P.y, d: () => drawBambiCamp(11, P.x, P.y) }); } // bangun pagi menggeliat
     else if (!camp.sit && !camp.pitch) { camp.wakeT = 0; items.push({ y: P.y, d: () => drawPlayer(campScale(P.y)) }); }
     if (CAT.sc) items.push({ y: CAT.y, d: drawCat });
     items.sort((a, b) => a.y - b.y).forEach(i => i.d()); }
-  drawCampGlow(); drawCookBar();
-  drawWind(); drawRain();
+  drawCampGlow(); ctx.restore();
+  drawCookBar(); drawWind(); drawRain(); // UI layar: tidak ikut kamera
 }
 // ---- scene PANTAI PALANGPANG
 function menuSaungPantai() {
@@ -4443,7 +4450,7 @@ function busNext(from) { return busJadwal(from).find(b => b.t >= G.minute) || nu
 // Peta darat 'bedul' (dermaga + pondok ranger + bumi perkemahan, 1672x941) dan layar samping 'kayak' (susur lorong bakau).
 // Kayak: mancing udang (udang hanya mencolek umpan), bubu (dicek besok pagi), buaya muara (bisa menyambar isi keranjang kayak).
 for (const t of ['siang', 'sore', 'malam']) { toLoad['bedul_' + t] = `assets/bg/bedul_${t}.webp?k2`; toLoad['bedul2_' + t] = `assets/bg/bedul2_${t}.webp?k2`; } // bedul2 = sambungan kanan (zona kavling besar)
-for (const z of ['dangkal', 'tengah', 'lubuk']) toLoad["lorong_" + z] = `assets/bg/lorong_${z}.webp?a3`;
+for (const z of ['dangkal', 'tengah', 'lubuk']) toLoad["lorong_" + z] = `assets/bg/lorong_${z}.webp?a4`;
 Object.assign(toLoad, { ky_kayak: 'assets/bakau/kayak.webp', ky_buaya: 'assets/bakau/buaya.webp', ky_kura: 'assets/bakau/kura.webp', np_slamet_pose: 'assets/npc/slamet_pose.webp',
   cp_bubu: 'assets/camp/bubu.webp', cp_kentongan: 'assets/camp/kentongan.webp', cp_udang_bakar: 'assets/camp/udang_bakar.webp', cp_kepiting_saus: 'assets/camp/kepiting_saus.webp',
   cp_sup_kepiting: 'assets/camp/sup_kepiting.webp', cp_udang_mentah: 'assets/fish/udang_galah.webp', cp_kepiting_mentah: 'assets/fish/kepiting.webp' });
@@ -4483,34 +4490,40 @@ const tukikOk = () => G.day % 2 === 0 && G.minute >= 16 * 60 && G.minute < 18 * 
 const ancoOk = () => G.minute >= 19 * 60 && G.minute < 23 * 60;
 
 // ---- PEKEMAH LAIN DI BEDUL: kavling A/C/D/E dipakai pekemah (acak per hari), kavling B (atas, dekat api) khusus Bambi
-const BEDUL_MINE = 'B';
+const CAMP_MINE = { bedul: 'B', camp: 'B' }; // kavling khusus Bambi per lokasi
 const BK_GEAR = [['kursi', 'lentera'], ['kursi', 'pemanggang', 'lentera'], ['matras', 'lentera', 'kuali'], ['kursi', 'hammock'], ['kompor', 'kursi', 'lentera']];
 const BK_SAY = ['Monggo, Mas! Kemah di sini juga?', 'Tadi pagi ada lutung di pohon bakau, lho!', 'Hati-hati ke sungai sore-sore, katanya buaya suka muncul.', 'Kopinya masih panas, mampir sini, Mas!',
   'Besok mau ikut lepas tukik sama Pak Slamet.', 'Sepi ya di sini, cuma suara burung. Enak buat healing.', 'Dari Banyuwangi naik Gandroeng Asri juga, Mas?', 'Nanti malam bintangnya pasti bagus.'];
 const BK_FIRE_SAY = ['Api unggunnya hangat, Mas.', 'Ayo duduk, cerita-cerita.', 'Enak ya, kemah rame-rame begini.', 'Ikan bakarnya wangi banget!'];
-const BK_FIRE_PT = [[1572, 476], [1862, 476], [1618, 604], [1816, 604]];
-function bedulOwners() {
-  const C = campState(), taken = new Set([C.tent && C.tent.site === 'bedul' && C.tent.spot, camp.pitch && camp.pitch.spot, BEDUL_MINE].filter(Boolean)), out = [];
-  let pads = ['A', 'C', 'D', 'E'].filter((p, i) => hash01(G.day * 7.3 + i * 1.9) < 0.65);
-  if (pads.length < 2) pads = ['C', 'D', 'A', 'E'].slice(0, 2 + Math.floor(hash01(G.day * 2.9) * 2));
-  pads.forEach((pad, i) => { if (taken.has(pad)) return; const sp = CAMP_SITES.bedul.spots.find(q => q.id === pad), k = campObjScale(sp.y * SS), n = G.day * 13 + i * 5;
-    out.push({ who: 'bkemah', pad, prog: 1, show: true, i, tent: TAMU_TENTS[Math.floor(hash01(n * 1.7) * TAMU_TENTS.length)], look: 17 + (Math.floor(hash01(G.day * 3.3) * 8) + i * 3) % 8,
+const BK_FIRE_OFF = [[-145, -35], [145, -35], [-99, 93], [99, 93]]; // posisi berdiri di sekitar api unggun (relatif ke titik api)
+function extraCampers(site, taken, p = 0.65, min = 2) { // pekemah acak per hari di kavling yang masih kosong (bukan kavling Bambi)
+  const out = [], S0 = { bedul: 7.3, camp: 5.1 }[site] || 3.7;
+  let pads = ['A', 'C', 'D', 'E'].filter((q, i) => hash01(G.day * S0 + i * 1.9) < p);
+  { const free = ['A', 'C', 'D', 'E'].filter(q => !taken.has(q)), have = pads.filter(q => !taken.has(q)).length; // minimal beberapa kavling terisi supaya tidak sepi
+    if (have < Math.min(min, free.length)) pads = [...new Set([...pads.filter(q => !taken.has(q)), ...free.sort((a, b) => hash01(G.day * S0 + a.charCodeAt(0)) - hash01(G.day * S0 + b.charCodeAt(0)))])].slice(0, Math.min(min, free.length)); }
+  pads.forEach((pad, i) => { if (taken.has(pad)) return; taken.add(pad); const sp = CAMP_SITES[site].spots.find(q => q.id === pad), k = campObjScale(sp.y * SS), n = G.day * 13 + i * 5 + S0;
+    out.push({ who: 'bkemah', pad, prog: 1, show: true, i, tent: TAMU_TENTS[Math.floor(hash01(n * 1.7) * TAMU_TENTS.length)], look: 17 + (Math.floor(hash01(G.day * 3.3 + S0) * 8) + i * 3) % 8,
       gear: BK_GEAR[Math.floor(hash01(n * 2.3) * BK_GEAR.length)], say: Math.floor(hash01(n * 4.1) * BK_SAY.length), tx: sp.x * SS, ty: sp.y * SS, side: [sp.x * SS + 62 * k, sp.y * SS + 6], sp }); });
   return out;
+}
+function bedulOwners() {
+  const C = campState();
+  return extraCampers('bedul', new Set([C.tent && C.tent.site === 'bedul' && C.tent.spot, camp.pitch && camp.pitch.spot, CAMP_MINE.bedul].filter(Boolean)));
 }
 function bkWhere(o) { // posisi pekemah: siang di depan tenda, senja di api unggun, malam tidur
   const m = G.minute, b = o.sp.big, S = (x, y) => [x * SS, y * SS];
   if (m >= 21 * 60 + 30 || m < 6 * 60 + 45) return null;
-  const home = S(b.cx + (o.i % 2 ? -0.42 : 0.42) * b.rx, b.cy + 0.45 * b.ry), fp = BK_FIRE_PT[o.i % 4], fire = S(fp[0], fp[1]);
+  const home = S(b.cx + (o.i % 2 ? -0.42 : 0.42) * b.rx, b.cy + 0.45 * b.ry), fo = BK_FIRE_OFF[o.i % 4], fp = [CAMP_PT.fire[0] + fo[0], CAMP_PT.fire[1] + fo[1]], fire = S(fp[0], fp[1]);
   if (m >= 17 * 60 + 30 && m < 17 * 60 + 45) { const a = walkAt([home, fire], 17 * 60 + 30, 60); if (a) return a; }
-  if (m >= 17 * 60 + 30) return { x: fire[0], y: fire[1], mode: 'stand', dir: fp[0] < 1717 ? 'r' : 'l', fire: true };
+  if (m >= 17 * 60 + 30) return { x: fire[0], y: fire[1], mode: 'stand', dir: fo[0] < 0 ? 'r' : 'l', fire: true };
   const dirs = ['d', 'l', 'd', 'r'], step = Math.floor((m + o.i * 7) / 25) % 4;
   return { x: home[0], y: home[1], mode: 'stand', dir: dirs[step] };
 }
-function drawBedulCampers(items) {
+function drawExtraCampers(items) {
   const im = g => IMG[(g === 'kursi' || g === 'lentera' || g === 'kompor' || g === 'matras' ? 'tn_' : 'cp_') + ({ kuali: 'tungku_kuali' }[g] || g)];
   const BIGP = { hammock: [0.8, -0.18], pemanggang: [-0.62, 0.38], kuali: [-0.62, 0.38], lentera: [0.33, -0.1], kursi: [0.62, 0.42], matras: [0.62, 0.5], kompor: [-0.62, 0.42] };
-  for (const o of bedulOwners()) {
+  const site = campSite();
+  for (const o of campOwners().filter(o => o.who === 'bkemah')) {
     const b = o.sp.big, k = campObjScale(o.ty);
     for (const g of o.gear) { const p = GEAR_POS[g], I = im(g), f = BIGP[g]; if (!p || !I || !f) continue;
       const w = p[2] * k, h = w * I.height / I.width, x = (b.cx + f[0] * b.rx) * SS, y = (b.cy + f[1] * b.ry) * SS;
@@ -4521,8 +4534,8 @@ function drawBedulCampers(items) {
       ctx.drawImage(IMG[ws[0]], (row * 4 + fr) * 112, 0, 112, 184, wv.x - 56 * kk, wv.y - 184 * kk, 112 * kk, 184 * kk); ctx.restore();
       if (near && !menuOpen) speech(wv.x, wv.y - tall - 6, wv.fire ? BK_FIRE_SAY[(o.say + o.i) % BK_FIRE_SAY.length] : BK_SAY[o.say]); } });
   }
-  const mine = CAMP_SITES.bedul.spots.find(q => q.id === BEDUL_MINE), C = campState();
-  if (!(C.tent && C.tent.site === 'bedul' && C.tent.spot === BEDUL_MINE) && !(camp.pitch && camp.pitch.spot === BEDUL_MINE))
+  const MINE = CAMP_MINE[site]; if (!MINE) return; const mine = CAMP_PT.spots.find(q => q.id === MINE), C = campState();
+  if (!(C.tent && (C.tent.site || 'camp') === site && C.tent.spot === MINE) && !(camp.pitch && camp.pitch.spot === MINE))
     items.push({ y: mine.y * SS - 30, d: () => label('⛺ Kavling Bambi', mine.x * SS, mine.y * SS - 62 + Math.sin(now * 3) * 2, 11, '#ffe9b8') });
 }
 
@@ -4562,7 +4575,7 @@ function bedulDraw() {
   label('⬇ HALTE BUS', BEDUL_PT.halte[0] * SS, 912 * SS + bob, 12, '#ffe9b8');
   if (ancoOk()) { label('🏮 ANCO', BEDUL_PT.anco[0] * SS, (BEDUL_PT.anco[1] - 62) * SS + bob, 12, '#ffe9b8'); lampGlow(BEDUL_PT.anco[0] * SS, (BEDUL_PT.anco[1] - 30) * SS); }
   if (kuraBask()) drawKura(BEDUL_PT.kura[0] * SS, BEDUL_PT.kura[1] * SS + Math.sin(now * 0.7) * 0.5, 34, -1);
-  { const items = []; drawCamp(items); drawSlamet(items); drawBedulCampers(items);
+  { const items = []; drawCamp(items); drawSlamet(items); drawExtraCampers(items);
     if (camp.wakeT > 0 && !P.moving) { camp.wakeT -= 1 / 60; items.push({ y: P.y, d: () => drawBambiCamp(11, P.x, P.y) }); }
     else if (!camp.sit && !camp.pitch) { camp.wakeT = 0; items.push({ y: P.y, d: () => drawPlayer(campScale(P.y)) }); }
     items.sort((a, b) => a.y - b.y).forEach(i => i.d()); }
