@@ -1,7 +1,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #0b1424; overflow: hidden;
   font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: #fff; }
-#wrap { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px;
+#wrap { position: absolute; left: 0; top: 0; width: 1280px; height: 720px;
   transform-origin: center center; }
 canvas { display: block; width: 1280px; height: 720px; image-rendering: pixelated; background: #000; }
 .hidden { display: none !important; }
@@ -61,19 +61,22 @@ canvas { display: block; width: 1280px; height: 720px; image-rendering: pixelate
 .t-Umum { background: #7f8c8d; } .t-Sedang { background: #2e86c1; } .t-Langka { background: #8e44ad; }
 .t-Legenda { background: #d4ac0d; } .t-Invasif { background: #c0392b; }
 
-#title { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(rgba(5,20,45,.35), rgba(5,20,45,.75)); }
-#title-inner { display: flex; gap: 40px; align-items: center; background: rgba(20, 12, 4, .78);
-  border: 4px solid #e0a650; border-radius: 18px; padding: 30px 44px; }
-#title-portrait { height: 330px; image-rendering: pixelated; filter: drop-shadow(0 6px 0 rgba(0,0,0,.5)); }
-#title h1 { font-size: 72px; margin: 0; color: #ffd76a; text-shadow: 0 5px 0 #8a4b00; letter-spacing: 3px; }
-#title h2 { font-size: 28px; margin: 0 0 10px; color: #8fd3ff; }
-#title p { font-size: 17px; color: #f0dcc0; }
-#title-buttons { display: flex; gap: 12px; margin: 14px 0; }
-#title-buttons button { font-size: 22px; padding: 10px 26px; background: #27ae60; color: #fff; border: 0;
+#title { position: absolute; inset: 0; background: #0b1a2e; overflow: hidden; }
+#title-art { position: absolute; inset: 0; background: url(assets/cover.jpg?v=2) center / cover no-repeat;
+  animation: coverDrift 24s ease-in-out infinite alternate; transform-origin: 40% 55%; }
+#title-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; background: transparent; image-rendering: auto; }
+@keyframes coverDrift { from { transform: scale(1); } to { transform: scale(1.035) translate(-6px, -3px); } }
+#title-panel { position: absolute; right: 36px; bottom: 26px; width: 470px; text-align: center;
+  background: rgba(12, 22, 40, .72); border: 3px solid #e0a650; border-radius: 16px; padding: 14px 18px 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+#title-sub { font-size: 15px; color: #ffe7b0; font-weight: bold; }
+#title-buttons { display: flex; gap: 10px; margin: 10px 0 8px; justify-content: center; flex-wrap: wrap; }
+#title-buttons button { font-size: 20px; padding: 9px 22px; background: #27ae60; color: #fff; border: 0;
   border-bottom: 5px solid #145a32; border-radius: 10px; cursor: pointer; font-weight: bold; font-family: inherit; }
+#title-buttons button:hover { filter: brightness(1.12); transform: translateY(-1px); }
 #title-buttons #btn-continue { background: #2e86c1; border-bottom-color: #1b4f72; }
-#controls { font-size: 14px; color: #d8c4a4; line-height: 1.6; }
+#controls { font-size: 12.5px; color: #d8c4a4; line-height: 1.55; text-align: left; }
+#controls summary { cursor: pointer; text-align: center; color: #ffd76a; font-weight: bold; font-size: 14px; }
 #loading { margin-top: 8px; color: #ffd76a; font-size: 14px; }
 
 /* ---------------- HP Bambi ---------------- */
@@ -136,3 +139,101 @@ canvas { display: block; width: 1280px; height: 720px; image-rendering: pixelate
 #t-act .t-sm:nth-of-type(3) { right: 150px; bottom: 120px; } #t-act .t-sm:nth-of-type(4) { right: 85px; bottom: 150px; }
 #t-act .t-sm:nth-of-type(5) { right: 20px; bottom: 150px; } #t-act .t-sm:nth-of-type(6) { right: 215px; bottom: 120px; }
 #t-act .t-sm:nth-of-type(7) { right: 240px; bottom: 40px; }
+
+/* dialog NPC (Mang Ujang) */
+#dlg { position: absolute; left: 210px; bottom: 22px; width: 860px; display: flex; gap: 14px; z-index: 30;
+  background: #f6e7c8; color: #3a2310; border: 4px solid #7a4a20; border-radius: 14px; padding: 12px 16px; box-shadow: 0 8px 0 rgba(0,0,0,.25); }
+#dlg.hidden { display: none; }
+#dlg-face { flex: 0 0 132px; height: 132px; border-radius: 10px; background: #cfe3ea url(assets/warung_hd/ujang_potret.webp) 0 0 / 300% 100% no-repeat; border: 3px solid #c79a5a; image-rendering: auto; }
+#dlg-main { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+#dlg-name { font-weight: bold; font-size: 19px; color: #7a4a20; }
+.dlg-heart { font-size: 13px; margin-left: 8px; letter-spacing: 1px; }
+#dlg-text { font-size: 17px; line-height: 1.45; min-height: 50px; }
+.dlg-req { margin-top: 6px; background: #fff3d6; border: 2px dashed #c79a5a; border-radius: 8px; padding: 5px 9px; font-size: 15px; }
+.dlg-perk { margin-top: 6px; background: #ffe1e6; border: 2px solid #e58fa0; border-radius: 8px; padding: 5px 9px; font-size: 15px; }
+#dlg-btns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+/* jadwal bus di halte */
+.bus-tbl { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 15px; }
+.bus-tbl th { text-align: left; background: #7a4a20; color: #ffe9c2; padding: 5px 8px; font-size: 13px; }
+.bus-tbl td { padding: 4px 8px; border-bottom: 1px dashed rgba(122,74,32,.3); }
+.bus-tbl tr.past td { color: #a89478; text-decoration: line-through; }
+.bus-tbl tr.past td:last-child { text-decoration: none; font-size: 12px; }
+.bus-tbl tr.next td { background: #fff1b8; font-weight: bold; color: #3a2310; }
+.bus-tbl.small { font-size: 13px; }
+.bus-back { margin-top: 8px; font-size: 14px; }
+.bus-back summary { cursor: pointer; color: #7a4a20; font-weight: bold; }
+
+/* sprite ikan HD: diperkecil halus, bukan pixelated */
+img[src*="assets/fish/"], img[src^="data:image"] { image-rendering: auto; }
+/* level pemancing */
+#hud-lv { display: flex; align-items: center; gap: 6px; color: #9cff8a; }
+#hud-lv i { display: inline-block; width: 46px; height: 7px; border-radius: 4px; background: linear-gradient(90deg, #6fdc5a var(--p), rgba(255,255,255,.18) var(--p)); }
+.ph-lv { background: rgba(30,60,30,.12); border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+.ph-lv .bar { height: 7px; border-radius: 4px; background: rgba(0,0,0,.15); margin: 4px 0; overflow: hidden; }
+.ph-lv .bar i { display: block; height: 100%; background: #4caf50; }
+.lock-card { border: 2px dashed #b9925a; border-radius: 10px; padding: 8px 12px; margin: 6px 0 10px; background: rgba(120,80,30,.08); line-height: 1.6; }
+.lock-card .lock-h { font-weight: bold; margin-bottom: 2px; }
+/* cerita: pembuka & akhir */
+#story { position: absolute; inset: 0; z-index: 60; background: #000; cursor: pointer; transition: opacity .45s; }
+#story.fade { opacity: 0; }
+#story canvas { width: 100%; height: 100%; display: block; image-rendering: auto; }
+#story .st-text { position: absolute; left: 80px; right: 80px; bottom: 54px; min-height: 92px; padding: 20px 26px; background: rgba(10, 8, 20, .78);
+  border: 2px solid #e0a650; border-radius: 14px; color: #fff6e0; font: 600 24px/1.45 "Trebuchet MS", sans-serif; text-shadow: 0 2px 0 #000; }
+#story .st-next { position: absolute; right: 96px; bottom: 30px; color: #ffd76a; font: 600 14px "Trebuchet MS", sans-serif; animation: stblink 1.2s infinite; }
+@keyframes stblink { 50% { opacity: .3 } }
+#story .st-skip { position: absolute; top: 20px; right: 22px; background: rgba(0,0,0,.55); color: #fff; border: 1px solid #fff6; border-radius: 10px; padding: 8px 14px; font: 600 14px "Trebuchet MS", sans-serif; cursor: pointer; }
+#story .st-card { position: absolute; left: 50%; top: 150px; transform: translateX(-50%); width: 520px; background: #fff; color: #222; border-radius: 10px; padding: 18px 22px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.5); font: 15px/1.5 "Trebuchet MS", sans-serif; }
+#story .st-card .from { color: #666; font-size: 13px; } #story .st-card .subj { font-weight: bold; font-size: 18px; margin: 4px 0 8px; color: #1a5d2e; }
+#story .st-card.hidden { display: none; }
+/* cuti & pesan */
+#hud-cuti { font-size: 15px; color: #bfe6ff; align-self: center; } #hud-cuti.low { color: #ff8a65; animation: stblink 1.6s infinite; }
+#hud-phone { position: relative; } #hud-phone.unread::after { content: ''; position: absolute; top: -2px; right: -4px; width: 10px; height: 10px; background: #e74c3c; border-radius: 50%; border: 2px solid #fff; }
+.ph-cuti { background: rgba(26, 188, 156, .14); border-radius: 10px; padding: 7px 10px; margin: 6px 0; font-size: 13px; }
+.ph-bubble { background: #eef7f3; color: #1b2a25; border-radius: 14px 14px 14px 4px; padding: 9px 12px; margin: 8px 30px 4px 0; font-size: 14px; line-height: 1.4; }
+.ph-bubble .t { font-size: 11px; color: #789; margin-top: 3px; } .ph-badge { background: #e74c3c; color: #fff; border-radius: 9px; padding: 0 7px; font-size: 12px; }
+.ph-usaha { background: rgba(255, 193, 7, .12); border-radius: 10px; padding: 7px 10px; margin: 6px 0; font-size: 13px; }
+.ph-usaha .bar { height: 7px; background: rgba(0,0,0,.3); border-radius: 4px; margin: 4px 0; overflow: hidden; }
+.ph-usaha .bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffb300, #66bb6a); }
+.ph-usaha .sub { font-size: 12px; }
+/* tutorial & misi: bar progres, petunjuk tahap mancing, baris bonus */
+#guide .g-bar, .ph-screen .g-bar, .g-bar { height: 5px; background: rgba(255,255,255,.15); border-radius: 3px; overflow: hidden; margin: 3px 0 5px; }
+.g-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f5b342, #ffd76a); border-radius: 3px; transition: width .4s; }
+#guide .g-step { margin-top: 5px; padding: 4px 6px; background: rgba(255,215,106,.12); border-left: 3px solid #ffd76a; border-radius: 4px; animation: gpulse 1.2s ease-in-out infinite; }
+#guide .g-sub { margin-top: 4px; font-size: .9em; color: #ffe2a0; opacity: .85; }
+@keyframes gpulse { 50% { background: rgba(255,215,106,.24); } }
+/* momen santai: HUD & panel misi memudar */
+body.cinema #hud, body.cinema #guide { opacity: 0; pointer-events: none; transition: opacity .6s; }
+#hud, #guide { transition: opacity .6s; }
+/* album foto di HP */
+.ph-album { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 2px 8px; }
+.ph-album img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.ph-foto { width: 100%; border-radius: 8px; margin-bottom: 6px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+
+/* ---- keakraban terpadu (0–10 hati), hadiah, adegan hati */
+.hearts { color: #e0446a; letter-spacing: 0; font-size: 15px; }
+.hearts i { font-style: normal; color: #d9c4b0; }
+#dlg-face.emo { display: flex; align-items: center; justify-content: center; font-size: 70px; background: #f3e2c6; }
+.fr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff0f3; border: 2px solid #e8a7b6; border-radius: 10px; padding: 6px 10px; margin-bottom: 8px; }
+.kn-row { display: flex; gap: 10px; align-items: flex-start; }
+.kn-face { flex: 0 0 52px; height: 52px; border-radius: 10px; background: #cfe3ea 0 0 / 300% 100% no-repeat; border: 2px solid #c79a5a; }
+.kn-face.emo { display: flex; align-items: center; justify-content: center; font-size: 30px; background: #f3e2c6; }
+.kn-info { flex: 1; min-width: 0; }
+body.scene-mode #hud, body.scene-mode #guide { opacity: 0; pointer-events: none; transition: opacity .5s; }
+body.scene-mode #wrap::before, body.scene-mode #wrap::after { content: ''; position: absolute; left: 0; right: 0; height: 62px; background: #000; z-index: 20; animation: scbar .6s ease-out; }
+body.scene-mode #wrap::before { top: 0; }
+body.scene-mode #wrap::after { bottom: 0; }
+@keyframes scbar { from { height: 0; } to { height: 62px; } }
+/* momen makan camping (Paket A) */
+.meal-cg { position: absolute; inset: 0; z-index: 25; display: flex; align-items: flex-start; justify-content: center; padding-top: 70px; background: rgba(10,6,2,.55); animation: mealIn .5s ease-out; pointer-events: none; }
+.meal-cg > img, .meal-plain { width: 600px; height: 400px; object-fit: cover; border-radius: 14px; border: 4px solid #f3d9a4; box-shadow: 0 10px 40px rgba(0,0,0,.6); animation: mealZoom 6s ease-out forwards; }
+.meal-plain { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, #6b3d1c, #23140a); }
+.meal-plain img { width: 60%; image-rendering: pixelated; }
+.meal-title { position: absolute; top: 44px; color: #ffe9b8; font-weight: bold; font-size: 20px; text-shadow: 0 2px 4px #000; }
+.meal-steam { position: absolute; top: 120px; left: 50%; width: 120px; margin-left: -60px; height: 160px; }
+.meal-steam i { position: absolute; bottom: 0; width: 18px; height: 60px; border-radius: 50%; background: rgba(255,255,255,.35); filter: blur(6px); animation: mealSteam 2.6s ease-in infinite; }
+.meal-steam i:nth-child(1) { left: 20px; } .meal-steam i:nth-child(2) { left: 52px; animation-delay: .9s; } .meal-steam i:nth-child(3) { left: 84px; animation-delay: 1.7s; }
+@keyframes mealIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mealZoom { from { transform: scale(.94); } to { transform: scale(1.03); } }
+@keyframes mealSteam { 0% { transform: translateY(40px) scaleY(.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-120px) scaleY(1.4) translateX(10px); opacity: 0; } }

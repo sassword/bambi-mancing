@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bambi: Mancing di Saguling</title>
-<link rel="stylesheet" href="style.css?v=5">
+<title>Bambi's Fishing &amp; Camping Adventure</title>
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
 <div id="wrap">
@@ -14,6 +14,8 @@
     <div class="hud-box" id="hud-left">
       <div id="hud-phone" title="HP Bambi (P)">📱</div>
       <div id="hud-day">Hari 1</div>
+      <div id="hud-lv">Lv 1</div>
+      <div id="hud-cuti"></div>
       <div id="hud-time">06:00</div>
     </div>
     <div class="hud-box" id="hud-loc">Dermaga</div>
@@ -46,6 +48,7 @@
     </div>
   </div>
   <div id="toast"></div>
+  <div id="dlg" class="hidden"><div id="dlg-face"></div><div id="dlg-main"><div id="dlg-name"></div><div id="dlg-text"></div><div id="dlg-btns"></div></div></div>
 
   <div id="menu" class="hidden">
     <div id="menu-card">
@@ -55,28 +58,26 @@
   </div>
 
   <div id="title">
-    <div id="title-inner">
-      <img src="assets/bambi/portrait.png" id="title-portrait" alt="Bambi">
-      <div>
-        <h1>Bambi</h1>
-        <h2>Mancing di Saguling</h2>
-        <p>Pancing ikan di waduk siang hari,<br>olah &amp; jual di Warung Sambelan Sunda malam hari.</p>
-        <div id="title-buttons">
-          <button id="btn-new">Main Baru</button>
-          <button id="btn-continue" class="hidden">Lanjutkan</button>
-          <button id="btn-slots" class="hidden">Muat Simpanan</button>
-        </div>
-        <div id="controls">
-          <b>Kontrol</b><br>
-          WASD / Panah — jalan &nbsp;·&nbsp; E — interaksi<br>
-          SPASI — lempar / sentak / gulung &nbsp;·&nbsp; F — buku ikan &nbsp;·&nbsp; I — tas &nbsp;·&nbsp; N — istirahat &nbsp;·&nbsp; P — HP Bambi (simpan, galeri ikan)<br>
-          Di perahu: A/D jalankan perahu · umpan di air: A/D geser, S turun, W tarik · Q — ke dermaga<br>Di warung: ambil hidangan di counter, antar ke meja pelanggan (E)
-        </div>
-        <div id="loading">Memuat aset...</div>
+    <div id="title-art"><canvas id="title-fx" width="1280" height="720"></canvas></div>
+    <div id="title-panel">
+      <div id="title-sub">🎣 Mancing di Saguling · 🍲 Warung Sambelan Sunda</div>
+      <div id="title-buttons">
+        <button id="btn-new">Main Baru</button>
+        <button id="btn-continue" class="hidden">Lanjutkan</button>
+        <button id="btn-slots" class="hidden">Muat Simpanan</button>
       </div>
+      <details id="controls">
+        <summary>🎮 Kontrol</summary>
+        WASD / Panah — jalan · E — interaksi · SPASI — lempar / sentak / gulung<br>
+        F — buku ikan · I — tas · N — istirahat · P — HP Bambi (simpan, galeri ikan)<br>
+        Di perahu: A/D jalankan · umpan: A/D geser, S turun, W tarik · Q — ke dermaga<br>
+        Di warung: ambil hidangan di panci, antar ke meja pelanggan (E)
+      </details>
+      <div id="loading">Memuat aset...</div>
     </div>
   </div>
 </div>
-<script src="game.js?v=58"></script>
+<script src="title_fx.js?v=4"></script>
+<script src="game.js?v=271"></script>
 </body>
 </html>
