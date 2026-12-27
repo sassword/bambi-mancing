@@ -2763,7 +2763,7 @@ function mealShow(k, perfect) {
   ov.innerHTML = (cg ? `<img src="assets/makan/${cg}.webp" alt="">` : `<div class="meal-plain"><img src="assets/camp/${COOK[k].img[2]}.webp" alt=""></div>`) + '<div class="meal-steam"><i></i><i></i><i></i></div>' + `<div class="meal-title">${COOK[k].name}${perfect ? ' · ✨ sempurna' : ''}${first ? ' · 🆕' : ''}</div>`;
   $('wrap').append(ov); sfx('sizzle');
   const S = MEAL_SAY[k] || ['Hmm… enak sekali.', 'Makan di alam memang beda.'];
-  narrate('🍽️ Momen makan', [['b', 2, 'Hayu, dahar! 🙏'], ['b', 1, S[0]], ['n', 0, S[1]]], () => { ov.remove(); document.body.classList.remove('scene-mode'); if (first) santaiAdd(10, '🍽️ Masakan kemah baru tercatat di jurnal.'); aromaVisit(); save(); });
+  narrate('🍽️ Momen makan', [['b', 2, 'Ayo makan, rek! 🙏'], ['b', 1, S[0]], ['n', 0, S[1]]], () => { ov.remove(); document.body.classList.remove('scene-mode'); if (first) santaiAdd(10, '🍽️ Masakan kemah baru tercatat di jurnal.'); aromaVisit(); save(); });
 }
 function aromaVisit() {
   const C = campState(); if (scene !== 'camp' || C.aromaDay === G.day) return;
@@ -2772,7 +2772,7 @@ function aromaVisit() {
   setTimeout(() => narrate('🏕️ Tetangga kemah', [
     ['n', 0, 'Seorang pekemah dari tenda sebelah mendekat sambil tersenyum malu-malu.'],
     ['n', 0, '"Maaf, Kang… wanginya sampai ke tenda saya. Boleh nyicip sedikit? Ini, saya bawa sesuatu buat tukeran."'],
-    ['b', 1, 'Boleh atuh! Makan bareng lebih enak.'],
+    ['b', 1, 'Boleh banget, Mas! Makan bareng lebih enak.'],
   ], () => { C.items[gift[0]] = (C.items[gift[0]] || 0) + gift[1]; santaiAdd(10, '🏕️ Berbagi makanan dengan tetangga kemah.'); toast(`🎁 Dapat ${gift[2]} dari tetangga kemah`, 3000); document.body.classList.remove('scene-mode'); }), 400);
 }
 // ---- CAMPING SANTAI PAKET B & C: kemah solo, kirim foto, masak bareng, timelapse, matahari terbit, dingin-hangat, pulang bersih (27 Des 2026)
@@ -2801,7 +2801,7 @@ function cookBareng() {
   setTimeout(() => prepGame('liwet', sc => {
     const lines = [['n', 0, `${fr.map(id => FRIENDS[id].name).join(' & ')} ikut berkumpul di api unggun. Masing-masing membawa sesuatu.`]];
     for (const id of fr) { const B = BAWA[id] || ['🧺 camilan', 'Aku bawa camilan!']; lines.push(['n', 0, `${FRIENDS[id].name}: "${B[1]}" (${B[0]})`]); }
-    lines.push(['b', 2, 'Wah, jadi liwet komplit! Hayu, dahar bareng!'], ['n', 0, 'Nasi dibagi di atas daun pisang panjang. Tawa, cerita, dan asap api unggun naik ke langit malam.']);
+    lines.push(['b', 2, 'Wah, jadi liwet komplit! Ayo, makan bareng, rek!'], ['n', 0, 'Nasi dibagi di atas daun pisang panjang. Tawa, cerita, dan asap api unggun naik ke langit malam.']);
     const ov = el('div', { class: 'meal-cg' }); ov.innerHTML = '<img src="assets/makan/liwet.webp" alt=""><div class="meal-steam"><i></i><i></i><i></i></div><div class="meal-title">🍚 Liwet Bareng' + (sc >= 1 ? ' · ✨ sempurna' : '') + '</div>'; $('wrap').append(ov); sfx('sizzle');
     narrate('🍲 Masak bareng', lines, () => { ov.remove(); document.body.classList.remove('scene-mode');
       for (const id of fr) fAdd(id, sc >= 1 ? 3 : 2); G.buff = G.buff || {}; G.buff.kenyang = G.day + 1; G.buff.hangat = G.day;
@@ -3532,6 +3532,27 @@ function friendSay(id, text, face = 1, gift = false) {
   $('dlg-text').innerHTML = text;
   const bt = $('dlg-btns'); bt.innerHTML = ''; if (gift) giftBtn(bt, id);
   const c = el('button', { class: 'btn' }, 'Oke 👋 (E)'); c.onclick = ujDialogClose; bt.append(c);
+}
+function friendChat(id, text, face = 0, extra = []) { // obrolan teman: bar dialog + foto (gaya Story of Seasons), tombol aksi tambahan
+  const F = FRIENDS[id]; menuOpen = true; hint(null); ujang.dlg = true; ujang.next = null; $('dlg').classList.remove('hidden');
+  dlgFace(F.face, face, F.ic, F.fs);
+  $('dlg-name').innerHTML = `${F.name} <span class="dlg-heart">${heartStr(fHearts(id))}</span>`;
+  $('dlg-text').innerHTML = text;
+  const bt = $('dlg-btns'); bt.innerHTML = '';
+  for (const [label, cls, fn] of extra) { const b = el('button', { class: 'btn ' + (cls || '') }, label); b.onclick = () => { ujDialogClose(); setTimeout(fn, 30); }; bt.append(b); }
+  giftBtn(bt, id); const c = el('button', { class: 'btn' }, 'Oke 👋 (E)'); c.onclick = ujDialogClose; bt.append(c);
+}
+function chefTalk() {
+  const k = VENUE === 'kafe' ? 'kafe' : 'warung', id = k === 'kafe' ? 'odo' : 'dadang', M = MITRA[k], m = (G.mitra || {})[k], first = fTalk(id);
+  const kafe = k === 'kafe', hi = first ? (kafe ? 'Eh, sudah datang! ' : 'Nah, ini dia! ') : '';
+  let t, act = '🤝 Kemitraan & pesanan';
+  if (!M.ok()) { t = kafe ? 'Iya, Nak. Kamu dari mana?' : 'Ayo, Nak! Istirahat dulu, besok kita ngobrol lagi ya.'; act = null; }
+  else if (!m || (!m.active && !m.intro)) t = MITRA_INTRO[k].offer, act = '🤝 Dengar tawarannya';
+  else if (!m.active) t = 'Gimana, Nak? Sudah dapat ikannya?', act = '🐟 Serahkan ikan';
+  else if (m.order) t = (kafe ? 'Turis lagi ramai, Nak. ' : 'Pelanggan lagi banyak, Nak. ') + 'Pesanan minggu ini sudah siap kamu antar?', act = '📦 Lihat pesanan';
+  else { const L = kafe ? ['Turis suka sekali sama ikan dari kamu, Nak!', 'Abah senang, Saung makin ramai.', 'Angin laut enak ya, Nak.', 'Bara yang bagus itu warnanya jingga, bukan merah. Ingat itu, Nak.'] : ['Pelanggan nanyain terus ikan dari kamu, Nak!', 'Sambalnya makin enak kalau ikannya segar.', 'Hari ini mau masak apa, Nak? Mamang siap!', 'Capek? Duduk dulu, Mamang bikinin teh manis.'];
+    t = L[(G.day + (first ? 0 : 1)) % L.length]; }
+  friendChat(id, hi + t, first ? 1 : 0, act ? [[act, 'green', menuChef]] : []);
 }
 function friendHead(body, id) { // dipakai di menu koki (Mang Dadang / Abah Odo)
   const F = FRIENDS[id]; fTalk(id);
@@ -4511,18 +4532,21 @@ const SLAMET_TALK = ['Sugeng rawuh di Alas Purwo, Mas! Hutan di sini masih peraw
   'Di Pantai Ngagelan sana, penyu naik bertelur. Kami tetaskan, lalu tukiknya dilepas ke laut.'];
 function slametTalk() {
   const sc = sceneReady('slamet'); if (sc) return scenePlay('slamet', sc);
-  const first = fTalk('slamet'), B = bakau(), free = bubuMax() - B.bubu;
-  openMenu('🧑‍🌾 Pak Ranger Slamet', body => {
-    friendHead(body, 'slamet');
-    body.append(el('div', { class: 'sub', html: `<i>"${first ? 'Eh, Mas Bambi! ' : ''}${SLAMET_TALK[(G.day + (first ? 0 : 3)) % SLAMET_TALK.length]}"</i>` }));
+  const first = fTalk('slamet');
+  const t = (first ? 'Eh, Mas Bambi! ' : '') + SLAMET_TALK[(G.day + (first ? 0 : 3)) % SLAMET_TALK.length] + `<div class="dlg-req">🌊 Air <b>${pasang() ? 'PASANG' : 'surut'}</b>${tukikOk() ? ' · 🐢 sore ini ada pelepasan tukik!' : ''}</div>`;
+  friendChat('slamet', t, G.minute >= 17 * 60 ? 2 : first ? 1 : 0, [...(tukikOk() ? [['🐢 Ikut lepas tukik', 'green', tukikScene]] : []), ['🛖 Perlengkapan ranger', '', menuSlamet]]);
+}
+function menuSlamet() {
+  const B = bakau(), free = bubuMax() - B.bubu;
+  openMenu('🛖 Pondok Ranger — Pak Slamet', body => {
     body.append(el('div', { class: 'sub', html: `🌊 Air sekarang: <b>${pasang() ? 'PASANG' : 'surut'}</b> · 🐊 buaya paling aktif senja (17:00–19:00) & di Lubuk Bakau` }));
     if (tukikOk()) body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: '🐢 <b>Pelepasan tukik di Pantai Ngagelan</b><div class="sub">Ikut melepas bayi penyu ke laut (±1 jam). Hanya sore hari, 2 hari sekali.</div>' }), button('🐢 Ikut', 'green', () => { closeMenu(); setTimeout(tukikScene, 80); })));
     else body.append(el('div', { class: 'sub' }, `🐢 Pelepasan tukik: sore (16:00–18:00) setiap 2 hari sekali${G.day % 2 === 0 && B.tukikDay === G.day ? ' · hari ini sudah ikut 💚' : G.day % 2 ? ' · besok ada' : ''}.`));
     body.append(el('h3', {}, '🛖 Perlengkapan ranger'));
     body.append(el('div', { class: 'row' }, el('img', { src: 'assets/camp/bubu.webp', style: 'width:48px;height:48px' }), el('div', { class: 'grow', html: `<b>Bubu bambu</b> — Rp 25.000<div class="sub">Pasang di akar bakau saat naik kayak, cek besok pagi. Punya ${B.bubu}/${bubuMax()}.</div>` }),
-      button('Beli', 'orange', () => { G.money -= 25000; B.bubu++; sfx('coin'); closeMenu(); slametTalk(); }, free <= 0 || G.money < 25000)));
+      button('Beli', 'orange', () => { G.money -= 25000; B.bubu++; sfx('coin'); closeMenu(); menuSlamet(); }, free <= 0 || G.money < 25000)));
     body.append(el('div', { class: 'row' }, el('img', { src: 'assets/camp/kentongan.webp', style: 'width:48px;height:48px' }), el('div', { class: 'grow', html: `<b>Kentongan bambu</b> — Rp 40.000<div class="sub">Buaya lebih jarang mendekat. Saat ada tanda bahaya, tekan <kbd>K</kbd> untuk mengusirnya.</div>` }),
-      button(B.kent ? 'Sudah punya' : 'Beli', 'orange', () => { G.money -= 40000; B.kent = true; sfx('coin'); closeMenu(); slametTalk(); }, B.kent || G.money < 40000)));
+      button(B.kent ? 'Sudah punya' : 'Beli', 'orange', () => { G.money -= 40000; B.kent = true; sfx('coin'); closeMenu(); menuSlamet(); }, B.kent || G.money < 40000)));
   });
 }
 function tukikScene() {
@@ -4565,11 +4589,11 @@ function menuKayak() {
   openMenu('🛶 Kayak Sewaan — Dermaga Bedul', body => {
     body.append(el('div', { class: 'sub', html: `Sewa <b>${rp(KY_FARE)}</b> sekali jalan, sampai jam 19:00. Keranjang kayak muat <b>${KY_CAP}</b> tangkapan.<br>🌊 Air <b>${pasang() ? 'PASANG' : 'surut'}</b> · 🪤 Bubu ${B.traps.length} terpasang / punya ${B.bubu} · ${B.kent ? '🥁 kentongan siap' : '🥁 belum punya kentongan'}` }));
     body.append(el('div', { class: 'sub', html: '<b>Cara main:</b> <kbd>A</kbd>/<kbd>D</kbd> mendayung · berhenti lalu <kbd>E</kbd> mancing udang · <kbd>E</kbd> di akar bertanda untuk bubu · <kbd>Q</kbd> pulang ke dermaga.' }));
-    body.append(el('div', { class: 'sub', html: '🐊 <b>Awas buaya!</b> Kalau burung beterbangan & ada mata mengintip: <b>diam</b> (jangan dayung/mancing) atau <b>dayung menjauh</b>. Kalau disambar, isi keranjang kayak hilang. Tangkapan aman setelah dibawa ke dermaga.' }));
+    body.append(el('div', { class: 'sub', html: '🐊 <b>Awas buaya!</b> Kalau burung beterbangan & ada mata mengintip: <b>diam</b> (jangan dayung/mancing) atau <b>dayung menjauh</b>. Kalau disambar, kayak terbalik dan isi keranjang hilang (Pak Slamet akan menolongmu). Tangkapan aman setelah dibawa ke dermaga.' }));
     body.append(el('div', { class: 'big-actions' }, button(`🛶 Naik kayak (${rp(KY_FARE)})`, 'green', () => { G.money -= KY_FARE; closeMenu(); kayakStart(); }, G.money < KY_FARE)));
   });
 }
-function kayakStart() { Object.assign(KY, { x: 220, v: 0, f: 1, stroke: 0, basket: [], st: 'paddle', fish: null, croc: null, crocCd: 18, card: null, cam: 0, shake: 0, leaving: false }); goto('kayak'); }
+function kayakStart() { Object.assign(KY, { x: 220, v: 0, f: 1, stroke: 0, basket: [], st: 'paddle', fish: null, croc: null, crocCd: 18, card: null, cam: 0, shake: 0, leaving: false, capsized: false, lostN: 0 }); goto('kayak'); }
 function kayakReturn(auto) {
   const far = KY.x > 500, mins = far ? Math.round(KY.x / KY_L * 40) + 5 : 0, B = KY.basket; let kept = 0, lost = 0;
   for (const f of B) { if (G.cooler.length < coolerMax()) { G.cooler.push(f); kept++; } else lost++; }
@@ -4642,14 +4666,44 @@ function crocUpdate(dt) {
     if (C.t >= C.dur) { if (KY.st === 'fish' || C.toward > 140 || Math.abs(C.x - KY.x) < 240) { C.ph = 'snatch'; C.t = 0; C.x = KY.x + side * 170; } else { C.ph = 'pass'; C.t = 0; C.vx = -side * 140; } }
   } else if (C.ph === 'pass') { C.x += C.vx * dt; if (C.t > 4) { bakau().crocSafe++; toast('🐊 Buaya berenang lewat dan menghilang ke dalam akar. Fiuh… diam ternyata kunci.', 3200); santaiAdd(4, '🐊 Melihat buaya muara dari dekat, tapi tetap tenang.'); gainXp(12, 'tenang menghadapi buaya'); crocEnd(); } }
   else if (C.ph === 'snatch') {
-    if (!C.hit && C.t > 0.45) { C.hit = true; KY.shake = 0.7; sfx('splash'); const n = KY.basket.length; KY.basket = []; KY.st = 'paddle'; KY.fish = null; bakau().crocLost++;
-      toast(n ? `🐊 <b>BYUR!</b> Buaya menyambar keranjang kayak… <b>${n} tangkapan hilang!</b>` : '🐊 <b>BYUR!</b> Buaya menyambar dayung lalu pergi. Untung keranjang masih kosong!', 4200); }
-    if (C.t > 1.8) crocEnd();
+    if (!C.hit && C.t > 0.45) { C.hit = true; KY.shake = 0.9; sfx('splash'); KY.lostN = KY.basket.length; KY.basket = []; KY.st = 'paddle'; KY.fish = null; KY.capsized = true; bakau().crocLost++; hint(null);
+      toast('🐊 <b>BYUR!</b> Buaya menghantam kayak… <b>kayak terbalik!</b>', 3000); }
+    if (C.t > 2.2) { KY.croc = null; rescueScene(); }
   } else if (C.ph === 'flee') { if (C.t > 1.2) { bakau().crocSafe++; crocEnd(); } }
 }
 function crocStart() {
   let side = Math.random() < 0.72 ? 1 : -1, x = KY.x + side * (side > 0 ? rand(330, 480) : rand(300, 380)); if (x < 120 || x > KY_L - 200) { side = -side; x = KY.x + side * rand(300, 400); }
   KY.croc = { ph: 'warn', t: 0, dur: 3.6 + (hperk('crocSense') ? 1.2 : 0), x, toward: 0, hit: false }; sfx('strike');
+}
+// kayak terbalik → Pak Slamet datang dengan perahu ranger (tanpa luka, tanpa rumah sakit)
+toLoad.ky_selamat = 'assets/bakau/selamat.webp';
+function rescueScene() {
+  const B = bakau(), first = !B.rescueN, lost = KY.lostN || 0; B.rescueN = (B.rescueN || 0) + 1;
+  Object.assign(KY, { basket: [], st: 'paddle', fish: null, croc: null, capsized: false, leaving: true, crocCd: 40 });
+  const fee = fHearts('slamet') >= 6 ? 0 : Math.min(20000, Math.max(0, G.money));
+  goto('bedul', () => { advanceTime(60); G.money -= fee; P.x = (BEDUL_PT.kayak[0] + 70) * SS; P.y = (BEDUL_PT.kayak[1] + 25) * SS; P.dir = 'down';
+    setTimeout(() => {
+      const ov = el('div', { class: 'meal-cg' }); ov.innerHTML = '<img src="assets/bakau/selamat.webp" alt=""><div class="meal-title">🛟 Diselamatkan Pak Slamet</div>'; $('wrap').append(ov);
+      const L = first ? [
+        ['n', 0, 'BYUR! Kayak terbalik. Air sungai yang dingin dan keruh langsung menelan Bambi.'],
+        ['n', 0, 'Di tengah kepanikan terdengar suara mesin perahu mendekat… lalu sebuah tangan kuat menarik kerah rompi Bambi.'],
+        ['s', 2, 'Pegangan, Mas! Naik, naik! Jangan lihat ke bawah!'],
+        ['n', 0, 'Beberapa menit kemudian Bambi sudah duduk di dermaga, berselimut sarung, memegang segelas teh panas.'],
+        ['b', 2, 'Pak… tadi itu… beneran buaya, ya?'],
+        ['s', 1, 'Hahaha! Mbah Rawa itu cuma mau ikanmu, Mas, bukan kamu. Tapi lain kali, kalau burung-burung terbang semua, diam. Jangan mancing.'],
+        ['b', 1, 'Siap, Pak. Kapok… tapi besok aku mau coba lagi.'],
+        ['s', 1, 'Nah, itu baru semangat. Ayo, habiskan tehnya dulu.'],
+      ] : [
+        ['n', 0, ['Lagi-lagi BYUR! Untung perahu ranger sedang patroli di dekat situ.', 'Kayak terbalik lagi… dan lagi-lagi suara mesin perahu Pak Slamet yang datang paling dulu.', 'Air sungai, lumpur, daun bakau di rambut… dan Pak Slamet yang geleng-geleng kepala.'][B.rescueN % 3]],
+        ['s', [1, 2, 0][B.rescueN % 3], ['Mas Bambi ini lho… Mbah Rawa sampai hafal sama kayakmu!', 'Sudah Bapak bilang, kalau burung terbang, DIAM. Ayo, teh panas dulu.', 'Untung Bapak lagi lewat. Besok bawa kentongan, ya.'][B.rescueN % 3]],
+        ['b', 1, ['Hehe… maaf, Pak. Udangnya lagi banyak tadi.', 'Iya, Pak… terima kasih sekali lagi.', 'Siap, Pak. Teh Bapak memang paling enak.'][B.rescueN % 3]],
+      ];
+      narrate('🛟 Diselamatkan', L, () => { ov.remove(); document.body.classList.remove('scene-mode');
+        G.buff = G.buff || {}; G.buff.hangat = G.day; if (first) fAdd('slamet', 2); santaiAdd(5, '🍵 Teh panas setelah tercebur di sungai bakau.');
+        let gift = ''; if (!B.kent && fHearts('slamet') >= 4) { B.kent = true; gift = ' · 🥁 Pak Slamet memberi <b>kentongan</b> gratis!'; }
+        toast(`🛟 Selamat! ${lost ? `<b>${lost} tangkapan</b> di keranjang hilang` : 'Keranjang memang masih kosong'} · waktu −1 jam${fee ? ` · ganti dayung patah ${rp(fee)}` : ' · Pak Slamet menggratiskan dayung yang patah'}${gift}`, 6000); save(); });
+    }, 600);
+  });
 }
 function crocEnd() { KY.croc = null; KY.crocCd = rand(28, 55); }
 function kayakUpdate(dt) {
@@ -4659,6 +4713,7 @@ function kayakUpdate(dt) {
   if (G.minute >= 19 * 60 && !KY.leaving) { KY.leaving = true; toast('📣 Pak Slamet dari kejauhan: <i>"Mas Bambi! Sudah magrib, buaya mulai aktif. Pulang dulu!"</i>', 4000); kayakReturn(true); return; }
   if (KY.card) { KY.card.t += dt; hint('<kbd>E</kbd> lanjut'); if (KY.card.t > 0.5 && hit('e', ' ', 'enter')) { KY.card = null; hint(null); } return; }
   crocUpdate(dt);
+  if (KY.capsized) { KY.v *= Math.pow(0.2, dt); return; }
   if (KY.st === 'fish') { kyFishUpdate(dt); KY.v *= Math.pow(0.3, dt); return; }
   const L = down('a', 'arrowleft'), R = down('d', 'arrowright'), sp = KY.croc && KY.croc.ph === 'warn' ? 1.15 : 1;
   if (L) { KY.v -= 300 * dt * sp; KY.f = -1; } if (R) { KY.v += 300 * dt * sp; KY.f = 1; } if (L || R) { const s0 = Math.floor(KY.stroke); KY.stroke += dt * 2.6; if (Math.floor(KY.stroke) !== s0) sfx('stepwood'); }
@@ -4708,7 +4763,10 @@ function kayakDraw() {
   // kayak + Bambi
   const im = IMG.ky_kayak, kx = KY.x - cam, bob = Math.sin(now * 2.2) * 2.5;
   ctx.fillStyle = 'rgba(200,240,220,.25)'; for (let i = 0; i < 3; i++) { const u = (now * 0.8 + i / 3) % 1; ctx.beginPath(); ctx.ellipse(kx - KY.f * (40 + u * 140) * Math.min(1, Math.abs(KY.v) / 80 + 0.25), KY_Y + 6, 30 + u * 50, 4 + u * 3, 0, 0, 7); ctx.fill(); }
-  if (im) { const fw = im.width / 4, moving = Math.abs(KY.v) > 25 && KY.st !== 'fish', fr = KY.st === 'fish' ? 3 : moving ? 1 + Math.floor(KY.stroke) % 2 : 0, h = 172, w = h * fw / im.height;
+  if (KY.capsized) { const y = KY_Y + 14 + bob; ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.ellipse(kx, y, 95, 20, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#8e2a20'; ctx.fillRect(kx - 95, y - 2, 190, 5);
+    ctx.strokeStyle = 'rgba(230,250,240,.8)'; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { const u = (now * 1.5 + i / 3) % 1; ctx.beginPath(); ctx.ellipse(kx, y + 4, 100 + u * 90, 8 + u * 8, 0, 0, 7); ctx.stroke(); }
+    for (let i = 0; i < 6; i++) { const u = (now * 2 + i / 6) % 1; ctx.fillStyle = `rgba(230,250,240,${1 - u})`; ctx.beginPath(); ctx.arc(kx - 60 + i * 24, y - u * 30, 3 + u * 3, 0, 7); ctx.fill(); } }
+  else if (im) { const fw = im.width / 4, moving = Math.abs(KY.v) > 25 && KY.st !== 'fish', fr = KY.st === 'fish' ? 3 : moving ? 1 + Math.floor(KY.stroke) % 2 : 0, h = 172, w = h * fw / im.height;
     const cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.translate(kx, KY_Y + 22 + bob); if (KY.f < 0) ctx.scale(-1, 1); ctx.drawImage(im, fr * fw, 0, fw, im.height, -w / 2, -h, w, h); ctx.restore();
     if (KY.croc && KY.croc.ph === 'warn' && KY.croc.t / KY.croc.dur > 0.3) label('❗', kx, KY_Y - 150 + bob, 30, '#ff5a3c');
     if (KY.st === 'fish' && KY.fish) { const F = KY.fish, tipX = kx + KY.f * 96, tipY = KY_Y - 118 + bob, fx = kx + KY.f * 230, under = F.ph !== 'wait';
@@ -5446,7 +5504,7 @@ function warungUpdate(dt) {
   }
   if (dist(R.x, R.y, WR.door.x, WR.door.y) < 45 || R.y > 708) { const kafe = VENUE === 'kafe'; hint(kafe ? '<kbd>E</kbd> Keluar ke pantai' : '<kbd>E</kbd> Keluar ke pasar');
     if (hit('e') || R.y > 708) { if (kafe) goto('pantai', () => { const sp = CP('stall'); P.x = sp.x; P.y = sp.y + 6; P.dir = 'down'; R.y = 680; }); else goto('hub', () => { P.x = HUB_SPOTS.warung.x; P.y = HUB_SPOTS.warung.y + 8; P.dir = 'down'; R.y = 680; }); } }
-  else if (!LY.noChef && dist(R.x, R.y, CHEF.x, CHEF.y) < 78) { const k = VENUE === 'kafe' ? 'kafe' : 'warung', m = (G.mitra || {})[k]; hint(`<kbd>E</kbd> Ngobrol sama <b>${MITRA[k].chef}</b>${k === 'warung' && !G.warungOk ? ' — ❗ ada tawaran' : ''}${m && m.active ? (m.order ? ' — kirim pesanan' : '') : MITRA[k].ok() ? ' — 🤝 ajakan kerja sama' : ''}`); if (hit('e')) { const sc = k === 'warung' && G.warungOk && sceneReady('dadang'); if (k === 'warung' && !G.warungOk) dadangStep(0); else if (sc) scenePlay('dadang', sc); else if (k === 'kafe' && sceneReady('odo')) scenePlay('odo', sceneReady('odo')); else menuChef(); } }
+  else if (!LY.noChef && dist(R.x, R.y, CHEF.x, CHEF.y) < 78) { const k = VENUE === 'kafe' ? 'kafe' : 'warung', m = (G.mitra || {})[k]; hint(`<kbd>E</kbd> Ngobrol sama <b>${MITRA[k].chef}</b>${k === 'warung' && !G.warungOk ? ' — ❗ ada tawaran' : ''}${m && m.active ? (m.order ? ' — kirim pesanan' : '') : MITRA[k].ok() ? ' — 🤝 ajakan kerja sama' : ''}`); if (hit('e')) { const sc = k === 'warung' && G.warungOk && sceneReady('dadang'); if (k === 'warung' && !G.warungOk) dadangStep(0); else if (sc) scenePlay('dadang', sc); else if (k === 'kafe' && sceneReady('odo')) scenePlay('odo', sceneReady('odo')); else chefTalk(); } }
   else if (VENUE === 'warung' && G.warungOk && dist(R.x, R.y, LY.pay.x, LY.pay.y) < 62) { hint(sceneReady('euis') ? '<kbd>E</kbd> ✨ Ceu Euis ingin bercerita…' : '<kbd>E</kbd> Ngobrol sama <b>Ceu Euis</b> (kasir)'); if (hit('e')) euisTalk(); }
   else if (VENUE === 'warung' && !G.warungOk && (pot || dist(R.x, R.y, WR.board.x, WR.board.y) < 70)) hint('🔒 Ngobrol dulu sama <b>Mang Dadang</b> (koki) sebelum boleh masak & jualan di warung');
   else if (pot) { hint('<kbd>E</kbd> Isi panci menu dengan masakan hasil tangkapan'); if (hit('e')) menuPapan(); }
@@ -7084,7 +7142,7 @@ const INTRO = [
   { id: 'intro1', bg: 'kota', text: 'Jakarta. Gedung-gedung tinggi, macet setiap pagi, dan target yang tak pernah habis.' },
   { id: 'intro2', bg: 'laptop', text: 'Bambi sudah tiga tahun hampir tiap hari lembur. Kepala penuh angka, hati terasa kosong.' },
   { id: 'intro3', bg: 'email', text: 'Suatu pagi, Bambi memberanikan diri mengajukan cuti besar.', card: { from: 'HRD', subj: 'Pengajuan Cuti Besar — DISETUJUI', body: `Cuti ${CUTI_HARI} hari mulai besok. Selamat beristirahat.` } },
-  { id: 'intro4', bg: 'jalan', van: 'kanan', text: 'Bambi naik travel pagi dari Jakarta menuju Waduk Saguling, tempat masa kecilnya memancing bersama Mang Ujang.' },
+  { id: 'intro4', bg: 'jalan', van: 'kanan', text: 'Bambi, arek Malang yang merantau ke Jakarta, naik travel pagi menuju Waduk Saguling, tempat ia dulu menghabiskan liburan sekolah di rumah Budhe dan belajar mancing dari Mang Ujang.' },
   { id: 'intro5', bg: 'dermaga', text: 'Satu musim untuk beristirahat… atau awal dari hidup yang baru?' },
 ];
 function storyBG(c, p, t) { // latar panel yang digambar kode (dipakai kalau gambar panel belum ada)
@@ -7192,18 +7250,18 @@ function endingPanels(kind) {
 // ---- pesan di HP (cerita kecil dari kota)
 const CONTACTS = { ibu: { name: 'Ibu', ic: '👩' }, rani: { name: 'Rani (rekan kantor)', ic: '👩‍💼' }, hendra: { name: 'Pak Hendra (Atasan)', ic: '👔' }, dadang: { name: 'Mang Dadang (Warung)', ic: '👨‍🍳' }, odo: { name: 'Abah Odo (Saung)', ic: '🧑‍🌾' }, dimas: { name: 'Kang Dimas', ic: '📷' } };
 const MSGS = [
-  { id: 'ibu1', from: 'ibu', when: () => true, text: 'Nak, sudah sampai Saguling? Jangan lupa makan ya. Salam buat Mang Ujang.' },
+  { id: 'ibu1', from: 'ibu', when: () => true, text: 'Le, wis tekan Saguling? Ojo lali maem yo. Salam buat Mang Ujang, sama Budhe juga.' },
   { id: 'rani1', from: 'rani', when: () => G.day >= G.cuti.start + 1, text: 'Bam! Kantor sepi tanpa kamu wkwk. Kirim foto ikan dong 🐟' },
   { id: 'rani2', from: 'rani', when: () => Object.keys(G.dex || {}).length >= 3, text: 'Serius itu kamu yang mancing?? Aku jadi pengen cuti juga 😭' },
-  { id: 'ibu2', from: 'ibu', when: () => (G.stars || 1) >= 2, text: 'Ibu dengar warung tempat kamu bantu makin laris. Ibu bangga, Nak.' },
+  { id: 'ibu2', from: 'ibu', when: () => (G.stars || 1) >= 2, text: 'Ibu dengar warung tempat kamu bantu makin laris. Ibu bangga, Le.' },
   { id: 'dadang0', from: 'dadang', when: () => G.day >= G.cuti.start + 5, text: `Nak Bambi, kalau mau hidup dari mancing, usahamu harus kuat dulu. Kumpulkan 🎯 ${USAHA_TARGET} Poin Usaha sebelum cuti habis (cek di HP).` },
   { id: 'hendra1', from: 'hendra', when: () => G.day >= G.cuti.start + 20, text: 'Bambi, semoga cutinya menyenangkan. Istirahat yang cukup ya, proyek Q1 menunggu.' },
   { id: 'rani3', from: 'rani', when: () => isUnlocked('pantai') && !devOn(), text: 'Ciletuh?! Itu kan geopark! Kamu sekarang influencer mancing ya 😂' },
-  { id: 'ibu3', from: 'ibu', when: () => G.money >= 1000000, text: 'Kamu kirim uang ke Ibu? Ya ampun… simpan juga buat dirimu ya, Nak.' },
+  { id: 'ibu3', from: 'ibu', when: () => G.money >= 1000000, text: 'Kamu kirim uang ke Ibu? Walah… simpan juga buat dirimu ya, Le.' },
   { id: 'rani4', from: 'rani', when: () => (G.staff || []).length >= 1, text: 'Hah, kamu udah punya pegawai?? Bos Bambi 🫡' },
   { id: 'hendra2', from: 'hendra', when: () => cutiLeft() <= 10, text: 'Sisa cutimu tinggal 10 hari. Saya harap kamu siap kembali.' },
   { id: 'rani5', from: 'rani', when: () => cutiLeft() <= 5, text: 'Bam, jujur… kamu kelihatan jauh lebih bahagia di foto-foto itu. Pikirin baik-baik ya.' },
-  { id: 'ibu4', from: 'ibu', when: () => cutiLeft() <= 3, text: 'Apa pun keputusanmu nanti, Ibu dukung. Yang penting kamu sehat dan bahagia.' },
+  { id: 'ibu4', from: 'ibu', when: () => cutiLeft() <= 3, text: 'Apa pun keputusanmu nanti, Ibu dukung. Sing penting kowe sehat lan seneng, Le.' },
 ];
 const unreadMsgs = () => (G.msgs || []).filter(m => !m.read).length;
 function storyTick() { // dicek beberapa kali per detik
