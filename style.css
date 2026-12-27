@@ -237,3 +237,8 @@ body.scene-mode #wrap::after { bottom: 0; }
 @keyframes mealIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mealZoom { from { transform: scale(.94); } to { transform: scale(1.03); } }
 @keyframes mealSteam { 0% { transform: translateY(40px) scaleY(.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-120px) scaleY(1.4) translateX(10px); opacity: 0; } }
+.hearts.stars { color: #e0a800; }
+.hearts.stars i { color: #d9c4b0; }
+#hud-en { display: flex; align-items: center; gap: 4px; font-size: 13px; cursor: pointer; }
+#hud-en .enbar { display: block; width: 46px; height: 8px; border-radius: 4px; background: rgba(0,0,0,.35); overflow: hidden; }
+#hud-en .enbar i { display: block; height: 100%; transition: width .4s; }
