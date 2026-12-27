@@ -2327,6 +2327,7 @@ function tamuPlan(day) { if (day < 1 || hash01(day * 3.1) > 0.5) return null;
   return { look: 17 + Math.floor(hash01(day * 5.7) * 8), tent: TAMU_TENTS[Math.floor(hash01(day * 9.3) * TAMU_TENTS.length)], arr: 13 * 60 + 30 + Math.floor(hash01(day * 2.2) * 150), prefs: hash01(day * 4.4) < 0.5 ? ['A', 'C', 'B'] : ['C', 'A', 'B'] }; }
 function campOwners() {
   if (G && scene === 'hutan') return hutanOwners();
+  if (G && scene === 'bedul') return bedulOwners();
   if (!G || scene !== 'camp') return []; /* pekemah lain hanya di Area Camping Situ */ const m = G.minute, w = dow(G.day), out = [];
   if ((w === 6 || w === 7) && m >= 15 * 60) out.push({ who: 'dimas', tent: 'segitiga_biru', prefs: ['B', 'A', 'C'], arr: 15 * 60, pitch: [15 * 60 + 4, 15 * 60 + 20] });
   if ((w === 7 || w === 1) && m < 6 * 60 + 40) out.push({ who: 'dimas', tent: 'segitiga_biru', prefs: ['B', 'A', 'C'], pack: [6 * 60 + 30, 6 * 60 + 40] });
@@ -2583,7 +2584,10 @@ function drawGear(items) {
   const C = campState(); if (!C.tent || (C.tent.site || 'camp') !== campSite() || !C.gear || !C.gear.length) return;
   const s = CAMP_PT.spots.find(q => q.id === C.tent.spot); if (!s) return;
   const x0 = s.x * SS, y0 = s.y * SS, k = campObjScale(y0), night = tod().malam > 0.4;
-  for (const { g, im, x, y, w, h } of gearLayout(x0, y0, k, C)) {
+  const BIG = { teleskop: [-0.86, -0.22], hammock: [0.82, -0.16], pemanggang: [-0.6, 0.4], kuali: [0.6, 0.42], lentera: [0.33, -0.1], kursi: [-0.3, 0.62], matras: [0.02, 0.68], kompor: [0.3, 0.64] };
+  const list = s.big ? C.gear.map(g => { const p = GEAR_POS[g], im = IMG[(g === 'kursi' || g === 'lentera' || g === 'kompor' || g === 'matras' ? 'tn_' : 'cp_') + ({ kuali: 'tungku_kuali' }[g] || g)], f = BIG[g]; if (!p || !im || !f) return null;
+    const w = p[2] * k, h = w * im.height / im.width; return { g, im, x: (s.big.cx + f[0] * s.big.rx) * SS, y: (s.big.cy + f[1] * s.big.ry) * SS, w, h }; }).filter(Boolean) : gearLayout(x0, y0, k, C);
+  for (const { g, im, x, y, w, h } of list) {
     items.push({ y, d: () => { const cf = charFilter(); ctx.save(); if (cf && !(g === 'lentera' && night)) ctx.filter = cf; ctx.drawImage(im, x - w / 2, y - h, w, h); ctx.restore();
       if (g === 'lentera' && night) { const gr = ctx.createRadialGradient(x, y - h * 0.6, 2, x, y - h * 0.6, 90 * k); gr.addColorStop(0, 'rgba(255,200,110,.45)'); gr.addColorStop(1, 'rgba(255,200,110,0)'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.fillRect(x - 90 * k, y - h * 0.6 - 90 * k, 180 * k, 180 * k); ctx.restore(); } } });
   }
@@ -3253,7 +3257,7 @@ function drawCamp(items) { // menambahkan objek camping ke daftar gambar (diurut
     const type = occ === 'player' ? C.tent.type : ow ? ow.tent : null;
     if (type) { const t = IMG['tn_' + type]; if (t) items.push({ y, d: () => {
       const w = 128 * k, h = w * t.height / t.width, cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(t, x - w / 2, y - h, w, h); ctx.restore();
-      const asleep = ow && (ow.who === 'tamu' ? G.minute >= 21 * 60 + 30 || G.minute < 6 * 60 + 45 : ow.who === 'sari' ? G.minute >= 22 * 60 || G.minute < 6 * 60 : G.minute >= 22 * 60 + 30 || G.minute < 6 * 60);
+      const asleep = ow && (ow.who === 'tamu' || ow.who === 'bkemah' ? G.minute >= 21 * 60 + 30 || G.minute < 6 * 60 + 45 : ow.who === 'sari' ? G.minute >= 22 * 60 || G.minute < 6 * 60 : G.minute >= 22 * 60 + 30 || G.minute < 6 * 60);
       if (asleep) for (let i = 0; i < 3; i++) { const tt = (now * 0.6 + i / 3) % 1; label('z', x + 20 + tt * 18, y - h - tt * 30, 12 + i * 3, `rgba(255,255,255,${1 - tt})`); }
     } }); }
   }
@@ -4436,12 +4440,12 @@ function busNext(from) { return busJadwal(from).find(b => b.t >= G.minute) || nu
 // ==== HUTAN BAKAU BEDUL — TAMAN NASIONAL ALAS PURWO, BANYUWANGI (27 Des 2026) ====
 // Peta darat 'bedul' (dermaga + pondok ranger + bumi perkemahan, 1672x941) dan layar samping 'kayak' (susur lorong bakau).
 // Kayak: mancing udang (udang hanya mencolek umpan), bubu (dicek besok pagi), buaya muara (bisa menyambar isi keranjang kayak).
-for (const t of ['siang', 'sore', 'malam']) toLoad['bedul_' + t] = `assets/bg/bedul_${t}.webp`;
+for (const t of ['siang', 'sore', 'malam']) { toLoad['bedul_' + t] = `assets/bg/bedul_${t}.webp?k2`; toLoad['bedul2_' + t] = `assets/bg/bedul2_${t}.webp?k2`; } // bedul2 = sambungan kanan (zona kavling besar)
 for (const z of ['dangkal', 'tengah', 'lubuk']) toLoad["lorong_" + z] = `assets/bg/lorong_${z}.webp?a2`;
 Object.assign(toLoad, { ky_kayak: 'assets/bakau/kayak.webp', ky_buaya: 'assets/bakau/buaya.webp', ky_kura: 'assets/bakau/kura.webp', np_slamet_pose: 'assets/npc/slamet_pose.webp',
   cp_bubu: 'assets/camp/bubu.webp', cp_kentongan: 'assets/camp/kentongan.webp', cp_udang_bakar: 'assets/camp/udang_bakar.webp', cp_kepiting_saus: 'assets/camp/kepiting_saus.webp',
   cp_sup_kepiting: 'assets/camp/sup_kepiting.webp', cp_udang_mentah: 'assets/fish/udang_galah.webp', cp_kepiting_mentah: 'assets/fish/kepiting.webp' });
-Object.assign(BG_SETS, { bedul: /^bedul_/, kayak: /^lorong_/ });
+Object.assign(BG_SETS, { bedul: /^bedul2?_/, kayak: /^lorong_/ });
 Object.assign(LOCNAME, { bedul: 'Lokasi 7 · Dermaga Bedul, TN Alas Purwo', kayak: 'Lokasi 7 · Susur Hutan Bakau Alas Purwo' });
 Object.assign(PLACE_NAME, { bedul: 'Dermaga Bedul', kayak: 'Hutan Bakau' });
 Object.assign(FISH_LW, { udang_galah: 100, udang_windu: 80, kepiting: 92, kakap_putih: 118, belanak: 100, glodok: 74 });
@@ -4460,18 +4464,65 @@ const bakau = () => (G.bakau = G.bakau || { bubu: 0, traps: [], kent: false, kur
 const pasang = () => { const h = (G.minute / 60 + G.day * 0.8) % 12.4; return h > 3 && h < 8.2; }; // air pasang (±5 jam tiap 12,4 jam)
 
 // ---- PETA DERMAGA BEDUL (koordinat gambar)
-CAMP_SITES.bedul = { fire: [1110, 492], fireBase: [1110, 466], seatB: [1000, 458], seatN: [1215, 460], seatN2: [1040, 575], stall: [1350, 318], halte: [-9999, -9999],
-  spots: [{ id: 'A', x: 1130, y: 330 }, { id: 'B', x: 1435, y: 415 }, { id: 'C', x: 1505, y: 580 }] };
-const BEDUL_ZONE = [[150, 372], [240, 352], [470, 412], [585, 338], [690, 336], [705, 392], [760, 432], [830, 382], [905, 332], [980, 304], [1240, 304], [1330, 338], [1470, 352], [1625, 388], [1650, 480], [1645, 640],
-  [1560, 662], [1350, 702], [1240, 732], [1200, 800], [1192, 941], [990, 941], [1022, 820], [1060, 722], [900, 692], [858, 642], [790, 652], [462, 518], [150, 432]];
-const BEDUL_OBST = [[1110, 478, 86, 38], [1000, 440, 56, 14], [1213, 442, 50, 14], [1035, 556, 52, 14], [945, 512, 22, 12], [1295, 510, 22, 12], [1232, 557, 22, 12]];
+CAMP_SITES.bedul = { fire: [1717, 511], fireBase: [1717, 485], seatB: [1640, 462], seatN: [1798, 462], seatN2: [1717, 590], stall: [1350, 318], halte: [-9999, -9999],
+  spots: [{ id: 'A', x: 1200, y: 404, big: { cx: 1200, cy: 412, rx: 195, ry: 68 } }, { id: 'B', x: 1728, y: 314, big: { cx: 1728, cy: 322, rx: 175, ry: 50 } },
+    { id: 'C', x: 2222, y: 412, big: { cx: 2222, cy: 420, rx: 190, ry: 62 } }, { id: 'D', x: 1300, y: 632, big: { cx: 1300, cy: 640, rx: 215, ry: 80 } },
+    { id: 'E', x: 2132, y: 634, big: { cx: 2132, cy: 642, rx: 205, ry: 66 } }] }; // 5 kavling besar mengelilingi api unggun di tengah
+const BEDUL_WW = 2523; let bedulCam = 0; // lebar peta gabungan (gambar kiri 1672 + sambungan 851)
+const BEDUL_ZONE = [[150, 372], [240, 352], [470, 412], [585, 338], [690, 336], [705, 392], [760, 432], [830, 382], [905, 332], [980, 304], [1240, 322], [1420, 322], [1530, 262], [1920, 262], [2000, 322],
+  [2420, 340], [2450, 420], [2440, 520], [2400, 722], [1900, 735], [1530, 740], [1240, 745], [1200, 800], [1192, 941], [990, 941], [1022, 820], [1060, 722], [900, 692], [858, 642], [790, 652], [462, 518], [150, 432]];
+const BEDUL_OBST = [[1717, 497, 80, 38], [1640, 442, 42, 14], [1798, 444, 42, 14], [1587, 512, 16, 34], [1843, 512, 16, 34], [1717, 572, 50, 14]];
 const bedulStand = (x, y) => { const ix = x / SS, iy = y / SS; return inPoly(ix, iy, BEDUL_ZONE) && !BEDUL_OBST.some(([cx, cy, rx, ry]) => Math.hypot((ix - cx) / rx, (iy - cy) / ry) < 1); };
-const BEDUL_WOOD = [[960, 362], [1270, 352], [1560, 470], [1585, 632], [905, 602], [1300, 655], [1150, 700], [1460, 340]];
+const BEDUL_WOOD = [[960, 520], [1460, 470], [1560, 600], [1900, 520], [2000, 380], [2350, 540], [1500, 330], [1050, 560]];
 const BEDUL_PT = { kayak: [215, 398], slamet: [792, 468], anco: [560, 478], halte: [1090, 905], kura: [775, 742] };
 const slametHere = () => G.minute >= 5 * 60 && G.minute < 21 * 60;
 const kayakOpen = () => G.minute >= 5 * 60 && G.minute < 19 * 60;
 const tukikOk = () => G.day % 2 === 0 && G.minute >= 16 * 60 && G.minute < 18 * 60 && bakau().tukikDay !== G.day;
 const ancoOk = () => G.minute >= 19 * 60 && G.minute < 23 * 60;
+
+// ---- PEKEMAH LAIN DI BEDUL: kavling A/C/D/E dipakai pekemah (acak per hari), kavling B (atas, dekat api) khusus Bambi
+const BEDUL_MINE = 'B';
+const BK_GEAR = [['kursi', 'lentera'], ['kursi', 'pemanggang', 'lentera'], ['matras', 'lentera', 'kuali'], ['kursi', 'hammock'], ['kompor', 'kursi', 'lentera']];
+const BK_SAY = ['Monggo, Mas! Kemah di sini juga?', 'Tadi pagi ada lutung di pohon bakau, lho!', 'Hati-hati ke sungai sore-sore, katanya buaya suka muncul.', 'Kopinya masih panas, mampir sini, Mas!',
+  'Besok mau ikut lepas tukik sama Pak Slamet.', 'Sepi ya di sini, cuma suara burung. Enak buat healing.', 'Dari Banyuwangi naik Gandroeng Asri juga, Mas?', 'Nanti malam bintangnya pasti bagus.'];
+const BK_FIRE_SAY = ['Api unggunnya hangat, Mas.', 'Ayo duduk, cerita-cerita.', 'Enak ya, kemah rame-rame begini.', 'Ikan bakarnya wangi banget!'];
+const BK_FIRE_PT = [[1572, 476], [1862, 476], [1618, 604], [1816, 604]];
+function bedulOwners() {
+  const C = campState(), taken = new Set([C.tent && C.tent.site === 'bedul' && C.tent.spot, camp.pitch && camp.pitch.spot, BEDUL_MINE].filter(Boolean)), out = [];
+  let pads = ['A', 'C', 'D', 'E'].filter((p, i) => hash01(G.day * 7.3 + i * 1.9) < 0.65);
+  if (pads.length < 2) pads = ['C', 'D', 'A', 'E'].slice(0, 2 + Math.floor(hash01(G.day * 2.9) * 2));
+  pads.forEach((pad, i) => { if (taken.has(pad)) return; const sp = CAMP_SITES.bedul.spots.find(q => q.id === pad), k = campObjScale(sp.y * SS), n = G.day * 13 + i * 5;
+    out.push({ who: 'bkemah', pad, prog: 1, show: true, i, tent: TAMU_TENTS[Math.floor(hash01(n * 1.7) * TAMU_TENTS.length)], look: 17 + (Math.floor(hash01(G.day * 3.3) * 8) + i * 3) % 8,
+      gear: BK_GEAR[Math.floor(hash01(n * 2.3) * BK_GEAR.length)], say: Math.floor(hash01(n * 4.1) * BK_SAY.length), tx: sp.x * SS, ty: sp.y * SS, side: [sp.x * SS + 62 * k, sp.y * SS + 6], sp }); });
+  return out;
+}
+function bkWhere(o) { // posisi pekemah: siang di depan tenda, senja di api unggun, malam tidur
+  const m = G.minute, b = o.sp.big, S = (x, y) => [x * SS, y * SS];
+  if (m >= 21 * 60 + 30 || m < 6 * 60 + 45) return null;
+  const home = S(b.cx + (o.i % 2 ? -0.42 : 0.42) * b.rx, b.cy + 0.45 * b.ry), fp = BK_FIRE_PT[o.i % 4], fire = S(fp[0], fp[1]);
+  if (m >= 17 * 60 + 30 && m < 17 * 60 + 45) { const a = walkAt([home, fire], 17 * 60 + 30, 60); if (a) return a; }
+  if (m >= 17 * 60 + 30) return { x: fire[0], y: fire[1], mode: 'stand', dir: fp[0] < 1717 ? 'r' : 'l', fire: true };
+  const dirs = ['d', 'l', 'd', 'r'], step = Math.floor((m + o.i * 7) / 25) % 4;
+  return { x: home[0], y: home[1], mode: 'stand', dir: dirs[step] };
+}
+function drawBedulCampers(items) {
+  const im = g => IMG[(g === 'kursi' || g === 'lentera' || g === 'kompor' || g === 'matras' ? 'tn_' : 'cp_') + ({ kuali: 'tungku_kuali' }[g] || g)];
+  const BIGP = { hammock: [0.8, -0.18], pemanggang: [-0.62, 0.38], kuali: [-0.62, 0.38], lentera: [0.33, -0.1], kursi: [0.62, 0.42], matras: [0.62, 0.5], kompor: [-0.62, 0.42] };
+  for (const o of bedulOwners()) {
+    const b = o.sp.big, k = campObjScale(o.ty);
+    for (const g of o.gear) { const p = GEAR_POS[g], I = im(g), f = BIGP[g]; if (!p || !I || !f) continue;
+      const w = p[2] * k, h = w * I.height / I.width, x = (b.cx + f[0] * b.rx) * SS, y = (b.cy + f[1] * b.ry) * SS;
+      items.push({ y, d: () => { const cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, x - w / 2, y - h, w, h); ctx.restore(); } }); }
+    const wv = bkWhere(o); if (!wv) continue; const ws = WALKSHEET[o.look]; if (!ws || !IMG[ws[0]]) continue;
+    const tall = 110 * campScale(wv.y), kk = tall / 184, row = { d: 0, l: 1, r: 2, u: 3 }[wv.dir], fr = wv.mode === 'walk' ? Math.floor(now * 7) % 4 : 0, near = dist(P.x, P.y, wv.x, wv.y) < 80;
+    items.push({ y: wv.y, d: () => { shadow(wv.x, wv.y, tall * 0.16); const cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf;
+      ctx.drawImage(IMG[ws[0]], (row * 4 + fr) * 112, 0, 112, 184, wv.x - 56 * kk, wv.y - 184 * kk, 112 * kk, 184 * kk); ctx.restore();
+      if (near && !menuOpen) speech(wv.x, wv.y - tall - 6, wv.fire ? BK_FIRE_SAY[(o.say + o.i) % BK_FIRE_SAY.length] : BK_SAY[o.say]); } });
+  }
+  const mine = CAMP_SITES.bedul.spots.find(q => q.id === BEDUL_MINE), C = campState();
+  if (!(C.tent && C.tent.site === 'bedul' && C.tent.spot === BEDUL_MINE) && !(camp.pitch && camp.pitch.spot === BEDUL_MINE))
+    items.push({ y: mine.y * SS - 30, d: () => label('⛺ Kavling Bambi', mine.x * SS, mine.y * SS - 62 + Math.sin(now * 3) * 2, 11, '#ffe9b8') });
+}
 
 function bedulUpdate(dt) {
   bakau(); if (!G.bedulSeen) { G.bedulSeen = G.day; }
@@ -4498,19 +4549,24 @@ function drawSlamet(items) {
 }
 function drawKura(x, y, w, f = 1) { const im = IMG.ky_kura; if (!im) return; const h = w * im.height / im.width; ctx.save(); ctx.translate(x, y); if (f < 0) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h * 0.78, w, h); ctx.restore(); }
 function bedulDraw() {
-  drawTOD('bedul_siang', 'bedul_sore', 'bedul_malam', 0, 0, 1672, 941, 0, 0, W, H);
+  { const ww = BEDUL_WW * SS, tg = clamp(P.x - W / 2, 0, ww - W); bedulCam = Math.abs(tg - bedulCam) > 400 ? tg : bedulCam + (tg - bedulCam) * 0.12; } // kamera halus mengikuti Bambi
+  ctx.save(); ctx.translate(-Math.round(bedulCam * RES) / RES, 0);
+  for (const [k, off, wd] of [['bedul', 0, 1672], ['bedul2', 1672, BEDUL_WW - 1672]]) { if (!IMG[k + '_siang']) continue;
+    const a = Math.max(bedulCam, off * SS), b = Math.min(bedulCam + W, (off + wd) * SS); if (b <= a) continue;
+    drawTOD(k + '_siang', k + '_sore', k + '_malam', a / SS - off, 0, (b - a) / SS, 941, a, 0, b - a, H); }
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   const bob = Math.sin(now * 3) * 2;
   label('🛶 KAYAK', BEDUL_PT.kayak[0] * SS, (BEDUL_PT.kayak[1] - 60) * SS + bob, 12, '#ffe9b8');
   label('⬇ HALTE BUS', BEDUL_PT.halte[0] * SS, 912 * SS + bob, 12, '#ffe9b8');
   if (ancoOk()) { label('🏮 ANCO', BEDUL_PT.anco[0] * SS, (BEDUL_PT.anco[1] - 62) * SS + bob, 12, '#ffe9b8'); lampGlow(BEDUL_PT.anco[0] * SS, (BEDUL_PT.anco[1] - 30) * SS); }
   if (kuraBask()) drawKura(BEDUL_PT.kura[0] * SS, BEDUL_PT.kura[1] * SS + Math.sin(now * 0.7) * 0.5, 34, -1);
-  { const items = []; drawCamp(items); drawSlamet(items);
+  { const items = []; drawCamp(items); drawSlamet(items); drawBedulCampers(items);
     if (camp.wakeT > 0 && !P.moving) { camp.wakeT -= 1 / 60; items.push({ y: P.y, d: () => drawBambiCamp(11, P.x, P.y) }); }
     else if (!camp.sit && !camp.pitch) { camp.wakeT = 0; items.push({ y: P.y, d: () => drawPlayer(campScale(P.y)) }); }
     items.sort((a, b) => a.y - b.y).forEach(i => i.d()); }
   if (tod().malam > 0.5) fireflyCamp();
-  drawCampGlow(); drawCookBar(); drawWind(); drawRain();
+  drawCampGlow(); ctx.restore();
+  drawCookBar(); drawWind(); drawRain(); // UI layar: tidak ikut kamera
 }
 function lampGlow(x, y) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 2, x, y, 60); g.addColorStop(0, 'rgba(255,200,110,.5)'); g.addColorStop(1, 'rgba(255,160,60,0)'); ctx.fillStyle = g; ctx.fillRect(x - 60, y - 60, 120, 120); ctx.restore(); }
 
