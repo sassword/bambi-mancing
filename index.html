@@ -2,9 +2,9 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Bambi's Fishing &amp; Camping Adventure</title>
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
 <div id="wrap">
@@ -33,13 +33,16 @@
       <button data-k="w" class="t-up">▲</button><button data-k="a" class="t-left">◀</button>
       <button data-k="d" class="t-right">▶</button><button data-k="s" class="t-down">▼</button>
     </div>
+    <button data-k="shift" class="t-sm" id="t-run">🏃</button>
     <div id="t-act">
       <button data-k=" " class="t-big">🎣<br><small>SPASI</small></button>
       <button data-k="e" class="t-mid">E</button>
-      <button data-k="q" class="t-sm">Q</button><button data-k="i" class="t-sm">🎒</button>
-      <button data-k="n" class="t-sm">💤</button><button data-k="p" class="t-sm">📱</button>
-      <button data-k="shift" class="t-sm">🏃</button>
+      <button data-k="q" class="t-sm t-q">Q</button>
+      <button data-k="i" class="t-sm t-i">🎒</button><button data-k="p" class="t-sm t-p">📱</button>
+      <button data-k="n" class="t-sm t-n">💤</button><button data-k="g" class="t-sm t-g">🍌</button>
+      <button data-k="c" class="t-sm t-c">📷</button>
     </div>
+    <div id="t-ctx"></div>
   </div>
   <div id="phone" class="hidden">
     <div id="phone-body">
@@ -80,6 +83,6 @@
   </div>
 </div>
 <script src="title_fx.js?v=4"></script>
-<script src="game.js?v=367"></script>
+<script src="game.js?v=370"></script>
 </body>
 </html>
