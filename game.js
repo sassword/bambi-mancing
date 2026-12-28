@@ -649,6 +649,9 @@ function label(text, x, y, size = 16, color = '#fff', align = 'center') {
 
 // ---------------------------------------------------------------- player (walking scenes)
 const P = { x: 300, y: 640, dir: 'right', moving: false, t: 0 };
+// benda yang digambar di atas peta kemah (tenda, perlengkapan, kios) ikut menghalangi: diisi ulang tiap frame oleh drawCamp/drawGear/drawKiosk
+const CAMP_BLK = [];
+const campBlk = (x, y) => CAMP_BLK.sc === scene && CAMP_BLK.some(r => x > r[0] && x < r[2] && y > r[1] && y < r[3]);
 function unstick(canStand) { // pengaman: kalau posisi tidak bisa dipijak, pindah ke titik terdekat yang bisa
   if (canStand(P.x, P.y)) return;
   for (let r = 4; r <= 240; r += 4) for (let a = 0; a < 16; a++) {
@@ -1598,7 +1601,7 @@ function onJetty(key, x, y) {
   const u = ujang.here; if (u && u.mode === 'fish' && Math.abs(u.x - j.x) < j.w && y < u.y + 8) return false; // Mang Ujang lagi duduk di ujung → berdiri di sampingnya, jangan nembus ke belakang
   return true;
 }
-const DERMAGA_ROCKS = [[683, 600, 34, 14], [916, 608, 30, 11], [1028, 625, 72, 42], [277, 685, 52, 22]]; // batu di jalan tanah [cx, cy, rx, ry]
+const DERMAGA_ROCKS = [[683, 600, 34, 14], [916, 608, 30, 11], [1028, 625, 72, 42], [277, 685, 52, 22], [1150, 540, 74, 15]]; // batu di jalan tanah + lantai saung Mang Ujang (SAUNG_D) [cx, cy, rx, ry]
 const DERMAGA_GRASS = [[830, 590], [830, 562], [960, 538], [1060, 512], [1130, 494], [1262, 476], [1262, 590]]; // lereng rumput kanan (di atas batu besar)
 const dermagaStand = (x, y) => ((x > 30 && x < 1262 && y > 588 && y < 705) || (inPoly(x, y, DERMAGA_GRASS) && Math.hypot(x - 1092, y - 500) > 14)) && (y > 588 || x > 828) && (
   !(x < 470 && y < 612) && !DERMAGA_ROCKS.some(([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1) &&
@@ -1749,7 +1752,7 @@ const HUB_RECTS = [ // area jalan, koordinat gambar asli
   [1268, 150, 1412, 905], // jalan raya: boleh menyeberang di mana saja
   [1405, 150, 1588, 905], // trotoar halte
 ];
-const HUB_BLOCK = [[1425, 285, 1570, 548]]; // bangunan halte (tidak bisa ditembus)
+const HUB_BLOCK = [[1425, 285, 1570, 548], [1440, 150, 1600, 280], [1440, 665, 1600, 905], [1510, 615, 1570, 668]]; // bangunan halte, pohon & semak di sisi trotoar, tong sampah (tidak bisa ditembus)
 const hubStand = (x, y) => { const ix = x / HS, iy = y / HS;
   return HUB_RECTS.some(r => ix > r[0] && ix < r[2] && iy > r[1] && iy < r[3]) && !HUB_BLOCK.some(r => ix > r[0] && ix < r[2] && iy > r[1] && iy < r[3]); };
 const HUB_SPOTS = {
@@ -2322,10 +2325,10 @@ const campObjScale = y => (0.95 + clamp((y / SS - 300) / 400, -0.3, 1.2) * 0.35)
 const campScale = y => campObjScale(y) * (scene === 'camp' ? 0.65 : scene === 'hutan' || scene === 'puncak' || scene === 'bedul' ? 0.7 : 0.72); // camp: orang lebih kecil supaya sebanding pos jaga & halte                                        // ukuran orang (lebih kecil supaya proporsional)
 function inPoly(x, y, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
 const fireBase = () => ({ x: CAMP_PT.fireBase[0] * SS, y: CAMP_PT.fireBase[1] * SS }); // pusat tumpukan kayu api unggun di peta aktif
-const CAMP_OBST = [[902, 955, 62, 15], [899, 1106, 64, 15], [774, 1031, 17, 42], [1032, 1031, 17, 42], [400, 958, 14, 10], [1495, 1243, 14, 10], [1355, 703, 14, 10]]; // kayu duduk & tiang lampu (koordinat gambar)
+const CAMP_OBST = [[902, 955, 62, 15], [899, 1106, 64, 15], [774, 1031, 17, 42], [1032, 1031, 17, 42], [400, 958, 14, 10], [1495, 1243, 14, 10], [1355, 703, 14, 10], [998, 716, 92, 36], [1548, 795, 118, 58], [1470, 925, 50, 85], [1480, 650, 40, 30]]; // kayu duduk, tiang lampu, semak besar tengah, pohon & pagar tanaman kanan (koordinat gambar)
 const CAMP_HH = 1674; let campCamY = 0; // tinggi peta Area Camping (diperpanjang ke bawah) & kamera naik-turun
 const CAMP_LAMPS = [[400, 930], [1495, 1214], [1355, 676]];
-const campStand = (x, y) => { const F = fireBase(), ix = x / SS, iy = y / SS; return inPoly(ix, iy, CAMP_ZONE) && Math.hypot((x - F.x) / 48, (y - F.y - 4) / 26) > 1 && !CAMP_OBST.some(([cx, cy, rx, ry]) => ((ix - cx) / rx) ** 2 + ((iy - cy) / ry) ** 2 < 1); }; // lingkaran batu api tidak bisa dimasuki
+const campStand = (x, y) => { const F = fireBase(), ix = x / SS, iy = y / SS; return !campBlk(x, y) && inPoly(ix, iy, CAMP_ZONE) && Math.hypot((x - F.x) / 48, (y - F.y - 4) / 26) > 1 && !CAMP_OBST.some(([cx, cy, rx, ry]) => ((ix - cx) / rx) ** 2 + ((iy - cy) / ry) ** 2 < 1); }; // lingkaran batu api tidak bisa dimasuki
 // ---- PANTAI PALANGPANG (Geopark Ciletuh): zona pijak (koordinat peta 1672)
 const PANTAI_ZONES = [
   [[80, 477], [200, 450], [640, 447], [1160, 447], [1187, 554], [1667, 559], [1667, 599], [1207, 607], [960, 603], [800, 583], [747, 575], [400, 562], [80, 572]],
@@ -2333,7 +2336,7 @@ const PANTAI_ZONES = [
   [[760, 575], [960, 599], [1067, 737], [1580, 741], [1580, 857], [1207, 861], [1147, 837], [1053, 803], [933, 690], [827, 662], [747, 650]], // jalan ke halte & parkir
   [[80, 600], [400, 592], [693, 637], [827, 663], [800, 730], [720, 757], [667, 810], [627, 877], [440, 877], [240, 883], [80, 850], [40, 757]], // padang camping
 ];
-const PANTAI_BLOCKS = [[395, 470, 545, 545], [590, 470, 720, 552], [905, 430, 1065, 527], [725, 520, 830, 577], [1085, 440, 1190, 560], [380, 686, 448, 726], [420, 638, 498, 666], [530, 646, 600, 676], [515, 702, 595, 738],
+const PANTAI_BLOCKS = [[922, 658, 1138, 742], [1398, 578, 1600, 702], [395, 470, 545, 545], [590, 470, 720, 552], [905, 430, 1065, 527], [725, 520, 830, 577], [1085, 440, 1190, 560], [380, 686, 448, 726], [420, 638, 498, 666], [530, 646, 600, 676], [515, 702, 595, 738],
   [45, 548, 318, 608], [312, 522, 402, 588], [398, 560, 505, 628], [505, 588, 705, 648], [590, 845, 720, 941], [0, 875, 175, 941]]; // perahu, peti, rak ikan, kayu duduk · pagar tali + batu + semak antara pantai & camping (masuk lewat jalan setapak kanan) · batu bawah
 // ---- peta pantai lebar (kamera mengikuti Bambi) — aktif kalau gambar perluasan pantai2_* ada
 const PANTAI_EXT = () => !!(IMG.pantai2_siang && IMG.pantai2_sore && IMG.pantai2_malam);
@@ -2346,7 +2349,7 @@ const PANTAI_ZONES_EXT = [
   [[1700, 600], [1745, 545], [2000, 548], [2280, 540], [2290, 330], [2508, 300], [2508, 645], [1820, 645]],               // pasir kampung nelayan
   [[1560, 768], [2508, 768], [2508, 872], [1560, 872]],                                                                 // jalan aspal pinggir pantai
 ];
-const PANTAI_BLOCKS_EXT = [[1745, 230, 2280, 545], [2275, 340, 2395, 415], [2335, 440, 2470, 522], [1990, 500, 2360, 612], [2090, 470, 2160, 525]]; // rumah panggung, rak jaring, rak ikan asin, perahu, pelampung
+const PANTAI_BLOCKS_EXT = [[1738, 642, 2520, 726], [1745, 230, 2280, 545], [2275, 340, 2395, 415], [2335, 440, 2470, 522], [1990, 500, 2360, 612], [2090, 470, 2160, 525]]; // rumah panggung, rak jaring, rak ikan asin, perahu, pelampung
 function drawPantaiBG() { // gambar hanya bagian yang terlihat dari tiap separuh peta
   const halves = PANTAI_EXT() ? [['pantai', 0, W], ['pantai2', W, pantaiExtW()]] : [['pantai', 0, W]];
   for (const [k, off, wd] of halves) {
@@ -2464,7 +2467,7 @@ function drawKampungMarks() {
   if (kerangHere()) for (const s of kerangSpots()) if (!(G.kerangDay && G.kerangDay.day === G.day && G.kerangDay.done.includes(s.i))) label('🐚', s.x, s.y - 24 + b, 14);
 }
 function pantaiStand(x, y) {
-  const ext = PANTAI_EXT(); if (x < 8 || x > pantaiW() - 12) return false;
+  const ext = PANTAI_EXT(); if (x < 8 || x > pantaiW() - 12 || campBlk(x, y)) return false;
   const ix = x / SS, iy = y / SS;
   if (!PANTAI_ZONES.some(z => inPoly(ix, iy, z)) && !(ext && PANTAI_ZONES_EXT.some(z => inPoly(ix, iy, z)))) return false;
   if (PANTAI_BLOCKS.some(([a, b, c, d]) => ix > a && ix < c && iy > b && iy < d)) return false;
@@ -2717,7 +2720,8 @@ const CAMP_GEAR = {
 for (const k of ['hammock', 'teleskop', 'sate_ikan', 'pepes_daun', 'sop_ikan', 'bandrek', 'ubi_madu', 'pemanggang', 'tungku_kuali']) toLoad['cp_' + k] = `assets/camp/${k}.webp`;
 for (const k of ['kompor', 'matras']) toLoad['tn_' + k] = `assets/tenda/${k}.webp`;
 for (const k of ['fx_asap', 'fx_api', 'hammock_bambi']) toLoad[k] = `assets/camp/${k}.webp`;
-toLoad.cp_flysheet = 'assets/tenda/flysheet_biru.webp'; // flysheet = atap kavling (musim hujan)
+toLoad.cp_flysheet = 'assets/tenda/flysheet_biru.webp';
+toLoad.rahmat = 'assets/npc/rahmat.webp'; toLoad.menara_jaga = 'assets/extra/menara_jaga.webp'; // Kang Rahmat, penjaga pantai Susur // flysheet = atap kavling (musim hujan)
 for (const [k, f] of [['np_jaka', 'jaka'], ['np_jaka_duduk', 'jaka_duduk']]) toLoad[k] = `assets/npc/${f}.webp`;
 for (const t of ['siang', 'sore', 'malam']) { toLoad['galatama_' + t] = `assets/bg/galatama_${t}.webp`; toLoad['pano_gala_' + t] = `assets/bg/pano_gala_${t}.webp`; } // galatama Kolam Barokah
 for (const k of ['gl_darsa', 'gl_ade', 'gl_pm1', 'gl_pm2', 'gl_pm3', 'gl_pm4']) toLoad['np_' + k] = `assets/npc/${k}.webp`;
@@ -2809,6 +2813,7 @@ function drawGear(items) {
   const list = s.big ? shown.map(g => { const p = GEAR_POS[g], im = IMG[(g === 'kursi' || g === 'lentera' || g === 'kompor' || g === 'matras' ? 'tn_' : 'cp_') + ({ kuali: 'tungku_kuali', ceret: 'ceret_termos' }[g] || g)], f = BIG[g]; if (!p || !im || !f) return null;
     const w = p[2] * k, h = w * im.height / im.width; return { g, im, x: (s.big.cx + f[0] * s.big.rx) * SS, y: (s.big.cy + f[1] * s.big.ry) * SS, w, h }; }).filter(Boolean) : gearLayout(x0, y0, k, { gear: shown });
   for (const { g, im, x, y, w, h } of list) {
+    if (g !== 'flysheet') CAMP_BLK.push([x - w * 0.34, y - Math.min(h * 0.3, 26), x + w * 0.34, y - 2]); // kaki/alas perlengkapan (flysheet = atap, bisa dilewati di bawahnya)
     items.push({ y, d: () => { const cf = charFilter(); ctx.save(); if (cf && !(g === 'lentera' && night)) ctx.filter = cf;
       if (g === 'hammock') { const nap2 = camp.hamT > now && IMG.hammock_bambi, im2 = nap2 ? IMG.hammock_bambi : im, w2 = nap2 ? w * 1.35 : w, h2 = w2 * im2.height / im2.width; ctx.translate(x, y - h2); ctx.rotate(Math.sin(now * 1.4) * (nap2 ? 0.05 : 0.025)); ctx.drawImage(im2, -w2 / 2, 0, w2, h2); }
       else ctx.drawImage(im, x - w / 2, y - h, w, h); ctx.restore(); gearFx(g, x, y, w, h, k, night);
@@ -3135,7 +3140,7 @@ CAMP_SITES.hutan = { fire: [825, 500], fireBase: [825, 472], seatB: [722, 468], 
     { id: 'E', x: 1080, y: 632, big: { cx: 1080, cy: 640, rx: 150, ry: 58 } }] }; // 5 kavling besar mengelilingi api unggun (B khusus Bambi)
 const HUTAN_ZONE = [[110, 600], [260, 592], [305, 560], [305, 330], [380, 282], [560, 236], [700, 218], [900, 218], [1050, 232], [1150, 252], [1205, 178], [1250, 105], [1300, 96], [1322, 140], [1252, 232], [1302, 322], [1332, 402], [1302, 472], [1292, 562], [1236, 640], [1562, 698], [1584, 748], [1502, 762], [1212, 702], [1102, 762], [962, 792], [802, 802], [762, 941], [540, 941], [462, 832], [300, 722], [140, 682]];
 const HUTAN_OBST = [[825, 485, 78, 34], [730, 448, 50, 12], [922, 448, 50, 12], [750, 553, 50, 12], [662, 507, 20, 10], [995, 505, 20, 10], [945, 550, 20, 10]];
-const hutanStand = (x, y) => { const ix = x / SS, iy = y / SS; return inPoly(ix, iy, HUTAN_ZONE) && !HUTAN_OBST.some(([cx, cy, rx, ry]) => Math.hypot((ix - cx) / rx, (iy - cy) / ry) < 1); };
+const hutanStand = (x, y) => { const ix = x / SS, iy = y / SS; return !campBlk(x, y) && inPoly(ix, iy, HUTAN_ZONE) && !HUTAN_OBST.some(([cx, cy, rx, ry]) => Math.hypot((ix - cx) / rx, (iy - cy) / ry) < 1); };
 const HUTAN_WOOD = [[420, 300], [620, 255], [985, 255], [1180, 330], [360, 560], [1180, 520], [350, 500], [700, 700], [1000, 700], [560, 560]];
 const HUTAN_EXIT = { camp: [650, 935], puncak: [1275, 100] };
 // rusa di padang rumput (berkeliaran pelan, kabur kalau Bambi lari)
@@ -3487,6 +3492,7 @@ function campCookDone(c) {
 }
 function drawCamp(items) { // menambahkan objek camping ke daftar gambar (diurut kedalaman)
   const C = campState(), lit = campFireLit(), f = CP('fire'), sc = y => campObjScale(y);
+  CAMP_BLK.length = 0; CAMP_BLK.sc = scene;
   // lapak camping
   if (!drawKiosk(items)) { const s = CP('stall'), k = sc(s.y); items.push({ y: s.y, d: () => drawCampStall(s.x, s.y, k) }); }
   // petak tenda
@@ -3502,7 +3508,8 @@ function drawCamp(items) { // menambahkan objek camping ke daftar gambar (diurut
       if (camp.pitch && camp.pitch.spot === s.id) { const bx = x + 60 * k, by = y + 4; items.push({ y: by, d: () => drawBambiCamp(Math.floor(now * 6) % 2 ? 6 : 7, bx, by, true) }); }
       continue; }
     const type = occ === 'player' ? C.tent.type : ow ? ow.tent : null;
-    if (type) { const t = IMG['tn_' + type]; if (t) items.push({ y, d: () => {
+    if (type) { const t = IMG['tn_' + type]; if (t) { const w = 128 * k, h = w * t.height / t.width; CAMP_BLK.push([x - w * 0.36, y - h * 0.42, x + w * 0.36, y - 3]); }
+      if (t) items.push({ y, d: () => {
       const w = 128 * k, h = w * t.height / t.width, cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(t, x - w / 2, y - h, w, h); ctx.restore();
       const asleep = ow && (ow.who === 'tamu' || ow.who === 'bkemah' ? G.minute >= 21 * 60 + 30 || G.minute < 6 * 60 + 45 : ow.who === 'sari' ? G.minute >= 22 * 60 || G.minute < 6 * 60 : G.minute >= 22 * 60 + 30 || G.minute < 6 * 60);
       if (asleep) for (let i = 0; i < 3; i++) { const tt = (now * 0.6 + i / 3) % 1; label('z', x + 20 + tt * 18, y - h - tt * 30, 12 + i * 3, `rgba(255,255,255,${1 - tt})`); }
@@ -3563,7 +3570,7 @@ for (const k of ['kios_hutan', 'kios_bedul']) toLoad[k] = `assets/camp/${k}.webp
 for (const k of ['imas', 'sum']) toLoad['pj_' + k] = `assets/npc/${k}.webp`;
 function drawKiosk(items) {
   const K = KIOSK[scene]; if (!K) return false; const im = IMG[K.img], ws = IMG['pj_' + K.npc];
-  if (im) { const w = K.w * SS, h = w * im.height / im.width, x = K.x * SS, y = K.y * SS;
+  if (im) { const w = K.w * SS, h = w * im.height / im.width, x = K.x * SS, y = K.y * SS; CAMP_BLK.push([x - w * 0.42, y - h * 0.45, x + w * 0.42, y - 3]);
     items.push({ y, d: () => { const cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, x - w / 2, y - h, w, h); ctx.restore(); } }); }
   if (ws) { const x = K.nx * SS, y = K.ny * SS, tall = 110 * campScale(y), kk = tall / 184, near = dist(P.x, P.y, x, y) < 90 * SS / 0.7655;
     const t = now % 15, fr = near ? (now % 3 < 1.2 ? 2 : 0) : t > 11 && t < 13 ? 3 : (now % 4 < 0.15 ? 1 : 0);
@@ -4967,6 +4974,7 @@ function susurUpdate(dt) {
   if (ix < 40) { hint('<kbd>E</kbd> / terus ke kiri → kembali ke <b>kampung nelayan</b>'); if (hit('e') || ix < 22) goto('pantai', () => { advanceTime(5); P.x = 2440 * SS; P.y = 600 * SS; P.dir = 'left'; }); return; }
   if (pasCheck('susur')) return;
   if (dist(P.x, P.y, SS_OYO.x * SS, SS_OYO.y * SS) < 60 && tod().malam < 0.7) { hint('<kbd>E</kbd> 🎣 Ngobrol dengan Mang Oyo'); if (hit('e')) ssOyoTalk(); return; }
+  if (rahmatOn() && dist(P.x, P.y, SS_RAHMAT.x * SS, SS_RAHMAT.y * SS) < 60) { hint('<kbd>E</kbd> 🛟 Ngobrol dengan Kang Rahmat (penjaga pantai)'); if (hit('e')) rahmatTalk(); return; }
   if (dist(P.x, P.y, SL_ENTRY[0] * SS, SL_ENTRY[1] * SS) < 62) { hint('<kbd>E</kbd> 🤿 Snorkeling: menyelam di karang Ciletuh'); if (hit('e')) menuSelam(); return; }
   if (Math.abs(ix - 3290) < 70 && P.y / SS < 600) { hint('<kbd>E</kbd> 🪑 Duduk di bangku, menikmati curug & laut'); if (hit('e')) { advanceTime(20); energyAdd(8); santaiAdd(12, '🏞️ Duduk di bangku tebing, memandangi curug jatuh ke laut.'); toast('🏞️ Angin laut, suara curug, mercusuar tua… Bambi menarik napas panjang. <b>⚡+8</b>', 3600); } return; }
   const s = ssSpots().map(s => ({ ...s, d: dist(P.x, P.y, s.x * SS, s.y * SS) })).sort((a, b) => a.d - b.d)[0];
@@ -5001,10 +5009,11 @@ function susurDraw() {
   if (tod().malam < 0.7 && IMG.oyo) { const x = SS_OYO.x * SS, y = SS_OYO.y * SS, tall = 92, kk = tall / 184, near = dist(P.x, P.y, x, y) < 110, fr = near ? (now % 3 < 1.2 ? 2 : 3) : (now % 4 < 0.15 ? 1 : 0);
     items.push({ y, d: () => { shadow(x, y, tall * 0.17); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG.oyo, fr * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk, 112 * kk, 184 * kk); ctx.restore();
       if (near) label('Mang Oyo', x, y - tall - 6, 11, '#ffe9b8'); else if (now % 11 < 3) speech(x, y - tall - 14, ['Ombakna nuju alus!', 'Milarian kerang, Jang?', 'Lauk nuju seueur…'][Math.floor(now / 11) % 3]); } }); }
+  rahmatDraw(items, cf);
   pasDraw('susur', items, cf);
   items.push({ y: P.y, d: () => drawPlayer(ssScale(P.y)) });
   items.push({ y: 562 * SS, d: () => signPost(66, 562 * SS, 'kampung') }, { y: 566 * SS, d: () => signPost((SL_ENTRY[0] - 46) * SS, 566 * SS, 'selam') }); // papan ikut urutan kedalaman (dulu menutupi Bambi)
-  if (tod().malam < 0.7) actMark(SS_OYO.x * SS, (SS_OYO.y - 150) * SS, SS_OYO.y * SS, items); actMark((SL_ENTRY[0] - 46) * SS, (566 - 120) * SS, SL_ENTRY[1] * SS, items); actMark(3290 * SS, 500 * SS, 585 * SS, items); items.sort((a, b) => a.y - b.y).forEach(i => i.d());
+  if (tod().malam < 0.7) actMark(SS_OYO.x * SS, (SS_OYO.y - 150) * SS, SS_OYO.y * SS, items); actMark((SL_ENTRY[0] - 46) * SS, (566 - 120) * SS, SL_ENTRY[1] * SS, items); actMark(3290 * SS, 500 * SS, 585 * SS, items); if (rahmatOn()) actMark(SS_RAHMAT.x * SS, (SS_RAHMAT.y - 140) * SS, SS_RAHMAT.y * SS, items); items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   ctx.restore();
   drawWind(); drawRain();
 }
@@ -5481,7 +5490,7 @@ const BEDUL_WW = 2523; let bedulCam = 0; // lebar peta gabungan (gambar kiri 167
 const BEDUL_ZONE = [[150, 372], [240, 352], [470, 412], [585, 338], [690, 336], [705, 392], [760, 432], [830, 382], [905, 332], [980, 304], [1240, 322], [1420, 322], [1530, 262], [1920, 262], [2000, 322],
   [2420, 340], [2450, 420], [2440, 520], [2400, 722], [1900, 735], [1530, 740], [1240, 745], [1200, 800], [1192, 941], [990, 941], [1022, 820], [1060, 722], [900, 692], [858, 642], [790, 652], [462, 518], [150, 432]];
 const BEDUL_OBST = [[1717, 497, 80, 38], [1640, 442, 42, 14], [1798, 444, 42, 14], [1587, 512, 16, 34], [1843, 512, 16, 34], [1717, 572, 50, 14]];
-const bedulStand = (x, y) => { const ix = x / SS, iy = y / SS; return inPoly(ix, iy, BEDUL_ZONE) && !BEDUL_OBST.some(([cx, cy, rx, ry]) => Math.hypot((ix - cx) / rx, (iy - cy) / ry) < 1); };
+const bedulStand = (x, y) => { const ix = x / SS, iy = y / SS; return !campBlk(x, y) && inPoly(ix, iy, BEDUL_ZONE) && !BEDUL_OBST.some(([cx, cy, rx, ry]) => Math.hypot((ix - cx) / rx, (iy - cy) / ry) < 1); };
 const BEDUL_WOOD = [[960, 520], [1460, 470], [1560, 600], [1900, 520], [2000, 380], [2350, 540], [1500, 330], [1050, 560]];
 const BEDUL_PT = { kayak: [215, 398], slamet: [792, 468], anco: [560, 478], halte: [1090, 905], kura: [775, 742] };
 const slametHere = () => G.minute >= 5 * 60 && G.minute < 21 * 60;
@@ -10209,7 +10218,7 @@ function kwRoofBuild() {
 Object.assign(BG_SETS, { rooftop: /^rooftop_/ }); Object.assign(LOCNAME, { rooftop: 'Malang · Rooftop Rumah Makan Bambi' }); Object.assign(PLACE_NAME, { rooftop: 'Rooftop Rumah Makan Bambi' });
 const RF_TABLES = [[446, 634], [849, 515], [1073, 634]], RF_PT = { bar: [360, 590], hatch: [1430, 700], bench: [1082, 505], date: [930, 575] };
 const rfStand = (x, y) => { const ix = x / SS, iy = y / SS; if (iy < 500 || iy > 800 || ix < 105 || ix > 1610) return false; if (ix < 590 && iy < 570) return false; if (ix > 1365 && iy > 685) return false;
-  return !RF_TABLES.some(([tx, ty]) => Math.abs(ix - tx) < 88 && iy > ty - 50 && iy < ty + 30); };
+  return !RF_TABLES.some(([tx, ty]) => (Math.abs(ix - tx) < 88 && iy > ty - 50 && iy < ty + 30) || (Math.abs(ix - tx) < 108 && iy >= ty + 30 && iy < ty + 76)); }; // meja + barisan kursi depannya
 const rfScale = y => 1.0 + (y / SS - 560) * 0.0005;
 function roofEnter() { goto('rooftop', () => { P.x = 1400 * SS; P.y = 670 * SS; P.dir = 'left'; }); }
 function roofExit() { kwTemaApply(); goto('penyetan', () => { kwRmFix(); kwTemaApply(); R.x = STAIR.x - 24; R.y = STAIR.y + 8; R.dir = 'l'; R.carry = []; }); }
@@ -11916,6 +11925,38 @@ function fireSpreadDraw(items) { const F = FS.on; if (!F || F.site !== campSite(
     const sm = IMG.fx_asap; if (sm) { const sw = sm.width / 4; ctx.globalAlpha = 0.55; ctx.drawImage(sm, (Math.floor(now * 6) % 4) * sw, 0, sw, sm.height, F.x - 30 * k, F.y - 110 * k * g, 60 * k, 60 * k * sm.height / sw); ctx.globalAlpha = 1; }
     for (const p of F.splash) { p.t += 1 / 60; p.x += p.vx / 60; p.y += p.vy / 60; p.vy += 300 / 60; ctx.fillStyle = `rgba(150,210,255,${1 - p.t * 1.5})`; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 7); ctx.fill(); }
     F.splash = F.splash.filter(p => p.t < 0.66); } }); }
+
+// =====================================================================
+//  KANG RAHMAT, PENJAGA PANTAI SUSUR (28 Des 2026): menara jaga + tips keselamatan snorkeling
+// =====================================================================
+const SS_MENARA = { x: 2030, y: 556, h: 178 }, SS_RAHMAT = { x: 1932, y: 580 };
+const rahmatOn = () => G.minute >= 7 * 60 && G.minute < 17 * 60 + 30;
+const RAHMAT_TIPS = ['Lihat bar oksigen terus, A. Begitu di bawah sepertiga, langsung naik. Jangan nanggung!',
+  'Bulu babi itu yang hitam berduri di dasar. Jangan sampai keinjak, sakitnya bikin nangis.', 'Ubur-ubur kelihatannya lucu, tapi sengatnya panas. Jaga jarak, berenang memutar.',
+  'Kalau air lagi pasang, arus di karang lebih kencang. Menyelam pas surut lebih aman.', 'Bendera merah-kuning artinya area aman berenang. Kalau bendera merah, jangan turun ke laut.',
+  'Bawa temuan secukupnya. Tas penuh bikin lambat, oksigen cepat habis.', 'Penyu di karang itu dilindungi, A. Boleh dilihat, jangan dipegang.',
+  'Snorkeling sore lewat jam empat setengah saya larang. Gelap di bawah, susah dicari.'];
+const RAHMAT_HI = ['Wilujeng sumping di Susur, A! Saya Rahmat, jaga pantai di sini.', 'Cuaca hari ini {wx}. Mau nyelam? Ingat aturan saya, ya.', 'Eh, A Bambi! Sehat?'];
+function rahmatTalk() {
+  const T = (G.rahmat = G.rahmat || {}), R = slState().rescueN || 0; T.n = (T.n || 0) + 1; let extra = '';
+  const first = !T.met; T.met = 1;
+  let hi = first ? RAHMAT_HI[0] : R && T.n % 3 === 1 ? (R === 1 ? 'Heh, A Bambi! Jangan bikin saya niup peluit lagi kayak kemarin, ya. Jantung saya copot!' : `Sudah ${R} kali saya tarik A dari laut, lho. Hati-hati atuh!`) : RAHMAT_HI[1 + T.n % 2].replace('{wx}', isRaining() ? 'hujan, laut agak keruh' : 'cerah, laut tenang');
+  if (T.day !== G.day) { T.day = G.day; const S = (G.snack = G.snack || {}); S.teh = (S.teh || 0) + 1; extra = `<div class="dlg-req">🎁 Kang Rahmat memberi 🍵 1 Teh Manis Hangat dari termosnya</div>`; sfx('pop'); }
+  openMenu('🛟 Kang Rahmat (penjaga pantai)', body => {
+    body.append(el('div', { class: 'row' }, el('div', { style: `width:80px;height:80px;flex:none;border-radius:50%;background:url(assets/npc/balawista_potret.webp) -${(R && T.n % 3 === 1 ? 2 : T.n % 2) * 80}px 0/240px 80px no-repeat` }),
+      el('div', { class: 'grow', html: `<i>"${hi}"</i><br><br>💡 <i>"${RAHMAT_TIPS[(G.day + T.n) % RAHMAT_TIPS.length]}"</i>${extra}` })));
+    body.append(el('div', { class: 'big-actions' }, button('Siap, Kang!', 'green', closeMenu)));
+  });
+}
+function rahmatDraw(items, cf) {
+  const im = IMG.menara_jaga; if (im) { const x = SS_MENARA.x * SS, y = SS_MENARA.y * SS, h = SS_MENARA.h * SS * 2.05, w = h * im.width / im.height;
+    items.push({ y, d: () => { shadow(x, y, w * 0.4); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, x - w / 2, y - h, w, h); ctx.restore(); } }); }
+  if (!rahmatOn() || !IMG.rahmat) return;
+  const x = SS_RAHMAT.x * SS, y = SS_RAHMAT.y * SS, tall = 94, kk = tall / 184, near = dist(P.x, P.y, x, y) < 110, t = (now + 3) % 15;
+  const fr = near ? (now % 3 < 1.4 ? 2 : 0) : t < 3.2 ? 3 : t > 8 && t < 8.8 ? 1 : 0;
+  items.push({ y, d: () => { shadow(x, y, tall * 0.17); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG.rahmat, fr * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk, 112 * kk, 184 * kk); ctx.restore();
+    if (near) label('Kang Rahmat', x, y - tall - 6, 11, '#ffe9b8'); else if (fr === 1) speech(x, y - tall - 14, 'PRIIIT! 🛟'); } });
+}
 
 // =====================================================================
 //  MENU BAMBI (Tab / tombol 📖) — buku catatan gaya Story of Seasons: Status · Teman · Peta Tokoh · Pencapaian · Koleksi
