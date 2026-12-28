@@ -486,8 +486,27 @@ function newGame() {
   };
 }
 const SAVE_KEY = devOn() ? 'bambi_save_dev' : 'bambi_save'; // mode developer memakai simpanan sendiri → save asli tidak tersentuh
-function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
-function load() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; } }
+// simpanan aman: cadangan tiap ±1 menit (dipakai kalau simpanan utama rusak), memori penuh → buang foto album terlama lalu coba lagi
+let saveBakT = 0, saveWarn = false;
+function save() {
+  if (!G || typeof G !== 'object' || !G.day) return; // jangan pernah menimpa simpanan dengan data kosong (mis. di layar judul)
+  const txt = JSON.stringify(G);
+  for (let i = 0; i < 30; i++) {
+    try { localStorage.setItem(SAVE_KEY, txt); if (Date.now() - saveBakT > 60000) { saveBakT = Date.now(); try { localStorage.setItem(SAVE_KEY + '_bak', txt); } catch (e) {} } return true; }
+    catch (e) { let A; try { A = JSON.parse(localStorage.getItem('bambi_album')) || []; } catch (e2) { A = []; }
+      if (localStorage.getItem(SAVE_KEY + '_bak')) { localStorage.removeItem(SAVE_KEY + '_bak'); continue; } // buang cadangan dulu
+      if (!A.length) break; A.pop(); try { localStorage.setItem('bambi_album', JSON.stringify(A)); } catch (e3) { localStorage.removeItem('bambi_album'); } }
+  }
+  if (!saveWarn && typeof toast === 'function') { saveWarn = true; toast('⚠️ Gagal menyimpan: memori browser penuh. Ekspor simpanan di HP › Simpan, lalu kosongkan data situs lain.', 6000); }
+  return false;
+}
+function load() {
+  for (const k of [SAVE_KEY, SAVE_KEY + '_bak']) { try { const g = JSON.parse(localStorage.getItem(k)); if (g && typeof g === 'object' && g.day) return g; } catch (e) {} }
+  return null;
+}
+setInterval(() => { if (scene !== 'title' && !document.hidden) save(); }, 20000); // simpan otomatis tiap 20 detik
+addEventListener('pagehide', () => { if (scene !== 'title') save(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && scene !== 'title') save(); }); // HP: pindah aplikasi / layar dikunci
 const coolerMax = () => Math.max(6, 8 + G.upg.cooler * 4 + (LV(5) ? 2 : 0) + (LV(22) ? 2 : 0) - (hard() ? 4 : 0));
 const maxDepth = () => 760 + G.upg.line * 145; // world y
 const rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
@@ -711,9 +730,10 @@ function drawPicks(scale) {
 }
 function drawPlayer(scale) {
   if (boardHide()) return; // sudah naik bus
-  shadow(P.x, P.y, 20 * scale); drawPicks(scale);
+  if (!(ssSit && scene === 'susur')) shadow(P.x, P.y, 20 * scale); drawPicks(scale);
   if (EAT) { drawEat.sc = scale; drawEat(); return; }
   if (nap) { drawChar('sit', now * 2, P.x, P.y, scale * 0.95); return; }
+  if (ssSit && scene === 'susur') { const im = IMG.bambi_camp_hd, M = CAMP_HD; if (im) { const q = scale / M.k, cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, (tod().malam > 0.4 ? 9 : 0) * M.w, 0, M.w, M.h, px(P.x - M.ax * q), px(P.y - 24 * scale - (M.h - 1) * q), M.w * q, M.h * q); ctx.restore(); } else drawChar('sit', 0, P.x, P.y, scale * 0.95); return; } // duduk di bangku tebing Susur (pose duduk bangku seperti di api unggun)
   if (P.moving) drawChar('walk_' + P.dir, P.t, P.x, P.y, scale);
   else if (P.dir === 'left' || P.dir === 'right') drawChar('walk_' + P.dir, 0, P.x, P.y, scale);
   else if (P.dir === 'up') drawChar('walk_up', 0, P.x, P.y, scale);
@@ -749,7 +769,8 @@ function pinImg(im, noBmp) {
 }
 function unpinImg(o) { if (!o || typeof o !== 'object') return; if (o.close) o.close(); else { o.width = o.height = 0; } }
 function spritePin() {
-  const ks = Object.keys(IMG).filter(k => { const im = IMG[k]; return im && im.src && !im.src.includes('/assets/bg/') && im.width * im.height >= 150000; });
+  const rodT = (G && G.upg && G.upg.rod) || 0, rodSkip = k => { const m = /^b_(cast|reel)(_r(\d))?$/.exec(k); return m && (!m[2] || +m[3] !== rodT); }; // sprite joran: kunci tingkat yang dipakai saja (hemat ±20 MB)
+  const ks = Object.keys(IMG).filter(k => { const im = IMG[k]; return im && im.src && !im.src.includes('/assets/bg/') && im.width * im.height >= 150000 && !rodSkip(k); });
   let i = 0; // satu per satu supaya tidak membekukan layar
   const next = () => { if (i >= ks.length) return; const k = ks[i++], im = IMG[k];
     pinImg(im).then(o => { if (o && IMG[k] === im) { if (im.hd) o.hd = im.hd; IMG[k] = o; } else unpinImg(o); setTimeout(next, 0); }); }; // .hd (lebar logis) ikut disalin
@@ -1545,18 +1566,19 @@ function drawWind() {
 // tanaman depan bergoyang: gambar ulang wilayah background per baris dengan geser horizontal (pucuk bergoyang, pangkal diam)
 function drawSway(layers, sc, regions) {
   const t = tod(), al = [1, t.sore * (1 - t.malam), t.malam];
-  for (const [x0, y0, x1, y1, base, amp = 1] of regions) {
-    const h = y1 - y0;
-    for (let y = y0; y < y1; y += 3) {
-      const f = base === 'bottom' ? Math.pow((y1 - y) / h, 1.4) : 1;     // pangkal di bawah: makin ke atas makin goyang
-      const dx = (Math.sin(now * 1.4 + y * 0.04 + x0 * 0.003) * 0.9 + Math.sin(now * 0.7 + x0 * 0.01) * 0.4) * (0.4 + wind.s) * f * amp;
-      layers.forEach((k, i) => {
-        if (!al[i] || !IMG[k]) return;
-        ctx.globalAlpha = i ? al[i] : 1;
-        ctx.drawImage(IMG[k], x0, y, x1 - x0, 3, (x0 + dx) * sc, y * sc, (x1 - x0) * sc, 3 * sc + 0.6);
-      });
+  // per lapisan: strip siang semua dulu, baru sore/malam di atasnya (dulu strip siang menimpa tepi strip malam → garis terang berbentuk kotak saat malam)
+  layers.forEach((k, i) => {
+    if (!al[i] || !IMG[k]) return;
+    ctx.globalAlpha = i ? al[i] : 1;
+    for (const [x0, y0, x1, y1, base, amp = 1] of regions) {
+      const h = y1 - y0;
+      for (let y = y0; y < y1; y += 3) {
+        const f = base === 'bottom' ? Math.pow((y1 - y) / h, 1.4) : 1;     // pangkal di bawah: makin ke atas makin goyang
+        const dx = (Math.sin(now * 1.4 + y * 0.04 + x0 * 0.003) * 0.9 + Math.sin(now * 0.7 + x0 * 0.01) * 0.4) * (0.4 + wind.s) * f * amp;
+        ctx.drawImage(IMG[k], x0, y, x1 - x0, 3, (x0 + dx) * sc, y * sc, (x1 - x0) * sc, 3 * sc + (i ? 0 : 0.6)); // lapisan transparan tidak saling tumpuk
+      }
     }
-  }
+  });
   ctx.globalAlpha = 1;
 }
 const SWAY_SITU = [[700, 790, 1672, 941, 'bottom'], [0, 885, 700, 941, 'bottom'], [0, 690, 120, 880, 'bottom']];
@@ -2336,7 +2358,7 @@ const PANTAI_ZONES = [
   [[760, 575], [960, 599], [1067, 737], [1580, 741], [1580, 857], [1207, 861], [1147, 837], [1053, 803], [933, 690], [827, 662], [747, 650]], // jalan ke halte & parkir
   [[80, 600], [400, 592], [693, 637], [827, 663], [800, 730], [720, 757], [667, 810], [627, 877], [440, 877], [240, 883], [80, 850], [40, 757]], // padang camping
 ];
-const PANTAI_BLOCKS = [[922, 658, 1138, 742], [1398, 578, 1600, 702], [395, 470, 545, 545], [590, 470, 720, 552], [905, 430, 1065, 527], [725, 520, 830, 577], [1085, 440, 1190, 560], [380, 686, 448, 726], [420, 638, 498, 666], [530, 646, 600, 676], [515, 702, 595, 738],
+const PANTAI_BLOCKS = [[395, 470, 545, 545], [590, 470, 720, 552], [905, 430, 1065, 527], [725, 520, 830, 577], [1085, 440, 1190, 560], [380, 686, 448, 726], [420, 638, 498, 666], [530, 646, 600, 676], [515, 702, 595, 738],
   [45, 548, 318, 608], [312, 522, 402, 588], [398, 560, 505, 628], [505, 588, 705, 648], [590, 845, 720, 941], [0, 875, 175, 941]]; // perahu, peti, rak ikan, kayu duduk · pagar tali + batu + semak antara pantai & camping (masuk lewat jalan setapak kanan) · batu bawah
 // ---- peta pantai lebar (kamera mengikuti Bambi) — aktif kalau gambar perluasan pantai2_* ada
 const PANTAI_EXT = () => !!(IMG.pantai2_siang && IMG.pantai2_sore && IMG.pantai2_malam);
@@ -2349,7 +2371,7 @@ const PANTAI_ZONES_EXT = [
   [[1700, 600], [1745, 545], [2000, 548], [2280, 540], [2290, 330], [2508, 300], [2508, 645], [1820, 645]],               // pasir kampung nelayan
   [[1560, 768], [2508, 768], [2508, 872], [1560, 872]],                                                                 // jalan aspal pinggir pantai
 ];
-const PANTAI_BLOCKS_EXT = [[1738, 642, 2520, 726], [1745, 230, 2280, 545], [2275, 340, 2395, 415], [2335, 440, 2470, 522], [1990, 500, 2360, 612], [2090, 470, 2160, 525]]; // rumah panggung, rak jaring, rak ikan asin, perahu, pelampung
+const PANTAI_BLOCKS_EXT = [[1745, 230, 2280, 545], [2275, 340, 2395, 415], [2335, 440, 2470, 522], [1990, 500, 2360, 612], [2090, 470, 2160, 525]]; // rumah panggung, rak jaring, rak ikan asin, perahu, pelampung
 function drawPantaiBG() { // gambar hanya bagian yang terlihat dari tiap separuh peta
   const halves = PANTAI_EXT() ? [['pantai', 0, W], ['pantai2', W, pantaiExtW()]] : [['pantai', 0, W]];
   for (const [k, off, wd] of halves) {
@@ -2618,45 +2640,26 @@ function drawChill() {
   if (chill.k <= 0 || (scene !== 'camp' && scene !== 'pantai')) return;
   const k = chill.k, ease = k * k * (3 - 2 * k), m = G.minute % 1440, night = tod().malam, pan = (1 - ease) * 140; // pan: langit "turun" saat menengadah
   ctx.save(); ctx.globalAlpha = ease;
-  const c = skyCols(m), g = ctx.createLinearGradient(0, 0, 0, H * 0.78); g.addColorStop(0, c[0]); g.addColorStop(0.55, c[1]); g.addColorStop(1, c[2]);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const c = skyCols(m);
+  { // panorama pixel art (danau untuk Situ, laut & tebing Ciletuh untuk pantai) bertransisi siang → sore → malam, bergeser pelan
+    const K = scene === 'pantai' ? ['pano_pantai_siang', 'pano_pantai_sore', 'pano_pantai_malam'] : ['pano_siang', 'pano_sore', 'pano_malam'], im0 = IMG[K[0]];
+    if (im0) { const PH = im0.height, dh = H * 1.12, sw = PH * W / dh, sx = (0.5 + 0.5 * Math.sin(now * 0.018)) * (im0.width - sw), dy = -pan * 0.55, t = tod();
+      ctx.drawImage(im0, sx, 0, sw, PH, 0, dy, W, dh);
+      const fajar = clamp(1 - Math.abs(m - 345) / 75, 0, 1) * 0.85, so = Math.max(t.sore, fajar); // subuh: pakai warna jingga versi sore
+      if (so > 0 && t.malam < 1 && IMG[K[1]]) { ctx.globalAlpha = ease * so; ctx.drawImage(IMG[K[1]], sx, 0, sw, PH, 0, dy, W, dh); }
+      if (t.malam > 0 && IMG[K[2]]) { ctx.globalAlpha = ease * t.malam; ctx.drawImage(IMG[K[2]], sx, 0, sw, PH, 0, dy, W, dh); }
+      ctx.globalAlpha = ease; }
+    else { const g = ctx.createLinearGradient(0, 0, 0, H * 0.78); g.addColorStop(0, c[0]); g.addColorStop(0.55, c[1]); g.addColorStop(1, c[2]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  }
   ctx.translate(0, -pan);
   // bintang & bima sakti
   if (!chill.stars) { chill.stars = []; let sd = 7; const R = () => (sd = (sd * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < 260; i++) chill.stars.push({ x: R() * W, y: R() * H * 0.72, r: R() < 0.08 ? 1.8 : R() * 1.1 + 0.3, p: R() * 6 }); }
   const sa = clamp(night * 1.2 - 0.15, 0, 1) * (isRaining() ? 0.15 : 1);
-  if (sa > 0) {
-    ctx.save(); ctx.globalAlpha = ease * sa * 0.35; ctx.translate(W * 0.55, H * 0.3); ctx.rotate(-0.5);
-    const mw = ctx.createRadialGradient(0, 0, 10, 0, 0, W * 0.45); mw.addColorStop(0, 'rgba(200,190,255,.55)'); mw.addColorStop(1, 'rgba(120,110,200,0)');
-    ctx.scale(1, 0.18); ctx.fillStyle = mw; ctx.beginPath(); ctx.arc(0, 0, W * 0.45, 0, 7); ctx.fill(); ctx.restore();
-    for (const st of chill.stars) { ctx.globalAlpha = ease * sa * (0.55 + 0.45 * Math.sin(now * 2 + st.p)); ctx.fillStyle = '#fff'; ctx.fillRect(st.x, st.y, st.r, st.r); }
-    // bulan
-    ctx.globalAlpha = ease * sa; const mx = W * 0.78, my = H * 0.18;
-    const mg = ctx.createRadialGradient(mx, my, 10, mx, my, 90); mg.addColorStop(0, 'rgba(255,248,220,.35)'); mg.addColorStop(1, 'rgba(255,248,220,0)'); ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, 90, 0, 7); ctx.fill();
-    ctx.fillStyle = '#fff6da'; ctx.beginPath(); ctx.arc(mx, my, 24, 0, 7); ctx.fill(); ctx.fillStyle = c[0]; ctx.beginPath(); ctx.arc(mx + 11, my - 6, 21, 0, 7); ctx.fill();
-  }
+  if (sa > 0) for (const st of chill.stars) { if (st.y > H * 0.4) continue; ctx.globalAlpha = ease * sa * (0.45 + 0.45 * Math.sin(now * 2 + st.p)); ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(st.x), Math.round(st.y), st.r > 1.5 ? 2 : 1, st.r > 1.5 ? 2 : 1); }
   if (chill.shoot) { const sh = chill.shoot, a = sh.t < sh.life ? 1 : Math.max(0, 1 - (sh.t - sh.life) / 0.8);
     ctx.globalAlpha = ease * a; const tl = ctx.createLinearGradient(sh.x, sh.y, sh.x - sh.vx * 0.25, sh.y - sh.vy * 0.25); tl.addColorStop(0, '#fff'); tl.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.strokeStyle = tl; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sh.x, sh.y); ctx.lineTo(sh.x - sh.vx * 0.25, sh.y - sh.vy * 0.25); ctx.stroke(); }
-  // matahari (terbit / siang / terbenam)
-  const sunUp = m >= 5 * 60 + 10 && m <= 18 * 60 + 30;
-  if (sunUp) { const t = (m - (5 * 60 + 10)) / (13 * 60 + 20), sx = W * (0.12 + t * 0.76), sy = H * 0.7 - Math.sin(t * Math.PI) * H * 0.58, low = 1 - Math.sin(t * Math.PI);
-    ctx.globalAlpha = ease * (isRaining() ? 0.25 : 1);
-    const sg = ctx.createRadialGradient(sx, sy, 5, sx, sy, 160 + low * 120); sg.addColorStop(0, low > 0.6 ? 'rgba(255,190,120,.8)' : 'rgba(255,250,220,.7)'); sg.addColorStop(1, 'rgba(255,200,140,0)');
-    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 280, 0, 7); ctx.fill(); ctx.fillStyle = low > 0.6 ? '#ffb070' : '#fffbe6'; ctx.beginPath(); ctx.arc(sx, sy, 30, 0, 7); ctx.fill(); }
-  // awan siang/sore
-  if (night < 0.6) { ctx.globalAlpha = ease * (1 - night) * (isRaining() ? 1 : 0.85); ctx.fillStyle = isRaining() ? '#6e7686' : night > 0.2 || m > 16 * 60 || m < 7 * 60 ? '#f6c9a8' : '#ffffff';
-    for (let i = 0; i < 6; i++) { const cx = ((i * 260 + now * (8 + i * 2)) % (W + 400)) - 200, cy = 70 + (i % 3) * 70; for (let j = 0; j < 4; j++) { ctx.beginPath(); ctx.ellipse(cx + j * 38, cy + Math.sin(j * 2 + i) * 6, 46, 20, 0, 0, 7); ctx.fill(); } } }
-  ctx.translate(0, pan);
-  // siluet bawah: bukit & pepohonan (danau) atau laut & nyiur (pantai), lalu cahaya api unggun
-  ctx.globalAlpha = ease; const sil = night > 0.5 ? '#05070f' : m > 16 * 60 || m < 7 * 60 ? '#1d1426' : '#20352a';
-  ctx.fillStyle = sil; ctx.beginPath(); ctx.moveTo(0, H);
-  if (scene === 'pantai') { ctx.lineTo(0, H * 0.74); ctx.lineTo(W, H * 0.74); ctx.lineTo(W, H); ctx.fill();
-    ctx.globalAlpha = ease * 0.5; ctx.fillStyle = c[2]; for (let i = 0; i < 5; i++) ctx.fillRect(W * 0.1 + i * 90 + Math.sin(now + i) * 6, H * 0.76 + i * 9, 160 - i * 20, 2); ctx.globalAlpha = ease; ctx.fillStyle = sil;
-    for (const [bx, h, lean] of [[90, 260, 0.25], [1180, 230, -0.3]]) { ctx.lineWidth = 9; ctx.strokeStyle = sil; ctx.beginPath(); ctx.moveTo(bx, H); ctx.quadraticCurveTo(bx + lean * 120, H - h * 0.5, bx + lean * 160, H - h); ctx.stroke();
-      for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + Math.sin(now * 0.8) * 0.05; ctx.beginPath(); ctx.ellipse(bx + lean * 160 + Math.cos(a) * 46, H - h + Math.sin(a) * 18 + 10, 50, 9, a, 0, 7); ctx.fill(); } } }
-  else { for (let x = 0; x <= W; x += 40) ctx.lineTo(x, H * 0.72 - Math.sin(x * 0.006) * 40 - Math.sin(x * 0.017) * 18); ctx.lineTo(W, H); ctx.fill();
-    for (let x = -20; x < W + 40; x += 34) { const h = 70 + ((x * 37) % 60); ctx.beginPath(); ctx.moveTo(x, H * 0.86); ctx.lineTo(x + 17, H * 0.86 - h); ctx.lineTo(x + 34, H * 0.86); ctx.fill(); }
-    ctx.fillRect(0, H * 0.86, W, H * 0.14); }
+  ctx.translate(0, pan); ctx.globalAlpha = ease;
   if (campFireLit()) { const fg = ctx.createRadialGradient(W / 2, H + 40, 20, W / 2, H + 40, 380); fg.addColorStop(0, `rgba(255,150,60,${0.55 + Math.sin(now * 9) * 0.05})`); fg.addColorStop(1, 'rgba(255,120,40,0)');
     ctx.fillStyle = fg; ctx.fillRect(0, H * 0.5, W, H * 0.5);
     for (let i = 0; i < 10; i++) { const t = (now * 0.35 + i / 10) % 1; ctx.globalAlpha = ease * (1 - t); ctx.fillStyle = '#ffc070'; ctx.fillRect(W / 2 + Math.sin(i * 7 + now) * (30 + t * 90), H - t * 300, 2.5, 2.5); } }
@@ -4785,7 +4788,7 @@ const swTintC = {};
 function swTint(key, sc, t, pi) { const im = IMG[key], T0 = PLANT_TINT[sc]; if (!im || !T0) return null; const T = (pi !== undefined && (typeof pi === 'string' ? T0[pi] : T0.p && T0.p[pi])) || T0, id = key + '|' + sc + '|' + t + '|' + pi; if (swTintC[id] !== undefined) return swTintC[id];
   try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0, im.width, im.height);
     const d = x.getImageData(0, 0, c.width, c.height), p = d.data, k = T[t];
-    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; p[i] = k[0] * p[i] + k[1]; p[i + 1] = k[2] * p[i + 1] + k[3]; p[i + 2] = k[4] * p[i + 2] + k[5]; }
+    for (let i = 0; i < p.length; i += 4) { if (p[i + 3] < 24) { p[i + 3] = 0; continue; } p[i] = k[0] * p[i] + k[1]; p[i + 1] = k[2] * p[i + 1] + k[3]; p[i + 2] = k[4] * p[i + 2] + k[5]; }
     x.putImageData(d, 0, 0); return (swTintC[id] = c); } catch (e) { return (swTintC[id] = null); } }
 // gambar sprite tanaman dengan transisi waktu persis seperti drawTOD (siang → sore → malam bertumpuk)
 function swDraw(key, sc, sx, sy, sw, sh, dx, dy, dw, dh, pi) { const t = tod(), im = IMG[key]; if (!im) return;
@@ -4961,12 +4964,14 @@ const SS_CRABS = [[500, 690], [1150, 575], [1820, 690], [2350, 580], [2900, 690]
 const SS_GULLS = Array.from({ length: 5 }, (_, i) => ({ y: 60 + i * 28, sp: 40 + i * 9, off: i * 900, dir: i % 2 ? -1 : 1 }));
 const SS_SPRAY = [[1470, 300], [1850, 250], [2060, 240], [2850, 450], [2560, 330]];
 const SWAY_SUSUR = [[0, 0, 430, 470, 'bottom', 1.4], [1100, 0, 1470, 380, 'bottom', 1.4], [2200, 0, 2430, 370, 'bottom', 1.4], [2420, 100, 2570, 410, 'bottom', 1.1], [3370, 150, 3529, 470, 'bottom', 1.1], [0, 700, 3529, 941, 'bottom', 1.1]];
+let ssSit = false; // Bambi duduk di bangku tebing Susur
 function susurUpdate(dt) {
   ambientUpdate(dt, 'susur'); windUpdate(dt, 'leaf');
   { const c = Math.floor(now / 3.2); if (ssToday().wc !== c) { ssToday().wc = c; sfx('wave', 0.6); const [sx, sy] = SS_SPRAY[c % SS_SPRAY.length]; amb.fx.push({ kind: 'splash', x: sx * SS, y: sy * SS, s: 0.9, t: 0, a: 0.85 }); } }
   for (const c of SS_CRABS) { const d = Math.abs(P.x - c.x * SS) < 90 && Math.abs(P.y - c.y * SS) < 60; if (d) c.flee = 1.2; c.flee = Math.max(0, c.flee - dt);
     c.x += (c.flee > 0 ? Math.sign(c.x * SS - P.x || 1) * 140 : Math.sin(now * 0.8 + c.ph) * 18) * dt; c.x = clamp(c.x, c.x0 - 260, c.x0 + 260); }
   if (menuOpen) return;
+  if (ssSit) { if (down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) { ssSit = false; P.y = 612 * SS; } else { hint('Duduk santai di bangku tebing · gerak untuk berdiri'); advanceTime(dt * 1.2); santaiAdd(dt * 1.2); return; } }
   walkUpdate(dt, 170, ssStand, ssScale);
   advanceTime(dt * 1.2);
   const ix = P.x / SS, T = ssToday(), pg = ssPage(ix);
@@ -4976,7 +4981,8 @@ function susurUpdate(dt) {
   if (dist(P.x, P.y, SS_OYO.x * SS, SS_OYO.y * SS) < 60 && tod().malam < 0.7) { hint('<kbd>E</kbd> 🎣 Ngobrol dengan Mang Oyo'); if (hit('e')) ssOyoTalk(); return; }
   if (rahmatOn() && dist(P.x, P.y, SS_RAHMAT.x * SS, SS_RAHMAT.y * SS) < 60) { hint('<kbd>E</kbd> 🛟 Ngobrol dengan Kang Rahmat (penjaga pantai)'); if (hit('e')) rahmatTalk(); return; }
   if (dist(P.x, P.y, SL_ENTRY[0] * SS, SL_ENTRY[1] * SS) < 62) { hint('<kbd>E</kbd> 🤿 Snorkeling: menyelam di karang Ciletuh'); if (hit('e')) menuSelam(); return; }
-  if (Math.abs(ix - 3290) < 70 && P.y / SS < 600) { hint('<kbd>E</kbd> 🪑 Duduk di bangku, menikmati curug & laut'); if (hit('e')) { advanceTime(20); energyAdd(8); santaiAdd(12, '🏞️ Duduk di bangku tebing, memandangi curug jatuh ke laut.'); toast('🏞️ Angin laut, suara curug, mercusuar tua… Bambi menarik napas panjang. <b>⚡+8</b>', 3600); } return; }
+  if (Math.abs(ix - 3290) < 90 && P.y / SS < 650) { hint('<kbd>E</kbd> 🪑 Duduk di bangku, menikmati curug & laut'); if (hit('e')) { ssSit = true; P.x = 3290 * SS; P.y = 590 * SS; P.dir = 'down'; P.moving = false; sfx('pop');
+    if (G.ssBench !== G.day) { G.ssBench = G.day; advanceTime(20); energyAdd(8); santaiAdd(12, '🏞️ Duduk di bangku tebing, memandangi curug jatuh ke laut.'); toast('🏞️ Angin laut, suara curug, mercusuar tua… Bambi menarik napas panjang. <b>⚡+8</b>', 3600); } } return; }
   const s = ssSpots().map(s => ({ ...s, d: dist(P.x, P.y, s.x * SS, s.y * SS) })).sort((a, b) => a.d - b.d)[0];
   if (s && s.d < 54) { const B = SSB[s.k]; hint(`<kbd>E</kbd> Ambil ${B[1]} ${B[0]}`);
     if (hit('e')) { const n = s.k === 'siput' ? 1 + (hash01(G.day + s.i * 5) < 0.5 ? 1 : 0) : s.k === 'rumput' && hash01(G.day + s.i) < 0.2 ? 2 : 1; if (B[3] === 'm') { const C = campState(); C.items[s.k] = (C.items[s.k] || 0) + n; } else { const K = ssKol(); K[s.k] = (K[s.k] || 0) + n; if (s.k === 'mutiara') statAdd('mutiara', n); }
@@ -12343,7 +12349,7 @@ function phoneShow(id, arg) {
     const c2 = card(`<b>Kembali ke layar judul</b><div class="sub">Progres tersimpan otomatis.</div>`);
     c2.append(btn('🏠 Layar judul', '', () => { save(); location.reload(); }));
     const c3 = card(`<b>Mulai ulang dari awal</b><div class="sub">Simpan otomatis dihapus. Slot simpanan tidak ikut terhapus.</div>`);
-    c3.append(btn('🗑️ Mulai baru', 'red', () => { if (confirm('Yakin mulai dari awal? Progres simpan otomatis akan hilang.')) { localStorage.removeItem(SAVE_KEY); location.reload(); } }));
+    c3.append(btn('🗑️ Mulai baru', 'red', () => { if (confirm('Yakin mulai dari awal? Progres simpan otomatis akan hilang.')) { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY + '_bak'); G = null; location.reload(); } }));
     card(`<div class="sub">Kontrol: WASD jalan · E interaksi · K kucing (kasih makan/elus) · SPASI mancing · I tas · N istirahat · F buku ikan · P HP</div>`);
   }
 }
