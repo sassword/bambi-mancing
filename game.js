@@ -168,6 +168,9 @@ const ROD_TIER = ['Joran Bambu', 'Joran Fiber', 'Joran Karbon', 'Joran Pro', 'Jo
 const rodName = () => ROD_TIER[(G && G.upg && G.upg.rod) || 0], rodPow = () => ((G && G.upg && G.upg.rod) || 0) + 1;
 const f0t = o => o.target ? o.target.type : 'nila';
 const rodGap = t => (FISH[t].dif || 1) - rodPow(); // > 0: joran kurang kuat
+// kemampuan khusus per tingkat joran (menumpuk): terasa langsung saat mancing
+const ROD_PERK = ['—', '🪶 Sentakan Santai: waktu sentak +0,3 dtk', '🎯 Lempar Jauh: jangkauan lempar +25%', '💪 Tarikan Pro: ikan lebih cepat lelah saat digulung (+30%)', '✨ Senar Sakti: 1× per ikan, senar yang hampir putus diselamatkan'];
+const rodLv = () => (G && G.upg && G.upg.rod) || 0;
 const rodGapK = t => { const g = rodGap(t); return g > 0 ? 1 + g * 0.25 : Math.max(0.75, 1 + g * 0.08); };
 const difTxt = t => '★'.repeat(FISH[t].dif || 1) + '☆'.repeat(5 - (FISH[t].dif || 1));
 const patOf = t => FISH_PAT[FISH[t].pat || 'tenang'];
@@ -6379,8 +6382,8 @@ function menuPapan() {
     for (const k in UPG) {
       const u = UPG[k], lv = G.upg[k], c = Math.round((u.cost[lv] || 0) * lvDisc() / 500) * 500;
       body.append(el('div', { class: 'row' }, k === 'rod' ? el('div', { title: ROD_TIER[lv], style: `width:48px;height:48px;flex:none;background:url(assets/extra/joran.webp) ${-lv * 48}px 0/240px 48px no-repeat` }) : el('img', { src: `assets/extra/up_${k}.webp`, style: 'width:48px;height:48px' }),
-        el('div', { class: 'grow', html: `<b>${u.name}</b> Lv ${lv}/${u.max}${k === 'rod' ? ` · <b>${ROD_TIER[lv]}</b> ${'★'.repeat(lv + 1)}${lv < u.max ? ` → ${ROD_TIER[lv + 1]}` : ''}` : ''}<div class="sub">${u.desc}</div>` }),
-        lv >= u.max ? el('b', {}, 'MAX') : button(`Beli ${rp(c)}${lvDisc() < 1 ? ' 🏷️' : ''}`, 'green', () => { G.money -= c; G.upg[k]++; toast(k === 'rod' ? `🎣 Sekarang pakai <b>${ROD_TIER[G.upg[k]]}</b> ${'★'.repeat(G.upg[k] + 1)}! Ikan sampai ${'★'.repeat(G.upg[k] + 1)} jadi lebih mudah ditarik.` : `⬆️ ${u.name} Lv ${G.upg[k]}`); }, G.money < c)));
+        el('div', { class: 'grow', html: `<b>${u.name}</b> Lv ${lv}/${u.max}${k === 'rod' ? ` · <b>${ROD_TIER[lv]}</b> ${'★'.repeat(lv + 1)}${lv < u.max ? ` → ${ROD_TIER[lv + 1]}` : ''}` : ''}<div class="sub">${u.desc}</div>${k === 'rod' ? `<div class="sub">${ROD_PERK.slice(1, lv + 1).map(t => `✅ ${t}`).join('<br>')}${lv < u.max ? `${lv ? '<br>' : ''}🔒 ${ROD_PERK[lv + 1]}` : ''}</div>` : ''}` }),
+        lv >= u.max ? el('b', {}, 'MAX') : button(`Beli ${rp(c)}${lvDisc() < 1 ? ' 🏷️' : ''}`, 'green', () => { G.money -= c; G.upg[k]++; toast(k === 'rod' ? `🎣 Sekarang pakai <b>${ROD_TIER[G.upg[k]]}</b> ${'★'.repeat(G.upg[k] + 1)}! Ikan sampai ${'★'.repeat(G.upg[k] + 1)} jadi lebih mudah ditarik.<br>Kemampuan baru: <b>${ROD_PERK[G.upg[k]]}</b>` : `⬆️ ${u.name} Lv ${G.upg[k]}`, k === 'rod' ? 5000 : 2200); }, G.money < c)));
     }
   });
 }
@@ -7667,7 +7670,7 @@ const fishing = {
       if (f.state === 'approach' && this.hook && this.state === 'sink') {
         const dx = this.hook.x - f.x, dy = this.hook.y - f.y, d = Math.hypot(dx, dy);
         f.vx = dx / d * 70; f.x += dx / d * 70 * dt; f.y += dy / d * 70 * dt;
-        if (d < 16) { this.state = 'bite'; this.target = f; this.biteT = 1.0 + (ujPerk('sentak') ? 0.3 : 0) + (hperk('warisan') ? 0.2 : 0) + (campBuff('melek') ? 0.25 : 0); f.state = 'bite'; sfx('bite'); }
+        if (d < 16) { this.state = 'bite'; this.target = f; this.biteT = 1.0 + (rodLv() >= 1 ? 0.3 : 0) + (ujPerk('sentak') ? 0.3 : 0) + (hperk('warisan') ? 0.2 : 0) + (campBuff('melek') ? 0.25 : 0); f.state = 'bite'; sfx('bite'); }
       } else {
         if (f.state === 'approach') f.state = 'swim';
         f.x += f.vx * dt * (f.scared > 0 ? 2.5 : 1);
@@ -7721,7 +7724,7 @@ const fishing = {
     } else if (this.state === 'cast') {
       this.castT += dt;
       if (this.castT > 0.32 && !this.hook) {
-        const lx = BOAT.face < 0 ? clamp(tip.x - 120 - this.power * 760, 50, tip.x - 60) : clamp(tip.x + 120 + this.power * 760, tip.x + 60, W - 50);
+        const lx = BOAT.face < 0 ? clamp(tip.x - 120 - this.power * 760 * (rodLv() >= 2 ? 1.25 : 1), 50, tip.x - 60) : clamp(tip.x + 120 + this.power * 760 * (rodLv() >= 2 ? 1.25 : 1), tip.x + 60, W - 50);
         // lintasan peluru: kecepatan awal dihitung supaya jatuh di sekitar lx dalam ±0.75 detik
         const T = 0.8 + this.power * 0.4, GR = 900;
         this.hook = { x: tip.x, y: tip.y, vx: (lx - tip.x) / T, vy: (WATER_Y - tip.y - 0.5 * GR * T * T) / T, fly: true };
@@ -7847,7 +7850,7 @@ const fishing = {
   startFight() {
     const f = this.target; this.state = 'fight'; f.state = 'hooked';
     this.tension = 25; this.stamina = FISH[f.type].sta * (0.8 + f.kg / FISH[f.type].kg[1] * 0.4); this.staminaMax = this.stamina;
-    this.thrash = 0; this.warn = 0; this.zig = 1; this.zigT = 0; this.thrashT = rand(0.8, 2); this.slack = 0; this.depthWarned = false;
+    this.thrash = 0; this.warn = 0; this.zig = 1; this.zigT = 0; this.thrashT = rand(0.8, 2); this.slack = 0; this.depthWarned = false; this.sakti = rodLv() >= 4 ? 1 : 0; this.saktiT = 0;
     { const F = FISH[f.type]; this.phase = 1; this.maxPhase = F.boss ? 4 : F.rar === 'Legenda' ? 3 : 1; this.jump = null; this.run = 0; this.jumps = 0;
       this.canJump = !NO_JUMP.includes(f.type) && (f.kg >= F.kg[0] + (F.kg[1] - F.kg[0]) * 0.5 || F.str >= 1.6 || isRareT(f.type)); }
     sfx('strike'); { const g = rodGap(f.type); toast(g > 0 ? `🎣 Strike! ⚠ <b>${rodName()}</b> (${'★'.repeat(rodPow())}) kurang kuat untuk ikan ${difTxt(f.type)}: senar cepat tegang, sabar ya! Upgrade joran di toko.` : `🎣 Strike! Tahan <b>SPASI</b> untuk gulung, lepas kalau tegang!`, g > 0 ? 4000 : 2500); }
@@ -7878,7 +7881,7 @@ const fishing = {
       h.x += dx * sp * dt; h.y += dy * sp * dt;
       this.tension += (14 + pull * 26) * rodK * dt;
       if (PT.dive && this.thrash) { h.y += pull * 30 * dt; this.tension += 10 * rodK * dt; } // ditarik ke dasar
-      this.stamina -= (this.thrash ? 2.2 : 1.4) * dt;
+      this.stamina -= (this.thrash ? 2.2 : 1.4) * (rodLv() >= 3 ? 1.3 : 1) * dt;
     } else {
       // ikan menarik menjauh (arahnya tergantung pola)
       let ang = Math.atan2(-dy, -dx) + Math.sin(this.t * 1.7) * 0.9, sp = pull * 36;
@@ -7904,6 +7907,8 @@ const fishing = {
       this.phase++; this.stamina = this.staminaMax * 0.75; this.thrash = 1; this.warn = 0; this.thrashT = rand(...PT.burst) + 0.8; h.y = Math.min(maxDepth(), h.y + 160); h.vy = 200;
       this.tension = Math.min(80, this.tension + 15); sfx('strike'); this.addFx('ripple', h.x, Math.max(WATER_Y, h.y) - 40, 1); toast(`🔥 <b>Fase ${this.phase}/${this.maxPhase}</b> — ${FISH[f.type].name} mengamuk!`, 2600); return;
     }
+    if (this.tension >= 100 && this.sakti) { this.sakti = 0; this.saktiT = 1.4; this.tension = 62; this.thrash = 0; this.warn = 0; this.thrashT = rand(...PT.calm); sfx('catch'); this.addFx('ripple', h.x, Math.max(WATER_Y, h.y) - 40, 1); toast('✨ <b>Senar Sakti!</b> Joran Legenda menahan senar yang hampir putus. Sekali lagi, hati-hati!', 2600); }
+    if (this.saktiT > 0) this.saktiT -= dt;
     if (this.tension >= 100) return this.lose('💥 Senar putus! Jangan tahan terlalu lama saat ikan meronta.');
     if (h.y >= maxDepth() + 79 && !reeling) this.tension += 30 * dt; // senar habis, tegang
     if (d < 34) return this.land();
@@ -8042,7 +8047,7 @@ const fishing = {
     // senar
     if (this.hook && this.state !== 'caught') {
       const h = this.hook;
-      ctx.strokeStyle = this.state === 'fight' && this.tension > 75 ? 'rgba(255,90,90,.95)' : this.state === 'fight' && this.warn && Math.floor(now * 12) % 2 ? 'rgba(255,170,40,.95)' : 'rgba(255,255,255,.85)';
+      ctx.strokeStyle = this.saktiT > 0 ? `rgba(255,${200 + Math.floor(Math.sin(now * 30) * 55)},60,1)` : this.state === 'fight' && this.tension > 75 ? 'rgba(255,90,90,.95)' : this.state === 'fight' && this.warn && Math.floor(now * 12) % 2 ? 'rgba(255,170,40,.95)' : 'rgba(255,255,255,.85)';
       ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(tip.x, tip.y);
       const L = this.line;
       if (L) { for (let i = 1; i < L.length - 1; i++) ctx.quadraticCurveTo(L[i].x, L[i].y, (L[i].x + L[i + 1].x) / 2, (L[i].y + L[i + 1].y) / 2); }
@@ -8090,7 +8095,7 @@ const fishing = {
       ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(x, y, 30, h);
       const tv = clamp(this.tension / 100, 0, 1);
       ctx.fillStyle = g; ctx.fillRect(x, y + h * (1 - tv), 30, h * tv);
-      label('TEGANG', x + 15, y - 20, 13); { const g = rodGap(f0t(this)); label(`🎣 ${'★'.repeat(rodPow())}`, x + 15, y - 40, 12, g > 0 ? '#ff8a8a' : '#bff0c8'); if (g > 0 && Math.floor(now * 2) % 2) label('Joran kurang kuat!', x - 60, y - 40, 12, '#ff8a8a'); } label(Math.round(this.tension) + '%', x + 15, y + h + 22, 14, tv > .8 ? '#ff6b6b' : '#fff');
+      label('TEGANG', x + 15, y - 20, 13); if (this.state === 'fight' && rodLv() >= 4) label(this.sakti ? '✨ Sakti siap' : '✨ terpakai', x + 15, y - 58, 11, this.sakti ? '#ffd76a' : '#999'); { const g = rodGap(f0t(this)); label(`🎣 ${'★'.repeat(rodPow())}`, x + 15, y - 40, 12, g > 0 ? '#ff8a8a' : '#bff0c8'); if (g > 0 && Math.floor(now * 2) % 2) label('Joran kurang kuat!', x - 60, y - 40, 12, '#ff8a8a'); } label(Math.round(this.tension) + '%', x + 15, y + h + 22, 14, tv > .8 ? '#ff6b6b' : '#fff');
       // stamina ikan
       const f = this.target;
       const PT = patOf(f.type);
