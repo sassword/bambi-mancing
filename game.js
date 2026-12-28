@@ -2699,6 +2699,7 @@ for (const [k, f] of [['np_jaka', 'jaka'], ['np_jaka_duduk', 'jaka_duduk']]) toL
 for (const t of ['siang', 'sore', 'malam']) { toLoad['galatama_' + t] = `assets/bg/galatama_${t}.webp`; toLoad['pano_gala_' + t] = `assets/bg/pano_gala_${t}.webp`; } // galatama Kolam Barokah
 for (const k of ['gl_darsa', 'gl_ade', 'gl_pm1', 'gl_pm2', 'gl_pm3', 'gl_pm4']) toLoad['np_' + k] = `assets/npc/${k}.webp`;
 toLoad.fx_pancur = 'assets/extra/fx_pancur.webp';
+for (const k of ['panggung', 'rakit_hias', 'umbul', 'lampion']) toLoad['fs_' + k] = `assets/fest/${k}.webp`; // Festival Situ
 for (const k of ['wajan', 'kastrol', 'ceret_termos', 'kendil', 'mie_rebus', 'telur_dadar', 'ikan_kecap', 'ikan_goreng', 'liwet_kastrol', 'kopi_aren', 'wedang_jahe', 'pindang_kendil', 'termos', 'kastrol_kosong']) toLoad['cp_' + k] = `assets/camp/${k}.webp`; // alat masak kemah (blok ALAT MASAK KEMAH)
 // perlengkapan dipajang per tempat (supaya kavling tidak penuh seperti pasar); semua barang yang dimiliki tetap memberi efek
 const GEAR_SLOT = { masak: ['pemanggang', 'kuali', 'kompor', 'wajan', 'kastrol', 'ceret', 'kendil'], santai: ['hammock', 'kursi'], ekstra: ['lentera', 'teleskop'] };
@@ -4511,6 +4512,7 @@ function campSceneUpdate(dt) {
   if (asep.sellT > 0) asep.sellT -= dt;
   if (asepNear()) { hint('<kbd>E</kbd> 🛒 <b>Kang Asep</b> — jual ikan di sini'); if (hit('e')) asepTalk(); return; }
   if (pasCheck('camp')) return;
+  if (festInteract()) return;
   { const n = npcNear(); if (n) { hint(sceneReady(n.id) ? `<kbd>E</kbd> ✨ ${NPCS[n.id].name} ingin bercerita…` : `<kbd>E</kbd> Ngobrol sama <b>${NPCS[n.id].name}</b>`); if (hit('e')) npcTalk(n.id); return; } }
   if (P.y / SS > 1580 && Math.abs(P.x / SS - 950) < 70) { hint('<kbd>E</kbd> 🥾 Jalan setapak → <b>Bumi Perkemahan Hutan Pinus</b> (25 menit)'); if (hit('e')) goto('hutan', () => { advanceTime(25); P.x = 650 * SS; P.y = 880 * SS; P.dir = 'up'; toast('🌲 Sampai di <b>Bumi Perkemahan Hutan Pinus</b>. Udaranya sejuk sekali!', 3500); }); return; }
   if (campInteract()) return;
@@ -4520,13 +4522,13 @@ function campSceneDraw() {
   { const hh = CAMP_HH * SS, tg = clamp(P.y - H * 0.55, 0, hh - H); campCamY = Math.abs(tg - campCamY) > 400 ? tg : campCamY + (tg - campCamY) * 0.12; } // kamera halus naik-turun
   ctx.save(); ctx.translate(0, -Math.round(campCamY * RES) / RES);
   { const hs = IMG.camp_siang.height, a = campCamY / SS, b = Math.min(hs, a + H / SS + 2); drawTOD('camp_siang', 'camp_sore', 'camp_malam', 0, a, 1672, b - a, 0, campCamY, W, (b - a) * SS); }
-  drawWater('camp'); drawEgrets(); drawSparrows();
+  drawWater('camp'); festDrawWater(); drawEgrets(); drawSparrows();
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   label('⬆ DANAU SITU', CP('gate').x, CP('gate').y - 8 + Math.sin(now * 3) * 2, 12, '#ffe9b8');
   signPost(950 * SS + 85, 1590 * SS, 'hutan');
   if (tod().malam > 0.4) for (const [lx, ly] of CAMP_LAMPS) lampGlow(lx * SS, ly * SS);
   actMark(CP('halte').x, CP('halte').y - 80, CP('halte').y);
-  { const items = []; drawPlants(items, 'camp'); drawCampBus(items); drawCamp(items); drawNpcs(items); drawAsep(items); pasDraw('camp', items, charFilter()); drawTamu(items); drawExtraCampers(items);
+  { const items = []; drawPlants(items, 'camp'); drawCampBus(items); drawCamp(items); drawNpcs(items); drawAsep(items); pasDraw('camp', items, charFilter()); drawTamu(items); drawExtraCampers(items); festDraw(items);
     if (camp.wakeT > 0 && !P.moving) { camp.wakeT -= 1 / 60; items.push({ y: P.y, d: () => drawBambiCamp(11, P.x, P.y) }); } // bangun pagi menggeliat
     else if (!camp.sit && !camp.pitch) { camp.wakeT = 0; items.push({ y: P.y, d: () => drawPlayer(campScale(P.y)) }); }
     if (CAT.sc) items.push({ y: CAT.y, d: drawCat });
@@ -7907,7 +7909,7 @@ const fishing = {
     if (FISH[f.type].rar === 'Langka' || FISH[f.type].rar === 'Legenda') missionProgress('rare', null, 1); tutCheck();
     gainXp((FISH_XP[FISH[f.type].rar] || 6) + (isNew ? 50 : 0), isNew ? 'ikan jenis baru!' : FISH[f.type].name); questProgress('catch'); if (f.kg >= 2) questProgress('big');
     if (isNew) { const ide = Object.keys(DISH).filter(k => !G.recipes[k] && DISH[k].fish.includes(f.type)).map(k => DISH[k].name); gainIlham(1, ide.length ? `ikan baru! Bambi kepikiran bikin ${ide[0]}` : `ikan baru: ${FISH[f.type].name}`); }
-    tourCatch(f, this.loc); glCatch(f, this.loc); const rec = recordCheck(f, prevMax, this.loc); baitLearn(f.type, this.castBait);
+    tourCatch(f, this.loc); glCatch(f, this.loc); festCatch(f, this.loc); const rec = recordCheck(f, prevMax, this.loc); baitLearn(f.type, this.castBait);
     this.state = 'caught'; this.catchT = 0.6; this.catchCard = { f, isNew, t: 0, rec, medal: medalOf(f.type, f.kg) };
     this.addFx('splash', BOAT.x + BOAT.face * 90, WATER_Y - 30, 1); if (FISH[f.type].rar === 'Legenda') jingle('legend'); else { sfx('catch'); if (isNew) setTimeout(() => sfx('sparkle'), 380); } save();
   },
@@ -8048,7 +8050,7 @@ const fishing = {
     }
     if (this.loc !== 'pantai') fireflyDraw(0);
     ctx.restore();
-    this.drawUI(); tourDraw(); glHud();
+    this.drawUI(); tourDraw(); glHud(); festHud();
   },
   drawUI() {
     if (this.loc === 'bakau' && this.croc) { const C = this.croc, wy = WATER_Y - px(this.cam), sink = Math.max(0, C.t - C.warn + 1);
@@ -10243,7 +10245,7 @@ function menuTitip() {
   });
 }
 // ---- Festival Kuliner Kawi: tiap hari ke-28, 56, … (lomba masak di Penyetan, dinilai dari masakan sempurna)
-const kwFestDay = d => d % 28 === 0;
+const kwFestDay = d => d > 1 && d % 28 === 1; // hari 29, 57, … (hari 28 bentrok dengan Festival Situ)
 const kwFestOn = () => kwRmOpen() && kwTemaReady() && kwFestDay(G.day);
 const kwFestNext = () => { let d = G.day; while (!kwFestDay(d)) d++; return d; };
 const FEST_RANK = [[5, '🥇 Juara 1', 300000], [3, '🥈 Juara 2', 150000], [1, '🥉 Juara 3', 75000], [0, '🎗️ Juara Harapan', 25000]];
@@ -11027,6 +11029,174 @@ SCENES.ade = [
 ];
 BADGES.push(['galatama', 'Raja Galatama', 'Juara 1 galatama Kolam Barokah 3 kali', () => (G.gala && G.gala.wins) || 0, 3, 100000]);
 // =====================================================================
+//  FESTIVAL MUSIMAN: FESTIVAL RAKIT HIAS & MANCING SITU (28 Des 2026, usulan USULAN_FESTIVAL.md)
+//  Minggu terakhir Usum Ngijih (hari 7, 28, 49, …) di Area Camping Situ. Panitia: Pak Haji Darsa.
+// =====================================================================
+const festSituDay = d => d % 21 === 7;
+const festDecor = () => G && scene === 'camp' && festSituDay(G.day) && G.minute >= 6 * 60;
+const festNext = () => { let d = G.day; while (!festSituDay(d)) d++; return d; };
+function festS() { if (!G.fest) G.fest = { log: {}, ann: 0 }; return G.fest; }
+function festL() { const F = festS(); return (F.log[G.day] = F.log[G.day] || {}); }
+const FS_STAGE = [1215, 610], FS_RAFT_PT = () => CP('boat'), FS_LAMP_PT = () => CP('shore');
+const FS_UMBUL = [[440, 585], [770, 480], [985, 425], [1500, 600], [1460, 790], [330, 770]];
+const FS_RAFTS = [[150, 705, 0, 'Karang Taruna Situ'], [120, 870, 2, 'Ibu-ibu PKK'], [75, 1000, 1, 'Regu Pramuka']]; // rakit hias peserta lain di air
+const FS_ME_RAFT = [120, 605];
+const FS_TEMA = { alam: { n: '🌿 Alam', d: 'alami: daun pisang, janur & bunga', i: 0 }, meriah: { n: '🏮 Meriah', d: 'meriah: lampion & bendera warna-warni', i: 1 }, tradisi: { n: '🎋 Tradisional', d: 'tradisional: penjor janur & merah-putih', i: 2 } };
+const festJuri = () => ['alam', 'meriah', 'tradisi'][Math.floor(hash01(G.day * 7.31 + 3) * 3)];
+const FS_CROWD = [ // [id, x, y, sprite]
+  ['darsa', 1150, 652], ['ujang', 1330, 690], ['jaka', 830, 610], ['dimas', 1080, 750], ['sari', 1250, 725]];
+const FS_TALK = {
+  ujang: d => `Nak, festival Situ mah rame pisan, nya! Kata Pak Haji, juri taun ieu resep rakit nu ${d}. Mamang mah milu lomba mancing wae, hehe.`,
+  dimas: d => `Bam! Dari pagi aku motret rakit-rakit hias. Bisik-bisik panitia nih, jurinya paling suka rakit yang ${d}.`,
+  sari: d => `Kak Bambi! Regu kami ikut lomba hias rakit lho. Kata kakak pembina, juri sukanya yang ${d}… kayaknya kami salah tema, hehe.`,
+  jaka: d => `Festival begini bikin kangen kampung, Bam. Panitia cerita, juri tahun ini senang rakit yang ${d}. Ayo ikut!`,
+};
+const FS_RIV_FISH = [['Mang Ujang', '🎣', 1.15], ['Kang Ade', '🧢', 1.25], ['Kang Jaka', '🥾', 0.95], ['Kang Dimas', '📷', 0.85], ['Pak Odin', '👒', 1.0]];
+const FS_RIV_RAKIT = ['Karang Taruna Situ', 'Ibu-ibu PKK', 'Regu Pramuka Neng Sari'];
+const fsRaceLive = () => { const L = festL(); return festSituDay(G.day) && L.ikan && !L.ikan.done && G.minute >= 600 && G.minute < 690; };
+
+// ---- pengumuman & jadwal
+function festTick() {
+  if (!G || typeof scene === 'undefined' || scene === 'title') return; const F = festS(), m = G.minute;
+  for (const k of [1, 2]) if (festSituDay(G.day + k) && F.ann !== G.day && m >= 7 * 60) { F.ann = G.day; toast(`📣 ${k === 1 ? 'Besok' : 'Lusa'} Minggu: <b>Festival Rakit Hias & Mancing Situ</b> di Area Camping Situ! Lomba mancing, hias rakit & lepas lampion.`, 6000); }
+  if (!festSituDay(G.day)) return; const L = festL();
+  if (!L.ann && m >= 7 * 60) { L.ann = 1; toast('🎉 Hari ini <b>Festival Situ</b>! Daftar lomba ke Pak Haji Darsa di panggung Area Camping Situ (08:00–10:00).', 6000); }
+  if (L.ikan && !L.ikan.t0 && m >= 600 && m < 690) { L.ikan.t0 = 1; jingle('level'); toast('📣 <b>Lomba mancing festival dimulai!</b> Naik rakit di tepi situ (dekat dermaga Area Camping). 1,5 jam — ikan terberat menang!', 5000); }
+  if (L.ikan && !L.ikan.t1 && m >= 690) { L.ikan.t1 = 1; toast('🏁 Lomba mancing selesai! Ambil hasilnya ke Pak Haji Darsa di panggung.', 5000); }
+  if (L.rakit && !L.rakit.t1 && m >= 14 * 60) { L.rakit.t1 = 1; toast('🎋 Penjurian rakit hias selesai! Dengar pengumumannya di panggung.', 5000); }
+  if (!L.lampAnn && m >= 19 * 60 && m < 23 * 60) { L.lampAnn = 1; toast('🏮 Malam lampion! Ke tepi situ di Area Camping, lepaskan lampion bersama teman-teman.', 5000); }
+}
+setInterval(festTick, 2500);
+
+// ---- lomba mancing
+function festRaceReg() { const L = festL(); if (G.money < 20000) return toast('Uangnya kurang, Rp 20.000.');
+  G.money -= 20000; const seed = G.day * 2.17, pool = locFish('situ').filter(t => !FISH[t].boss && FISH[t].rar !== 'Legenda');
+  L.ikan = { best: null, riv: FS_RIV_FISH.map(([n, ic, k], i) => { const t = pool[Math.floor(hash01(seed + i * 3.7) * pool.length)], F = FISH[t];
+    return { n, ic, type: t, kg: Math.round(Math.min(F.kg[1], F.kg[0] + (F.kg[1] - F.kg[0]) * (0.35 + 0.6 * hash01(seed * 3 + i)) * k) * 100) / 100 }; }) };
+  sfx('coin'); updateHUD(); save(); toast('📝 Terdaftar lomba mancing! Mulai <b>10:00</b>, naik rakit di tepi situ.', 4000); }
+function festCatch(f, loc) { if (loc !== 'situ' || !fsRaceLive()) return; const I = festL().ikan; if (!I.best || f.kg > I.best.kg) { I.best = { type: f.type, kg: f.kg }; toast(`🎉 Ikan terberatmu di festival: <b>${FISH[f.type].name} ${f.kg.toFixed(2)} kg</b>`, 2500); } }
+function fsRaceRows(I, part = 1) { return [...I.riv.map(r => ({ ...r, kg: Math.round(r.kg * part * 100) / 100 })), { n: 'Bambi', ic: '🧢', kg: I.best ? I.best.kg : 0, type: I.best && I.best.type, me: true }].sort((a, b) => b.kg - a.kg || (a.me ? -1 : 1)); }
+function festHud() { if (!fsRaceLive() || fishing.loc !== 'situ') return; const I = festL().ikan, part = clamp((G.minute - 600) / 80, 0.2, 1), rows = fsRaceRows(I, part), left = Math.max(0, 690 - G.minute), x = W - 322, y = 84, w = 312, h = 40 + 4 * 17;
+  ctx.save(); ctx.fillStyle = 'rgba(60,24,16,.86)'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = '#ffd76a'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+  ctx.textAlign = 'left'; ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = left < 15 ? '#ff9a7a' : '#ffe28a'; ctx.fillText(`🎉 Lomba Festival Situ · sisa ${Math.floor(left)} mnt`, x + 10, y + 19);
+  ctx.font = '12px sans-serif'; ctx.fillStyle = '#ffe9d6'; ctx.fillText(`Kamu #${rows.findIndex(r => r.me) + 1} · ikan terberat menang`, x + 10, y + 34);
+  rows.slice(0, 4).forEach((r, i) => { ctx.fillStyle = r.me ? '#ffe28a' : '#fff'; ctx.font = (r.me ? 'bold ' : '') + '12px sans-serif'; ctx.fillText(`${['🥇', '🥈', '🥉', '4.'][i]} ${r.n}`, x + 10, y + 51 + i * 17);
+    ctx.textAlign = 'right'; ctx.fillText(r.kg ? `${FISH[r.type].name.replace('Ikan ', '')} ${r.kg.toFixed(2)} kg` : '—', x + w - 10, y + 51 + i * 17); ctx.textAlign = 'left'; });
+  ctx.restore(); }
+function festRaceEnd() { const L = festL(), I = L.ikan; if (!I || I.done) return; I.done = true;
+  const rows = fsRaceRows(I), rank = I.best ? rows.findIndex(r => r.me) + 1 : rows.length; I.rank = rank;
+  const prize = I.best ? [0, 120000, 60000, 30000][rank] || 0 : 0; G.money += prize; gainXp([0, 100, 60, 40][rank] || 20, 'festival');
+  if (rank === 1) { G.trophies = G.trophies || []; G.trophies.push({ day: G.day, type: I.best.type, kg: I.best.kg, ev: 'festival', nm: 'Juara Mancing Festival Situ' }); }
+  fAdd('ujang', 1); fAdd('ade', 1); jingle(rank === 1 ? 'legenda' : 'level'); updateHUD(); save();
+  openMenu('🏁 Hasil Lomba Mancing · Festival Situ', body => {
+    body.append(fsDarsa(rank === 1 ? 'Juara kahiji lomba mancing Festival Situ… Bambi! Wilujeng, Jang!' : rank <= 3 ? `Juara ka-${rank}, Bambi! Saé pisan.` : 'Teu acan rezeki, Jang. Taun payun deui nya!', rank === 1 ? 1 : 0));
+    const tb = el('table', { class: 'bus-table' }); tb.append(el('tr', {}, el('th', {}, '#'), el('th', {}, 'Peserta'), el('th', {}, 'Ikan terberat')));
+    rows.forEach((r, i) => tb.append(el('tr', { class: r.me ? 'next' : '' }, el('td', {}, ['🥇', '🥈', '🥉'][i] || String(i + 1)), el('td', {}, `${r.ic} ${r.n}`), el('td', {}, r.kg ? `${FISH[r.type].name} ${r.kg.toFixed(2)} kg` : '—'))));
+    body.append(tb); body.append(el('div', { class: 'dlg-perk', html: (prize ? `💰 +${rp(prize)}` : 'Belum dapat hadiah.') + (rank === 1 ? ' · 🏆 Piala masuk Lemari Piala' : '') + ' · Mang Ujang & Kang Ade ★+1' }));
+    body.append(el('div', { class: 'big-actions' }, button('Hatur nuhun, Pak Haji!', 'green', closeMenu)));
+  }); }
+
+// ---- lomba hias rakit
+function festRakit(tema, kayu = false, mewah = false) { const T = FS_TEMA[tema], wb = woodBag(), wN = wb.kayu || 0, cost = mewah ? 40000 : 15000;
+  openMenu(`🎋 Hias Rakit · tema ${T.n}`, body => {
+    body.append(el('div', { html: `Rakit bambumu akan dihias bertema <b>${T.n}</b> (${T.d.split(': ')[1]}). Juri menilai jam <b>14:00</b>. Pilih bahan:` }));
+    body.append(el('div', { class: 'big-actions' },
+      button(`${mewah ? '✅' : '⬜'} Hiasan mewah (+Rp 25.000) — lebih banyak hiasan`, 'orange', () => { closeMenu(); festRakit(tema, kayu, !mewah); }),
+      button(`${kayu ? '✅' : '⬜'} Perkuat rakit dengan 3 kayu bakar dari tas (punya ${wN})`, wN >= 3 ? 'orange' : 'gray', () => { if (wN < 3) return toast('Kayu bakar di tas kurang (butuh 3 kayu). Pungut di sekitar Area Camping.'); closeMenu(); festRakit(tema, !kayu, mewah); })));
+    body.append(el('div', { class: 'big-actions' }, button(`🎋 Hias sekarang (${rp(cost)})`, 'green', () => {
+      if (G.money < cost) return toast(`Uangnya kurang, ${rp(cost)}.`); const L = festL(); if (L.rakit) return closeMenu();
+      G.money -= cost; if (kayu) wb.kayu -= 3; const sc = (tema === festJuri() ? 2 : 0) + (mewah ? 1 : 0) + (kayu ? 1 : 0) + hash01(G.day * 5.3 + 1) * 0.9;
+      L.rakit = { tema, kayu, mewah, sc }; closeMenu(); sfx('sparkle'); updateHUD(); save(); statAdd('rakit');
+      toast(`🎋 Bambi merangkai hiasan ${T.d.split(': ')[1]} lalu mendorong rakitnya ke air. Penjurian jam 14:00 di panggung.`, 5000);
+    }), button('Batal', 'gray', closeMenu)));
+  }); }
+function festRakitEnd() { const L = festL(), R = L.rakit; if (!R || R.done) return; R.done = true;
+  const rows = [...FS_RIV_RAKIT.map((n, i) => ({ n, sc: 1.2 + hash01(G.day * 4.1 + i * 2.3) * 2.1 })), { n: 'Bambi', sc: R.sc, me: true }].sort((a, b) => b.sc - a.sc), rank = rows.findIndex(r => r.me) + 1; R.rank = rank;
+  const prize = [0, 100000, 50000, 25000][rank] || 0; G.money += prize; gainXp([0, 80, 50, 30][rank] || 15, 'festival');
+  if (rank === 1) { G.trophies = G.trophies || []; G.trophies.push({ day: G.day, type: 'rakit', kg: 0, ev: 'festival', nm: 'Juara Hias Rakit Festival Situ' }); }
+  if (rank < rows.findIndex(r => r.n.includes('Pramuka')) + 1) fAdd('sari', 1); jingle(rank === 1 ? 'legenda' : 'level'); updateHUD(); save();
+  openMenu('🎋 Hasil Lomba Hias Rakit', body => {
+    const hit = R.tema === festJuri();
+    body.append(fsDarsa(rank === 1 ? `Rakit pangsaéna taun ieu… rakit ${FS_TEMA[R.tema].n} kagungan Bambi!` : `Juri resep pisan rakit nu ${FS_TEMA[festJuri()].d.split(':')[0]}. Rakit Bambi juara ka-${rank}.`, rank === 1 ? 1 : 0));
+    const tb = el('table', { class: 'bus-table' }); tb.append(el('tr', {}, el('th', {}, '#'), el('th', {}, 'Peserta'), el('th', {}, 'Nilai')));
+    rows.forEach((r, i) => tb.append(el('tr', { class: r.me ? 'next' : '' }, el('td', {}, ['🥇', '🥈', '🥉'][i] || String(i + 1)), el('td', {}, r.n), el('td', {}, '⭐'.repeat(clamp(Math.round(r.sc), 1, 5))))));
+    body.append(tb); body.append(el('div', { class: 'dlg-perk', html: (prize ? `💰 +${rp(prize)}` : 'Belum dapat hadiah.') + (rank === 1 ? ' · 🏆 Piala masuk Lemari Piala' : '') + `<br>${hit ? '✅ Temamu cocok dengan selera juri!' : '💡 Tema juri tahun ini: ' + FS_TEMA[festJuri()].n + ' (teman-teman di festival suka membocorkannya).'}` }));
+    body.append(el('div', { class: 'big-actions' }, button('Siap!', 'green', closeMenu)));
+  }); }
+
+// ---- panggung panitia
+function fsDarsa(txt, f = 0) { return el('div', { class: 'row' }, el('div', { style: `width:64px;height:64px;flex:none;border-radius:50%;background:url(assets/npc/gl_darsa_potret.webp) -${f * 64}px 0/192px 64px no-repeat;border:2px solid #c99a5b` }), el('div', { class: 'grow', html: `<b>Pak Haji Darsa:</b> <i>"${txt}"</i>` })); }
+function festMenu() { const L = festL(), m = G.minute;
+  openMenu('🎉 Festival Rakit Hias & Mancing Situ', body => {
+    body.append(fsDarsa('Wilujeng sumping di Festival Situ, Jang! Panitiana abdi. Mangga milu lomba, hadiahna lumayan.'));
+    body.append(el('div', { class: 'sub', html: '📋 <b>Jadwal</b>: 🎋 hias rakit 08:00–13:00 (penjurian 14:00) · 🎣 lomba mancing 10:00–11:30 (daftar 08:00–10:00) · 🏮 lepas lampion 19:00–23:00 di tepi situ' }));
+    const A = el('div', { class: 'big-actions' });
+    // mancing
+    if (!L.ikan) { if (m >= 8 * 60 && m < 600) A.append(button('🎣 Daftar lomba mancing (Rp 20.000)', 'green', () => { festRaceReg(); closeMenu(); festMenu(); })); else A.append(el('div', { class: 'sub', html: m < 8 * 60 ? '🎣 Pendaftaran lomba mancing buka 08:00.' : '🎣 Pendaftaran lomba mancing sudah ditutup.' })); }
+    else if (!L.ikan.done && m < 690) A.append(el('div', { class: 'sub', html: m < 600 ? '🎣 Kamu sudah terdaftar. Lomba mulai 10:00 — naik rakit di tepi situ.' : '🎣 Lomba sedang berlangsung! Naik rakit di tepi situ (dekat dermaga).' }));
+    else if (!L.ikan.done) A.append(button('🏁 Dengar hasil lomba mancing', 'orange', () => { closeMenu(); festRaceEnd(); }));
+    else A.append(el('div', { class: 'sub', html: `🎣 Lomba mancing: juara ${L.ikan.rank}.` }));
+    // rakit
+    if (!L.rakit) { if (m >= 8 * 60 && m < 13 * 60) for (const k in FS_TEMA) A.append(button(`🎋 Hias rakit tema ${FS_TEMA[k].n}`, 'orange', () => { closeMenu(); festRakit(k); })); else A.append(el('div', { class: 'sub', html: m < 8 * 60 ? '🎋 Lomba hias rakit buka 08:00.' : '🎋 Lomba hias rakit sudah ditutup.' })); }
+    else if (!L.rakit.done && m < 14 * 60) A.append(el('div', { class: 'sub', html: `🎋 Rakitmu (${FS_TEMA[L.rakit.tema].n}) sudah mengapung. Penjurian jam 14:00.` }));
+    else if (!L.rakit.done) A.append(button('🎋 Dengar hasil lomba hias rakit', 'orange', () => { closeMenu(); festRakitEnd(); }));
+    else A.append(el('div', { class: 'sub', html: `🎋 Lomba hias rakit: juara ${L.rakit.rank}.` }));
+    A.append(button('Tutup', 'gray', closeMenu)); body.append(A);
+  }); }
+
+// ---- malam lampion
+function festLampion() { const L = festL(); if (L.lampion) return; L.lampion = 1;
+  const fr = ['ujang', 'dimas', 'sari', 'jaka', 'ade'].filter(id => fHearts(id) >= 3), lv = G.love && G.love.id;
+  loveCG('assets/fest/cg_lampion.webp', '🏮 Malam Lampion Situ', [
+    ['n', 0, 'Malam itu ratusan lampion dilepas dari tepi Situ Datar Buana. Cahayanya memantul di air yang tenang.'],
+    ['u', 1, 'Tiap taun Mamang ngalepas lampion, Nak. Doana mah sederhana: sing sehat, sing rezekina lancar.'],
+    ['jk', 2, 'Ini yang aku cari dari kemah, Bam. Bukan cuma alamnya, tapi orang-orangnya.'],
+    ['b', 1, 'Dulu aku ke sini cuma buat kabur dari kantor. Sekarang… rasanya kayak pulang.'],
+    ['n', 0, fr.length ? 'Teman-teman Bambi tersenyum di bawah cahaya lampion.' : 'Bambi menatap lampionnya sampai hilang di antara bintang.']], () => {
+    santaiAdd(40, '🏮 Melepas lampion di Festival Situ.'); for (const id of fr) fAdd(id, 1); if (lv) fAdd(lv, 2); statAdd('lampion');
+    toast(`🏮 Lampionmu terbang tinggi!${fr.length ? ` ${fr.length} teman ❤ +1` : ''}${lv ? ` · ${FRIENDS[lv].name} ♥ +2` : ''}`, 4500); save(); }); }
+
+// ---- interaksi di Area Camping
+function fsCrowd() { const m = G.minute; if (!festDecor() || m < 7 * 60 || m >= 17 * 60) return [];
+  return FS_CROWD.filter(([id]) => (id !== 'dimas' && id !== 'sari') || !npcWhere(id)).filter(([id]) => id !== 'jaka' || jakaSite() !== 'camp'); }
+function festInteract() { if (!festDecor()) return false; const m = G.minute;
+  const st = { x: FS_STAGE[0] * SS, y: (FS_STAGE[1] + 20) * SS };
+  for (const [id, x, y] of fsCrowd()) if (dist(P.x, P.y, x * SS, y * SS) < 55) {
+    if (id === 'darsa') { hint('<kbd>E</kbd> 🎉 <b>Pak Haji Darsa</b> — panitia festival'); if (hit('e')) festMenu(); return true; }
+    hint(`<kbd>E</kbd> Ngobrol sama <b>${FRIENDS[id].name}</b> di festival`); if (hit('e')) { fTalk(id); friendChat(id, FS_TALK[id](FS_TEMA[festJuri()].d), 1); } return true; }
+  if (dist(P.x, P.y, st.x, st.y) < 70 && m < 23 * 60) { hint('<kbd>E</kbd> 🎉 Panggung panitia Festival Situ'); if (hit('e')) festMenu(); return true; }
+  const rp0 = FS_RAFT_PT(); if (fsRaceLive() && dist(P.x, P.y, rp0.x, rp0.y) < 60) { hint('<kbd>E</kbd> 🎣 Naik rakit lomba → mancing di Situ'); if (hit('e')) { fishing.loc = 'situ'; fishing.from = 'camp'; goto('perahu'); } return true; }
+  const lp = FS_LAMP_PT(); if (m >= 19 * 60 && m < 23 * 60 && !festL().lampion && dist(P.x, P.y, lp.x, lp.y) < 65) { hint('<kbd>E</kbd> 🏮 Lepas lampion bersama teman-teman'); if (hit('e')) festLampion(); return true; }
+  return false; }
+
+// ---- gambar dekorasi
+function festDrawWater() { if (!festDecor()) return; const I = IMG.fs_rakit_hias; if (!I) return; const fw = I.width / 3, cf = charFilter(), L = festL();
+  const list = FS_RAFTS.map(r => [r[0], r[1], r[2]]); if (L.rakit) list.push([FS_ME_RAFT[0], FS_ME_RAFT[1], FS_TEMA[L.rakit.tema].i, 1]);
+  for (const [x, y, i, me] of list) { const w = 150 * SS, h = w * I.height / fw, bob = Math.sin(now * 1.6 + x) * 2 * SS; ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, i * fw, 0, fw, I.height, x * SS - w / 2, y * SS - h + bob, w, h); ctx.restore();
+    if (me) label('🧢 Rakit Bambi', x * SS, y * SS - h - 4 + bob, 11, '#ffe9b8'); }
+  if (tod().malam > 0.4 && G.minute >= 19 * 60) { const LI = IMG.fs_lampion; if (LI) for (let i = 0; i < 18; i++) { const t = (now * 0.03 + i / 18) % 1, x = (60 + hash01(i * 3.3) * 600 + Math.sin(now * 0.5 + i) * 12) * SS, y = (720 - t * 900 + hash01(i) * 120) * SS, s = (0.38 + 0.3 * (1 - t)) * SS;
+    ctx.save(); ctx.globalAlpha = Math.min(1, (1 - t) * 1.6); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,170,60,.18)'; ctx.beginPath(); ctx.arc(x, y, 46 * s, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(LI, (Math.floor(now * 3 + i) % 2) * 72, 0, 72, 80, x - 36 * s, y - 40 * s, 72 * s, 80 * s); ctx.restore(); } } }
+function festDraw(items) { if (!festDecor()) return; const cf = charFilter();
+  { const I = IMG.fs_panggung; if (I) { const w = 290 * SS, h = w * I.height / I.width; items.push({ y: FS_STAGE[1] * SS, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, FS_STAGE[0] * SS - w / 2, FS_STAGE[1] * SS - h, w, h); ctx.restore(); } }); } }
+  { const I = IMG.fs_umbul; if (I) { const fw = I.width / 4; FS_UMBUL.forEach(([x, y], i) => { const h = 175 * SS, w = h * fw / I.height; items.push({ y: y * SS, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, (Math.floor(now * 4 + i) % 4) * fw, 0, fw, I.height, x * SS - w * 0.3, y * SS - h, w, h); ctx.restore(); } }); }); } }
+  for (const [id, x, y] of fsCrowd()) { const k = campScale(y * SS) * 110 / 184, X = x * SS, Y = y * SS;
+    items.push({ y: Y, d: () => { shadow(X, Y, 14 * k * 1.6); ctx.save(); if (cf) ctx.filter = cf; const bl = Math.floor(now * 0.7 + x) % 5 === 0 ? 1 : 0;
+      if (id === 'darsa' && IMG.np_gl_darsa) ctx.drawImage(IMG.np_gl_darsa, (Math.floor(now / 3) % 4 === 2 ? 2 : bl) * 112, 0, 112, 184, X - 56 * k, Y - 184 * k, 112 * k, 184 * k);
+      else if (id === 'jaka' && IMG.np_jaka) ctx.drawImage(IMG.np_jaka, (Math.floor(now / 4) % 3 === 2 ? 3 : bl) * 112, 0, 112, 184, X - 56 * k, Y - 184 * k, 112 * k, 184 * k);
+      else { const sh = id === 'ujang' ? IMG.wh_walk_ujang : IMG[NPCS[id] && NPCS[id].walk]; if (sh) ctx.drawImage(sh, 0, 0, 112, 184, X - 56 * k, Y - 184 * k, 112 * k, 184 * k); }
+      ctx.restore();
+      if (id === 'darsa') { if (dist(P.x, P.y, X, Y) < 120) label('Pak Haji Darsa · panitia', X, Y - 190 * k, 11, '#ffe9b8'); }
+      else friendMark(id, X, Y - 176 * k, 110, FRIENDS[id].name); } });
+  }
+  if (G.minute < 23 * 60) actMark(FS_STAGE[0] * SS, (FS_STAGE[1] - 150) * SS, (FS_STAGE[1] + 20) * SS, items);
+  if (fsRaceLive()) actMark(FS_RAFT_PT().x, FS_RAFT_PT().y - 70, FS_RAFT_PT().y, items);
+  if (G.minute >= 19 * 60 && G.minute < 23 * 60 && !festL().lampion) actMark(FS_LAMP_PT().x, FS_LAMP_PT().y - 70, FS_LAMP_PT().y, items);
+}
+// ---- album di Menu Bambi › Koleksi
+function festCard() { const F = festS(), days = Object.keys(F.log).filter(d => { const L = F.log[d]; return L.ikan || L.rakit || L.lampion; });
+  const d = el('div', { class: 'bm-card', style: 'margin-top:8px' });
+  d.innerHTML = `🎉 <b>Album Festival</b><div class="sub">${days.length ? days.map(k => { const L = F.log[k]; return `Hari ${k} · Festival Situ: ${[L.ikan && L.ikan.rank ? `🎣 juara ${L.ikan.rank}` : L.ikan ? '🎣 ikut' : '', L.rakit && L.rakit.rank ? `🎋 juara ${L.rakit.rank}` : L.rakit ? '🎋 ikut' : '', L.lampion ? '🏮 lampion' : ''].filter(Boolean).join(' · ')}`; }).join('<br>') : 'Belum pernah ikut festival.'}<br>Festival Situ ${festSituDay(G.day) ? `<b>hari ini</b>! Berikutnya hari ${G.day + 21}` : `berikutnya: hari ${festNext()}`} (Minggu terakhir Usum Ngijih).</div>`; return d; }
+// =====================================================================
 //  MENU BAMBI (Tab / tombol 📖) — buku catatan gaya Story of Seasons: Status · Teman · Peta Tokoh · Pencapaian · Koleksi
 // =====================================================================
 const MAP_LOC = { // posisi di gambar peta (persen) + nama + kunci lokasi
@@ -11155,7 +11325,7 @@ function bmKoleksi(B) {
   const kol = ['bintang', 'cangkang', 'mutiara', 'botol', 'kerang', 'teripang', 'koin', 'sampah'].filter(k => SSB[k]);
   B.append(el('div', { class: 'bm-card', html: `<div style="flex:1"><b>🐚 Koleksi Pantai & Laut</b><div class="sub">${kol.map(k => `${SSB[k][1]} ${SSB[k][0]} ×${K[k] || 0}`).join(' · ')}</div></div>` }));
   B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: `<div style="flex:1"><b>✨ Rasi Bintang</b> ${Object.keys(R).length}/${RASI.length}<div class="sub">${RASI.map(r => R[r.id] ? '✨ ' + r.name : '❔ ???').join(' · ')}</div></div>` }));
-  B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: bossCard() })); B.append(pcCard());
+  B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: bossCard() })); B.append(pcCard()); B.append(festCard());
   { const BT = campState().botram || []; B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: `<div style="flex:1"><b>🍃 Album Botram</b> ${BT.length}×<div class="sub">${BT.length ? BT.slice(0, 6).map(b => `Hari ${b.day} · ${'★'.repeat(b.st)} · ${b.who.join(', ') || 'tetangga'} — ${b.lauk.slice(0, 5).join(', ')}`).join('<br>') : 'Belum pernah botram. Punya 2 alat masak + ajak teman ke api unggun.'}</div></div>` })); }
   B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: `<div style="flex:1"><b>🍽️ Masakan Kemah</b> ${Object.keys(M).length}/${Object.keys(COOK).length}<div class="sub">${Object.keys(COOK).map(k => M[k] ? COOK[k].name : '???').join(' · ')}</div></div>` }));
 }
@@ -11313,7 +11483,7 @@ function phoneShow(id, arg) {
     const L = (G.campLog || { list: [] }).list, R = G.rasi || {}, gear = campState().gear || [];
     card(`<b>Rasi bintang</b> ${Object.keys(R).length}/${RASI.length}<div class="sub">${RASI.map(r => R[r.id] ? '✨ ' + r.name : '❔ ???').join(' · ')}</div><div class="sub" style="margin-top:4px">🎒 Perlengkapan: ${gear.length ? gear.map(k => CAMP_GEAR[k].ic + ' ' + CAMP_GEAR[k].name).join(', ') : 'belum ada (beli di Pos Jaga)'}</div>`);
     { const M = campState().meals || {}, ks = Object.keys(COOK); card(`🍽️ <b>Masakan Kemah</b> ${Object.keys(M).length}/${ks.length}<div class="sub">${ks.map(k => M[k] ? (MEAL_CG[k] ? `<img src="assets/makan/${MEAL_CG[k]}.webp" style="width:54px;height:36px;object-fit:cover;border-radius:4px;vertical-align:middle" title="${COOK[k].name}">` : '✅') + ' ' + COOK[k].name : '❔ ???').join('<br>')}</div>`); }
-    if ((G.trophies || []).length) card(`🏆 <b>Lemari Piala</b><div class="sub">${G.trophies.map(t => `🏆 Hari ${t.day}: ${FISH[t.type].name} ${t.kg.toFixed(2)} kg`).join('<br>')}</div>`);
+    if ((G.trophies || []).length) card(`🏆 <b>Lemari Piala</b><div class="sub">${G.trophies.map(t => `🏆 Hari ${t.day}: ${t.nm ? t.nm + (FISH[t.type] ? ` (${FISH[t.type].name} ${t.kg.toFixed(2)} kg)` : '') : FISH[t.type] ? `${FISH[t.type].name} ${t.kg.toFixed(2)} kg` : 'Piala'}`).join('<br>')}</div>`);
     if (!L.length) card('<div class="sub">Belum ada catatan. Tidur di tenda semalam, nanti Bambi menulis jurnal di sini.</div>');
     for (const e of L) card(`<b>Hari ${e.day}</b> · ${e.site} · ${e.w}<div class="sub">⛺ ${e.tent}${e.fr.length ? ' · 👥 bareng ' + e.fr.join(' & ') : ' · sendirian, tenang'}</div><div class="sub">🍽️ ${e.dishes.length ? e.dishes.join(', ') : 'tidak masak'}${e.rasi ? ' · 🔭 ' + e.rasi : ''}</div>`);
   } else if (id === 'kenalan') {
