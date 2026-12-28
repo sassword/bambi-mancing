@@ -2668,8 +2668,9 @@ const CAMP_GEAR = {
 for (const k of ['hammock', 'teleskop', 'sate_ikan', 'pepes_daun', 'sop_ikan', 'bandrek', 'ubi_madu', 'pemanggang', 'tungku_kuali']) toLoad['cp_' + k] = `assets/camp/${k}.webp`;
 for (const k of ['kompor', 'matras']) toLoad['tn_' + k] = `assets/tenda/${k}.webp`;
 for (const k of ['fx_asap', 'fx_api', 'hammock_bambi']) toLoad[k] = `assets/camp/${k}.webp`;
+for (const k of ['wajan', 'kastrol', 'ceret_termos', 'kendil', 'mie_rebus', 'telur_dadar', 'ikan_kecap', 'ikan_goreng', 'liwet_kastrol', 'kopi_aren', 'wedang_jahe', 'pindang_kendil', 'termos', 'kastrol_kosong']) toLoad['cp_' + k] = `assets/camp/${k}.webp`; // alat masak kemah (blok ALAT MASAK KEMAH)
 // perlengkapan dipajang per tempat (supaya kavling tidak penuh seperti pasar); semua barang yang dimiliki tetap memberi efek
-const GEAR_SLOT = { masak: ['pemanggang', 'kuali', 'kompor'], santai: ['hammock', 'kursi'], ekstra: ['lentera', 'teleskop'] };
+const GEAR_SLOT = { masak: ['pemanggang', 'kuali', 'kompor', 'wajan', 'kastrol', 'ceret', 'kendil'], santai: ['hammock', 'kursi'], ekstra: ['lentera', 'teleskop'] };
 const SLOT_NAME = { masak: '🍳 Tempat masak', santai: '🌴 Tempat santai', ekstra: '✨ Tambahan' };
 function gearShown(C) { C.slot = C.slot || {}; const g = C.gear || [], out = [];
   for (const sl in GEAR_SLOT) { const own = GEAR_SLOT[sl].filter(k => g.includes(k)); if (!own.length) continue; out.push(own.includes(C.slot[sl]) ? C.slot[sl] : own[0]); }
@@ -2687,8 +2688,8 @@ function gearArrange() { // menu atur perlengkapan yang dipajang di kavling
 const gearActive = () => !!camp.cook || campFireLit() || (G.minute >= 6 * 60 && G.minute < 8 * 60) || (G.minute >= 17 * 60 && G.minute < 21 * 60);
 function gearFx(g, x, y, w, h, k, night) { // animasi alat saat dipakai
   const fr = Math.floor(now * 7) % 4;
-  if ((g === 'kuali' || g === 'kompor' || g === 'pemanggang') && gearActive() && !isRaining()) {
-    if (IMG.fx_api && g !== 'pemanggang') { const fw = w * (g === 'kuali' ? 0.34 : 0.26); ctx.drawImage(IMG.fx_api, fr * 128, 0, 128, 128, x - fw / 2, y - fw * (g === 'kuali' ? 0.95 : 0.9) - h * (g === 'kompor' ? 0.12 : 0.02), fw, fw); }
+  if (['kuali', 'kompor', 'pemanggang', 'wajan', 'kastrol', 'kendil', 'ceret'].includes(g) && gearActive() && !isRaining()) {
+    if (IMG.fx_api && !['pemanggang', 'kendil', 'ceret'].includes(g)) { const fw = w * (g === 'kuali' || g === 'kastrol' ? 0.34 : 0.26); ctx.drawImage(IMG.fx_api, fr * 128, 0, 128, 128, x - fw / 2, y - fw * (g === 'kuali' ? 0.95 : 0.9) - h * (g === 'kompor' ? 0.12 : 0.02), fw, fw); }
     if (IMG.fx_asap) { const sf = Math.floor(now * 4) % 4, sw = w * 0.5; ctx.save(); ctx.globalAlpha = 0.55 + Math.sin(now * 2) * 0.1; ctx.drawImage(IMG.fx_asap, sf * 128, 0, 128, 128, x - sw / 2 + Math.sin(now * 1.5) * 3, y - h - sw * 0.85, sw, sw); ctx.restore(); } }
   if (g === 'teleskop' && night && IMG.sparkle) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 + Math.sin(now * 4) * 0.3; const ss = 26 * k; ctx.drawImage(IMG.sparkle, (Math.floor(now * 6) % 8) * 512, 0, 512, 512, x + w * 0.18 - ss / 2, y - h * 0.95 - ss / 2, ss, ss); ctx.restore(); }
 }
@@ -2706,13 +2707,17 @@ function gearShop(body) {
   const C = campState(); C.gear = C.gear || [];
   body.append(el('h3', {}, '🎒 Perlengkapan Kemah'));
   body.append(el('div', { class: 'sub', html: 'Dibeli sekali, efeknya berlaku terus. Di kavling dipajang satu barang per tempat (masak, santai, tambahan); ganti lewat menu Tenda › Atur perlengkapan.' }));
-  for (const k in CAMP_GEAR) { const G2 = CAMP_GEAR[k], own = C.gear.includes(k);
+  for (const k of Object.keys(CAMP_GEAR).sort((a, b) => !!GEAR_INFO[b] - !!GEAR_INFO[a])) { const G2 = CAMP_GEAR[k], own = C.gear.includes(k), GI = GEAR_INFO[k], lv = gearLv(k);
+    if (GI && !body.querySelector('.gear-h-masak')) body.append(el('h3', { class: 'gear-h-masak' }, '🍳 Alat masak — tiap alat membuka resep & kelebihan sendiri'));
+    if (!GI && body.querySelector('.gear-h-masak') && !body.querySelector('.gear-h-lain')) body.append(el('h3', { class: 'gear-h-lain' }, '🏕️ Perlengkapan lain'));
+    const recs = GI ? `<div class="gear-rec">${GI.rec.map(r => `<span title="${COOK[r].name}"><img src="assets/camp/${COOK[r].img[2]}.webp">${COOK[r].name}</span>`).join('')}</div><div class="sub">✨ <b>Kelebihan:</b> ${GI.perk}</div>` : '';
+    const up = own && GI && lv < 3 ? button(`⬆️ ⭐${lv + 1} ${rp(gearUpPrice(k))}`, 'green', () => { G.money -= gearUpPrice(k); C.gearLv = C.gearLv || {}; C.gearLv[k] = lv + 1; sfx('coin'); toast(`${G2.ic} ${G2.name} naik ke ⭐${lv + 1}! Masak lebih cepat & lebih mudah sempurna.`, 3000); updateHUD(); closeMenu(); setTimeout(menuCampShop, 60); }, G.money < gearUpPrice(k)) : null;
     body.append(el('div', { class: 'row' }, el('img', { src: G2.img, style: 'width:56px;height:50px;object-fit:contain;image-rendering:pixelated' }),
-      el('div', { class: 'grow', html: `${G2.ic} <b>${G2.name}</b> ${own ? '✅' : ''}<div class="sub">${G2.desc}</div>` }),
+      el('div', { class: 'grow', html: `${G2.ic} <b>${G2.name}</b> ${own ? '✅' + (GI ? ' ' + '⭐'.repeat(lv) : '') : ''}<div class="sub">${G2.desc}</div>${recs}` }), ...(up ? [up] : []),
       own ? el('b', {}, 'Dimiliki') : button(`Beli ${rp(Math.round(G2.price * gearDisc()))}${gearDisc() < 1 ? ' 🏅' : ''}`, 'orange', () => { G.money -= Math.round(G2.price * gearDisc()); C.gear.push(k); sfx('coin'); toast(`${G2.ic} ${G2.name} dibeli! Ikut dipasang di samping tenda.`); }, G.money < G2.price))); }
 }
 // gambar perlengkapan di samping tenda Bambi
-const GEAR_POS = { kursi: [-70, 44, 42], lentera: [72, 10, 26], matras: [-26, 52, 46], kompor: [74, 44, 32], pemanggang: [-114, 22, 62], kuali: [114, 20, 56], hammock: [132, -12, 84], teleskop: [-106, -22, 54] };
+const GEAR_POS = { wajan: [-112, 26, 50], kastrol: [-114, 22, 56], ceret: [-104, 30, 42], kendil: [-110, 26, 40], kursi: [-70, 44, 42], lentera: [72, 10, 26], matras: [-26, 52, 46], kompor: [74, 44, 32], pemanggang: [-114, 22, 62], kuali: [114, 20, 56], hammock: [132, -12, 84], teleskop: [-106, -22, 54] };
 // tempat cadangan kalau tempat utama menabrak tenda, barang lain, atau papan/kayu di peta (dicoba dari yang terdekat)
 const GEAR_ALT = [[-150, 12], [150, 12], [-140, 54], [140, 54], [0, 74], [-84, 80], [84, 80], [-150, -30], [150, -30], [-42, 88], [42, 88], [-190, 34], [190, 34], [-120, 96], [120, 96]];
 // benda di peta yang tidak boleh ditimpa perlengkapan (koordinat gambar: x1, y1, x2, y2)
@@ -2727,7 +2732,7 @@ function gearLayout(x0, y0, k, C) { // susun perlengkapan: tempat utama dulu, ka
   const shrink = (r, f) => { const dx = (r[2] - r[0]) * f, dy = (r[3] - r[1]) * f; return [r[0] + dx, r[1] + dy, r[2] - dx, r[3] - dy]; };
   const taken = [[x0 - 58 * k, y0 - 92 * k, x0 + 58 * k, y0 + 6 * k], ...gearAvoid()], out = [];
   const order = [...C.gear].sort((a, b) => (GEAR_POS[b] ? GEAR_POS[b][2] : 0) - (GEAR_POS[a] ? GEAR_POS[a][2] : 0)); // barang besar dulu
-  for (const g of order) { const p = GEAR_POS[g], im = IMG[(g === 'kursi' || g === 'lentera' || g === 'kompor' || g === 'matras' ? 'tn_' : 'cp_') + ({ kuali: 'tungku_kuali' }[g] || g)]; if (!p || !im) continue;
+  for (const g of order) { const p = GEAR_POS[g], im = IMG[(g === 'kursi' || g === 'lentera' || g === 'kompor' || g === 'matras' ? 'tn_' : 'cp_') + ({ kuali: 'tungku_kuali', ceret: 'ceret_termos' }[g] || g)]; if (!p || !im) continue;
     const w = p[2] * k, h = w * im.height / im.width;
     const cands = [[p[0], p[1]], ...GEAR_ALT.slice().sort((a, b) => Math.hypot(a[0] - p[0], a[1] - p[1]) - Math.hypot(b[0] - p[0], b[1] - p[1]))];
     for (const [cx, cy] of cands) { if (Math.hypot(cx - p[0], cy - p[1]) > 62 || Math.abs(cx) > 165) continue; // tetap dekat tenda, jangan terlempar jauh
@@ -2740,8 +2745,8 @@ function drawGear(items) {
   const C = campState(); if (!C.tent || (C.tent.site || 'camp') !== campSite() || !C.gear || !C.gear.length) return;
   const s = CAMP_PT.spots.find(q => q.id === C.tent.spot); if (!s) return;
   const x0 = s.x * SS, y0 = s.y * SS, k = campObjScale(y0), night = tod().malam > 0.4;
-  const BIG = { pemanggang: [-0.42, 0.45], kuali: [-0.42, 0.42], kompor: [-0.38, 0.48], hammock: [0.66, 0.12], kursi: [0.5, 0.5], lentera: [-0.8, -0.12], teleskop: [-0.8, -0.18] }, shown = gearShown(C);
-  const list = s.big ? shown.map(g => { const p = GEAR_POS[g], im = IMG[(g === 'kursi' || g === 'lentera' || g === 'kompor' || g === 'matras' ? 'tn_' : 'cp_') + ({ kuali: 'tungku_kuali' }[g] || g)], f = BIG[g]; if (!p || !im || !f) return null;
+  const BIG = { wajan: [-0.42, 0.45], kastrol: [-0.42, 0.42], ceret: [-0.4, 0.46], kendil: [-0.42, 0.44], pemanggang: [-0.42, 0.45], kuali: [-0.42, 0.42], kompor: [-0.38, 0.48], hammock: [0.66, 0.12], kursi: [0.5, 0.5], lentera: [-0.8, -0.12], teleskop: [-0.8, -0.18] }, shown = gearShown(C);
+  const list = s.big ? shown.map(g => { const p = GEAR_POS[g], im = IMG[(g === 'kursi' || g === 'lentera' || g === 'kompor' || g === 'matras' ? 'tn_' : 'cp_') + ({ kuali: 'tungku_kuali', ceret: 'ceret_termos' }[g] || g)], f = BIG[g]; if (!p || !im || !f) return null;
     const w = p[2] * k, h = w * im.height / im.width; return { g, im, x: (s.big.cx + f[0] * s.big.rx) * SS, y: (s.big.cy + f[1] * s.big.ry) * SS, w, h }; }).filter(Boolean) : gearLayout(x0, y0, k, { gear: shown });
   for (const { g, im, x, y, w, h } of list) {
     items.push({ y, d: () => { const cf = charFilter(); ctx.save(); if (cf && !(g === 'lentera' && night)) ctx.filter = cf;
@@ -2990,7 +2995,7 @@ function cookBareng() {
     lines.push(['b', 2, 'Wah, jadi liwet komplit! Ayo, makan bareng, rek!'], ['n', 0, 'Nasi dibagi di atas daun pisang panjang. Tawa, cerita, dan asap api unggun naik ke langit malam.']);
     const ov = el('div', { class: 'meal-cg' }); ov.innerHTML = '<img src="assets/makan/liwet.webp" alt=""><div class="meal-steam"><i></i><i></i><i></i></div><div class="meal-title">🍚 Liwet Bareng' + (sc >= 1 ? ' · ✨ sempurna' : '') + '</div>'; $('wrap').append(ov); sfx('sizzle');
     narrate('🍲 Masak bareng', lines, () => { ov.remove(); document.body.classList.remove('scene-mode');
-      for (const id of fr) fAdd(id, sc >= 1 ? 3 : 2); G.buff = G.buff || {}; G.buff.kenyang = G.day + 1; G.buff.hangat = G.day;
+      for (const id of fr) fAdd(id, (sc >= 1 ? 3 : 2) + (hasGear('kastrol') ? 1 : 0)); G.buff = G.buff || {}; G.buff.kenyang = G.day + 1; G.buff.hangat = G.day;
       C.meals = C.meals || {}; C.meals.bareng = G.day; campLogToday().dishes.push('Liwet Bareng'); C.trash = Math.min(4, (C.trash || 0) + 2);
       santaiAdd(25, '🍲 Makan bareng teman di api unggun.'); gainXp(40, 'masak bareng'); toast(`🍲 Liwet Bareng! ${fr.map(id => FRIENDS[id].name).join(' & ')} ❤️ +${sc >= 1 ? 3 : 2} · Kenyang 💪 · Hangat 🔥`, 4000); save(); });
   }), 60);
@@ -3338,7 +3343,7 @@ function menuCampCook() {
       body.append(c); }
     if (soloOk()) body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: '💭 <b>Malam sendirian</b><div class="sub">Tidak ada siapa-siapa di api unggun. Saat yang pas untuk merenung.</div>' }), button('💭 Merenung', 'green', soloReflect)));
     if (bareng().length && campState().barengDay !== G.day) body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `🍲 <b>Masak bareng</b> — ${bareng().map(id => FRIENDS[id].name).join(' & ')} ada di sini<div class="sub">Liwet Bareng: tiap teman membawa bahan · ❤️ +2–3 tiap teman · butuh 1 paket liwet (punya ${campState().items.liwet || 0})</div>` }), button('🍲 Masak bareng', 'orange', cookBareng, !barengOk())));
-    const fishI = G.cooler.map((f, i) => i).sort((a, b) => fishPrice(G.cooler[a]) - fishPrice(G.cooler[b]))[0], udI = coolerIdx(['udang_galah', 'udang_windu']), kpI = coolerIdx(['kepiting']);
+    const fishI = G.cooler.map((f, i) => i).sort((a, b) => fishPrice(G.cooler[a]) - fishPrice(G.cooler[b]))[0], rareI = G.cooler.map((f, i) => i).sort((a, b) => fishPrice(G.cooler[b]) - fishPrice(G.cooler[a]))[0], udI = coolerIdx(['udang_galah', 'udang_windu']), kpI = coolerIdx(['kepiting']);
     const opts = [
       ['ikan', fishI !== undefined, fishI !== undefined ? `pakai 1 ${FISH[G.cooler[fishI].type].name} dari cooler` : 'butuh 1 ikan di cooler', 'Kenyang 💪: tarikan joran lebih ringan sampai besok'],
       ['jagung', (C.items.jagung || 0) > 0, `punya ${C.items.jagung || 0}`, 'dibagi ke teman di api unggun (❤️ +1)'],
@@ -3357,10 +3362,11 @@ function menuCampCook() {
       ...(udI !== undefined || kpI !== undefined ? [['udang', udI !== undefined, udI !== undefined ? `pakai 1 ${FISH[G.cooler[udI].type].name}` : 'butuh udang galah/windu', 'Kenyang 💪 + santai +12, dibagi ke teman (❤️ +1)'],
         ['kepiting', kpI !== undefined && hasGear('kuali'), hasGear('kuali') ? (kpI !== undefined ? '1 kepiting bakau' : 'butuh kepiting bakau') : '🔒 butuh Tungku Kuali', 'Kenyang 💪 + santai +18'],
         ['supkep', kpI !== undefined && hasGear('kuali'), hasGear('kuali') ? (kpI !== undefined ? '1 kepiting bakau' : 'butuh kepiting bakau') : '🔒 butuh Tungku Kuali', 'Hangat 🍲: santai +20, Kenyang 💪']] : []),
+      ...gearCookOpts(C, fishI, rareI),
     ];
     for (const [k, ok, have, eff] of opts) body.append(el('div', { class: 'row' }, el('img', { src: `assets/camp/${COOK[k].img[2]}.webp`, style: 'width:56px;height:46px;object-fit:contain' }),
       el('div', { class: 'grow', html: `<b>${COOK[k].name}</b> — <span class="sub">${have}</span><div class="sub">${eff}</div>` }),
-      button('Masak', 'orange', () => { closeMenu(); setTimeout(() => prepGame(k, sc => campStartCook(k, k === 'udang' ? udI : k === 'kepiting' || k === 'supkep' ? kpI : fishI, sc)), 60); }, !ok || !campCanCook())));
+      button('Masak', 'orange', () => { closeMenu(); setTimeout(() => prepGame(k, sc => campStartCook(k, k === 'udang' ? udI : k === 'kepiting' || k === 'supkep' ? kpI : k === 'pindang' ? rareI : fishI, sc)), 60); }, !ok || !campCanCook())));
     if (!campCanCook()) body.append(el('div', { class: 'sub' }, '🔥 Api unggun baru dinyalakan sore (17:00) sampai pagi (07:00). Punya Kompor Portabel? Bisa masak kapan saja.'));
     else if (!campFireLit()) body.append(el('div', { class: 'sub' }, '🔥 Api belum menyala — masak pakai Kompor Portabel.'));
   });
@@ -3368,18 +3374,19 @@ function menuCampCook() {
 function campStartCook(k, fishI, prep = 1) {
   const C = campState();
   if (COOK[k].use) for (const [it, n] of COOK[k].use) C.items[it] = Math.max(0, (C.items[it] || 0) - n);
-  if (k === 'ikan' || k === 'sate' || k === 'sop' || k === 'udang' || k === 'kepiting' || k === 'supkep') removeFish([fishI]); else if (k === 'pepes') { removeFish([fishI]); C.items.daun--; } else if (k === 'bandrek') C.items.jahe--; else if (k === 'jamur') C.items.jamur -= 2; else if (k === 'tumis') { C.items.jamur--; C.items.pakis--; } else C.items[k]--;
+  if (k === 'pindang' && fishI !== undefined) camp.rareFish = G.cooler[fishI] && G.cooler[fishI].type;
+  if (k === 'ikan' || k === 'sate' || k === 'sop' || k === 'udang' || k === 'kepiting' || k === 'supkep' || COOK[k].fish) removeFish([fishI]); else if (k === 'pepes') { removeFish([fishI]); C.items.daun--; } else if (k === 'bandrek') C.items.jahe--; else if (k === 'jamur') C.items.jamur -= 2; else if (k === 'tumis') { C.items.jamur--; C.items.pakis--; } else C.items[k]--;
   const liwetEasy = k === 'liwet' && npcPerk('dimas', 2);
   camp.sit = true; camp.cook = { k, t: 0, phase: 'cook', z: liwetEasy ? [0.6, 0.95] : hasGear('pemanggang') && ['ikan', 'sate', 'jagung', 'singkong', 'ubi'].includes(k) ? [0.66, 0.96] : [0.7, 0.9], perfect: prep >= 1 };
-  { const z = camp.cook.z; if (prep >= 1) { z[0] -= 0.03; z[1] += 0.03; } else if (prep < 0.5) { z[0] += 0.03; z[1] -= 0.02; } if (myFireOn()) { z[0] -= 0.02; z[1] += 0.02; } z[0] = Math.max(0.55, z[0]); z[1] = Math.min(0.97, z[1]); } sfx('cast');
+  { const z = camp.cook.z; if (prep >= 1) { z[0] -= 0.03; z[1] += 0.03; } else if (prep < 0.5) { z[0] += 0.03; z[1] -= 0.02; } if (myFireOn()) { z[0] -= 0.02; z[1] += 0.02; } cookGearStart(k); z[0] = Math.max(0.55, z[0]); z[1] = Math.min(0.97, z[1]); } sfx('cast');
 }
-function cookStage(c) { const d = c.t / COOK[c.k].dur; return d < 0.45 ? 0 : d < c.z[0] ? 1 : d <= c.z[1] ? 2 : 3; }
+function cookStage(c) { const d = c.t / (c.dur || COOK[c.k].dur); return d < 0.45 ? 0 : d < c.z[0] ? 1 : d <= c.z[1] ? 2 : 3; }
 function cookUpdate2(dt) {
   const c = camp.cook, D = COOK[c.k];
   c.t += dt;
   if (c.phase === 'cook') {
     hint('<kbd>E</kbd>/<kbd>Spasi</kbd> Angkat!');
-    const d = c.t / D.dur;
+    const d = c.t / (c.dur || D.dur);
     if (hit('e', ' ') || d > 1.25) { c.res = cookStage(c); c.phase = 'eat'; c.t = 0; campCookDone(c); }
   } else if (c.t > 2.4) { camp.cook = null; save(); }
 }
@@ -3408,6 +3415,7 @@ function campCookDone(c) {
   if (LB_COOK_FX[c.k]) { santaiAdd(LB_COOK_FX[c.k][0], LB_COOK_FX[c.k][1]); G.buff.kenyang = G.day + 1; msg += ' · <b>Kenyang 💪</b>'; const fr = npcAtFire(); if (fr.length) { for (const id of fr) npcF(id, 1); msg += ` · dibagi ke ${fr.map(id => NPCS[id].name).join(' & ')} ❤️`; } }
   if (c.k === 'tumis') { santaiAdd(15, '🌿 Tumis pakis jamur, rasa hutan di atas piring.'); G.buff.kenyang = G.day + 1; msg += ' · <b>Kenyang 💪</b>'; }
   if (c.k === 'jagung' || c.k === 'singkong' || c.k === 'sate' || c.k === 'bandrek' || c.k === 'ubi' || c.k === 'jamur' || c.k === 'tumis') { const fr = npcAtFire(); if (fr.length) { for (const id of fr) npcF(id, 1); msg += ` · dibagi ke ${fr.map(id => NPCS[id].name).join(' & ')} ❤️`; } }
+  msg = cookGearPerk(c, r, msg);
   if (r === 2 && c.k === 'liwet' && c.perfect) { msg += ' · ✨ <b>Kerak sempurna!</b>'; santaiAdd(8, '✨ Kerak liwet kecokelatan, renyah…'); }
   toast(msg, 3800); sfx('catch');
   if (r === 2) setTimeout(() => mealShow(c.k, c.perfect), 900);
@@ -5448,7 +5456,7 @@ function fireChatTick(list, site) {
 }
 function drawExtraCampers(items) {
   const fireNow = [];
-  const im = g => IMG[(g === 'kursi' || g === 'lentera' || g === 'kompor' || g === 'matras' ? 'tn_' : 'cp_') + ({ kuali: 'tungku_kuali' }[g] || g)];
+  const im = g => IMG[(g === 'kursi' || g === 'lentera' || g === 'kompor' || g === 'matras' ? 'tn_' : 'cp_') + ({ kuali: 'tungku_kuali', ceret: 'ceret_termos' }[g] || g)];
   const BIGP = { hammock: [0.8, -0.18], pemanggang: [-0.62, 0.38], kuali: [-0.62, 0.38], lentera: [0.33, -0.1], kursi: [0.62, 0.42], matras: [0.62, 0.5], kompor: [-0.62, 0.42] };
   const site = campSite();
   for (const o of campOwners().filter(o => o.who === 'bkemah')) {
@@ -10234,6 +10242,104 @@ function kwC5Tick() {
 }
 setInterval(kwC5Tick, 2500);
 
+// =====================================================================
+//  ALAT MASAK KEMAH (28 Des 2026): tiap alat membuka resep & punya kelebihan khas, bisa dinaikkan ⭐1–3
+// =====================================================================
+Object.assign(CAMP_GEAR, {
+  wajan:   { name: 'Wajan Lipat', ic: '🍳', price: 85000, img: 'assets/camp/wajan.webp', desc: 'Wajan lipat + kompor kecil. Gorengan garing untuk bekal & dijual.' },
+  kastrol: { name: 'Kastrol Liwet Besar', ic: '🍚', price: 110000, img: 'assets/camp/kastrol.webp', desc: 'Kastrol besar di atas tungku tripod. Liwet porsi ramai.' },
+  ceret:   { name: 'Ceret Enamel + Termos', ic: '☕', price: 60000, img: 'assets/camp/ceret_termos.webp', desc: 'Seduh minuman lebih cepat, sisanya masuk termos.' },
+  kendil:  { name: 'Kendil Tanah Liat', ic: '🏺', price: 180000, img: 'assets/camp/kendil.webp', desc: 'Kendil di atas anglo arang. Masak pelan untuk ikan istimewa.' },
+});
+Object.assign(CAMP_FOOD, { pisang: ['Pisang Kepok', 2000, 'pisang_goreng'], tepung: ['Adonan Bala-bala', 3000, 'bala_bala'], mie: ['Mi Kering', 3000, 'mie_rebus'], telur: ['Telur Ayam', 2500, 'telur_dadar'] });
+Object.assign(COOK, {
+  mie:       { name: 'Mi Rebus Kemah', dur: 5, img: ['kastrol_kosong', 'kastrol_kosong', 'mie_rebus', 'kastrol_gosong'], pose: [3, 3], eat: 4, use: [['mie', 1]] },
+  telur:     { name: 'Telur Dadar Kemah', dur: 4, img: ['wajan', 'wajan', 'telur_dadar', 'kastrol_gosong'], pose: [3, 3], eat: 4, use: [['telur', 1]] },
+  kecap:     { name: 'Ikan Bakar Kecap', dur: 7, img: ['ikan_tusuk_mentah', 'ikan_tusuk_setengah', 'ikan_kecap', 'ikan_tusuk_gosong'], pose: [1, 2], eat: 4, fish: 1 },
+  goreng:    { name: 'Ikan Goreng Garing', dur: 6, img: ['wajan', 'wajan', 'ikan_goreng', 'ikan_tusuk_gosong'], pose: [3, 3], eat: 4, fish: 1 },
+  pisgor:    { name: 'Pisang Goreng', dur: 5, img: ['wajan', 'wajan', 'pisang_goreng', 'kastrol_gosong'], pose: [3, 3], eat: 4, use: [['pisang', 2]] },
+  bala:      { name: 'Bala-bala', dur: 5, img: ['wajan', 'wajan', 'bala_bala', 'kastrol_gosong'], pose: [3, 3], eat: 4, use: [['tepung', 1]] },
+  liwetikan: { name: 'Liwet Kastrol Ikan', dur: 10, img: ['kastrol_beras', 'kastrol_beras', 'liwet_kastrol', 'kastrol_gosong'], pose: [3, 3], eat: 4, use: [['liwet', 1]], fish: 1 },
+  kopisusu:  { name: 'Kopi Gula Aren', dur: 5, img: ['ceret', 'ceret', 'kopi_aren', 'ceret'], pose: [0, 0], eat: 5, use: [['kopi', 1]] },
+  wedang:    { name: 'Wedang Jahe Termos', dur: 5, img: ['ceret', 'ceret', 'wedang_jahe', 'ceret'], pose: [0, 0], eat: 5, use: [['jahe', 1]] },
+  pindang:   { name: 'Pindang Ikan Kendil', dur: 11, img: ['kendil', 'kendil', 'pindang_kendil', 'kastrol_gosong'], pose: [3, 3], eat: 4, fish: 1 },
+});
+Object.assign(PREP, {
+  goreng: [['tap', 'Lumuri ikan dengan tepung & bumbu', 3, '🐟'], ['stop', 'Masukkan saat minyak panas']],
+  pisgor: [['tap', 'Kupas & belah pisang', 3, '🍌'], ['stop', 'Celup adonan secukupnya']],
+  bala: [['tap', 'Iris kol & wortel', 4, '🥕'], ['stop', 'Sendokkan adonan ke minyak']],
+  mie: [['order', 'Urutan masuk panci', ['💧 Air', '🍜 Mi', '🥚 Telur', '🌶️ Cabai']]],
+  liwetikan: [['tap', 'Cuci beras', 4, '🍚'], ['order', 'Susun di kastrol', ['🍚 Beras', '🌿 Serai & salam', '🐟 Ikan', '🟢 Petai']]],
+  pindang: [['order', 'Bumbu pindang', ['🟡 Kunyit', '🧄 Bawang', '🍅 Tomat', '🌿 Kemangi']], ['stop', 'Kecilkan bara: masak pelan']],
+  kecap: [['tap', 'Kerat badan ikan', 3, '🔪'], ['stop', 'Olesi kecap manis']],
+  kopisusu: [['stop', 'Tuang air panas ke kopi & gula aren']], wedang: [['order', 'Rebus bahan', ['💧 Air', '🫚 Jahe geprek', '🌿 Serai']]],
+});
+Object.assign(MEAL_CG, { mie: 'mie', goreng: 'goreng', pindang: 'pindang', liwetikan: 'liwet_kastrol' });
+Object.assign(MEAL_SAY, {
+  mie: ['Mi rebus di udara dingin… rasanya sepuluh kali lebih enak dari di kos.', 'Kenapa ya, mi instan di gunung selalu juara?'],
+  goreng: ['Kriuk! Kulitnya garing sampai ke sirip.', 'Sambal, nasi hangat, ikan goreng. Bahagia itu sederhana.'],
+  pindang: ['Kuah kunyitnya segar, ikannya lembut… dimasak pelan di kendil, rasanya beda.', 'Masakan nenek moyang memang sabar. Mungkin itu rahasianya.'],
+  liwetikan: ['Satu kastrol untuk ramai-ramai. Wangi serai, ikan, petai…', 'Makan di atas daun pisang, berbagi dari kastrol yang sama.'],
+  kecap: ['Manis kecapnya karamel, gosong tipis di pinggir. Mantap, rek!', 'Ini sih harus jadi menu andalan.'],
+  kopisusu: ['Kopi pahit, gula aren legit. Pas sekali.', 'Sisanya masuk termos, buat nanti di perahu.'],
+});
+Object.assign(SNACK, { termos: ['Minuman Termos', 0, 'termos', 15], bekal: ['Bekal Ikan Bakar', 0, 'ikan_kecap', 30] });
+const GEAR_INFO = { // resep yang dibuka & kelebihan khas tiap alat masak
+  kompor: { rec: ['mie', 'telur'], perk: 'Masak kapan saja (tidak perlu menunggu api unggun). Mi & telur: Kenyang 💪, ⚡ besar.' },
+  pemanggang: { rec: ['sate', 'kecap'], perk: 'Bakar 2 tusuk sekaligus: ikan bakar/sate/kecap memberi <b>1 Bekal Ikan Bakar</b> (⚡+30, makan di mana saja pakai G). Masakan bakar susah gosong.' },
+  kuali: { rec: ['sop', 'bandrek', 'tumis', 'supkep'], perk: 'Porsi besar: masakan kuah dibagi ke teman di api unggun (❤️ +2) & pekemah tetangga (santai +5).' },
+  wajan: { rec: ['goreng', 'pisgor', 'bala'], perk: 'Gorengan jadi 3 camilan di tas (⭐ menambah jumlah), dan pekemah tetangga ikut <b>membeli</b> (uang saku, 1×/hari).' },
+  kastrol: { rec: ['liwetikan'], perk: 'Liwet ramai-ramai: semua teman di api unggun ❤️ +2, pekemah tetangga santai, Masak Bareng ❤️ +1 tambahan.' },
+  ceret: { rec: ['kopisusu', 'wedang'], perk: 'Minuman matang 25% lebih cepat, sisanya mengisi <b>2 Minuman Termos</b> (⚡+15, diminum sambil mancing pakai G).' },
+  kendil: { rec: ['pindang'], perk: 'Memakai ikan termahal di cooler. Ikan Langka/Legenda: <b>XP ×1,5</b> + 💡 Ilham, santai penuh.' },
+};
+const GEAR_OF = { mie: 'kompor', telur: 'kompor', ikan: 'pemanggang', sate: 'pemanggang', kecap: 'pemanggang', jagung: 'pemanggang', singkong: 'pemanggang', ubi: 'pemanggang', jamur: 'pemanggang',
+  sop: 'kuali', bandrek: 'kuali', tumis: 'kuali', kepiting: 'kuali', supkep: 'kuali', goreng: 'wajan', pisgor: 'wajan', bala: 'wajan', liwet: 'kastrol', liwetikan: 'kastrol', kopi: 'ceret', kopisusu: 'ceret', wedang: 'ceret', pindang: 'kendil' };
+const gearLv = k => (campState().gearLv || {})[k] || 1;
+const gearUpPrice = k => Math.round(CAMP_GEAR[k].price * (gearLv(k) === 1 ? 0.8 : 1.6));
+function gearCookOpts(C, fishI, rareI) { // baris resep alat masak baru di menu Masak (terkunci = tampil dengan nama alatnya)
+  const lock = g => `🔒 butuh ${CAMP_GEAR[g].name}`, it = (k, n) => `${n} ${CAMP_FOOD[k][0]} (punya ${C.items[k] || 0})`, has = (k, n) => (C.items[k] || 0) >= n, fi = fishI !== undefined;
+  const rows = [
+    ['mie', 'kompor', has('mie', 1), it('mie', 1), 'Kenyang 💪 + ⚡ +30, santai +10'],
+    ['telur', 'kompor', has('telur', 1), it('telur', 1), 'Kenyang 💪 + ⚡ +20'],
+    ['kecap', 'pemanggang', fi, fi ? 'pakai 1 ikan' : 'butuh 1 ikan', 'Kenyang 💪 + santai +12 + 🍱 bekal, dibagi ke teman (❤️ +1)'],
+    ['goreng', 'wajan', fi, fi ? 'pakai 1 ikan' : 'butuh 1 ikan', 'Kenyang 💪 + santai +10, tetangga bisa beli'],
+    ['pisgor', 'wajan', has('pisang', 2), it('pisang', 2), '3 Pisang Goreng masuk tas (⚡+25 tiap camilan)'],
+    ['bala', 'wajan', has('tepung', 1), it('tepung', 1), '3 Bala-bala masuk tas (⚡+18 tiap camilan)'],
+    ['liwetikan', 'kastrol', fi && has('liwet', 1), `1 paket liwet + 1 ikan (punya ${C.items.liwet || 0})`, 'Kenyang 💪 + santai +25 + 💡 Ilham, semua teman ❤️ +2'],
+    ['kopisusu', 'ceret', has('kopi', 1), it('kopi', 1), 'Melek ☕ + ⚡ +15 + 2 minuman termos'],
+    ['wedang', 'ceret', has('jahe', 1), it('jahe', 1), 'Hangat + Melek ☕, santai +12 + 2 minuman termos'],
+    ['pindang', 'kendil', rareI !== undefined, rareI !== undefined ? `pakai ikan termahal: ${FISH[G.cooler[rareI].type].name}` : 'butuh 1 ikan', 'Kenyang 💪, santai penuh; ikan langka = XP ×1,5 + 💡'],
+  ];
+  return rows.filter(([k, g]) => hasGear(g) || ['kecap', 'goreng', 'pisgor', 'pindang', 'kopisusu'].includes(k)) // yang terkunci cukup beberapa contoh supaya pemain tahu alatnya
+    .map(([k, g, ok, have, eff]) => [k, hasGear(g) && ok, hasGear(g) ? have : lock(g), eff]);
+}
+function cookGearStart(k) { // ⭐ alat: masak lebih cepat & zona matang lebih lebar; ceret menyeduh lebih cepat
+  const c = camp.cook, g = GEAR_OF[k]; if (!c || !g || !hasGear(g)) return; const lv = gearLv(g);
+  c.dur = COOK[k].dur * (1 - 0.12 * (lv - 1)) * (g === 'ceret' ? 0.75 : 1); c.z[0] -= 0.02 * (lv - 1); c.z[1] += 0.015 * (lv - 1);
+  if (g === 'kompor' && (k === 'mie' || k === 'telur')) { c.z[0] = Math.min(c.z[0], 0.62); c.z[1] = Math.max(c.z[1], 0.94); }
+}
+function neighborsHere() { return campOwners().filter(o => o.show && (o.who === 'bkemah' || o.who === 'tamu')).length; }
+function cookGearPerk(c, r, msg) {
+  const C = campState(), k = c.k, S = (G.snack = G.snack || {}), share = n => { const fr = npcAtFire(); if (fr.length) { for (const id of fr) npcF(id, n); msg += ` · dibagi ke ${fr.map(id => NPCS[id].name).join(' & ')} ❤️+${n}`; } };
+  if (k === 'mie') { G.buff.kenyang = G.day + 1; energyAdd(12, true); santaiAdd(10, '🍜 Mi rebus panas di udara dingin.'); msg += ' · <b>Kenyang 💪</b>'; }
+  if (k === 'telur') { if ((G.buff.kenyang || 0) < G.day) G.buff.kenyang = G.day; msg += ' · <b>Kenyang 💪</b>'; }
+  if (k === 'kecap') { G.buff.kenyang = G.day + 1; santaiAdd(12, '🐟 Ikan bakar kecap, manis gurih.'); msg += ' · <b>Kenyang 💪</b>'; share(1); }
+  if (k === 'goreng') { G.buff.kenyang = G.day + 1; santaiAdd(10, '🐟 Ikan goreng garing, kriuk!'); msg += ' · <b>Kenyang 💪</b>'; }
+  if (k === 'pisgor' || k === 'bala') { const n = 2 + gearLv('wajan'), sk = k === 'pisgor' ? 'pisang' : 'balabala'; S[sk] = (S[sk] || 0) + n; msg += ` · 🎒 +${n} ${SNACK[sk][0]} di tas`; }
+  if (GEAR_OF[k] === 'wajan' && C.jualDay !== G.day) { const nb = neighborsHere(); if (nb) { C.jualDay = G.day; const got = nb * (6000 + 2000 * gearLv('wajan')); G.money += got; updateHUD(); sfx('coin'); msg += ` · 🛒 ${nb} pekemah tetangga membeli: <b>${rp(got)}</b>`; } }
+  if (hasGear('pemanggang') && ['ikan', 'sate', 'kecap'].includes(k)) { S.bekal = (S.bekal || 0) + 1; msg += ' · 🍱 +1 Bekal Ikan Bakar'; }
+  if (hasGear('kuali') && ['sop', 'kepiting', 'supkep'].includes(k)) share(2);
+  if (hasGear('kuali') && ['sop', 'bandrek', 'tumis', 'supkep'].includes(k) && neighborsHere()) { santaiAdd(5, '🍲 Tetangga kemah ikut mencicipi kuahnya.'); msg += ' · 🍲 tetangga ikut mencicipi'; }
+  if (k === 'liwetikan') { G.buff.kenyang = G.day + 1; santaiAdd(25, '🍚 Liwet satu kastrol, makan ramai-ramai.'); msg += ' · <b>Kenyang 💪</b>'; if (r === 2 && C.liwetIlham2 !== G.day) { C.liwetIlham2 = G.day; G.ilham = (G.ilham || 0) + 1; msg += ' · 💡 +1 Ilham'; } share(2); if (neighborsHere()) msg += ' · 🏕️ tetangga diajak makan'; }
+  if (k === 'liwet' && hasGear('kastrol')) share(1);
+  if (k === 'kopisusu') { G.buff.melek = G.day; energyAdd(5, true); santaiAdd(8, '☕ Kopi gula aren, legit.'); msg += ' · <b>Melek ☕</b>'; }
+  if (k === 'wedang') { G.buff.melek = G.day; G.buff.hangat = G.day; santaiAdd(12, '🫚 Wedang jahe hangat sampai ke tulang.'); msg += ' · <b>Hangat · Melek ☕</b>'; share(1); }
+  if (hasGear('ceret') && ['kopi', 'kopisusu', 'wedang', 'bandrek'].includes(k)) { S.termos = Math.min(6, (S.termos || 0) + 2); msg += ' · 🫖 +2 Minuman Termos'; }
+  if (k === 'pindang') { G.buff.kenyang = G.day + 1; santaiAdd(40, '🏺 Pindang kendil dimasak pelan, kuahnya meresap.'); msg += ' · <b>Kenyang 💪</b>'; const F = FISH[camp.rareFish];
+    if (F && (F.rar === 'Langka' || F.rar === 'Legenda')) { gainXp(FISH_XP[F.rar] * 1.5 * (1 + 0.25 * (gearLv('kendil') - 1)), 'Pindang kendil'); G.ilham = (G.ilham || 0) + 1; msg += ` · ✨ ${F.name} istimewa: XP ×1,5 + 💡 +1`; } }
+  return msg;
+}
 // =====================================================================
 //  MENU BAMBI (Tab / tombol 📖) — buku catatan gaya Story of Seasons: Status · Teman · Peta Tokoh · Pencapaian · Koleksi
 // =====================================================================
