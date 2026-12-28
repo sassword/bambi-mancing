@@ -2640,7 +2640,7 @@ function photoTake() { // dipanggil di akhir frame, setelah semua digambar
 }
 function drawPhotoFlash(dt) { if (photoFlash <= 0) return; ctx.fillStyle = `rgba(255,255,255,${photoFlash * 0.8})`; ctx.fillRect(0, 0, W, H); photoFlash = Math.max(0, photoFlash - dt * 3); }
 function campInteract() {
-  if (trashInteract() || woodInteract() || forageInteract() || visitorInteract()) return true;
+  if (trashInteract() || woodInteract() || forageInteract() || visitorInteract() || jakaInteract()) return true;
   const n = campNearest(); if (!n || n.d > 58) return false;
   if (n.k === 'halte') { const hk = scene === 'pantai' ? 'pantai' : 'situ'; hint(`<kbd>E</kbd> Halte — jadwal bus ke pasar${busNext(hk) ? ' · berikutnya ' + clock(busNext(hk).t) : ' · sudah habis'}`); if (hit('e')) menuBus(hk); return true; }
   if (n.k === 'stall') { if (scene === 'pantai') { hint('<kbd>E</kbd> 🐟 Saung Seafood Ciletuh — jual ikan & perlengkapan camping'); if (hit('e')) menuSaungPantai(); return true; }
@@ -2668,6 +2668,7 @@ const CAMP_GEAR = {
 for (const k of ['hammock', 'teleskop', 'sate_ikan', 'pepes_daun', 'sop_ikan', 'bandrek', 'ubi_madu', 'pemanggang', 'tungku_kuali']) toLoad['cp_' + k] = `assets/camp/${k}.webp`;
 for (const k of ['kompor', 'matras']) toLoad['tn_' + k] = `assets/tenda/${k}.webp`;
 for (const k of ['fx_asap', 'fx_api', 'hammock_bambi']) toLoad[k] = `assets/camp/${k}.webp`;
+for (const [k, f] of [['np_jaka', 'jaka'], ['np_jaka_duduk', 'jaka_duduk']]) toLoad[k] = `assets/npc/${f}.webp`;
 for (const k of ['wajan', 'kastrol', 'ceret_termos', 'kendil', 'mie_rebus', 'telur_dadar', 'ikan_kecap', 'ikan_goreng', 'liwet_kastrol', 'kopi_aren', 'wedang_jahe', 'pindang_kendil', 'termos', 'kastrol_kosong']) toLoad['cp_' + k] = `assets/camp/${k}.webp`; // alat masak kemah (blok ALAT MASAK KEMAH)
 // perlengkapan dipajang per tempat (supaya kavling tidak penuh seperti pasar); semua barang yang dimiliki tetap memberi efek
 const GEAR_SLOT = { masak: ['pemanggang', 'kuali', 'kompor', 'wajan', 'kastrol', 'ceret', 'kendil'], santai: ['hammock', 'kursi'], ekstra: ['lentera', 'teleskop'] };
@@ -2842,7 +2843,7 @@ function woodInteract() {
   const s = woodSpots().map(s => ({ ...s, d: dist(P.x, P.y, s.x, s.y) })).sort((a, b) => a.d - b.d)[0];
   if (!s || s.d > 44) return false;
   hint(`<kbd>E</kbd> Pungut ${WOOD[s.k].ic} ${WOOD[s.k].name}`);
-  if (hit('e')) { const n = s.k === 'kayu' ? 1 : 2; woodBag()[s.k] += n; woodToday().done.push(s.i); sfx('pop'); pickGot(`assets/camp/wood_${s.k}.webp`, n); toast(`${icoH(`assets/camp/wood_${s.k}.webp`)} +${n} ${WOOD[s.k].name} · tas: 🍂${woodBag().daun} 🌿${woodBag().ranting} 🪵${woodBag().kayu}`, 2600); if (chill.on) santaiAdd(3, '🌿 Memungut ranting sambil menghirup udara hutan.'); }
+  if (hit('e')) { const n = s.k === 'kayu' ? 1 : 2; woodBag()[s.k] += n; statAdd('kayu', n); woodToday().done.push(s.i); sfx('pop'); pickGot(`assets/camp/wood_${s.k}.webp`, n); toast(`${icoH(`assets/camp/wood_${s.k}.webp`)} +${n} ${WOOD[s.k].name} · tas: 🍂${woodBag().daun} 🌿${woodBag().ranting} 🪵${woodBag().kayu}`, 2600); if (chill.on) santaiAdd(3, '🌿 Memungut ranting sambil menghirup udara hutan.'); }
   return true;
 }
 function drawWood(items) {
@@ -2896,7 +2897,7 @@ function fireGame() {
         fl.style.height = flame + '%'; pf.style.width = Math.min(100, good / 3 * 100) + '%';
         if (good >= 3) { done(); return; } if (!document.body.contains(meter)) return; raf = requestAnimationFrame(loop); };
       raf = requestAnimationFrame(loop); };
-    const done = () => { stop(); B.daun--; B.ranting -= 2; B.kayu--; const C = campState(); C.myFire = { until: absMin() + 360, site: campSite(), day: G.day };
+    const done = () => { stop(); B.daun--; B.ranting -= 2; B.kayu--; const C = campState(); statAdd('api'); C.myFire = { until: absMin() + (hperk('jakaApi') ? 540 : 360), site: campSite(), day: G.day };
       sfx('sizzle'); jingle('level'); santaiAdd(15, '🔥 Api pertama yang dinyalakan sendiri… rasanya beda.'); gainXp(15, 'menyalakan api');
       stage.innerHTML = ''; info.innerHTML = '🔥 <b>Api menyala!</b> Api buatan sendiri awet 6 jam dan lebih stabil — masakan lebih gampang matang.';
       stage.append(el('div', { class: 'big-actions' }, button('🍳 Mulai masak', 'orange', () => { closeMenu(); menuCampCook(); }))); };
@@ -5411,7 +5412,7 @@ const FIRE_SEATS = { camp: [[848, 1125], [958, 1125], [773, 1050], [1033, 1050]]
 const FSC = { t: -1, r: null };
 function fireSeat(site, i) { const P0 = CAMP_SITES[site] || CAMP_PT; // kursi teman (Dimas/Sari) hanya disisakan kalau mereka memang menginap di sini malam ini
   if (FSC.t !== now) { FSC.t = now; FSC.r = { dimas: !!campOwner('dimas'), sari: !!campOwner('sari') }; }
-  const res = [P0.seatB, FSC.r.dimas && P0.seatN, FSC.r.sari && P0.seatN2].filter(Boolean);
+  const res = [P0.seatB, FSC.r.dimas && P0.seatN, FSC.r.sari && P0.seatN2, jakaHere() === site && jakaEve() && JK_SEAT[site]].filter(Boolean);
   const L = (FIRE_SEATS[site] || []).filter(q => !res.some(r => Math.hypot(r[0] - q[0], r[1] - q[1]) < 45)); return i < L.length ? L[i] : null; } // lebih banyak pekemah daripada kursi → sisanya berdiri
 function extraCampers(site, taken, p = 0.65, min = 2) { // pekemah acak per hari di kavling yang masih kosong (bukan kavling Bambi)
   const out = [], S0 = { bedul: 7.3, camp: 5.1, hutan: 3.7, pantai: 2.3 }[site] || 3.1;
@@ -5476,7 +5477,7 @@ function drawExtraCampers(items) {
       if (ch && !menuOpen) speech(wv.x, wv.y - tall - 6, ch); else if (near && !menuOpen) speech(wv.x, wv.y - tall - 6, wv.fire ? BK_FIRE_SAY[(o.say + o.i) % BK_FIRE_SAY.length] : BK_SAY[o.say]); } });
     if (wv.fire) fireNow.push(o.i);
   }
-  fireChatTick(fireNow, site); visitorDraw(items);
+  fireChatTick(fireNow, site); visitorDraw(items); jakaDraw(items);
   const MINE = CAMP_MINE[site]; if (!MINE) return; const mine = CAMP_PT.spots.find(q => q.id === MINE), C = campState();
   if (!(C.tent && (C.tent.site || 'camp') === site && C.tent.spot === MINE) && !(camp.pitch && camp.pitch.spot === MINE))
     items.push({ y: mine.y * SS - 30, d: () => label('⛺ Kavling Bambi', mine.x * SS, mine.y * SS - 62 + Math.sin(now * 3) * 2, 11, '#ffe9b8') });
@@ -8917,6 +8918,7 @@ const BADGES = [ // id, nama, keterangan, fungsi nilai, target, hadiah Rp
   ['tetangga', 'Tetangga Baik', 'Jamu 10 tetangga kemah di api unggun', () => statOf().jamu || 0, 10, 30000],
   ['botram', 'Raja Botram', 'Gelar 5 botram bersama teman', () => statOf().botram || 0, 5, 40000],
   ['bintang', 'Pengamat Bintang', 'Temukan 3 rasi bintang', () => Object.keys(G.rasi || {}).length, 3, 20000],
+  ['jaka', 'Murid Kang Jaka', 'Selesaikan 5 tantangan kemah Kang Jaka', () => (G.jaka && G.jaka.done) || 0, 5, 50000],
   ['awan', 'Di Atas Awan', 'Saksikan lautan awan di Puncak Bukit', () => G.awanN || 0, 1, 20000],
   ['jelajah', 'Penjelajah Nusantara', 'Kunjungi 12 tempat berbeda', () => (statOf().visit || []).length, 12, 40000],
   ['selam', 'Anak Laut', 'Bawa pulang 20 temuan dari menyelam', () => statOf().selam || 0, 20, 30000],
@@ -10520,6 +10522,116 @@ function botramGo(pick, gu) {
     toast(`🍃 Botram ${'★'.repeat(st)}! ${gu.fr.length ? gu.fr.map(id => FRIENDS[id].name).join(' & ') + ` ❤️ +${hp} · ` : ''}Kenyang 💪 · Hangat 🔥`, 4500); save(); });
 }
 // =====================================================================
+//  KANG JAKA — pendaki senior & vlogger kemah ("Jaka Ngaprak"): berpindah lokasi kemah, ★ keakraban, adegan, tantangan kemah
+// =====================================================================
+FRIENDS.jaka = { name: 'Kang Jaka', ic: '🎒', face: 'assets/npc/jaka_potret.webp', role: 'Pendaki senior & vlogger kemah "Jaka Ngaprak"', where: 'Berpindah-pindah lokasi kemah (07:00–22:00, kadang libur ngedit vlog)', day: 6 };
+SPK.jk = { name: 'Kang Jaka', face: 'assets/npc/jaka_potret.webp' };
+const JK_SEAT = { camp: [958, 1125], hutan: [751, 573], bedul: [1587, 534], pantai: [565, 677] };  // kursi api unggun malam (disisakan dari pekemah lain)
+const JK_DAY = { camp: [1085, 1010], hutan: [1000, 590], bedul: [1890, 600], pantai: [610, 640] };   // berdiri siang hari, di pinggir lingkaran api
+const jkState = () => (G.jaka = G.jaka || { met: 0, ch: -1, base: 0, done: 0, ask: 0 });
+function jakaSite() { // lokasi hari ini (null = libur / di luar jam / hujan)
+  const m = G.minute; if (m < 7 * 60 || m >= 22 * 60 || isRaining()) return null;
+  const J = jkState(); if (!J.met) return 'camp';                                  // pertama kali selalu di Situ
+  if (hash01(G.day * 3.7 + 1.3) < 0.2) return null;                                // pulang ngedit vlog
+  const pool = ['camp', G.hutanSeen && 'hutan', isUnlocked('pantai') && 'pantai', isUnlocked('bedul') && 'bedul'].filter(Boolean);
+  return pool[Math.floor(hash01(G.day * 5.1 + 0.7) * pool.length) % pool.length];
+}
+const jakaEve = () => G.minute >= 17.5 * 60;
+function jakaHere() { const s = jakaSite(); return s && s === campSite() && ['camp', 'hutan', 'pantai', 'bedul'].includes(scene) ? s : null; }
+function jakaPos() { const s = jakaHere(); if (!s) return null; const eve = jakaEve(), q = (eve ? JK_SEAT : JK_DAY)[s], F = (CAMP_SITES[s] || CAMP_PT).fire;
+  return { x: q[0] * SS, y: q[1] * SS, sit: eve, flip: eve ? q[0] > F[0] : P.x < q[0] * SS - 30 }; }
+function jakaDraw(items) {
+  const p = jakaPos(); if (!p) return; const near = dist(P.x, P.y, p.x, p.y) < 90, tall = 110 * campScale(p.y);
+  const I = IMG[p.sit ? 'np_jaka_duduk' : 'np_jaka']; if (!I) return; const fw = I.width / 4;
+  const fr = p.sit ? ((now % 9) < 2.5 ? 1 : (now % 9) < 3.6 ? 2 : tod().malam > 0.5 && now % 13 < 5 ? 3 : 0) : near ? 2 : G.minute < 9.5 * 60 ? 3 : (now % 5 < 0.15 ? 1 : 0);
+  items.push({ y: p.y, d: () => { shadow(p.x, p.y, tall * 0.16); const cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.translate(p.x, 0); if (p.flip) ctx.scale(-1, 1);
+    if (p.sit) { const q = tall * 0.74 / I.height; ctx.drawImage(I, fr * fw, 0, fw, I.height, -fw * q / 2, p.y - I.height * q, fw * q, I.height * q); }
+    else { const k = tall / I.height; ctx.drawImage(I, fr * fw, 0, fw, I.height, -fw * k / 2, p.y - tall, fw * k, tall); }
+    ctx.restore(); friendMark('jaka', p.x, p.y - tall, 110, 'Kang Jaka · pendaki');
+    if (near && !menuOpen && now % 9 < 3) speech(p.x, p.y - tall - 30, !jkState().met ? 'Punten! Baru kemah di sini?' : jkReady() ? 'Tantangannya beres? Lapor atuh!' : p.sit ? 'Sini, Jang, ngahangatkeun awak.' : G.minute < 9.5 * 60 ? 'Ngopi heula, Jang!' : 'Cuaca alus keur ngaprak!'); } });
+}
+function jakaInteract() { const p = jakaPos(); if (!p || dist(P.x, P.y, p.x, p.y) > 66) return false;
+  hint(`<kbd>E</kbd> 💬 Ngobrol dengan <b>Kang Jaka</b>${sceneReady('jaka') ? ' ✨' : jkReady() ? ' · 🎯 tantangan beres!' : ''}`); if (hit('e')) jakaTalk(); return true; }
+// ---------- tantangan kemah ----------
+const JK_CH = [ // [teks, nilai sekarang, jumlah, hadiah Rp, saran]
+  ['Masak 3 hidangan di kemah', () => statOf().camp || 0, 3, 20000, 'Masak apa saja di api unggun atau alat masakmu.'],
+  ['Pungut 12 kayu bakar', () => statOf().kayu || 0, 12, 20000, 'Cari kilauan kayu, ranting, dan daun kering di sekitar kemah.'],
+  ['Nyalakan api unggun sendiri 2×', () => statOf().api || 0, 2, 30000, 'Susun, pantik, lalu tiup pelan-pelan.'],
+  ['Jamu pekemah tetangga 2×', () => statOf().jamu || 0, 2, 35000, 'Malam hari kadang ada tetangga yang mampir ke api unggun.'],
+  ['Bongkar tenda dalam keadaan bersih 1×', () => campState().teladan || 0, 1, 35000, 'Pungut sampah di kavling sebelum membongkar tenda.'],
+  ['Saksikan lautan awan di Puncak Bukit', () => G.awanN || 0, 1, 50000, 'Naik dari Hutan Pinus, sampai sebelum jam tujuh pagi.'],
+  ['Gelar Botram bareng teman', () => statOf().botram || 0, 1, 50000, 'Butuh 2 alat masak dan teman atau tetangga di api unggun.'],
+  ['Temukan 1 rasi bintang baru', () => Object.keys(G.rasi || {}).length, 1, 60000, 'Pakai teleskop malam hari waktu langit cerah.'],
+];
+const jkCur = () => { const J = jkState(); return J.ch >= 0 ? JK_CH[J.ch] : null; };
+const jkProg = () => { const c = jkCur(); return c ? Math.max(0, c[1]() - jkState().base) : 0; };
+const jkReady = () => { const c = jkCur(); return !!c && jkProg() >= c[2]; };
+function jkGive() { const J = jkState(); if (J.done >= JK_CH.length) return; J.ch = J.done; J.base = JK_CH[J.ch][1](); J.ask = 0; save(); }
+function jkReport() { const J = jkState(), c = jkCur(); if (!c || !jkReady()) return; G.money += c[3]; J.done++; J.ch = -1; fAdd('jaka', 2); gainXp(20 + J.done * 5, 'tantangan Kang Jaka'); sfx('coin'); updateHUD(); save();
+  const all = J.done >= JK_CH.length; friendChat('jaka', (all ? 'Hebat pisan, Jang! Semua tantangan Akang sudah kamu taklukkan. Sekarang kamu pekemah sejati, bukan turis lagi! 🏔️' : JK_DONE[J.done % JK_DONE.length])
+    + `<div class="dlg-req">🎯 Tantangan selesai · 💰 +Rp ${c[3].toLocaleString('id-ID')} · ★ keakraban +2${all ? ' · 🏅 <b>Murid Kang Jaka</b>' : ''}</div>`, 1, all ? [] : [['🎯 Tantangan berikutnya', 'green', () => { jkGive(); jakaTalk(true); }]]); }
+const JK_DONE = ['Mantap, Jang! Akang rekam buat vlog, ya. Penonton pasti suka.', 'Nah, gitu! Alam itu guru paling sabar, asal kita mau belajar.', 'Wih, cepat juga kamu. Akang dulu butuh seminggu buat itu, hehe.'];
+setInterval(() => { try { if (!G || menuOpen) return; const J = jkState(); if (J.ch >= 0 && !J.ask && jkReady()) { J.ask = 1; toast(`🎒 Tantangan Kang Jaka beres: <b>${jkCur()[0]}</b>! Lapor ke Kang Jaka di lokasi kemah.`, 5000); } } catch (e) {} }, 3000);
+// ---------- obrolan ----------
+const JK_TALK = ['Kemah itu bukan soal tendanya mahal, Jang. Soal mau duduk diam lihat api.', 'Tenda pasang membelakangi angin, pintunya jangan menghadap lembah. Dingin!',
+  'Kayu basah? Cari ranting mati yang masih nyangkut di pohon, biasanya kering.', 'Akang sudah naik 40-an gunung. Tapi pulang ke api unggun tetap paling enak.',
+  'Bawa pulang sampahmu sendiri. Itu aturan nomor satu pendaki.', 'Kalau malam cerah, matikan senter. Bintangnya tiba-tiba jadi banyak pisan.',
+  'Penonton vlog Akang paling suka adegan masak. Katanya bikin lapar jam dua pagi, hahaha.', 'Kopi di gunung itu rasanya dua kali lebih enak. Sains belum bisa jelasin, hehe.',
+  'Jangan kejar puncak, Jang. Nikmati jalannya. Puncak mah bonus.'];
+const JK_WHERE = { camp: 'Situ Datar Buana mah tempat Akang pertama kali kemah, zaman SMA.', hutan: 'Hutan Pinus ini wanginya bikin betah. Besok subuh naik ke puncak, yuk!', pantai: 'Kemah di pantai itu tidurnya ditemani suara ombak. Asal jangan dekat air pasang!', bedul: 'Alas Purwo ini liar pisan. Akang hormat sama Pak Slamet, ranger hebat.' };
+function jakaTalk(skipFirst) {
+  if (!skipFirst) { const sc = sceneReady('jaka'); if (sc) return scenePlay('jaka', sc); if (talkAskMaybe('jaka')) return; }
+  const J = jkState(), first = skipFirst ? false : fTalk('jaka');
+  if (!J.met) { J.met = G.day; jkGive(); fData('jaka').flavDay = G.day;
+    return friendChat('jaka', 'Punten! Akang Jaka, tukang ngaprak, eh, pendaki maksudnya, hehe. Akang juga bikin vlog kemah, namanya <b>Jaka Ngaprak</b>. Kamu Bambi, ya? Ujang dermaga sering cerita!<br>Akang kasih tantangan kecil, ya. Kalau beres, lapor ke Akang. Akang suka pindah-pindah lokasi kemah, cari saja.'
+      + `<div class="dlg-req">🎯 Tantangan: <b>${JK_CH[0][0]}</b> · 💡 ${JK_CH[0][4]}</div>`, 1); }
+  const s = jakaSite(), c = jkCur(), extra = [];
+  let t = (first ? 'Eh, Jang Bambi! ' : '') + (first && s && hash01(G.day * 1.7) < 0.4 ? JK_WHERE[s] : JK_TALK[(G.day + (first ? 0 : 4)) % JK_TALK.length]);
+  if (c && jkReady()) extra.push(['✅ Lapor tantangan', 'green', jkReport]);
+  if (!c && J.done < JK_CH.length) extra.push(['🎯 Minta tantangan', 'green', () => { jkGive(); jakaTalk(true); }]);
+  const req = c ? `🎯 <b>${c[0]}</b> · ${Math.min(jkProg(), c[2])}/${c[2]} · 💡 ${c[4]}` : J.done >= JK_CH.length ? '🏅 Semua tantangan Kang Jaka selesai!' : `🎯 Tantangan selesai ${J.done}/${JK_CH.length}`;
+  friendChat('jaka', t + `<div class="dlg-req">${req}</div>`, jakaEve() ? 0 : first ? 1 : 0, extra);
+}
+GIFT_PREF.jaka = (it) => it.k === 'fish' ? (['kancra', 'paray', 'beunteur'].includes(it.key) ? 3 : FISH[it.key] && FISH[it.key].rar === 'Langka' ? 2 : 1) : (['bandrek', 'kopi', 'kopisusu', 'wedang', 'liwetikan', 'liwet', 'sate'].includes(it.key) ? 3 : 2);
+GIFT_SAY.jaka = { 3: 'Waduh, ieu mah kesukaan Akang pisan! Hatur nuhun, Jang!', 2: 'Wah, enak ieu. Buat bekal ngaprak besok.', 1: 'Hatur nuhun, Jang. Akang terima.', '-1': 'Hehe, Akang kurang cocok yang ini, Jang.' };
+TALK_Q.jaka = [
+  ['Jang, kalau kemah, kamu paling suka momen apa?', 0, [['Duduk diam lihat api unggun.', 2, 'Nah, itu dia! Itu meditasi gratis, Jang.', 1], ['Masak-masak, Kang!', 2, 'Sama! Makanya vlog Akang isinya makan terus, hahaha.', 1], ['Tidur, Kang. Capek kerja.', 1, 'Hehe, wajar. Tidur di tenda memang paling nyenyak.', 0]]],
+  ['Kalau ada sampah orang lain di kavlingmu, gimana?', 0, [['Pungut aja, Kang. Alam milik bersama.', 2, 'Mantap. Pendaki sejati meninggalkan tempat lebih bersih dari waktu datang.', 1], ['Lapor ke pos jaga.', 1, 'Bagus juga. Tapi kalau sedikit mah pungut saja, ya.', 1], ['Bukan sampahku, Kang.', 0, 'Hmm… alam nggak tanya itu sampah siapa, Jang.', 2]]],
+  ['Menurutmu kenapa Akang bikin vlog kemah?', 0, [['Biar orang ikut cinta alam.', 2, 'Tepat! Kalau orang cinta, pasti dijaga.', 1], ['Cari duit, Kang?', 1, 'Hahaha, sedikit-sedikit buat beli gas kompor, Jang.', 1], ['Biar terkenal!', 0, 'Wah, penonton Akang baru tiga ratus, Jang. Hahaha.', 1]]],
+  ['Gunung mana yang pengin kamu daki suatu hari?', 0, [['Lawu, dekat Sarangan.', 2, 'Pilihan bagus! Jalurnya panjang tapi pemandangannya juara.', 1], ['Semeru, Kang!', 1, 'Wih, tinggi. Latihan fisik dulu, ya.', 1], ['Bukit belakang rumah aja.', 1, 'Hehe, mulai dari yang dekat juga baik.', 1]]],
+  ['Kalau hujan deras pas kemah, kamu ngapain?', 0, [['Dengerin hujan sambil ngopi di tenda.', 2, 'Itu dia rahasianya: hujan bukan musuh, tapi musik.', 1], ['Langsung pulang!', 0, 'Waduh, sayang, Jang. Hujan di tenda itu syahdu.', 2], ['Cek pasak tenda biar nggak bocor.', 2, 'Pinter! Pekemah berpengalaman, nih.', 1]]],
+];
+SCENES.jaka = [
+  { id: 'jk2', h: 2, title: 'Ilmu Kayu Bakar', hint: 'Kang Jaka sedang memilah ranting di pinggir kemah.', when: () => !!jakaHere() && !jakaEve(),
+    lines: [
+      ['jk', 0, 'Jang, sini. Lihat ranting ini: kalau dipatahkan bunyinya "krek", berarti kering. Kalau lentur, masih basah.'],
+      ['jk', 2, 'Daun kering buat awalan, ranting buat menyambung, kayu besar buat bertahan lama. Kayak hidup, harus bertahap.'],
+      ['b', 1, 'Wah, pantesan apiku sering mati, Kang. Aku langsung taruh kayu gede.'],
+      ['jk', 1, 'Hahaha! Semua orang begitu awalnya. Nih, bawa sebagian kayu kumpulan Akang.'],
+    ],
+    reward: () => { const B = woodBag(); B.kayu += 2; B.ranting += 3; B.daun += 3; return '🪵 Kang Jaka memberi <b>2 kayu, 3 ranting, 3 daun kering</b>.'; } },
+  { id: 'jk5', h: 5, title: 'Bara yang Sabar', hint: 'Kang Jaka menatap bara api unggun dengan serius.', when: () => !!jakaHere() && jakaEve(),
+    lines: [
+      ['jk', 2, 'Jang, api unggun yang bagus itu bukan yang paling besar. Yang bagus itu yang awet sampai subuh.'],
+      ['jk', 0, 'Rahasianya: tumpuk kayu besar menyilang di atas bara, jangan dikipas terus. Biar dia makan pelan-pelan.'],
+      ['b', 2, 'Jadi kayak masak rendang, ya, Kang. Api kecil, lama.'],
+      ['jk', 1, 'Hahaha, persis! Kamu cepat paham. Mulai sekarang apimu pasti awet.'],
+    ],
+    reward: () => { perk('jakaApi'); return '🔥 <b>Bara Awet</b>: api unggun buatanmu menyala 9 jam (dulu 6 jam).'; } },
+  { id: 'jk8', h: 8, title: 'Bintang Tamu Vlog', hint: 'Kang Jaka memasang kamera kecil di tripod dekat api unggun.', when: () => !!jakaHere() && G.minute >= 19 * 60,
+    lines: [
+      ['jk', 1, 'Jang Bambi! Malam ini Akang mau rekam episode spesial. Kamu jadi bintang tamunya, ya!'],
+      ['b', 2, 'Hah? Aku? Aku nggak bisa ngomong di depan kamera, Kang!'],
+      ['jk', 0, 'Nggak usah dibuat-buat. Ceritakan saja kenapa kamu kemah. Jujur saja.'],
+      ['n', 0, 'Bambi bercerita: tentang kantor di Jakarta, tentang lelah, tentang Mang Ujang, dan tentang danau yang membuatnya bisa bernapas lagi.'],
+      ['jk', 2, '…Itu, Jang. Itu yang Akang cari selama ini. Orang kemah bukan untuk lari, tapi untuk pulang ke dirinya sendiri.'],
+      ['jk', 1, 'Episode ini pasti ramai. Ini, teropong bintang lama Akang. Sekarang kamu yang pakai.'],
+    ],
+    reward: () => { const C = campState(); C.gear = C.gear || []; santaiAdd(30, '🎥 Jadi bintang tamu vlog Jaka Ngaprak.');
+      if (!C.gear.includes('teleskop')) { C.gear.push('teleskop'); return '🔭 Kang Jaka memberi <b>Teleskop</b>! · vlog "Jaka Ngaprak" ditonton ribuan orang.'; }
+      G.money += 150000; updateHUD(); return '💰 <b>Rp 150.000</b> bagi hasil vlog dari Kang Jaka · vlog "Jaka Ngaprak" ditonton ribuan orang.'; } },
+];
+// =====================================================================
 //  MENU BAMBI (Tab / tombol 📖) — buku catatan gaya Story of Seasons: Status · Teman · Peta Tokoh · Pencapaian · Koleksi
 // =====================================================================
 const MAP_LOC = { // posisi di gambar peta (persen) + nama + kunci lokasi
@@ -10537,6 +10649,7 @@ function friendNow(id) { // [lokasi, kegiatan, aktif?] — mengikuti jam & hari
   if (id === 'euis') return H(7, 21) ? ['hub', 'Di meja kasir Warung Sambelan', true] : ['hub', 'Sudah pulang ke rumah', false];
   if (id === 'odo') return H(6, 21) ? ['pantai', 'Membakar ikan di Saung Seafood', true] : ['pantai', 'Tidur, besok subuh melaut', false];
   if (id === 'asep') return H(7.5, 15.5) ? ['camp', 'Jualan ikan keliling di Area Camping', true] : H(5, 7.5) ? ['hub', 'Kulakan ikan di Pasar', true] : ['hub', 'Istirahat di rumah', false];
+  if (id === 'jaka') { const s = jakaSite(); return s ? [s, H(17.5, 22) ? 'Duduk di api unggun, cerita-cerita' : H(7, 9.5) ? 'Ngopi pagi sambil merekam vlog' : 'Ngaprak & merekam vlog kemah', true] : ['camp', G.minute >= 22 * 60 || G.minute < 7 * 60 ? 'Tidur di tendanya' : isRaining() ? 'Berteduh di tenda, ngedit vlog' : 'Libur, ngedit vlog di rumah', false]; }
   if (id === 'slamet') return H(5, 21) ? ['bedul', H(17, 19) ? 'Patroli sore di tepi bakau' : 'Berjaga di pondok ranger Dermaga Bedul', true] : ['bedul', 'Tidur di pondok ranger', false];
   if (id === 'dimas' || id === 'sari') {
     if (inviteNow(id)) { const hut = G.invite && G.invite.site === 'hutan'; return [hut ? 'hutan' : 'camp', `Berkemah bareng Bambi di ${hut ? 'Hutan Pinus' : 'Situ Datar Buana'}`, true]; }
