@@ -2700,6 +2700,7 @@ for (const t of ['siang', 'sore', 'malam']) { toLoad['galatama_' + t] = `assets/
 for (const k of ['gl_darsa', 'gl_ade', 'gl_pm1', 'gl_pm2', 'gl_pm3', 'gl_pm4']) toLoad['np_' + k] = `assets/npc/${k}.webp`;
 toLoad.fx_pancur = 'assets/extra/fx_pancur.webp';
 for (const k of ['panggung', 'rakit_hias', 'umbul', 'lampion']) toLoad['fs_' + k] = `assets/fest/${k}.webp`; // Festival Situ
+for (const k of ['ms_saung', 'ms_lisung', 'ms_wayang', 'ms_belut']) toLoad[k] = `assets/fest/${k}.webp`; // Mapag Sri
 for (const k of ['wajan', 'kastrol', 'ceret_termos', 'kendil', 'mie_rebus', 'telur_dadar', 'ikan_kecap', 'ikan_goreng', 'liwet_kastrol', 'kopi_aren', 'wedang_jahe', 'pindang_kendil', 'termos', 'kastrol_kosong']) toLoad['cp_' + k] = `assets/camp/${k}.webp`; // alat masak kemah (blok ALAT MASAK KEMAH)
 // perlengkapan dipajang per tempat (supaya kavling tidak penuh seperti pasar); semua barang yang dimiliki tetap memberi efek
 const GEAR_SLOT = { masak: ['pemanggang', 'kuali', 'kompor', 'wajan', 'kastrol', 'ceret', 'kendil'], santai: ['hammock', 'kursi'], ekstra: ['lentera', 'teleskop'] };
@@ -4706,6 +4707,7 @@ function lemburUpdate(dt) {
   if (T.page !== pg) { T.page = pg; const L = LB_PAGE[pg]; toast(`<b>${L[1]}</b> — ${L[2]}`, 3200); if (!(T.seen & (1 << pg))) { T.seen |= 1 << pg; gainXp(10, 'menjelajah ' + L[1]); } }
   if (ix > LB_W - 40) { hint('<kbd>E</kbd> / terus ke kanan → kembali ke <b>Dermaga Saguling</b>'); if (hit('e') || ix > LB_W - 22) goto('dermaga', () => { advanceTime(5); P.x = 70; P.y = 655; P.dir = 'right'; }); return; }
   if (Math.abs(ix - GL_SIGN[0]) < 55 && P.y / SS < GL_SIGN[1] + 55) { hint('<kbd>E</kbd> ↑ <b>Kolam Barokah</b> · galatama & mancing harian'); if (hit('e')) glEnter(); return; }
+  if (msInteract()) return;
   if (dist(P.x, P.y, LB_FARMER.x * SS, LB_FARMER.y * SS) < 60 && tod().malam < 0.7) { hint('<kbd>E</kbd> 🌾 Ngobrol dengan Abah Karta'); if (hit('e')) lbFarmerTalk(); return; }
   const s = lbSpots().map(s => ({ ...s, d: dist(P.x, P.y, s.x * SS, s.y * SS) })).sort((a, b) => a.d - b.d)[0];
   if (s && s.d < 52) { const B = LBAHAN[s.k]; hint(`<kbd>E</kbd> Ambil ${B[1]} ${B[0]}`);
@@ -4763,7 +4765,7 @@ function lemburDraw() {
     const fr = near ? (now % 3 < 1.2 ? 2 : 3) : (now % 4 < 0.15 ? 1 : 0);
     items.push({ y, d: () => { shadow(x, y, tall * 0.17); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG.petani, fr * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk, 112 * kk, 184 * kk); ctx.restore();
       if (near) label('Abah Karta', x, y - tall - 6, 11, '#ffe9b8'); else if (now % 10 < 3) speech(x, y - tall - 14, ['Wilujeng sumping!', 'Sawahna nuju héjo…', 'Cari rebung, Jang?'][Math.floor(now / 10) % 3]); } }); }
-  lbLife(items);
+  lbLife(items); msDraw(items);
   items.push({ y: GL_SIGN[1] * SS, d: () => signPost(GL_SIGN[0] * SS, GL_SIGN[1] * SS, 'galatama') }); actMark(GL_SIGN[0] * SS, (GL_SIGN[1] - 110) * SS, GL_SIGN[1] * SS, items);
   items.push({ y: P.y, d: () => drawPlayer(lbScale(P.y)) });
   if (tod().malam < 0.7) actMark(LB_FARMER.x * SS, (LB_FARMER.y - 150) * SS, LB_FARMER.y * SS, items); items.sort((a, b) => a.y - b.y).forEach(i => i.d());
@@ -11053,7 +11055,7 @@ const FS_TALK = {
 };
 const FS_RIV_FISH = [['Mang Ujang', '🎣', 1.15], ['Kang Ade', '🧢', 1.25], ['Kang Jaka', '🥾', 0.95], ['Kang Dimas', '📷', 0.85], ['Pak Odin', '👒', 1.0]];
 const FS_RIV_RAKIT = ['Karang Taruna Situ', 'Ibu-ibu PKK', 'Regu Pramuka Neng Sari'];
-const fsRaceLive = () => { const L = festL(); return festSituDay(G.day) && L.ikan && !L.ikan.done && G.minute >= 600 && G.minute < 690; };
+const fsRaceLive = () => { if (!G || !festSituDay(G.day)) return false; const L = festL(); return L.ikan && !L.ikan.done && G.minute >= 600 && G.minute < 690; };
 
 // ---- pengumuman & jadwal
 function festTick() {
@@ -11193,9 +11195,149 @@ function festDraw(items) { if (!festDecor()) return; const cf = charFilter();
   if (G.minute >= 19 * 60 && G.minute < 23 * 60 && !festL().lampion) actMark(FS_LAMP_PT().x, FS_LAMP_PT().y - 70, FS_LAMP_PT().y, items);
 }
 // ---- album di Menu Bambi › Koleksi
-function festCard() { const F = festS(), days = Object.keys(F.log).filter(d => { const L = F.log[d]; return L.ikan || L.rakit || L.lampion; });
+function festCard() { const F = festS(), days = Object.keys(F.log).filter(d => { const L = F.log[d]; return L.ikan || L.rakit || L.lampion || L.lisung || L.belut || L.wayang || L.jajan; });
   const d = el('div', { class: 'bm-card', style: 'margin-top:8px' });
-  d.innerHTML = `🎉 <b>Album Festival</b><div class="sub">${days.length ? days.map(k => { const L = F.log[k]; return `Hari ${k} · Festival Situ: ${[L.ikan && L.ikan.rank ? `🎣 juara ${L.ikan.rank}` : L.ikan ? '🎣 ikut' : '', L.rakit && L.rakit.rank ? `🎋 juara ${L.rakit.rank}` : L.rakit ? '🎋 ikut' : '', L.lampion ? '🏮 lampion' : ''].filter(Boolean).join(' · ')}`; }).join('<br>') : 'Belum pernah ikut festival.'}<br>Festival Situ ${festSituDay(G.day) ? `<b>hari ini</b>! Berikutnya hari ${G.day + 21}` : `berikutnya: hari ${festNext()}`} (Minggu terakhir Usum Ngijih).</div>`; return d; }
+  d.innerHTML = `🎉 <b>Album Festival</b><div class="sub">${days.length ? days.map(k => { const L = F.log[k]; return L.annM || L.lisung || L.belut || L.wayang || L.jajan ? `Hari ${k} · Mapag Sri: ${[L.lisung ? `🌾 lisung ${'⭐'.repeat(L.lisung)}` : '', L.belut ? `🐍 belut ${L.belut.n} ekor${L.belut.rank ? ` (juara ${L.belut.rank})` : ''}` : '', L.wayang ? '🎭 wayang' : '', L.jajan ? '🥞 jajan' : ''].filter(Boolean).join(' · ')}` : `Hari ${k} · Festival Situ: ${[L.ikan && L.ikan.rank ? `🎣 juara ${L.ikan.rank}` : L.ikan ? '🎣 ikut' : '', L.rakit && L.rakit.rank ? `🎋 juara ${L.rakit.rank}` : L.rakit ? '🎋 ikut' : '', L.lampion ? '🏮 lampion' : ''].filter(Boolean).join(' · ')}`; }).join('<br>') : 'Belum pernah ikut festival.'}<br>Festival Situ ${festSituDay(G.day) ? `<b>hari ini</b>! Berikutnya hari ${G.day + 21}` : `berikutnya: hari ${festNext()}`} (Minggu terakhir Usum Ngijih) · Mapag Sri ${festMapagDay(G.day) ? '<b>hari ini</b>' : `hari ${msNext()}`} (Minggu terakhir Pancaroba).</div>`; return d; }
+// =====================================================================
+//  FESTIVAL MUSIMAN: HAJAT LEMBUR "MAPAG SRI" (28 Des 2026, usulan USULAN_FESTIVAL.md)
+//  Minggu terakhir Pancaroba (hari 14, 35, 56, …) di sawah Lembur Saguling. Panitia: Abah Karta.
+// =====================================================================
+const festMapagDay = d => d % 21 === 14;
+const msDecor = () => G && scene === 'lembur' && festMapagDay(G.day) && G.minute >= 6 * 60;
+const msNext = () => { let d = G.day; while (!festMapagDay(d)) d++; return d; };
+const MS_SAUNG = [2520, 588], MS_LISUNG = [3070, 838], MS_WAYANG = [2775, 592];
+const MS_UMBUL = [[2360, 590], [2655, 590], [2925, 594], [3150, 590], [3400, 592]];
+const MS_CROWD = [['ujang', 2420, 614], ['jaka', 2905, 616], ['sari', 2960, 722], ['dimas', 2600, 722]];
+const MS_TALK = {
+  ujang: 'Mapag Sri téh syukuran panén, Nak. Mapag = menjemput, Sri = Dewi Sri, padi. Mamang ti leutik osok milu ngagebug lisung, hehe.',
+  jaka: 'Aku suka acara kayak gini, Bam. Orang kota jarang lihat panen dirayakan bareng-bareng. Nanti malam ada wayang golek lho!',
+  sari: 'Kak Bambi, ayo ikut lomba ngurek belut! Tanganku licin semua tadi, belutnya kabur terus, hihi.',
+  dimas: 'Cahaya sore di sawah pas panen itu juara buat foto. Eh, surabinya udah coba belum? Enak banget!',
+};
+const MS_SNACK = { surabi: ['Surabi Oncom', 4000, 'ms_surabi', 18, '🥞 Surabi oncom anget, kinca gula aren meleleh…'], colenak: ['Colenak', 4000, 'ms_colenak', 15, '🍠 Colenak manis legit, dicocol kinca kelapa.'], bandrek: ['Bandrek Panas', 5000, 'cp_bandrek', 10, '🍵 Bandrek jahe hangat sampai ke dada.'] };
+const MS_LUMPUR = new Image(); MS_LUMPUR.src = 'assets/fest/ms_lumpur.webp'; // papan lumpur buram (tanpa alfa): JANGAN lewat toLoad/ImageBitmap — di Chrome bikin tab crash (sama seperti latar)
+const HOLE_AX = [[0.55, 0.64], [0.475, 0.64], [0.5, 0.41]]; // titik lubang di tiap frame sprite belut
+const MS_RIV_BELUT = [['Neng Sari', 8, 13], ['Dede (cucu Abah)', 10, 16], ['Ceu Iyah', 9, 15], ['Kang Dimas', 7, 12]];
+
+// ---- pengumuman
+function msTick() {
+  if (!G || typeof scene === 'undefined' || scene === 'title') return; const F = festS(), m = G.minute;
+  for (const k of [1, 2]) if (festMapagDay(G.day + k) && F.annM !== G.day && m >= 7 * 60) { F.annM = G.day; toast(`📣 ${k === 1 ? 'Besok' : 'Lusa'} Minggu: <b>Hajat Lembur "Mapag Sri"</b> di sawah Lembur Saguling! Ngagebug lisung, lomba ngurek belut, jajanan Sunda & wayang golek.`, 6000); }
+  if (!festMapagDay(G.day)) return; const L = festL();
+  if (!L.annM && m >= 7 * 60) { L.annM = 1; toast('🌾 Hari ini <b>Mapag Sri</b> — pesta panen di sawah Lembur Saguling! Temui Abah Karta.', 6000); }
+  if (!L.wayAnn && m >= 19 * 60 + 30 && m < 22 * 60 + 30) { L.wayAnn = 1; toast('🎭 Wayang golek dimulai di sawah Lembur! Duduk nonton bareng warga.', 5000); }
+}
+setInterval(msTick, 2500);
+
+// ---- mini-game ngagebug lisung (ritme)
+function msLisung() { const L = festL(); if (L.lisung) return toast('Sudah ikut ngagebug lisung hari ini. Hatur nuhun, Jang!');
+  const BEAT = 0.55, pat = [1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1], notes = []; pat.forEach((p, i) => { if (p) notes.push({ t: 2 + i * BEAT, hit: 0 }); });
+  let raf = 0, t0 = 0, hits = 0, miss = 0, flash = 0, fr = 0, over = false;
+  openMenu('🌾 Ngagebug Lisung', body => {
+    body.append(el('div', { class: 'sub', html: 'Tumbuk padi bareng ibu-ibu! Tekan <b>Gebug</b> (atau <kbd>Spasi</kbd>) tepat saat bulir padi masuk <b style="color:#e67e22">lingkaran</b>.' }));
+    const cv = el('canvas', { width: 560, height: 260, style: 'width:100%;max-width:520px;height:auto;aspect-ratio:560/260;display:block;margin:8px auto;border-radius:10px;background:#3b5a2a' }), info = el('div', { class: 'sub', style: 'text-align:center' }, ' ');
+    const b = el('button', { class: 'btn orange', style: 'user-select:none;touch-action:none' }, '🌾 Gebug!'); body.append(cv, info, el('div', { class: 'big-actions' }, b));
+    const x2 = cv.getContext('2d'), TX = 90;
+    const press = () => { if (over) return; const t = (performance.now() - t0) / 1000; let best = null; for (const n of notes) if (!n.hit && Math.abs(n.t - t) < 0.2 && (!best || Math.abs(n.t - t) < Math.abs(best.t - t))) best = n;
+      fr = 1; setTimeout(() => fr = 0, 140); if (best) { best.hit = 1; hits++; flash = 1; sfx('pop'); } else { miss++; sfx('click'); } };
+    b.onpointerdown = e => { e.preventDefault(); press(); };
+    const key = e => { if (e.key === ' ' && document.body.contains(cv)) { e.preventDefault(); e.stopPropagation(); press(); } }; window.addEventListener('keydown', key, true);
+    const loop = () => { if (!document.body.contains(cv)) { window.removeEventListener('keydown', key, true); return; } const t = (performance.now() - t0) / 1000;
+      x2.clearRect(0, 0, 560, 260); const I = IMG.ms_lisung; if (I) { const fw = I.width / 2, h = 180, w = h * fw / I.height; x2.drawImage(I, fr * fw, 0, fw, I.height, 300 - w / 2, 76, w, h); }
+      x2.fillStyle = 'rgba(0,0,0,.35)'; x2.fillRect(0, 22, 560, 46); x2.strokeStyle = flash > 0 ? '#ffe28a' : '#e67e22'; x2.lineWidth = 4; x2.beginPath(); x2.arc(TX, 45, 18 + flash * 6, 0, 7); x2.stroke(); flash = Math.max(0, flash - 0.08);
+      for (const n of notes) { if (n.hit) continue; const x = TX + (n.t - t) * 260; if (x < TX - 40) { if (!n.gone) { n.gone = 1; miss++; } continue; } if (x > 580) continue; x2.font = '26px sans-serif'; x2.textAlign = 'center'; x2.fillText('🌾', x, 55); }
+      info.textContent = `Tepat: ${hits} · Meleset: ${miss}`;
+      if (t > notes[notes.length - 1].t + 1) return finish(); raf = requestAnimationFrame(loop); };
+    const finish = () => { over = true; cancelAnimationFrame(raf); window.removeEventListener('keydown', key, true); const n = notes.length, sc = hits / n, C = campState();
+      const grade = sc >= 0.85 ? 3 : sc >= 0.6 ? 2 : 1; L.lisung = grade; C.items.liwet = (C.items.liwet || 0) + grade; santaiAdd(10 + grade * 5, '🌾 Ngagebug lisung bareng ibu-ibu, tung… tak… tung…'); gainXp(15 + grade * 10, 'Mapag Sri'); statAdd('lisung'); jingle('level'); save();
+      body.innerHTML = ''; body.append(el('div', { class: 'dlg-perk', html: `${['', '🙂 Lumayan', '😄 Kompak!', '🤩 Sempurna, iramanya pas!'][grade]} — tepat ${hits}/${n}.<br>Ibu-ibu memberi <b>${grade} Paket Nasi Liwet</b> dari beras panen baru (masuk tas kemah).<br><i>"Pinter pisan Jang ngagebugna!"</i>` }), el('div', { class: 'big-actions' }, button('Hatur nuhun, Ibu-ibu!', 'green', closeMenu))); };
+    t0 = performance.now(); loop();
+  }); }
+
+// ---- mini-game lomba ngurek belut (6 lubang lumpur)
+function msBelut() { const L = festL(); if (L.belut) return toast('Lomba ngurek belut sudah kamu ikuti hari ini.');
+  if (G.money < 10000) return toast('Uangnya kurang, Rp 10.000 untuk daftar.'); G.money -= 10000; updateHUD(); L.belut = { n: 0 };
+  const DUR = 35, HOLES = [[0.217, 0.259], [0.498, 0.259], [0.779, 0.258], [0.217, 0.622], [0.499, 0.622], [0.779, 0.621]]; let raf = 0, t0 = 0, n = 0, eel = null, nextT = 0.8, over = false, splash = [], stuck = 0;
+  openMenu('🐍 Lomba Ngurek Belut', body => {
+    body.append(el('div', { class: 'sub', html: `Belut nongol dari lubang lumpur — <b>klik/ketuk</b> lubangnya (atau tekan <kbd>1</kbd>–<kbd>6</kbd>) sebelum masuk lagi! ${DUR} detik.` }));
+    const cv = el('canvas', { width: 600, height: 400, style: 'width:100%;max-width:540px;height:auto;aspect-ratio:600/400;display:block;margin:8px auto;border-radius:10px;cursor:pointer;touch-action:none' }), info = el('div', { class: 'sub', style: 'text-align:center' }, ' '); body.append(cv, info);
+    const x2 = cv.getContext('2d');
+    const grab = i => { if (over) return; const t = (performance.now() - t0) / 1000; if (t < stuck) return; if (eel && eel.i === i && t - eel.t0 > 0.08) { n++; splash.push({ i, t }); eel = null; nextT = t + 0.25 + Math.random() * 0.45; sfx('splash'); } else { sfx('click'); splash.push({ i, t, miss: 1 }); stuck = t + 0.6; } };
+    cv.onpointerdown = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; let bi = -1, bd = 1; HOLES.forEach(([hx, hy], i) => { const d = Math.hypot(hx - x, (hy - y) * 0.66); if (d < bd) { bd = d; bi = i; } }); if (bd < 0.16) grab(bi); };
+    const key = e => { if (!document.body.contains(cv)) return; const k = +e.key; if (k >= 1 && k <= 6) { e.preventDefault(); e.stopPropagation(); grab(k - 1); } }; window.addEventListener('keydown', key, true);
+    const loop = () => { if (!document.body.contains(cv)) { window.removeEventListener('keydown', key, true); return; } const t = (performance.now() - t0) / 1000;
+      if (!eel && t > nextT) { let i; do i = Math.floor(Math.random() * 6); while (eel && i === eel.i); eel = { i, t0: t, life: Math.max(0.55, 1.15 - t / DUR * 0.55) }; }
+      if (eel && t - eel.t0 > eel.life) { eel = null; nextT = t + 0.2 + Math.random() * 0.4; }
+      x2.clearRect(0, 0, 600, 400); if (MS_LUMPUR.complete && MS_LUMPUR.naturalWidth) x2.drawImage(MS_LUMPUR, 0, 0, 600, 400); else { x2.fillStyle = '#6b4b2a'; x2.fillRect(0, 0, 600, 400); }
+      if (eel && IMG.ms_belut) { const I = IMG.ms_belut, fw = I.width / 3, a = (t - eel.t0) / eel.life, f = a < 0.25 ? 0 : a < 0.6 ? 1 : 2, [hx, hy] = HOLES[eel.i], w = 120, h = w * I.height / fw; x2.drawImage(I, f * fw, 0, fw, I.height, hx * 600 - w * HOLE_AX[f][0], hy * 400 - h * HOLE_AX[f][1], w, h); }
+      splash = splash.filter(s => t - s.t < 0.4); for (const s of splash) { const [hx, hy] = HOLES[s.i], r = 18 + (t - s.t) * 90; x2.strokeStyle = s.miss ? 'rgba(255,255,255,.4)' : 'rgba(255,226,138,.9)'; x2.lineWidth = 3; x2.beginPath(); x2.ellipse(hx * 600, hy * 400, r, r * 0.45, 0, 0, 7); x2.stroke(); if (!s.miss) { x2.font = 'bold 22px sans-serif'; x2.fillStyle = '#ffe28a'; x2.textAlign = 'center'; x2.fillText('+1', hx * 600, hy * 400 - 40 - (t - s.t) * 60); } }
+      x2.font = 'bold 16px sans-serif'; x2.fillStyle = '#fff'; x2.textAlign = 'center'; HOLES.forEach(([hx, hy], i) => x2.fillText(String(i + 1), hx * 600, hy * 400 + 46));
+      info.textContent = `🐍 Belut: ${n} · sisa ${Math.max(0, DUR - t).toFixed(0)} dtk${t < stuck ? ' · 🤲 tangan nyangkut di lumpur!' : ''}`;
+      if (t >= DUR) return finish(); raf = requestAnimationFrame(loop); };
+    const finish = () => { over = true; cancelAnimationFrame(raf); window.removeEventListener('keydown', key, true); L.belut.n = n;
+      const rows = [...MS_RIV_BELUT.map(([nm, a, b], i) => ({ nm, n: a + Math.floor(hash01(G.day * 3.3 + i * 1.7) * (b - a + 1)) })), { nm: 'Bambi', n, me: true }].sort((a, b) => b.n - a.n || (a.me ? -1 : 1)), rank = rows.findIndex(r => r.me) + 1; L.belut.rank = rank;
+      const prize = ([0, 80000, 40000, 20000][rank] || 0) + n * 1000; G.money += prize; gainXp([0, 70, 45, 30][rank] || 15, 'Mapag Sri'); statAdd('belut', n);
+      if (rank === 1) { G.trophies = G.trophies || []; G.trophies.push({ day: G.day, type: 'belut', kg: 0, ev: 'mapagsri', nm: 'Juara Ngurek Belut Mapag Sri' }); fAdd('sari', 1); }
+      jingle(rank === 1 ? 'legenda' : 'level'); updateHUD(); save(); body.innerHTML = '';
+      const tb = el('table', { class: 'bus-table' }); tb.append(el('tr', {}, el('th', {}, '#'), el('th', {}, 'Peserta'), el('th', {}, 'Belut')));
+      rows.forEach((r, i) => tb.append(el('tr', { class: r.me ? 'next' : '' }, el('td', {}, ['🥇', '🥈', '🥉'][i] || String(i + 1)), el('td', {}, r.nm), el('td', {}, String(r.n)))));
+      body.append(el('div', { html: `<b>Abah Karta:</b> <i>"${rank === 1 ? 'Juara kahiji… Bambi! Leungeunna gesit pisan!' : `Juara ka-${rank}, Jang. Belutna licin nya, hehe.`}"</i>` }), tb,
+        el('div', { class: 'dlg-perk', html: `💰 +${rp(prize)} (hadiah${rank <= 3 ? ` juara ${rank}` : ''} + belut dibeli panitia Rp 1.000/ekor)${rank === 1 ? ' · 🏆 Piala masuk Lemari Piala' : ''}` }),
+        el('div', { class: 'big-actions' }, button('Hatur nuhun, Abah!', 'green', closeMenu))); };
+    t0 = performance.now(); loop();
+  }); }
+
+// ---- saung jajanan, menu Abah Karta, wayang golek
+function msSaung() { const L = festL(); L.jajan = L.jajan || {};
+  openMenu('🥞 Saung Jajanan Mapag Sri', body => {
+    body.append(el('div', { class: 'sub', html: 'Jajanan Sunda khas pesta panen. Satu porsi per jenis, langsung dimakan di tempat.' })); const A = el('div', { class: 'big-actions' });
+    for (const k in MS_SNACK) { const [nm, pr, ic, en, say] = MS_SNACK[k]; const got = L.jajan[k];
+      A.append(button(`${got ? '✅' : '🍽️'} ${nm} — ${rp(pr)} · ⚡+${en}`, got ? 'gray' : 'orange', () => { if (got) return toast('Sudah dicicipi. Kenyang, rek!'); if (G.money < pr) return toast(`Uangnya kurang, ${rp(pr)}.`);
+        G.money -= pr; L.jajan[k] = 1; energyAdd(en); santaiAdd(4, say); if (k === 'bandrek') { G.buff = G.buff || {}; G.buff.hangat = G.day; } sfx('pop'); updateHUD(); save(); toast(`${icoH(`assets/${ic.startsWith('cp_') ? 'camp/' + ic.slice(3) : 'fest/' + ic}.webp`)} ${say}`, 3200); closeMenu(); msSaung(); })); }
+    A.append(button('Tutup', 'gray', closeMenu)); body.append(A); }); }
+function msMenu() { const L = festL(), m = G.minute;
+  openMenu('🌾 Hajat Lembur "Mapag Sri"', body => {
+    body.append(el('div', { class: 'row' }, el('div', { style: 'width:64px;height:96px;flex:none;background:url(assets/npc/petani.webp) -128px 0/256px 105px no-repeat' }),
+      el('div', { class: 'grow', html: '<b>Abah Karta:</b> <i>"Wilujeng sumping di Mapag Sri, Jang! Urang syukuran panén bareng. Mangga milu sagala rupi!"</i>' })));
+    body.append(el('div', { class: 'sub', html: '📋 <b>Acara</b>: 🌾 ngagebug lisung 07:00–12:00 · 🐍 lomba ngurek belut 09:00–12:00 (Rp 10.000) · 🥞 saung jajanan sepanjang hari · 🎭 wayang golek 19:30–22:30' }));
+    const A = el('div', { class: 'big-actions' });
+    if (L.lisung) A.append(el('div', { class: 'sub', html: `🌾 Ngagebug lisung: ${'⭐'.repeat(L.lisung)}` })); else if (m >= 7 * 60 && m < 12 * 60) A.append(button('🌾 Ikut ngagebug lisung (gratis)', 'green', () => { closeMenu(); msLisung(); })); else A.append(el('div', { class: 'sub', html: '🌾 Ngagebug lisung 07:00–12:00.' }));
+    if (L.belut) A.append(el('div', { class: 'sub', html: `🐍 Lomba ngurek belut: ${L.belut.n} ekor · juara ${L.belut.rank || '-'}` })); else if (m >= 9 * 60 && m < 12 * 60) A.append(button('🐍 Ikut lomba ngurek belut (Rp 10.000)', 'orange', () => { closeMenu(); msBelut(); })); else A.append(el('div', { class: 'sub', html: '🐍 Lomba ngurek belut 09:00–12:00.' }));
+    A.append(button('Tutup', 'gray', closeMenu)); body.append(A); }); }
+function msWayang() { const L = festL(); if (L.wayang) return; L.wayang = 1;
+  const fr = ['ujang', 'dimas', 'sari', 'jaka'].filter(id => fHearts(id) >= 3), lv = G.love && G.love.id;
+  loveCG('assets/fest/cg_wayang.webp', '🎭 Wayang Golek Mapag Sri', [
+    ['n', 0, 'Malam panen. Warga duduk bersila di atas tikar, blencong menyala, gamelan mulai ditabuh.'],
+    ['n', 0, 'Ki dalang memainkan dua wayang golek berkelahi kocak. Anak-anak tertawa sampai terguling.'],
+    ['u', 1, 'Ti baheula, Nak, saban panén pasti aya wayang. Abah Karta jeung Mamang mah nonton ti budak.'],
+    ['b', 1, 'Aku nggak ngerti semua bahasanya, tapi lucunya kerasa. Kayak nonton ludruk di Malang, rek.'],
+    ['n', 0, fr.length ? 'Teman-teman Bambi ikut tertawa, bahu-membahu di bawah bintang sawah.' : 'Bambi tersenyum, merasa jadi bagian dari kampung ini.']], () => {
+    santaiAdd(40, '🎭 Nonton wayang golek di malam panen.'); for (const id of fr) fAdd(id, 1); if (lv) fAdd(lv, 2); statAdd('wayang');
+    toast(`🎭 Malam yang meriah!${fr.length ? ` ${fr.length} teman ❤ +1` : ''}${lv ? ` · ${FRIENDS[lv].name} ♥ +2` : ''}`, 4500); save(); }); }
+function msCrowd() { const m = G.minute; if (!msDecor() || m < 7 * 60 || m >= 18 * 60) return []; return MS_CROWD.filter(([id]) => id !== 'jaka' || jakaSite() !== 'lembur'); }
+function msInteract() { if (!msDecor()) return false; const m = G.minute;
+  for (const [id, x, y] of msCrowd()) if (dist(P.x, P.y, x * SS, y * SS) < 55) { hint(`<kbd>E</kbd> Ngobrol sama <b>${FRIENDS[id].name}</b> di Mapag Sri`); if (hit('e')) { fTalk(id); friendChat(id, MS_TALK[id], 1); } return true; }
+  if (dist(P.x, P.y, LB_FARMER.x * SS, LB_FARMER.y * SS) < 60 && m < 18 * 60) { hint('<kbd>E</kbd> 🌾 <b>Abah Karta</b> — panitia Mapag Sri'); if (hit('e')) msMenu(); return true; }
+  if (dist(P.x, P.y, MS_SAUNG[0] * SS, (MS_SAUNG[1] + 30) * SS) < 70 && m < 22 * 60) { hint('<kbd>E</kbd> 🥞 Saung jajanan Sunda'); if (hit('e')) msSaung(); return true; }
+  if (dist(P.x, P.y, MS_LISUNG[0] * SS, 728 * SS) < 80 && m >= 7 * 60 && m < 12 * 60 && !festL().lisung) { hint('<kbd>E</kbd> 🌾 Ikut ngagebug lisung'); if (hit('e')) msLisung(); return true; }
+  if (dist(P.x, P.y, MS_WAYANG[0] * SS, 618 * SS) < 90 && m >= 19 * 60 + 30 && m < 22 * 60 + 30 && !festL().wayang) { hint('<kbd>E</kbd> 🎭 Duduk nonton wayang golek'); if (hit('e')) msWayang(); return true; }
+  return false; }
+function msDraw(items) { if (!msDecor()) return; const cf = charFilter(), m = G.minute;
+  const spr = (I, x, y, w, f = 0, n = 1) => { if (!I) return; const fw = I.width / n, h = w * I.height / fw; items.push({ y: y * SS, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, f * fw, 0, fw, I.height, x * SS - w * SS / 2, y * SS - h * SS, w * SS, h * SS); ctx.restore(); } }); };
+  spr(IMG.ms_saung, MS_SAUNG[0], MS_SAUNG[1], 250);
+  if (m < 18 * 60) spr(IMG.ms_lisung, MS_LISUNG[0], MS_LISUNG[1], 205, m >= 7 * 60 && m < 12 * 60 ? Math.floor(now * 2.6) % 2 : 0, 2);
+  spr(IMG.ms_wayang, MS_WAYANG[0], MS_WAYANG[1], 250);
+  if (m >= 18 * 60 && tod().malam > 0.3) { lampGlow(MS_WAYANG[0] * SS, (MS_WAYANG[1] - 120) * SS); lampGlow(MS_SAUNG[0] * SS, (MS_SAUNG[1] - 110) * SS); }
+  { const I = IMG.fs_umbul; if (I) { const fw = I.width / 4; MS_UMBUL.forEach(([x, y], i) => { const h = 165 * SS, w = h * fw / I.height; items.push({ y: y * SS, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, (Math.floor(now * 4 + i) % 4) * fw, 0, fw, I.height, x * SS - w * 0.3, y * SS - h, w, h); ctx.restore(); } }); }); } }
+  for (const [id, x, y] of msCrowd()) { const k = lbScale(y * SS) * 110 / 184, X = x * SS, Y = y * SS;
+    items.push({ y: Y, d: () => { shadow(X, Y, 22 * k); ctx.save(); if (cf) ctx.filter = cf; const bl = Math.floor(now * 0.7 + x) % 5 === 0 ? 1 : 0;
+      if (id === 'jaka' && IMG.np_jaka) ctx.drawImage(IMG.np_jaka, (Math.floor(now / 4) % 3 === 2 ? 3 : bl) * 112, 0, 112, 184, X - 56 * k, Y - 184 * k, 112 * k, 184 * k);
+      else { const sh = id === 'ujang' ? IMG.wh_walk_ujang : IMG[NPCS[id] && NPCS[id].walk]; if (sh) ctx.drawImage(sh, 0, 0, 112, 184, X - 56 * k, Y - 184 * k, 112 * k, 184 * k); }
+      ctx.restore(); friendMark(id, X, Y - 176 * k, 110, FRIENDS[id].name); } }); }
+  if (m < 22 * 60) actMark(MS_SAUNG[0] * SS, (MS_SAUNG[1] - 170) * SS, (MS_SAUNG[1] + 30) * SS, items);
+  if (m >= 7 * 60 && m < 12 * 60 && !festL().lisung) actMark(MS_LISUNG[0] * SS, (MS_LISUNG[1] - 140) * SS, 730 * SS, items);
+  if (m >= 19 * 60 + 30 && m < 22 * 60 + 30 && !festL().wayang) actMark(MS_WAYANG[0] * SS, (MS_WAYANG[1] - 170) * SS, (MS_WAYANG[1] + 26) * SS, items);
+}
 // =====================================================================
 //  MENU BAMBI (Tab / tombol 📖) — buku catatan gaya Story of Seasons: Status · Teman · Peta Tokoh · Pencapaian · Koleksi
 // =====================================================================
