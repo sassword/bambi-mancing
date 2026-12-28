@@ -355,7 +355,7 @@ const LV_PERKS = {
 };
 function lvRecipe(d) { G.recipes = G.recipes || {}; G.recipeLv = G.recipeLv || {}; if (G.recipes[d]) { G.ilham = (G.ilham || 0) + 2; return ' (sudah punya → 💡 +2)'; } G.recipes[d] = true; G.recipeLv[d] = 1; return ''; }
 const LV = n => (G && (G.lv || 1) >= n);
-const lvTitle = () => LV(25) ? 'Legenda Saguling' : LV(20) ? 'Juragan Ikan' : LV(10) ? 'Pemancing Lokal' : 'Pemancing Pemula';
+const lvTitle = () => G && G.ensi && G.ensi.ms >= 3 ? 'Ahli Ikan Nusantara' : LV(25) ? 'Legenda Saguling' : LV(20) ? 'Juragan Ikan' : LV(10) ? 'Pemancing Lokal' : 'Pemancing Pemula';
 const lvRare = rar => rar === 'Langka' || rar === 'Legenda' ? (LV(2) ? 1.1 : 1) * (LV(25) ? 1.25 : 1) * (rar === 'Legenda' && LV(18) ? 1.5 : 1) : 1;
 const lvKg = () => 1 + (LV(7) ? 0.1 : 0) + (LV(15) ? 0.1 : 0);
 const lvDisc = () => LV(17) ? 0.8 : LV(9) ? 0.9 : 1;
@@ -2640,7 +2640,7 @@ function photoTake() { // dipanggil di akhir frame, setelah semua digambar
 }
 function drawPhotoFlash(dt) { if (photoFlash <= 0) return; ctx.fillStyle = `rgba(255,255,255,${photoFlash * 0.8})`; ctx.fillRect(0, 0, W, H); photoFlash = Math.max(0, photoFlash - dt * 3); }
 function campInteract() {
-  if (trashInteract() || woodInteract() || forageInteract()) return true;
+  if (trashInteract() || woodInteract() || forageInteract() || visitorInteract()) return true;
   const n = campNearest(); if (!n || n.d > 58) return false;
   if (n.k === 'halte') { const hk = scene === 'pantai' ? 'pantai' : 'situ'; hint(`<kbd>E</kbd> Halte — jadwal bus ke pasar${busNext(hk) ? ' · berikutnya ' + clock(busNext(hk).t) : ' · sudah habis'}`); if (hit('e')) menuBus(hk); return true; }
   if (n.k === 'stall') { if (scene === 'pantai') { hint('<kbd>E</kbd> 🐟 Saung Seafood Ciletuh — jual ikan & perlengkapan camping'); if (hit('e')) menuSaungPantai(); return true; }
@@ -2693,7 +2693,7 @@ function gearFx(g, x, y, w, h, k, night) { // animasi alat saat dipakai
     if (IMG.fx_asap) { const sf = Math.floor(now * 4) % 4, sw = w * 0.5; ctx.save(); ctx.globalAlpha = 0.55 + Math.sin(now * 2) * 0.1; ctx.drawImage(IMG.fx_asap, sf * 128, 0, 128, 128, x - sw / 2 + Math.sin(now * 1.5) * 3, y - h - sw * 0.85, sw, sw); ctx.restore(); } }
   if (g === 'teleskop' && night && IMG.sparkle) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 + Math.sin(now * 4) * 0.3; const ss = 26 * k; ctx.drawImage(IMG.sparkle, (Math.floor(now * 6) % 8) * 512, 0, 512, 512, x + w * 0.18 - ss / 2, y - h * 0.95 - ss / 2, ss, ss); ctx.restore(); }
 }
-const hasGear = k => (campState().gear || []).includes(k);
+const hasGear = k => (campState().gear || []).includes(k) || !!(camp.borrow && camp.borrow.g === k && camp.borrow.day === G.day); // termasuk alat pinjaman tetangga malam ini
 const campCanCook = () => campFireLit() || hasGear('kompor');
 Object.assign(CAMP_FOOD, { daun: ['Daun Pisang & Bumbu Pepes', 2000, 'pepes_daun'], jahe: ['Jahe & Gula Aren', 3000, 'bandrek'], ubi: ['Ubi Cilembu & Madu', 5000, 'ubi_madu'] });
 Object.assign(COOK, {
@@ -3342,6 +3342,7 @@ function menuCampCook() {
       if (!myFireOn()) c.append(button('🔥 Nyalakan', 'orange', () => { closeMenu(); setTimeout(fireGame, 60); }, !can));
       body.append(c); }
     if (soloOk()) body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: '💭 <b>Malam sendirian</b><div class="sub">Tidak ada siapa-siapa di api unggun. Saat yang pas untuk merenung.</div>' }), button('💭 Merenung', 'green', soloReflect)));
+    botramRow(body);
     if (bareng().length && campState().barengDay !== G.day) body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `🍲 <b>Masak bareng</b> — ${bareng().map(id => FRIENDS[id].name).join(' & ')} ada di sini<div class="sub">Liwet Bareng: tiap teman membawa bahan · ❤️ +2–3 tiap teman · butuh 1 paket liwet (punya ${campState().items.liwet || 0})</div>` }), button('🍲 Masak bareng', 'orange', cookBareng, !barengOk())));
     const fishI = G.cooler.map((f, i) => i).sort((a, b) => fishPrice(G.cooler[a]) - fishPrice(G.cooler[b]))[0], rareI = G.cooler.map((f, i) => i).sort((a, b) => fishPrice(G.cooler[b]) - fishPrice(G.cooler[a]))[0], udI = coolerIdx(['udang_galah', 'udang_windu']), kpI = coolerIdx(['kepiting']);
     const opts = [
@@ -5475,7 +5476,7 @@ function drawExtraCampers(items) {
       if (ch && !menuOpen) speech(wv.x, wv.y - tall - 6, ch); else if (near && !menuOpen) speech(wv.x, wv.y - tall - 6, wv.fire ? BK_FIRE_SAY[(o.say + o.i) % BK_FIRE_SAY.length] : BK_SAY[o.say]); } });
     if (wv.fire) fireNow.push(o.i);
   }
-  fireChatTick(fireNow, site);
+  fireChatTick(fireNow, site); visitorDraw(items);
   const MINE = CAMP_MINE[site]; if (!MINE) return; const mine = CAMP_PT.spots.find(q => q.id === MINE), C = campState();
   if (!(C.tent && (C.tent.site || 'camp') === site && C.tent.spot === MINE) && !(camp.pitch && camp.pitch.spot === MINE))
     items.push({ y: mine.y * SS - 30, d: () => label('⛺ Kavling Bambi', mine.x * SS, mine.y * SS - 62 + Math.sin(now * 3) * 2, 11, '#ffe9b8') });
@@ -8913,6 +8914,8 @@ const BADGES = [ // id, nama, keterangan, fungsi nilai, target, hadiah Rp
   ['masak50', 'Tangan Dapur', 'Masak 50 porsi di warung', () => statOf().cook || 0, 50, 25000],
   ['uang', 'Sejuta Pertama', 'Kumpulkan total penghasilan Rp 1.000.000', () => statOf().earn || 0, 1000000, 50000],
   ['kemah', 'Juru Masak Kemah', 'Masak 10 kali di api unggun', () => statOf().camp || 0, 10, 20000],
+  ['tetangga', 'Tetangga Baik', 'Jamu 10 tetangga kemah di api unggun', () => statOf().jamu || 0, 10, 30000],
+  ['botram', 'Raja Botram', 'Gelar 5 botram bersama teman', () => statOf().botram || 0, 5, 40000],
   ['bintang', 'Pengamat Bintang', 'Temukan 3 rasi bintang', () => Object.keys(G.rasi || {}).length, 3, 20000],
   ['awan', 'Di Atas Awan', 'Saksikan lautan awan di Puncak Bukit', () => G.awanN || 0, 1, 20000],
   ['jelajah', 'Penjelajah Nusantara', 'Kunjungi 12 tempat berbeda', () => (statOf().visit || []).length, 12, 40000],
@@ -10337,10 +10340,184 @@ function cookGearPerk(c, r, msg) {
   if (k === 'liwet' && hasGear('kastrol')) share(1);
   if (k === 'kopisusu') { G.buff.melek = G.day; energyAdd(5, true); santaiAdd(8, '☕ Kopi gula aren, legit.'); msg += ' · <b>Melek ☕</b>'; }
   if (k === 'wedang') { G.buff.melek = G.day; G.buff.hangat = G.day; santaiAdd(12, '🫚 Wedang jahe hangat sampai ke tulang.'); msg += ' · <b>Hangat · Melek ☕</b>'; share(1); }
-  if (hasGear('ceret') && ['kopi', 'kopisusu', 'wedang', 'bandrek'].includes(k)) { S.termos = Math.min(6, (S.termos || 0) + 2); msg += ' · 🫖 +2 Minuman Termos'; }
+  if ((C.gear || []).includes('ceret') && ['kopi', 'kopisusu', 'wedang', 'bandrek'].includes(k)) { S.termos = Math.min(6, (S.termos || 0) + 2); msg += ' · 🫖 +2 Minuman Termos'; }
   if (k === 'pindang') { G.buff.kenyang = G.day + 1; santaiAdd(40, '🏺 Pindang kendil dimasak pelan, kuahnya meresap.'); msg += ' · <b>Kenyang 💪</b>'; const F = FISH[camp.rareFish];
     if (F && (F.rar === 'Langka' || F.rar === 'Legenda')) { gainXp(FISH_XP[F.rar] * 1.5 * (1 + 0.25 * (gearLv('kendil') - 1)), 'Pindang kendil'); G.ilham = (G.ilham || 0) + 1; msg += ` · ✨ ${F.name} istimewa: XP ×1,5 + 💡 +1`; } }
+  return visitorAfterCook(c, msg);
+}
+// =====================================================================
+//  ENSIKLOPEDIA IKAN (28 Des 2026): asal, habitat, makanan, fakta + bintang ★1–3 per ikan
+// =====================================================================
+// [nama ilmiah, asal & sebaran, habitat, makanan, fakta menarik]
+const ENSI = {
+  nilem: ['Osteochilus vittatus', 'Asli Indonesia (Jawa, Sumatra, Kalimantan)', 'Sungai berarus pelan & waduk berdasar lumpur', 'Lumut, alga penempel, sisa tumbuhan', 'Anakan nilem digoreng kering jadi camilan khas Tasikmalaya. Nilem juga dipakai membersihkan lumut di kolam.'],
+  nila: ['Oreochromis niloticus', 'Introduksi dari Afrika (Sungai Nil), masuk Indonesia tahun 1969', 'Kolam, waduk, danau air tawar', 'Plankton, lumut, serangga, pelet', 'Induk nila mengerami telur di dalam mulutnya sampai menetas, lalu anaknya kembali bersembunyi di mulut kalau ada bahaya.'],
+  tawes: ['Barbonymus gonionotus', 'Asli Asia Tenggara (Jawa, Sumatra)', 'Sungai, waduk, saluran irigasi', 'Tumbuhan air, daun-daunan', 'Tawes suka daun singkong atau talas yang dilempar ke air; dulu petani memeliharanya untuk "membersihkan" gulma kolam.'],
+  betok: ['Anabas testudineus', 'Asli Asia Selatan & Tenggara', 'Rawa, sawah, parit berair keruh', 'Serangga, cacing, udang kecil', 'Betok bisa menghirup udara langsung dan "berjalan" di tanah basah memakai sirip & tutup insangnya untuk pindah ke genangan lain.'],
+  red_devil: ['Amphilophus citrinellus', 'Introduksi dari Amerika Tengah (Nikaragua)', 'Waduk & danau, dekat bebatuan', 'Ikan kecil, telur ikan lain, udang', 'Ikan invasif: berkembang cepat dan memakan telur ikan asli. Di banyak waduk Indonesia nelayan diminta menangkapnya, jangan dilepas lagi.'],
+  ikan_mas: ['Cyprinus carpio', 'Asia daratan; sudah ratusan tahun dibudidayakan di Jawa Barat', 'Kolam air deras, waduk, danau', 'Cacing, siput kecil, biji-bijian, pelet', 'Jawa Barat punya ras ikan mas lokal sendiri, misalnya Majalaya, Sinyonya, dan Punten. Kolam air deras Sunda sudah terkenal sejak zaman Belanda.'],
+  patin: ['Pangasius hypophthalmus', 'Introduksi dari Sungai Mekong; kerabatnya patin jambal asli Sumatra & Kalimantan', 'Sungai besar & waduk dalam', 'Ikan kecil, udang, buah & sisa tumbuhan', 'Patin aktif mencari makan menjelang malam dan bisa menghirup udara di permukaan saat air kurang oksigen.'],
+  gabus: ['Channa striata', 'Asli Asia Selatan & Tenggara', 'Rawa, sungai tenang, sawah', 'Ikan kecil, katak, serangga', 'Kaya albumin, dipakai untuk mempercepat penyembuhan luka. Induk gabus menjaga gerombolan anaknya yang berwarna jingga.'],
+  hampal: ['Hampala macrolepidota', 'Asli Indonesia (Jawa, Sumatra, Kalimantan)', 'Sungai berarus & waduk dekat batu', 'Ikan kecil, udang', 'Pemangsa gesit; pemancing menyukainya karena sambarannya keras dan suka melompat saat ditarik.'],
+  betutu: ['Oxyeleotris marmorata', 'Asli Asia Tenggara', 'Dasar waduk & rawa berbatu', 'Ikan kecil, udang (menyergap)', 'Dijuluki "ikan malas" karena bisa diam berjam-jam, lalu menyergap secepat kilat. Harganya termasuk paling mahal di antara ikan tawar.'],
+  paray: ['Rasbora argyrotaenia', 'Asli Indonesia', 'Sungai kecil jernih berarus', 'Serangga kecil, jentik', 'Ikan mungil yang hidup bergerombol. Di Sunda, paray goreng garing atau pepes paray jadi lauk kampung favorit.'],
+  beunteur: ['Puntius binotatus', 'Asli Asia Tenggara', 'Sungai kecil & selokan jernih', 'Serangga, alga, jentik', 'Dikenali dari bintik hitam di pangkal sirip punggung dan ekornya. Nama "beunteur" berasal dari bahasa Sunda.'],
+  lalawak: ['Barbonymus balleroides', 'Asli Jawa (Citarum, Cimanuk, Citanduy)', 'Sungai besar berarus & waduk', 'Lumut, tumbuhan, serangga', 'Ikan sungai khas Sunda bersisik perak dengan sirip kemerahan. Populasinya menurun, jadi pemancing sering melepasnya kembali.'],
+  kancra: ['Tor douronensis', 'Asli Indonesia (sungai pegunungan Jawa & Sumatra)', 'Sungai jernih dingin di pegunungan', 'Buah yang jatuh, lumut, serangga', '"Bodas" berarti putih. Kerabat ikan dewa ini dianggap keramat di beberapa kolam mata air dan tidak boleh diganggu warga.'],
+  baronang: ['Siganus guttatus', 'Indo-Pasifik', 'Padang lamun & terumbu karang dangkal', 'Rumput laut, lamun', 'Duri sirip baronang berbisa ringan; tusukannya perih. Nelayan selalu memegangnya dengan hati-hati.'],
+  tongkol: ['Euthynnus affinis', 'Indo-Pasifik', 'Laut lepas dekat permukaan, bergerombol', 'Ikan kecil, cumi', 'Perenang cepat yang selalu bergerombol. Di Jawa paling sering dijadikan pindang atau tongkol balado.'],
+  cumi: ['Loligo sp.', 'Indo-Pasifik', 'Perairan pantai & teluk', 'Udang kecil, ikan kecil', 'Cumi tertarik cahaya, karena itu nelayan bagan memasang lampu terang di malam hari. Tintanya disemprotkan untuk mengecoh pemangsa.'],
+  kakap: ['Lutjanus malabaricus', 'Indo-Pasifik', 'Terumbu karang & dasar laut berbatu', 'Ikan, udang, cumi', 'Kakap merah bisa hidup lebih dari 30 tahun. Dagingnya putih tebal, primadona restoran seafood.'],
+  layur: ['Trichiurus lepturus', 'Perairan tropis seluruh dunia', 'Pantai berlumpur & teluk', 'Ikan kecil, udang', 'Badannya pipih panjang seperti pita perak tanpa sirip ekor, dengan gigi tajam. Naik ke permukaan saat malam.'],
+  kakatua: ['Scarus sp.', 'Indo-Pasifik', 'Terumbu karang', 'Alga yang menempel di karang mati', 'Gigi menyatu seperti paruh untuk mengerik karang. Pasir putih di banyak pantai tropis sebagian berasal dari karang yang dikunyah ikan kakatua.'],
+  kerapu: ['Epinephelus fuscoguttatus', 'Indo-Pasifik', 'Gua & celah terumbu karang', 'Ikan, kepiting, cumi', 'Kerapu lahir sebagai betina lalu berganti kelamin menjadi jantan saat besar. Banyak dibudidayakan di keramba apung.'],
+  kuwe: ['Caranx ignobilis', 'Indo-Pasifik', 'Terumbu karang & laut lepas', 'Ikan, cumi, krustasea', '"GT" (Giant Trevally) adalah ikan idaman pemancing popping: tenaganya luar biasa dan bisa mencapai 80 kg.'],
+  lobster: ['Panulirus homarus', 'Indo-Pasifik; banyak di pantai selatan Jawa', 'Celah karang berbatu yang diterjang ombak', 'Kerang, siput, bangkai', 'Aktif di malam hari. Lobster bertelur dan benih lobster dilindungi, tidak boleh ditangkap supaya populasinya lestari.'],
+  layaran: ['Istiophorus platypterus', 'Samudra Hindia & Pasifik', 'Laut lepas', 'Ikan kecil, cumi', 'Salah satu ikan tercepat di dunia (sekitar 100 km/jam). Sirip punggungnya mengembang seperti layar saat berburu.'],
+  mujair: ['Oreochromis mossambicus', 'Introduksi dari Afrika timur (Mozambik)', 'Kolam, sawah, waduk', 'Plankton, lumut, serangga', 'Namanya diambil dari Pak Moedjair dari Blitar, yang menemukan dan mengembangbiakkan ikan ini di Jawa sekitar tahun 1939.'],
+  wader: ['Rasbora lateristriata', 'Asli Jawa', 'Sungai jernih, sawah, saluran air', 'Serangga kecil, jentik, lumut', 'Ikan kecil yang digoreng garing jadi "wader goreng", lauk khas warung Jawa Timur dan Yogyakarta.'],
+  lele: ['Clarias batrachus', 'Asli Asia Tenggara; lele dumbo introduksi dari Afrika', 'Kolam, rawa, sawah berlumpur', 'Cacing, serangga, sisa makanan', 'Punya organ labirin untuk menghirup udara, jadi tahan di air keruh. Kumisnya peraba untuk mencari makan di gelap.'],
+  sidat: ['Anguilla bicolor', 'Asli Indonesia (sungai yang bermuara ke Samudra Hindia)', 'Sungai & danau, memijah di laut dalam', 'Udang, cacing, ikan kecil', 'Sidat dewasa berenang ribuan kilometer ke laut dalam untuk bertelur; anaknya kembali ke sungai sebagai "glass eel" bening.'],
+  tombro_kencana: ['Cyprinus carpio (varietas kuning)', 'Cerita warga Sarangan', 'Bagian telaga yang paling dalam & dingin', 'Pelet, cacing, biji-bijian', '"Tombro" adalah sebutan Jawa untuk ikan mas. Warga percaya tombro berkilau emas ini penjaga telaga dan membawa rezeki bagi yang melepasnya kembali.'],
+  soro: ['Tor soro', 'Asli Indonesia (sungai pegunungan Jawa)', 'Sungai jernih dingin & lubuk dalam', 'Buah jatuh, lumut, serangga', 'Masih kerabat ikan dewa yang dikeramatkan di kolam mata air Kuningan. Di alam liar sudah jarang ditemukan.'],
+  baung: ['Hemibagrus nemurus', 'Asli Asia Tenggara', 'Sungai besar & waduk, dasar berbatu', 'Ikan kecil, udang, serangga', 'Patil di sirip dadanya tajam dan menyakitkan. Di Sumatra baung diasap menjadi "baung salai".'],
+  udang_galah: ['Macrobrachium rosenbergii', 'Asli Indo-Pasifik', 'Sungai, rawa & muara (larvanya butuh air payau)', 'Cacing, siput, sisa tumbuhan', 'Udang galah jantan punya capit biru yang sangat panjang, kadang lebih panjang dari badannya.'],
+  udang_windu: ['Penaeus monodon', 'Indo-Pasifik', 'Muara, hutan bakau, tambak', 'Plankton, cacing, sisa organik', 'Dikenali dari loreng hitam-kuning di badannya. Udang windu termasuk komoditas ekspor andalan Indonesia.'],
+  kepiting: ['Scylla serrata', 'Indo-Pasifik', 'Hutan bakau berlumpur', 'Kerang, siput, bangkai', 'Membuat lubang di lumpur bakau. Saat baru ganti cangkang, kepiting lunak ini dijual sebagai "kepiting soka".'],
+  kakap_putih: ['Lates calcarifer', 'Indo-Pasifik', 'Muara, hutan bakau, sungai pesisir', 'Ikan, udang', 'Barramundi bisa hidup di air tawar maupun asin, dan berganti kelamin dari jantan menjadi betina saat besar.'],
+  belanak: ['Mugil cephalus', 'Perairan pesisir seluruh dunia', 'Pantai, muara, tambak', 'Lumpur organik & alga', 'Gerombolan belanak sering melompat-lompat dari air, terutama saat dikejar pemangsa.'],
+  glodok: ['Periophthalmus sp.', 'Indo-Pasifik', 'Lumpur hutan bakau saat surut', 'Serangga, cacing, kepiting kecil', 'Ikan yang lebih sering di darat! Glodok bernapas lewat kulit & rongga insang berisi air, dan matanya menonjol di atas kepala.'],
+  udang_raksasa: ['Macrobrachium rosenbergii (raksasa)', 'Cerita nelayan Alas Purwo', 'Lubuk terdalam lorong bakau', 'Apa saja yang lewat', 'Para nelayan Bedul bercerita tentang udang galah sebesar lengan orang dewasa yang hanya muncul saat air pasang.'],
+  kepiting_raja: ['Scylla serrata (raksasa)', 'Cerita ranger Alas Purwo', 'Akar bakau tertua di Bedul', 'Kerang, ikan, apa saja', 'Kata Pak Slamet, capitnya bisa mematahkan dayung. Kepiting ini sudah puluhan tahun lolos dari bubu nelayan.'],
+  betutu_emas: ['Oxyeleotris marmorata (varietas emas)', 'Legenda Waduk Saguling', 'Celah batu di dasar waduk', 'Ikan & udang (menyergap)', 'Mang Ujang bilang hanya pernah melihatnya sekali seumur hidup: betutu berkilau emas yang muncul di malam berkabut.'],
+  mas_merah: ['Cyprinus carpio (varietas merah)', 'Kolam rakyat Jawa Barat', 'Kolam & waduk berair tenang', 'Pelet, cacing, biji-bijian', 'Ikan mas merah sering dilepas saat syukuran di kolam desa Sunda sebagai lambang rezeki.'],
+};
+const ENSI_ST = ['Tertangkap', 'Tangkap 5 ekor', 'Medali emas (ukuran besar)'];
+function ensiStars(k) { const d = G.dex && G.dex[k]; if (!d) return 0; return d.n >= 5 && medalOf(k) === 3 ? 3 : d.n >= 5 ? 2 : 1; }
+const ENSI_MS = [[10, 100000, '📘 10 ikan lengkap ★3'], [20, 250000, '📗 20 ikan lengkap ★3'], [41, 500000, '🏆 Ahli Ikan Nusantara']];
+function ensiTick() { // hadiah saat ikan pertama kali ★3, dan saat jumlahnya mencapai 10 / 20 / semua
+  if (!G || !G.dex) return; const E = (G.ensi = G.ensi || { done: {}, ms: 0 });
+  for (const k in FISH) if (!E.done[k] && ensiStars(k) === 3) { E.done[k] = G.day; G.ilham = (G.ilham || 0) + 1; toast(`📘 Ensiklopedia: <b>${FISH[k].name}</b> lengkap ★★★ · 💡 +1 Ilham · catatan rahasia Mang Ujang terbuka!`, 4200); sfx('chime'); }
+  const n = Object.keys(E.done).length, total = Object.keys(FISH).length;
+  while (E.ms < ENSI_MS.length && n >= Math.min(ENSI_MS[E.ms][0], total)) { const [, rw, nm] = ENSI_MS[E.ms]; E.ms++; G.money += rw; updateHUD(); toast(`${nm}! Hadiah <b>${rp(rw)}</b>`, 4500); sfx('coin'); }
+}
+setInterval(() => { if (G && scene !== 'title') ensiTick(); }, 3000);
+function ensiHtml(k) { // bagian ensiklopedia di halaman ikan (HP)
+  const E = ENSI[k], F = FISH[k], st = ensiStars(k), d = G.dex[k]; if (!E) return '';
+  const fav = Object.keys(BAITS).filter(b => BAITS[b].like.includes(k)).map(b => BAITS[b].ic + ' ' + BAITS[b].name);
+  const stars = [0, 1, 2].map(i => `<span title="${ENSI_ST[i]}" style="color:${i < st ? '#f1c40f' : '#bbb'}">★</span>`).join('');
+  const rows = d ? `<div><i>${E[0]}</i></div><div>🌏 <b>Asal:</b> ${E[1]}</div><div>🏞️ <b>Habitat:</b> ${E[2]}</div><div>🍽️ <b>Makanan:</b> ${E[3]}</div><div style="margin-top:4px">💡 ${E[4]}</div>`
+    : `<div>🏞️ <b>Petunjuk habitat:</b> ${E[2]}</div><div class="sub">Tangkap dulu untuk membuka asal, makanan & fakta menarik.</div>`;
+  const sec = st >= 3 ? `<div style="margin-top:6px;padding:6px;border-radius:8px;background:rgba(241,196,15,.15)">📝 <b>Catatan rahasia Mang Ujang:</b> ${fav.length ? 'umpan favorit ' + fav.join(', ') + '. ' : ''}${patOf(k).desc} Paling berat tercatat ${d.max.toFixed(2)} kg.</div>`
+    : `<div class="sub" style="margin-top:6px">🔒 Catatan rahasia Mang Ujang terbuka di ★3 · berikutnya: <b>${ENSI_ST[Math.min(2, st)]}</b>${st === 1 ? ` (${d.n}/5 ekor)` : ''}</div>`;
+  return `<div class="ph-card" style="margin-top:8px"><b>📘 Ensiklopedia</b> <span style="font-size:18px">${stars}</span><div class="sub" style="line-height:1.45">${rows}${sec}</div></div>`;
+}
+// =====================================================================
+//  TETANGGA NYAMPERIN & BOTRAM (28 Des 2026, USULAN_BOTRAM.md)
+// =====================================================================
+// tetangga kemah (19:00–21:30) datang ke api unggun membawa satu alat masak: Bambi bisa numpang masak, atau menjamu kalau sudah punya alat yang sama
+const TG_NAME = { 40: 'Pak Dadan dari Bandung', 41: 'Teh Lina dari Cimahi', 42: 'Kang Rudi dari Garut', 43: 'Mas Arif dari Bogor', 44: 'Teh Nisa dari Tasik', 45: 'Bang Fajar dari Depok', 46: 'Mang Darsa, nelayan Ciletuh', 47: 'Mbak Tari dari Sukabumi',
+  48: 'Pak Harjo dari Solo', 49: 'Bu Ning dari Magetan', 50: 'Kang Wiwit, warga Osing', 51: 'Mbak Dita, backpacker Surabaya', 53: 'Mas Yoga dari Madiun', 54: 'Dek Laila (ikut keluarganya)', 56: 'Bu Sri dari Ngawi' };
+const TG_GEAR = { ceret: 'Saya bawa ceret, airnya sudah mendidih. Mau numpang seduh kopi?', kastrol: 'Kastrol saya nganggur nih. Mau ngeliwet bareng?', wajan: 'Wajan saya masih panas, mau goreng-goreng sekalian?', kuali: 'Kuali saya besar, cukup buat masak kuah bareng.' };
+const TG_TALK = ['Katanya kalau kabut turun pagi-pagi, ikan langka suka naik ke permukaan.', 'Saya baru dari Puncak Bukit, lautan awannya luar biasa. Harus berangkat sebelum jam 5!', 'Di Leuwi dekat curug, paray-nya banyak kalau pakai cacing.',
+  'Pertama kali kemah saya cuma bawa sarung. Dinginnya sampai sekarang masih ingat, hehe.', 'Bawa kayu bakar sendiri itu penting. Ranting kering cepat habis kalau malam panjang.', 'Kalau ke Bedul, hati-hati kalau burung-burung tiba-tiba terbang. Itu tanda buaya dekat.',
+  'Saya kemah tiap bulan. Kerja di kota bikin kepala penuh, di sini rasanya kosong lagi.', 'Pernah coba pindang di kendil? Rasanya beda, masak pelan-pelan bikin bumbunya meresap.'];
+const TG_GIFT = [['🦐 2 Umpan Udang', () => { const B = G.bait = G.bait || { cur: 'cacing', inv: {} }; B.inv.udang = (B.inv.udang || 0) + 2; }], ['🫚 2 jahe & gula aren', () => { const C = campState(); C.items.jahe = (C.items.jahe || 0) + 2; }],
+  ['🌽 3 jagung', () => { const C = campState(); C.items.jagung = (C.items.jagung || 0) + 3; }], ['💵 Rp 15.000 ("buat beli gas kompor, Mas")', () => { G.money += 15000; updateHUD(); }], ['🍌 2 pisang goreng', () => { G.snack = G.snack || {}; G.snack.pisang = (G.snack.pisang || 0) + 2; }]];
+const TG_RARE = ['✨ 1 Umpan Rahasia racikan sendiri', () => { const B = G.bait = G.bait || { cur: 'cacing', inv: {} }; B.inv.rahasia = (B.inv.rahasia || 0) + 1; }];
+const TG_POOL = ['ceret', 'kastrol', 'wajan', 'kuali'];
+const VIS = { t: -1, v: null };
+function visitorNow() { // { o, wv, g, name, host } atau null
+  if (VIS.t === now) return VIS.v; VIS.t = now; VIS.v = null;
+  if (!G || !['camp', 'hutan', 'pantai', 'bedul'].includes(scene)) return null; const m = G.minute, C = campState(), site = campSite();
+  if (m < 19 * 60 || m >= 21 * 60 + 30 || (C.visit && C.visit.done === G.day)) return null;
+  const sd = G.day * 7.7 + ['camp', 'hutan', 'pantai', 'bedul'].indexOf(site) * 3.1; if (hash01(sd) > 0.6) return null;
+  const L = campOwners().filter(o => o.who === 'bkemah' && o.show).map(o => ({ o, wv: bkWhere(o) })).filter(q => q.wv && q.wv.fire); if (!L.length) return null;
+  const q = L[Math.floor(hash01(sd + 1.3) * L.length) % L.length], own = C.gear || [], order = TG_POOL.slice().sort((a, b) => hash01(sd + a.length * 1.7 + b.length) - 0.5);
+  const g = order.find(x => !own.includes(x)) || order[0];
+  return (VIS.v = { o: q.o, wv: q.wv, g, name: TG_NAME[q.o.look] || 'Pekemah tetangga', host: own.includes(g) });
+}
+const gearIm = g => IMG[(g === 'kursi' || g === 'lentera' || g === 'kompor' || g === 'matras' ? 'tn_' : 'cp_') + ({ kuali: 'tungku_kuali', ceret: 'ceret_termos' }[g] || g)];
+function visitorDraw(items) { // alat yang dibawa tetangga diletakkan di sampingnya + kilau aksi
+  const V = visitorNow(); if (!V) return; const { wv, g } = V, k = campObjScale(wv.y), im = gearIm(g); if (!im) return;
+  const side = wv.dir === 'l' ? -1 : 1, w = 34 * k, h = w * im.height / im.width, x = wv.x + side * 34 * k, y = wv.y + 6 * k;
+  items.push({ y, d: () => { const cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, x - w / 2, y - h, w, h); ctx.restore(); } });
+  actMark(wv.x, wv.y - 112 * k, wv.y, items);
+}
+function visitorInteract() {
+  const V = visitorNow(); if (!V || camp.cook) return false; const d = Math.hypot(P.x - V.wv.x, P.y - V.wv.y); if (d > 70) return false;
+  hint(`<kbd>E</kbd> Ngobrol dengan ${V.name} (bawa ${CAMP_GEAR[V.g].ic} ${CAMP_GEAR[V.g].name})`); if (hit('e')) visitorMenu(V); return true;
+}
+function visitorMenu(V) {
+  const C = campState(), GN = CAMP_GEAR[V.g];
+  openMenu(`🏕️ ${V.name}`, body => {
+    body.append(el('div', { class: 'row' }, el('img', { src: GN.img, style: 'width:56px;height:56px;object-fit:contain' }), el('div', { class: 'grow', html: `"${V.host ? 'Wah, Mas punya ' + GN.name + ' juga ya? Mantap!' : TG_GEAR[V.g]}"<div class="sub">${V.host ? 'Kamu sudah punya alat yang sama: jamu tetangga dengan masakanmu.' : 'Kamu belum punya alat ini. Numpang masak 1 resep malam ini, hasilnya dibagi dua.'}</div>` })));
+    const go = mode => { closeMenu(); if (mode === 'host') camp.host = { g: V.g, day: G.day, name: V.name }; else camp.borrow = { g: V.g, day: G.day, name: V.name }; camp.sit = true; P.x = CP('seatB').x; P.y = CP('seatB').y; setTimeout(menuCampCook, 60); };
+    const acts = [];
+    if (V.host) acts.push(button(`🍽️ Jamu ${V.name.split(' ').slice(0, 2).join(' ')}`, 'orange', () => go('host'), !campCanCook()));
+    else acts.push(button(`🤝 Numpang masak pakai ${GN.name}`, 'orange', () => go('borrow'), !campCanCook()));
+    acts.push(button('💬 Ngobrol aja', 'green', () => { closeMenu(); C.visit = { done: G.day }; santaiAdd(6, '💬 Ngobrol santai dengan tetangga kemah.'); const t = TG_TALK[Math.floor(Math.random() * TG_TALK.length)]; toast(`💬 ${V.name}: "${t}"`, 5200); save(); }));
+    body.append(el('div', { class: 'big-actions' }, ...acts));
+  });
+}
+function visitorAfterCook(c, msg) { // dipanggil dari cookGearPerk setelah masakan matang
+  const C = campState(), g = GEAR_OF[c.k];
+  if (camp.borrow && camp.borrow.day === G.day && g === camp.borrow.g) { msg += ` · 🤝 dibagi dua dengan ${camp.borrow.name}`; santaiAdd(6, '🤝 Masak bareng tetangga kemah.'); statAdd('numpang'); camp.borrow = null; C.visit = { done: G.day }; }
+  else if (camp.host && camp.host.day === G.day && g === camp.host.g) { const gf = Math.random() < 0.15 ? TG_RARE : TG_GIFT[Math.floor(Math.random() * TG_GIFT.length)]; gf[1]();
+    msg += ` · 🎁 ${camp.host.name} membalas: <b>${gf[0]}</b>`; santaiAdd(10, '🍽️ Menjamu tetangga kemah.'); statAdd('jamu'); camp.host = null; C.visit = { done: G.day }; }
   return msg;
+}
+// ---- Botram: makan bareng ala Sunda di atas daun pisang (butuh ≥2 alat masak + ada teman/tetangga, 1× per 3 hari)
+const BT_NB = ['🍘 kerupuk', '🌶️ sambal dadak', '🥜 tempe goreng', '🧈 tahu goreng', '🥒 lalapan', '🐟 ikan asin', '🍠 ubi rebus', '🍌 pisang'];
+const BT_FAM = { rani: '🍰 kue lapis dari Jakarta', nirmala: '🍙 nasi timbel buatan sendiri', wulan: '🦐 udang balado Ciletuh', dewi: '☕ kopi Dampit seduhan barista' };
+const BT_COST = { liwet: [['liwet', 1]], kopi: [['kopi', 1]], bandrek: [['jahe', 1]], tumis: [['jamur', 1], ['pakis', 1]] };
+const btFish = k => !!(COOK[k].fish || ['ikan', 'sate', 'sop'].includes(k));
+const btCost = k => BT_COST[k] || COOK[k].use || [];
+function botramGuests() { const fr = campFriendsHere().filter(id => FRIENDS[id]), sp = lovePartner(), S = sp && spouseSpot(sp);
+  if (S && S.scene === campSite() && !fr.includes(sp)) fr.push(sp);
+  const nb = campOwners().filter(o => o.who === 'bkemah' && o.show).filter(o => { const w = bkWhere(o); return w && w.fire; }); return { fr, nb }; }
+const btGears = () => Object.keys(GEAR_INFO).filter(g => (campState().gear || []).includes(g));
+function botramState() { const C = campState(), m = G.minute, gs = btGears(), gu = botramGuests(), wait = C.botramDay != null ? C.botramDay + 3 - G.day : 0;
+  const why = gs.length < 2 ? `butuh minimal 2 alat masak (punya ${gs.length})` : !(gu.fr.length + gu.nb.length) ? 'belum ada teman / tetangga di api unggun' : !(m >= 17 * 60 + 30 && m < 22 * 60) ? 'botram digelar 17:30–22:00' : wait > 0 ? `baru bisa lagi ${wait} hari lagi` : !campCanCook() ? 'api belum menyala' : '';
+  return { ok: !why, why, gs, gu }; }
+function botramRow(body) { const B = botramState(); if (B.gs.length < 1) return;
+  body.append(el('div', { class: 'row' }, el('img', { src: 'assets/camp/botram.webp', style: 'width:56px;height:46px;object-fit:contain' }), el('div', { class: 'grow', html: `🍃 <b>Gelar Botram</b> — makan bareng ala Sunda di atas daun pisang<div class="sub">${B.ok ? `Yang hadir: ${[...B.gu.fr.map(id => FRIENDS[id].name), ...(B.gu.nb.length ? [B.gu.nb.length + ' tetangga'] : [])].join(', ')}` : '🔒 ' + B.why}</div>` }),
+    button('🍃 Botram', 'orange', () => { closeMenu(); setTimeout(botramMenu, 60); }, !B.ok))); }
+function botramMenu() {
+  const C = campState(), B = botramState(), pick = new Set();
+  const cand = [...new Set(B.gs.flatMap(g => GEAR_INFO[g].rec))].filter(k => COOK[k] && !['kepiting', 'supkep'].includes(k));
+  openMenu('🍃 Gelar Botram', body => {
+    body.append(el('div', { class: 'sub', html: 'Pilih sampai <b>3 lauk</b> dari alat masakmu. Teman & tetangga membawa lauknya sendiri. Makin ramai & makin beragam, makin meriah!' }));
+    const info = el('div', { class: 'sub', style: 'margin:6px 0' }), list = el('div'); body.append(list, info);
+    const fishNeed = () => [...pick].filter(btFish).length, okK = k => btCost(k).every(([it, n]) => (C.items[it] || 0) >= n) && (!btFish(k) || G.cooler.length > fishNeed() - (pick.has(k) ? 1 : 0));
+    const draw = () => { list.innerHTML = '';
+      for (const k of cand) { const on = pick.has(k), ok = okK(k), cost = [...btCost(k).map(([it, n]) => `${n} ${CAMP_FOOD[it] ? CAMP_FOOD[it][0] : it}`), ...(btFish(k) ? ['1 ikan'] : [])].join(' + ') || 'tanpa bahan';
+        list.append(el('div', { class: 'row' }, el('img', { src: `assets/camp/${COOK[k].img[2]}.webp`, style: 'width:48px;height:40px;object-fit:contain' }), el('div', { class: 'grow', html: `<b>${COOK[k].name}</b><div class="sub">${cost}</div>` }),
+          button(on ? '✅ Dipilih' : 'Pilih', on ? 'green' : '', () => { if (on) pick.delete(k); else if (pick.size < 3) pick.add(k); draw(); }, !on && (!ok || pick.size >= 3)))); }
+      const st = botramStars(B.gu, pick.size); info.innerHTML = `Kemeriahan: <b style="color:#e1a100">${'★'.repeat(st)}${'☆'.repeat(5 - st)}</b> · ${B.gu.fr.length + B.gu.nb.length + 1} orang · ${pick.size + B.gu.fr.length + Math.min(2, B.gu.nb.length)} lauk`;
+      go.disabled = !pick.size; };
+    const go = button('🍃 Gelar Botram!', 'orange', () => botramGo([...pick], B.gu)); body.append(el('div', { class: 'big-actions' }, go)); draw();
+  });
+}
+function botramStars(gu, n) { const people = gu.fr.length + gu.nb.length + 1, lauk = n + gu.fr.length + Math.min(2, gu.nb.length); return Math.max(1, Math.min(5, Math.floor((people - 1) * 0.6 + lauk * 0.5 + gu.fr.length * 0.5))); } // teman dekat membuat botram lebih meriah daripada tetangga
+function botramGo(pick, gu) {
+  const C = campState(); closeMenu(); for (const k of pick) for (const [it, n] of btCost(k)) C.items[it] = Math.max(0, (C.items[it] || 0) - n);
+  const nf = pick.filter(btFish).length; if (nf) removeFish(G.cooler.map((f, i) => i).sort((a, b) => fishPrice(G.cooler[a]) - fishPrice(G.cooler[b])).slice(0, nf));
+  const st = botramStars(gu, pick.length), site = campSite(), img = { camp: 'situ', hutan: 'hutan', pantai: 'pantai', bedul: 'bedul' }[site];
+  const nbLauk = gu.nb.slice(0, 2).map((o, i) => [TG_NAME[o.look] || 'Tetangga', BT_NB[Math.floor(hash01(G.day + o.i * 2.3 + i) * BT_NB.length)]]);
+  const lines = [['b', 2, 'Ayo, botram! Gelar daun pisangnya, rek!'], ['n', 0, `Bambi menyiapkan ${pick.map(k => COOK[k].name).join(', ')}.`]];
+  for (const id of gu.fr) { const L = BAWA[id] ? BAWA[id][0] : BT_FAM[id] || '🧺 camilan'; lines.push(['n', 0, `${FRIENDS[id].name} datang membawa ${L}.`]); }
+  for (const [nm, l] of nbLauk) lines.push(['n', 0, `${nm} ikut nimbrung membawa ${l}.`]);
+  lines.push(['n', 0, 'Semua duduk melingkari daun pisang panjang. Makan pakai tangan, saling sodorkan sambal, tawa bercampur suara jangkrik.']);
+  if (st >= 4) lines.push(gu.fr.includes('ujang') ? ['n', 0, 'Mang Ujang tiba-tiba bercerita: "Dulu Bambi kecil nangis gara-gara kailnya nyangkut di pohon. Sekarang bisa bikin botram semeriah ini."'] : ['n', 0, 'Malam ini terasa seperti keluarga besar. Bambi diam sebentar, tersenyum. Ini yang dulu dia cari waktu cuti.']);
+  lines.push(['b', 1, st >= 4 ? 'Wareg, rek. Bukan cuma perutnya, hatinya juga.' : 'Makan rame-rame itu memang beda rasanya.']);
+  const ov = el('div', { class: 'meal-cg' }); ov.innerHTML = `<img src="assets/botram/${img}.webp" alt=""><div class="meal-steam"><i></i><i></i><i></i></div><div class="meal-title">🍃 Botram · ${'★'.repeat(st)}</div>`; $('wrap').append(ov); sfx('sizzle');
+  narrate('🍃 Botram', lines, () => { ov.remove(); document.body.classList.remove('scene-mode');
+    const hp = 1 + Math.ceil(st / 2); for (const id of gu.fr) fAdd(id, hp); G.buff = G.buff || {}; G.buff.kenyang = G.day + 1; G.buff.hangat = G.day;
+    santaiAdd(30 + st * 10, '🍃 Botram ramai-ramai di api unggun.'); energyAdd(30); gainXp(15 * st, 'botram'); statAdd('botram'); missionProgress('camp', null, 1);
+    C.botramDay = G.day; C.botram = [{ day: G.day, site, st, who: [...gu.fr.map(id => FRIENDS[id].name), ...nbLauk.map(x => x[0])], lauk: [...pick.map(k => COOK[k].name), ...gu.fr.map(id => BAWA[id] ? BAWA[id][0] : BT_FAM[id] || 'camilan'), ...nbLauk.map(x => x[1])] }, ...(C.botram || [])].slice(0, 30);
+    campLogToday().dishes.push('Botram'); C.trash = Math.min(4, (C.trash || 0) + 2);
+    toast(`🍃 Botram ${'★'.repeat(st)}! ${gu.fr.length ? gu.fr.map(id => FRIENDS[id].name).join(' & ') + ` ❤️ +${hp} · ` : ''}Kenyang 💪 · Hangat 🔥`, 4500); save(); });
 }
 // =====================================================================
 //  MENU BAMBI (Tab / tombol 📖) — buku catatan gaya Story of Seasons: Status · Teman · Peta Tokoh · Pencapaian · Koleksi
@@ -10462,13 +10639,14 @@ function bmBadge(B) {
 }
 function bmKoleksi(B) {
   const dex = G.dex || {}, fk = Object.keys(FISH), K = G.koleksi || {}, R = G.rasi || {}, M = campState().meals || {};
-  B.append(el('div', { style: 'font-weight:700', html: `🐟 Galeri Ikan · ${fk.filter(k => dex[k]).length} / ${fk.length}` }));
+  B.append(el('div', { style: 'font-weight:700', html: `🐟 Ensiklopedia Ikan · ${fk.filter(k => dex[k]).length} / ${fk.length} tertangkap · ★★★ ${fk.filter(k => ensiStars(k) === 3).length}<div class="sub" style="font-weight:400">Klik ikan untuk asal, habitat, makanan & fakta. ★ tertangkap · ★★ 5 ekor · ★★★ medali emas → 💡 + catatan rahasia. Hadiah di 10 / 20 / semua ★★★.</div>` }));
   const g = el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin:6px 0 12px' });
-  for (const k of fk) { const ok = dex[k]; const tile = el('div', { title: ok ? `${FISH[k].name} · ${FISH[k].rar} · terbesar ${(dex[k].max || 0).toFixed ? dex[k].max.toFixed(2) : dex[k].max} kg` : '???', style: 'background:#fff8e7;border:2px solid #d8b47a;border-radius:8px;padding:4px;text-align:center;font-size:10.5px', html: `<img src="${toLoad['f_' + k] || 'assets/fish/' + k + '.webp'}" onerror="this.style.visibility='hidden'" style="width:60px;height:34px;object-fit:contain${ok ? '' : ';filter:brightness(0) opacity(.35)'}"><div>${ok ? FISH[k].name : '???'}</div>` }); tile.style.cursor = 'pointer'; tile.onclick = () => { bmClose(); phoneOpen(); phone.fromBm = true; phoneShow('fish', k); }; g.append(tile); }
+  for (const k of fk) { const ok = dex[k]; const tile = el('div', { title: ok ? `${FISH[k].name} · ${FISH[k].rar} · terbesar ${(dex[k].max || 0).toFixed ? dex[k].max.toFixed(2) : dex[k].max} kg` : '???', style: 'background:#fff8e7;border:2px solid #d8b47a;border-radius:8px;padding:4px;text-align:center;font-size:10.5px', html: `<img src="${toLoad['f_' + k] || 'assets/fish/' + k + '.webp'}" onerror="this.style.visibility='hidden'" style="width:60px;height:34px;object-fit:contain${ok ? '' : ';filter:brightness(0) opacity(.35)'}"><div>${ok ? FISH[k].name : '???'}</div>${ok ? `<div style="color:#e1a100;font-size:11px;letter-spacing:1px">${'★'.repeat(ensiStars(k))}<span style="color:#ccc">${'★'.repeat(3 - ensiStars(k))}</span></div>` : ''}` }); tile.style.cursor = 'pointer'; tile.onclick = () => { bmClose(); phoneOpen(); phone.fromBm = true; phoneShow('fish', k); }; g.append(tile); }
   B.append(g);
   const kol = ['bintang', 'cangkang', 'mutiara', 'botol', 'kerang', 'teripang', 'koin', 'sampah'].filter(k => SSB[k]);
   B.append(el('div', { class: 'bm-card', html: `<div style="flex:1"><b>🐚 Koleksi Pantai & Laut</b><div class="sub">${kol.map(k => `${SSB[k][1]} ${SSB[k][0]} ×${K[k] || 0}`).join(' · ')}</div></div>` }));
   B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: `<div style="flex:1"><b>✨ Rasi Bintang</b> ${Object.keys(R).length}/${RASI.length}<div class="sub">${RASI.map(r => R[r.id] ? '✨ ' + r.name : '❔ ???').join(' · ')}</div></div>` }));
+  { const BT = campState().botram || []; B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: `<div style="flex:1"><b>🍃 Album Botram</b> ${BT.length}×<div class="sub">${BT.length ? BT.slice(0, 6).map(b => `Hari ${b.day} · ${'★'.repeat(b.st)} · ${b.who.join(', ') || 'tetangga'} — ${b.lauk.slice(0, 5).join(', ')}`).join('<br>') : 'Belum pernah botram. Punya 2 alat masak + ajak teman ke api unggun.'}</div></div>` })); }
   B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: `<div style="flex:1"><b>🍽️ Masakan Kemah</b> ${Object.keys(M).length}/${Object.keys(COOK).length}<div class="sub">${Object.keys(COOK).map(k => M[k] ? COOK[k].name : '???').join(' · ')}</div></div>` }));
 }
 addEventListener('keydown', e => { if (e.key !== 'Tab' || scene === 'title' || !G) return; if (BM.open) bmClose(); else if (!menuOpen || phone.open) bmOpen(); });
@@ -10554,6 +10732,7 @@ function phoneShow(id, arg) {
       <div class="sub" style="margin-top:8px">Pola: ${d ? patOf(k).desc : 'Tangkap dulu untuk tahu cara ikan ini melawan.'}</div>
       <div class="sub" style="margin-top:8px">Lokasi: ${lok || '-'}</div>
       <div class="sub">Bisa dimasak: ${Object.keys(DISH).filter(x => DISH[x].fish.includes(k)).map(x => DISH[x].name).join(', ') || 'tidak — jual mentah'}</div>` }));
+    sc.append(el('div', { html: ensiHtml(k) }));
   } else if (id === 'tas') { phoneClose(); menuTas(); }
   else if (id === 'resep') {
     h('📜 Resep Warung');
