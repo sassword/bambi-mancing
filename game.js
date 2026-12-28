@@ -610,7 +610,7 @@ function charFilter() {
   return `brightness(${b.toFixed(3)}) saturate(${(1 - t.malam * 0.3).toFixed(2)})${warm > 0.05 ? ` sepia(${(warm * 0.25).toFixed(2)})` : ''}${t.malam > 0.05 ? ` hue-rotate(${(t.malam * -12).toFixed(1)}deg)` : ''}`;
 }
 function drawChar(anim, frame, x, feetY, scale = 1, flip = false, filter = null) {
-  const s = SPR[anim], img = IMG['b_' + anim];
+  const s = SPR[anim], img = (anim === 'cast' || anim === 'reel') && IMG['b_' + anim + '_r' + ((G && G.upg && G.upg.rod) || 0)] || IMG['b_' + anim];
   const f = Math.floor(frame) % s.n;
   ctx.save();
   filter = filter || charFilter();
@@ -3168,7 +3168,7 @@ function hutanDraw() {
   signPost(HUTAN_EXIT.puncak[0] * SS + 75, 175 * SS, 'puncak');
   label('🎣 LEUWI', LEUWI_PT[0] * SS, (LEUWI_PT[1] - 70) * SS + Math.sin(now * 3) * 2, 12, '#ffe9b8');
   signPost(HUTAN_EXIT.camp[0] * SS + 85, 925 * SS, 'camping');
-  { const items = []; drawCamp(items); drawDeer(items); drawNpcs(items); drawExtraCampers(items); pasDraw('hutan', items, charFilter());
+  { const items = []; drawPlants(items, 'hutan'); drawCamp(items); drawDeer(items); drawNpcs(items); drawExtraCampers(items); pasDraw('hutan', items, charFilter());
     if (camp.wakeT > 0 && !P.moving) { camp.wakeT -= 1 / 60; items.push({ y: P.y, d: () => drawBambiCamp(11, P.x, P.y) }); }
     else if (!camp.sit && !camp.pitch) { camp.wakeT = 0; items.push({ y: P.y, d: () => drawPlayer(campScale(P.y)) }); }
     campMarks(items); items.sort((a, b) => a.y - b.y).forEach(i => i.d()); }
@@ -4732,13 +4732,17 @@ const LB_PADI = (() => { const pip = (pts, x, y) => { let c = false; for (let i 
   return out; })();
 const LB_GRASS = Array.from({ length: 70 }, (_, i) => [i * 50 + 18 + Math.floor(hash01(i * 7.3) * 26), i % 2 ? 594 + Math.floor(hash01(i * 3.1) * 6) : 748 + Math.floor(hash01(i * 5.7) * 10)]);
 // tanaman & pohon = sprite bergoyang sendiri (OpenAI, 4 frame): [jenis, x gambar, y dasar gambar, tinggi gambar]
-const SW_DIM = { kelapa: [200, 300], pisang: [180, 240], bambu: [180, 260], semak: [160, 120], pandan: [170, 190] };
+const SW_DIM = { kelapa: [200, 300], pisang: [180, 240], bambu: [180, 260], semak: [160, 120], pandan: [170, 190], pinus: [161, 420], pakis: [123, 150], bakau: [178, 260], nipah: [150, 220] };
 for (const k in SW_DIM) toLoad['sw_' + k] = `assets/extra/sw_${k}.webp?p3`;
+for (const t of [0, 1, 2, 3, 4]) { toLoad['b_cast_r' + t] = `assets/bambi_hd/cast_r${t}.webp`; toLoad['b_reel_r' + t] = `assets/bambi_hd/reel_r${t}.webp`; } // joran per tingkat (warna joran beda)
 const PLANTS = {
   lembur: [['bambu', 1230, 522, 540], ['pisang', 1640, 500, 450], ['kelapa', 2300, 372, 370], ['kelapa', 2440, 366, 335], ['pisang', 2245, 532, 285], ['pisang', 3062, 320, 245],
     ['semak', 300, 938, 110], ['semak', 1000, 940, 105], ['semak', 1900, 932, 100]],
   susur: [['pandan', 520, 938, 190], ['semak', 950, 932, 110], ['semak', 1650, 936, 110], ['pandan', 2150, 938, 180], ['semak', 2760, 934, 110], ['pandan', 3250, 942, 190]],
   pantai: [['semak', 1560, 940, 100], ['semak', 2000, 940, 100], ['pandan', 1580, 728, 170]], // pantai: pandan laut, bukan pisang
+  hutan: [['pinus', 70, 352, 330], ['pinus', 1645, 935, 400], ['pinus', 35, 735, 380], ['pakis', 230, 845, 110], ['pakis', 870, 805, 100], ['pakis', 1350, 470, 90]],
+  bedul: [['bakau', 300, 935, 330], ['bakau', 2150, 265, 220], ['nipah', 540, 705, 170], ['nipah', 930, 535, 140], ['nipah', 2470, 435, 170], ['pakis', 1250, 905, 100], ['pakis', 2000, 932, 100]],
+  sarangan: [['pinus', 2700, 448, 300], ['pinus', 3030, 505, 320], ['semak', 1250, 937, 100], ['semak', 2050, 940, 100], ['semak', 2700, 937, 100]],
   camp: [['semak', 1226, 592, 90], ['semak', 420, 738, 90], ['pisang', 655, 472, 200], ['semak', 557, 1356, 95], ['semak', 1254, 1376, 95]],
 };
 function drawPlants(items, sc, v0 = -1e9, v1 = 1e9) { const L = PLANTS[sc]; if (!L) return;
@@ -5264,7 +5268,7 @@ function saranganDraw() {
   if (IMG.fx_asap) { ctx.save(); ctx.globalAlpha = 0.55; ctx.drawImage(IMG.fx_asap, (Math.floor(now * 4) % 4) * 128, 0, 128, 128, (1005 - 34) * SS, (618 - 150) * SS, 90 * SS, 150 * SS); ctx.restore(); } // asap panggangan sate (sprite)
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   { for (const [pt, dy] of [[SAR_PIER, 70], [SAR_HALTE, 150], [SAR_SATE, 135], [SAR_TOKO, 125], [SAR_KUDA, 125], [SAR_SEWA, 150]]) { if (pt === SAR_TOKO && !pasarOpen()) continue; actMark(pt[0] * SS, (pt[1] - dy) * SS, pt[1] * SS); } }
-  { const items = []; sarLife(items); for (const p of peds.sarangan) { const y = p.a[1] + (p.b[1] - p.a[1]) * p.u; items.push({ y, d: () => { const keep = peds.sarangan; peds.sarangan = [p]; drawPedestrians('sarangan'); peds.sarangan = keep; } }); }
+  { const items = []; drawPlants(items, 'sarangan', sarCam / SS - 300, (sarCam + W) / SS + 300); sarLife(items); for (const p of peds.sarangan) { const y = p.a[1] + (p.b[1] - p.a[1]) * p.u; items.push({ y, d: () => { const keep = peds.sarangan; peds.sarangan = [p]; drawPedestrians('sarangan'); peds.sarangan = keep; } }); }
     if (RIDE) items.push({ y: RIDE_Y * SS, d: drawRide }); else if (!SPEED) items.push({ y: P.y, d: () => drawPlayer(sarScale(P.y)) }); items.sort((a, b) => a.y - b.y).forEach(i => i.d()); }
   ctx.restore();
   drawWind(); drawRain();
@@ -5564,7 +5568,7 @@ function bedulDraw() {
   label('⬇ HALTE BUS', BEDUL_PT.halte[0] * SS, 912 * SS + bob, 12, '#ffe9b8');
   if (ancoOk()) { label('🏮 ANCO', BEDUL_PT.anco[0] * SS, (BEDUL_PT.anco[1] - 62) * SS + bob, 12, '#ffe9b8'); lampGlow(BEDUL_PT.anco[0] * SS, (BEDUL_PT.anco[1] - 30) * SS); }
   if (kuraBask()) drawKura(BEDUL_PT.kura[0] * SS, BEDUL_PT.kura[1] * SS + Math.sin(now * 0.7) * 0.5, 34, -1);
-  { const items = []; drawCamp(items); drawSlamet(items); drawExtraCampers(items); pasDraw('bedul', items, charFilter());
+  { const items = []; drawPlants(items, 'bedul', bedulCam / SS - 300, (bedulCam + W) / SS + 300); drawCamp(items); drawSlamet(items); drawExtraCampers(items); pasDraw('bedul', items, charFilter());
     if (camp.wakeT > 0 && !P.moving) { camp.wakeT -= 1 / 60; items.push({ y: P.y, d: () => drawBambiCamp(11, P.x, P.y) }); }
     else if (!camp.sit && !camp.pitch) { camp.wakeT = 0; items.push({ y: P.y, d: () => drawPlayer(campScale(P.y)) }); }
     campMarks(items); items.sort((a, b) => a.y - b.y).forEach(i => i.d()); }
@@ -6374,7 +6378,7 @@ function menuPapan() {
     body.append(el('h3', {}, 'Upgrade'));
     for (const k in UPG) {
       const u = UPG[k], lv = G.upg[k], c = Math.round((u.cost[lv] || 0) * lvDisc() / 500) * 500;
-      body.append(el('div', { class: 'row' }, el('img', { src: `assets/extra/up_${k}.webp`, style: 'width:48px;height:48px' }),
+      body.append(el('div', { class: 'row' }, k === 'rod' ? el('div', { title: ROD_TIER[lv], style: `width:48px;height:48px;flex:none;background:url(assets/extra/joran.webp) ${-lv * 48}px 0/240px 48px no-repeat` }) : el('img', { src: `assets/extra/up_${k}.webp`, style: 'width:48px;height:48px' }),
         el('div', { class: 'grow', html: `<b>${u.name}</b> Lv ${lv}/${u.max}${k === 'rod' ? ` · <b>${ROD_TIER[lv]}</b> ${'★'.repeat(lv + 1)}${lv < u.max ? ` → ${ROD_TIER[lv + 1]}` : ''}` : ''}<div class="sub">${u.desc}</div>` }),
         lv >= u.max ? el('b', {}, 'MAX') : button(`Beli ${rp(c)}${lvDisc() < 1 ? ' 🏷️' : ''}`, 'green', () => { G.money -= c; G.upg[k]++; toast(k === 'rod' ? `🎣 Sekarang pakai <b>${ROD_TIER[G.upg[k]]}</b> ${'★'.repeat(G.upg[k] + 1)}! Ikan sampai ${'★'.repeat(G.upg[k] + 1)} jadi lebih mudah ditarik.` : `⬆️ ${u.name} Lv ${G.upg[k]}`); }, G.money < c)));
     }
