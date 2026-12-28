@@ -2698,6 +2698,7 @@ for (const k of ['fx_asap', 'fx_api', 'hammock_bambi']) toLoad[k] = `assets/camp
 for (const [k, f] of [['np_jaka', 'jaka'], ['np_jaka_duduk', 'jaka_duduk']]) toLoad[k] = `assets/npc/${f}.webp`;
 for (const t of ['siang', 'sore', 'malam']) { toLoad['galatama_' + t] = `assets/bg/galatama_${t}.webp`; toLoad['pano_gala_' + t] = `assets/bg/pano_gala_${t}.webp`; } // galatama Kolam Barokah
 for (const k of ['gl_darsa', 'gl_ade', 'gl_pm1', 'gl_pm2', 'gl_pm3', 'gl_pm4']) toLoad['np_' + k] = `assets/npc/${k}.webp`;
+toLoad.fx_pancur = 'assets/extra/fx_pancur.webp';
 for (const k of ['wajan', 'kastrol', 'ceret_termos', 'kendil', 'mie_rebus', 'telur_dadar', 'ikan_kecap', 'ikan_goreng', 'liwet_kastrol', 'kopi_aren', 'wedang_jahe', 'pindang_kendil', 'termos', 'kastrol_kosong']) toLoad['cp_' + k] = `assets/camp/${k}.webp`; // alat masak kemah (blok ALAT MASAK KEMAH)
 // perlengkapan dipajang per tempat (supaya kavling tidak penuh seperti pasar); semua barang yang dimiliki tetap memberi efek
 const GEAR_SLOT = { masak: ['pemanggang', 'kuali', 'kompor', 'wajan', 'kastrol', 'ceret', 'kendil'], santai: ['hammock', 'kursi'], ekstra: ['lentera', 'teleskop'] };
@@ -10823,7 +10824,8 @@ const GL_W = 1536, GL_H = 864;                                         // ukuran
 const GALA_FISH = { ikan_mas: 24, nila: 22, bawal: 11, lele: 14, patin: 11 };   // ikan tebaran kolam
 const GL_LAPAK = [[418, 548], [567, 548], [725, 548], [882, 548], [1037, 548], [1189, 548], [1392, 530], [1372, 470], [1352, 414], [1332, 364], [1312, 318]]; // lapak 1–11
 const GL_PT = { darsa: [1560, 668], warung: [300, 770], ade: [1410, 615] };
-const GL_SIGN = [3230, 600];                                           // papan KOLAM BAROKAH di jalan sawah Lembur
+const GL_SIGN = [3230, 600];
+const GL_PANCUR = [372, 250, 92, 0, 432, 334]; // [x, y mulut pipa, lebar gambar, -, x, y riak] dalam piksel gambar latar 1536                                           // papan KOLAM BAROKAH di jalan sawah Lembur
 const GL_RIV = [{ name: 'Kang Ade', id: 'ade', spr: 'np_gl_ade', lp: 7, k: 1.25 }, { name: 'Pak Odin', spr: 'np_gl_pm1', lp: 8, k: 1.0 }, { name: 'A Rendi', spr: 'np_gl_pm2', lp: 9, k: 0.95 },
   { name: 'Aki Juhana', spr: 'np_gl_pm3', lp: 10, k: 1.05 }, { name: 'Teh Iis', spr: 'np_gl_pm4', lp: 11, k: 0.9 }];
 const GL_SES = [7 * 60, 15 * 60], GL_DUR = 120, GL_FEE = 25000, GL_HARIAN = 10000;
@@ -10954,8 +10956,9 @@ function galatamaDraw() {
   drawTOD(K[0], K[1], K[2], 0, 0, GL_W, GL_H, 0, 0, W, H);
   drawSway(K, W / GL_W, GL_SWAY);
   drawWater('galatama');
-  { const x0 = 418 * SS, y0 = 318 * SS; ctx.save(); ctx.globalAlpha = 0.75; ctx.fillStyle = '#ffffff'; // cipratan pipa air masuk (inlet)
-    for (let i = 0; i < 9; i++) { const t = (now * 1.6 + i / 9) % 1, x = x0 + Math.sin(i * 2.1) * 14 * t, y = y0 + t * 22 - Math.sin(t * Math.PI) * 6; ctx.globalAlpha = 0.7 * (1 - t); ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 7); ctx.fill(); } ctx.restore(); }
+  { const I = IMG.fx_pancur, gk = 1672 / GL_W * SS; // pancuran pipa air masuk (sprite 4 frame, OpenAI) + riak melebar
+    for (let r = 0; r < 3; r++) { const t = (now * 0.6 + r / 3) % 1; ctx.save(); ctx.globalAlpha = 0.45 * (1 - t); ctx.strokeStyle = '#e8fbff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(GL_PANCUR[4] * gk, GL_PANCUR[5] * gk, (14 + t * 46) * gk, (5 + t * 16) * gk, 0, 0, 7); ctx.stroke(); ctx.restore(); }
+    if (I) { const fw = I.width / 4, f = Math.floor(now * 9) % 4, [mx, my, dw] = GL_PANCUR, dh = dw * I.height / fw; ctx.save(); const cf = charFilter(); if (cf) ctx.filter = cf; ctx.drawImage(I, f * fw, 0, fw, I.height, mx * gk, my * gk, dw * gk, dh * gk); ctx.restore(); } }
   { const L = glLive(), x = 1360 * SS, y = 128 * SS; ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(230,255,230,.9)'; ctx.font = 'bold 9px sans-serif'; // papan skor saung juri
     if (L) { ctx.fillText(`SISA ${Math.floor(L.end - G.minute)} MNT`, x, y); glRank(L).slice(0, 3).forEach((r, i) => { ctx.font = '8px sans-serif'; ctx.fillText(`${i + 1}. ${r.me ? 'BAMBI' : r.name.toUpperCase()} ${r.kg ? r.kg.toFixed(2) : '-'}`, x, y + 12 + i * 10); }); }
     else { ctx.fillText('GALATAMA', x, y + 4); ctx.font = '8px sans-serif'; ctx.fillText('RABU & MINGGU', x, y + 16); ctx.fillText('07.00 · 15.00', x, y + 26); } ctx.restore(); }
