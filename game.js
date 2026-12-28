@@ -4772,13 +4772,28 @@ const PLANTS = {
   sarangan: [['pinus', 2700, 448, 300], ['pinus', 3030, 505, 320], ['semak', 1250, 937, 100], ['semak', 2050, 940, 100], ['semak', 2700, 937, 100]],
   camp: [['semak', 1226, 592, 90], ['semak', 420, 738, 90], ['pisang', 655, 472, 200], ['semak', 557, 1356, 95], ['semak', 1254, 1376, 95]],
 };
+// warna tanaman sore/malam disamakan dengan latar: per kanal (a·x + b), dihitung dari piksel daun latar siang→sore/malam (hasil_ai/tanaman_malam/fit2.py: per tanaman dari latar di sekitarnya, cadangan se-scene; padi & rumput Lembur punya sendiri)
+const PLANT_TINT = {"lembur":{"sore":[0.594,49.1,0.573,11.0,0.426,4.3],"malam":[0.377,2.0,0.47,-0.7,0.408,17.6],"p":[{"sore":[0.543,64.7,0.478,16.1,0.341,5.2],"malam":[0.323,2.4,0.405,5.4,0.421,24.9]},{"sore":[0.555,61.2,0.506,12.7,0.399,2.1],"malam":[0.382,0.4,0.455,1.0,0.411,24.7]},{"sore":[0.607,56.6,0.56,5.6,0.344,6.5],"malam":[0.448,-1.2,0.531,-5.0,0.461,22.1]},{"sore":[0.543,67.0,0.594,0.1,0.43,-1.3],"malam":[0.497,-5.1,0.599,-16.8,0.431,25.7]},{"sore":[0.593,51.5,0.575,7.9,0.422,3.6],"malam":[0.437,1.8,0.538,-3.3,0.426,21.5]},{"sore":[0.507,68.5,0.507,10.3,0.398,1.4],"malam":[0.376,0.8,0.45,1.1,0.361,33.2]},{"sore":[0.599,44.0,0.572,12.8,0.464,4.1],"malam":[0.316,2.9,0.382,2.1,0.343,13.1]},{"sore":[0.606,44.5,0.568,12.7,0.436,4.9],"malam":[0.306,3.1,0.373,2.4,0.305,14.1]},{"sore":[0.588,47.6,0.578,10.9,0.446,4.0],"malam":[0.311,2.1,0.385,0.2,0.311,14.8]}],"padi":{"sore":[0.551,56.1,0.582,9.2,0.417,4.3],"malam":[0.385,-1.2,0.496,-7.5,0.352,20.7]},"rumput":{"sore":[0.586,49.1,0.588,10.0,0.443,4.0],"malam":[0.364,0.8,0.472,-2.3,0.398,18.5]}},"susur":{"sore":[0.651,1.0,0.611,-3.0,0.756,-1.9],"malam":[0.466,-0.1,0.472,-2.1,0.621,-0.4],"p":[{"sore":[0.635,0.5,0.598,-1.6,0.69,-0.3],"malam":[0.458,-1.5,0.487,-7.0,0.441,2.3]},{"sore":[0.651,-4.1,0.641,-12.3,0.691,-0.7],"malam":[0.468,-4.9,0.496,-9.8,0.425,2.3]},{"sore":[0.649,-3.8,0.594,-4.6,0.682,-0.5],"malam":[0.436,-1.5,0.455,-3.9,0.436,2.1]},{"sore":[0.647,-2.9,0.584,-2.4,0.649,-0.3],"malam":[0.447,-2.0,0.466,-5.9,0.437,2.2]},{"sore":[0.62,0.4,0.561,1.2,0.692,-0.1],"malam":[0.423,0.4,0.449,-2.4,0.447,2.4]},{"sore":[0.636,-3.1,0.571,-2.2,0.639,0.0],"malam":[0.433,-0.8,0.455,-3.7,0.439,2.2]}]},"pantai":{"sore":[0.671,6.5,0.658,-4.4,0.693,2.4],"malam":[0.577,4.8,0.613,-1.3,0.684,4.4],"p":[{"sore":[0.801,3.7,0.813,-19.5,0.548,6.3],"malam":[0.509,9.2,0.637,-2.2,0.358,15.7]},{"sore":[0.825,-21.5,0.765,-21.4,0.558,4.1],"malam":[0.515,-12.9,0.648,-17.1,0.439,13.5]},{"sore":[0.743,6.2,0.752,-11.3,0.567,9.9],"malam":[0.604,12.9,0.681,0.4,0.428,14.8]}]},"hutan":{"sore":[0.863,29.4,0.83,-0.2,0.658,6.5],"malam":[0.327,-6.5,0.668,-15.8,0.557,78.0],"p":[{"sore":[0.967,26.6,0.89,-6.4,0.651,5.9],"malam":[0.369,-2.8,0.652,-19.8,0.447,64.0]},{"sore":[0.921,32.4,0.863,-2.0,0.619,9.0],"malam":[0.45,-4.6,0.688,-15.7,0.511,73.2]},{"sore":[0.947,28.5,0.875,-3.2,0.672,5.7],"malam":[0.382,-4.5,0.652,-17.7,0.586,63.5]},{"sore":[0.873,39.1,0.87,2.0,0.636,5.6],"malam":[0.398,-3.7,0.657,-11.7,0.652,58.0]},{"sore":[0.871,31.7,0.847,1.6,0.728,5.8],"malam":[0.427,-19.2,0.679,-15.6,0.743,72.9]},{"sore":[0.91,25.8,0.836,-4.7,0.632,6.4],"malam":[0.412,-6.5,0.698,-19.1,0.559,70.6]}]},"bedul":{"sore":[0.838,65.3,0.826,-1.4,0.664,3.7],"malam":[0.32,1.4,0.548,-15.0,0.707,37.3],"p":[{"sore":[0.936,67.2,0.855,-2.6,0.66,5.5],"malam":[0.336,2.4,0.613,-19.2,0.864,34.9]},{"sore":[0.915,49.0,0.809,-1.8,0.735,0.3],"malam":[0.302,0.7,0.469,-9.8,0.588,28.5]},null,{"sore":[0.966,45.4,0.834,-10.8,0.703,3.1],"malam":[0.308,-9.1,0.563,-22.3,0.565,52.3]},{"sore":[0.926,45.5,0.825,-5.2,0.746,0.9],"malam":[0.348,-2.4,0.492,-11.3,0.655,31.0]},{"sore":[0.929,47.6,0.846,-7.7,0.765,0.1],"malam":[0.36,-4.2,0.535,-17.2,0.732,31.3]},{"sore":[0.897,50.5,0.8,-1.3,0.707,1.5],"malam":[0.29,-0.1,0.478,-11.6,0.542,32.1]}]},"sarangan":{"sore":[0.925,17.9,0.807,2.2,0.639,-3.1],"malam":[0.274,2.3,0.336,2.3,0.483,9.2],"p":[{"sore":[0.922,20.3,0.789,3.6,0.635,-4.3],"malam":[0.26,-0.0,0.326,-0.7,0.401,11.6]},{"sore":[0.927,18.9,0.782,4.4,0.667,-1.9],"malam":[0.264,-0.1,0.314,1.0,0.428,7.4]},{"sore":[0.937,16.7,0.807,2.4,0.683,-2.8],"malam":[0.276,0.2,0.338,0.6,0.429,9.2]},{"sore":[0.939,16.3,0.798,3.3,0.646,-1.3],"malam":[0.281,-0.2,0.332,0.9,0.449,6.7]},{"sore":[0.946,14.9,0.794,3.7,0.624,-3.2],"malam":[0.268,0.7,0.331,0.7,0.429,8.1]}]},"camp":{"sore":[0.9,28.7,0.843,-4.6,0.682,0.9],"malam":[0.608,0.4,0.69,-18.1,0.477,28.2],"p":[{"sore":[0.754,52.2,0.809,5.5,0.576,1.6],"malam":[0.557,12.6,0.639,-1.8,0.501,32.1]},null,{"sore":[0.861,21.7,0.746,6.3,0.633,6.2],"malam":[0.603,10.7,0.653,-1.3,0.565,21.1]},{"sore":[0.888,32.2,0.842,-2.6,0.642,0.6],"malam":[0.579,4.1,0.666,-11.9,0.507,33.2]},{"sore":[0.892,29.8,0.847,-4.4,0.654,1.2],"malam":[0.596,1.7,0.67,-14.2,0.538,28.9]}]}};
+const swTintC = {};
+function swTint(key, sc, t, pi) { const im = IMG[key], T0 = PLANT_TINT[sc]; if (!im || !T0) return null; const T = (pi !== undefined && (typeof pi === 'string' ? T0[pi] : T0.p && T0.p[pi])) || T0, id = key + '|' + sc + '|' + t + '|' + pi; if (swTintC[id] !== undefined) return swTintC[id];
+  try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0, im.width, im.height);
+    const d = x.getImageData(0, 0, c.width, c.height), p = d.data, k = T[t];
+    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; p[i] = k[0] * p[i] + k[1]; p[i + 1] = k[2] * p[i + 1] + k[3]; p[i + 2] = k[4] * p[i + 2] + k[5]; }
+    x.putImageData(d, 0, 0); return (swTintC[id] = c); } catch (e) { return (swTintC[id] = null); } }
+// gambar sprite tanaman dengan transisi waktu persis seperti drawTOD (siang → sore → malam bertumpuk)
+function swDraw(key, sc, sx, sy, sw, sh, dx, dy, dw, dh, pi) { const t = tod(), im = IMG[key]; if (!im) return;
+  if (!PLANT_TINT[sc]) { const cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, sx, sy, sw, sh, dx, dy, dw, dh); ctx.restore(); return; }
+  ctx.drawImage(im, sx, sy, sw, sh, dx, dy, dw, dh);
+  if (t.sore > 0 && t.malam < 1) { const c = swTint(key, sc, 'sore', pi); if (c) { ctx.globalAlpha = t.sore; ctx.drawImage(c, sx, sy, sw, sh, dx, dy, dw, dh); } }
+  if (t.malam > 0) { const c = swTint(key, sc, 'malam', pi); if (c) { ctx.globalAlpha = t.malam; ctx.drawImage(c, sx, sy, sw, sh, dx, dy, dw, dh); } }
+  ctx.globalAlpha = 1; }
 function drawPlants(items, sc, v0 = -1e9, v1 = 1e9) { const L = PLANTS[sc]; if (!L) return;
-  for (const [k, ix, iy, hh] of L) { const im = IMG['sw_' + k]; if (!im || ix < v0 || ix > v1) continue; const [cw, ch] = SW_DIM[k], h = hh * SS, w = h * cw / ch, x = ix * SS, y = iy * SS;
-    items.push({ y, d: () => { const cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, swFrame(ix) * cw, 0, cw, ch, x - w / 2, y - h, w, h); ctx.restore(); } }); } }
+  L.forEach(([k, ix, iy, hh], pi) => { const im = IMG['sw_' + k]; if (!im || ix < v0 || ix > v1) return; const [cw, ch] = SW_DIM[k], h = hh * SS, w = h * cw / ch, x = ix * SS, y = iy * SS;
+    items.push({ y, d: () => swDraw('sw_' + k, sc, swFrame(ix) * cw, 0, cw, ch, x - w / 2, y - h, w, h, pi) }); }); }
 function swFrame(x) { return [0, 1, 2, 3, 2, 1][Math.floor(now * 4.5 - x * 0.006 + 600) % 6]; }
-function lbDrawPadi(v0, v1) { const im = IMG.sw_padi; if (!im) return; const cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf;
+function lbDrawPadi(v0, v1) { const im = IMG.sw_padi; if (!im) return;
   for (const [x, y] of LB_PADI) { if (x < v0 || x > v1) continue; const h = (y < 420 ? 20 : y < 600 ? 27 : 40) , w = h * 0.75, f = swFrame(x);
-    ctx.drawImage(im, f * 96, 0, 96, 128, x * SS - w / 2, y * SS - h, w, h); } ctx.restore(); }
+    swDraw('sw_padi', 'lembur', f * 96, 0, 96, 128, x * SS - w / 2, y * SS - h, w, h, 'padi'); } }
 function lemburDraw() {
   { const tg = clamp(P.x - W / 2, 0, lbWW() - W); lbCam = Math.abs(tg - lbCam) > 400 ? tg : lbCam + (tg - lbCam) * 0.12; }
   ctx.save(); ctx.translate(-Math.round(lbCam * RES) / RES, 0);
@@ -4792,7 +4807,7 @@ function lemburDraw() {
   const items = [];
   drawPlants(items, 'lembur', lbCam / SS - 300, (lbCam + W) / SS + 300);
   if (IMG.sw_rumput) for (const [gx, gy] of LB_GRASS) { const x = gx * SS, y = gy * SS; if (x < lbCam - 40 || x > lbCam + W + 40) continue;
-    items.push({ y, d: () => { const h = 30 * campObjScale(y), w = h * 0.75, cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG.sw_rumput, swFrame(gx) * 96, 0, 96, 128, x - w / 2, y - h, w, h); ctx.restore(); } }); }
+    items.push({ y, d: () => { const h = 30 * campObjScale(y), w = h * 0.75; swDraw('sw_rumput', 'lembur', swFrame(gx) * 96, 0, 96, 128, x - w / 2, y - h, w, h, 'rumput'); } }); }
   for (const s of lbSpots()) { const x = s.x * SS, y = s.y * SS; items.push({ y, d: () => { const B = LBAHAN[s.k], im = B[2] && IMG['cp_' + B[2]]; const z = 38 * campObjScale(y), tw = Math.sin(now * 3 + s.i) * 0.5 + 0.5;
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y, z * 0.4, z * 0.12, 0, 0, 7); ctx.fill();
     if (im) ctx.drawImage(im, x - z / 2, y - z * 0.9 + Math.sin(now * 2 + s.i) * 1, z, z); else label(B[1], x, y - z * 0.35, z * 0.8);
@@ -8339,6 +8354,11 @@ const musicStyle = () => localStorage.getItem('bambi_music_style') === 'funky' ?
 // ---- MUSIK FILE (dari Suno): file diunduh utuh lalu di-decode → diputar lewat WebAudio (loop mulus tanpa jeda,
 // tidak butuh server yang mendukung Range seperti <audio>), masuk ke MUSBUS → ikut tombol musik & volume. Gagal dimuat → musik kode tetap jalan
 const TRACKS = { intro: 'assets/music/intro', dermaga: 'assets/music/dermaga', mancing: 'assets/music/mancing', pasar: 'assets/music/pasar', resto: 'assets/music/resto', pantai: 'assets/music/pantai', resto_pantai: 'assets/music/resto_pantai', situ: 'assets/music/situ', sarangan: 'assets/music/sarangan', malam: 'assets/music/malam' };
+// lagu tambahan (prompt di PROMPT_MUSIK.md no. 10–16): dipakai hanya kalau filenya sudah ada, kalau belum → lagu lama
+const NEW_TRACKS = ['hutan', 'kota', 'lembur', 'bakau', 'laut', 'festival', 'resto_kawi'];
+for (const k of NEW_TRACKS) TRACKS[k] = 'assets/music/' + k;
+const LOC_NEW = { hutan: 'hutan', puncak: 'hutan', leuwi: 'hutan', kawi: 'kota', sigura: 'kota', rumah: 'kota', rooftop: 'kota', penyetan: 'kota', lembur: 'lembur', galatama: 'lembur', akbar: 'lembur', bedul: 'bakau', kayak: 'bakau', bakau: 'bakau', susur: 'laut', selam: 'laut' };
+const festNow = () => G && G.minute >= 6 * 60 && ((scene === 'camp' && festSituDay(G.day)) || (scene === 'lembur' && festMapagDay(G.day)) || (scene === 'dermaga' && festDayungDay(G.day)));
 // lagu per lokasi: lokasi yang belum punya lagu sendiri memakai lagu dermaga ("Dawn over the Lake")
 const LOC_TRACK = { hub: 'pasar', warung: 'pasar', pantai: 'pantai', kafe: 'pantai', situ: 'situ', camp: 'situ', sarangan: 'sarangan' }; // contoh nanti: { hub: 'pasar', warung: 'pasar', pantai: 'pantai', kafe: 'pantai' }
 LOC_TRACK.susur = 'pantai';
@@ -8350,7 +8370,7 @@ const trackGet = (k, ext) => fetch(TRACKS[k] + ext + '?v=' + MUS_V).then(r => { 
 // file lagu (versi terkompresi, kecil) diunduh sejak halaman dibuka dan DISIMPAN; versi siap-putar (besar di RAM) hanya dibuat
 // untuk lagu yang sedang/akan diputar, lalu dibuang lagi setelah selesai → hemat memori tanpa menurunkan kualitas suara
 const trkRaw = {}, trkHas = {};
-for (const k of ['intro', 'dermaga', 'pasar', 'mancing', 'resto', 'pantai', 'resto_pantai', 'situ', 'sarangan', 'malam']) trkRaw[k] = trackGet(k, OGG_OK ? '.ogg' : '.mp3').then(a => { trkHas[k] = true; return a; }).catch(() => null);
+for (const k of ['intro', 'dermaga', 'pasar', 'mancing', 'resto', 'pantai', 'resto_pantai', 'situ', 'sarangan', 'malam', ...NEW_TRACKS]) trkRaw[k] = trackGet(k, OGG_OK ? '.ogg' : '.mp3').then(a => { trkHas[k] = true; return a; }).catch(() => null);
 function trackLoad(k) {
   if (trk.st[k]) return; trk.st[k] = 'loading';
   const dec = a => new Promise((res, rej) => AC.decodeAudioData(a, res, rej));
@@ -8362,10 +8382,14 @@ function trackLoad(k) {
 function trackWant() { // lagu apa yang cocok sekarang
   if (scene === 'title') return 'intro'; // layar judul + cerita pembuka; memudar saat game mulai
   if (scene === 'kafe' && resto.active && !trk.bad.resto_pantai) return 'resto_pantai'; // Saung Seafood (pantai) sedang buka: "Island Feast"
-  if ((inResto()) && resto.active && !trk.bad.resto) return 'resto'; // warung pasar sedang buka: "The Great Feast Chase"
+  const nw = k => trkHas[k] && !trk.bad[k]; // lagu baru yang filenya sudah ada
+  if (scene === 'penyetan' && resto.active && nw('resto_kawi')) return 'resto_kawi';
+  if ((inResto()) && resto.active && !trk.bad.resto) return 'resto';
+  if (festNow() && nw('festival')) return 'festival'; // warung pasar sedang buka: "The Great Feast Chase"
   if (tod().malam > 0.5 && trk.st.malam !== 'bad' && trkHas.malam) return 'malam'; // lagu malam (kalau file malam.ogg/mp3 ada)
   if (scene === 'perahu' && !trk.bad.mancing) return 'mancing'; // di perahu memancing (semua lokasi): "Lempar Kail"
   const loc = scene === 'perahu' ? (fishing.loc === 'saguling' ? 'dermaga' : fishing.loc) : scene;
+  if (LOC_NEW[loc] && nw(LOC_NEW[loc])) return LOC_NEW[loc];
   const k = LOC_TRACK[loc]; return k && TRACKS[k] && !trk.bad[k] ? k : 'dermaga';
 }
 const TRK_VOL = 0.6;
