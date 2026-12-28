@@ -8191,6 +8191,7 @@ function audioInit() {
     SFXBUS = AC.createGain(); SFXBUS.gain.value = 0.8 * sfxVol(); SFXBUS.connect(MASTER);
     MUSF = AC.createBiquadFilter(); MUSF.type = 'lowpass'; MUSF.frequency.value = 18000; MUSF.Q.value = 0.5; MUSF.connect(MASTER); // malam: lagu siang dibuat lebih redup
     MUSBUS = AC.createGain(); MUSBUS.gain.value = musicOn() ? 0.55 * musVol() : 0; MUSBUS.connect(MUSF);
+    setTimeout(() => jingleLoad(), 0); // jingle file dimuat sejak awal → jingle pertama sudah pakai file, bukan versi kode
     NOISE = AC.createBuffer(1, AC.sampleRate * 1.5, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return true;
   } catch (e) { return false; }
@@ -8362,7 +8363,7 @@ const festNow = () => G && G.minute >= 6 * 60 && ((scene === 'camp' && festSituD
 // lagu per lokasi: lokasi yang belum punya lagu sendiri memakai lagu dermaga ("Dawn over the Lake")
 const LOC_TRACK = { hub: 'pasar', warung: 'pasar', pantai: 'pantai', kafe: 'pantai', situ: 'situ', camp: 'situ', sarangan: 'sarangan' }; // contoh nanti: { hub: 'pasar', warung: 'pasar', pantai: 'pantai', kafe: 'pantai' }
 LOC_TRACK.susur = 'pantai';
-const MUS_V = 4; // naikkan tiap ganti file lagu → browser tidak memakai lagu lama dari cache
+const MUS_V = 5; // naikkan tiap ganti file lagu → browser tidak memakai lagu lama dari cache
 const IS_SAFARI = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
 const OGG_OK = !IS_SAFARI && !!document.createElement('audio').canPlayType('audio/ogg; codecs="opus"'); // musik OGG berformat Opus (lebih kecil) // Safari: OGG bisa terbaca tapi hening → selalu MP3
 const trk = { buf: {}, st: {}, src: {}, g: {}, bad: {} };
@@ -8386,7 +8387,8 @@ function trackWant() { // lagu apa yang cocok sekarang
   if (scene === 'penyetan' && resto.active && nw('resto_kawi')) return 'resto_kawi';
   if ((inResto()) && resto.active && !trk.bad.resto) return 'resto';
   if (festNow() && nw('festival')) return 'festival'; // warung pasar sedang buka: "The Great Feast Chase"
-  if (tod().malam > 0.5 && trk.st.malam !== 'bad' && trkHas.malam) return 'malam'; // lagu malam (kalau file malam.ogg/mp3 ada)
+  const cityNight = LOC_NEW[scene] === 'kota' && nw('kota'); // kota Malang tetap lagu kota walau malam (lagu malam = suasana api unggun)
+  if (tod().malam > 0.5 && !cityNight && trk.st.malam !== 'bad' && trkHas.malam) return 'malam'; // lagu malam (kalau file malam.ogg/mp3 ada)
   if (scene === 'perahu' && !trk.bad.mancing) return 'mancing'; // di perahu memancing (semua lokasi): "Lempar Kail"
   const loc = scene === 'perahu' ? (fishing.loc === 'saguling' ? 'dermaga' : fishing.loc) : scene;
   if (LOC_NEW[loc] && nw(LOC_NEW[loc])) return LOC_NEW[loc];
@@ -8416,7 +8418,7 @@ function musicUpdate() {
   SFXBUS.gain.setTargetAtTime(0.8 * sfxVol(), AC.currentTime, 0.1);
   if (scene === 'title') { MUSBUS.gain.setTargetAtTime(musicOn() ? 0.5 * musVol() : 0, AC.currentTime, 0.4); MUSF.frequency.setTargetAtTime(18000, AC.currentTime, 0.5); trackUpdate(); return; }
   rainSoundUpdate();
-  const nightDim = tod().malam > 0.5 && !trk.src.malam && !resto.active; // malam tanpa lagu malam → lagu siang diredupkan & dipelankan
+  const nightDim = tod().malam > 0.5 && !trk.src.malam && !resto.active && !(LOC_NEW[scene] === 'kota' && trk.src.kota); // malam tanpa lagu malam → lagu siang diredupkan & dipelankan
   MUSF.frequency.setTargetAtTime(nightDim ? 1400 : 18000, AC.currentTime, 1.5);
   MUSBUS.gain.setTargetAtTime(musicOn() && !nap ? (isRaining() ? 0.32 : 0.5) * (nightDim ? 0.8 : 1) * duck * musVol() : 0, AC.currentTime, duck < 1 ? 0.12 : 0.4);
   if (trackUpdate()) { music.next = 0; return; } // lagu file sedang diputar → musik kode diam
