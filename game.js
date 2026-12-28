@@ -2687,6 +2687,7 @@ function photoTake() { // dipanggil di akhir frame, setelah semua digambar
 }
 function drawPhotoFlash(dt) { if (photoFlash <= 0) return; ctx.fillStyle = `rgba(255,255,255,${photoFlash * 0.8})`; ctx.fillRect(0, 0, W, H); photoFlash = Math.max(0, photoFlash - dt * 3); }
 function campInteract() {
+  if (fireSpreadInteract()) return true;
   if (trashInteract() || woodInteract() || forageInteract() || visitorInteract() || jakaInteract()) return true;
   const n = campNearest(); if (!n || n.d > 58) return false;
   if (n.k === 'halte') { const hk = scene === 'pantai' ? 'pantai' : 'situ'; hint(`<kbd>E</kbd> Halte — jadwal bus ke pasar${busNext(hk) ? ' · berikutnya ' + clock(busNext(hk).t) : ' · sudah habis'}`); if (hit('e')) menuBus(hk); return true; }
@@ -2705,6 +2706,7 @@ function campInteract() {
 const CAMP_GEAR = {
   kursi:      { name: 'Kursi Lipat', ic: '🪑', price: 60000, img: 'assets/tenda/kursi.webp', desc: 'Duduk santai di depan tenda: meter santai terisi 30% lebih cepat.' },
   lentera:    { name: 'Lentera Minyak', ic: '🏮', price: 45000, img: 'assets/tenda/lentera.webp', desc: 'Tenda terang di malam hari. Mancing malam (18:30–05:00): ikan mendekat 20% lebih cepat.' },
+  flysheet:   { name: 'Flysheet (Terpal Kemah)', ic: '⛺', price: 40000, img: 'assets/tenda/flysheet_biru.webp', desc: 'Terpal di atas kavling. Musim hujan: tenda tidak bocor, tidur tetap nyenyak sambil dengar hujan.' },
   matras:     { name: 'Matras Gulung', ic: '🛏️', price: 50000, img: 'assets/tenda/matras.webp', desc: 'Tidur di tenda lebih pulas: besoknya XP +10%.' },
   kompor:     { name: 'Kompor Portabel', ic: '🔥', price: 90000, img: 'assets/tenda/kompor.webp', desc: 'Bisa masak di api unggun kapan saja, tidak perlu menunggu sore.' },
   pemanggang: { name: 'Pemanggang Kawat', ic: '🍢', price: 70000, img: 'assets/camp/pemanggang.webp', desc: 'Buka resep Sate Ikan. Masakan bakar lebih susah gosong.' },
@@ -2715,6 +2717,7 @@ const CAMP_GEAR = {
 for (const k of ['hammock', 'teleskop', 'sate_ikan', 'pepes_daun', 'sop_ikan', 'bandrek', 'ubi_madu', 'pemanggang', 'tungku_kuali']) toLoad['cp_' + k] = `assets/camp/${k}.webp`;
 for (const k of ['kompor', 'matras']) toLoad['tn_' + k] = `assets/tenda/${k}.webp`;
 for (const k of ['fx_asap', 'fx_api', 'hammock_bambi']) toLoad[k] = `assets/camp/${k}.webp`;
+toLoad.cp_flysheet = 'assets/tenda/flysheet_biru.webp'; // flysheet = atap kavling (musim hujan)
 for (const [k, f] of [['np_jaka', 'jaka'], ['np_jaka_duduk', 'jaka_duduk']]) toLoad[k] = `assets/npc/${f}.webp`;
 for (const t of ['siang', 'sore', 'malam']) { toLoad['galatama_' + t] = `assets/bg/galatama_${t}.webp`; toLoad['pano_gala_' + t] = `assets/bg/pano_gala_${t}.webp`; } // galatama Kolam Barokah
 for (const k of ['gl_darsa', 'gl_ade', 'gl_pm1', 'gl_pm2', 'gl_pm3', 'gl_pm4']) toLoad['np_' + k] = `assets/npc/${k}.webp`;
@@ -2727,8 +2730,8 @@ for (const k of ['ms_saung', 'ms_lisung', 'ms_wayang', 'ms_belut']) toLoad[k] = 
 for (const k of ['fd_booth', 'fd_kites', 'fd_jukung', 'fd_pasar']) toLoad[k] = `assets/fest/${k}.webp`; // Festival Layangan & Dayung
 for (const k of ['wajan', 'kastrol', 'ceret_termos', 'kendil', 'mie_rebus', 'telur_dadar', 'ikan_kecap', 'ikan_goreng', 'liwet_kastrol', 'kopi_aren', 'wedang_jahe', 'pindang_kendil', 'termos', 'kastrol_kosong']) toLoad['cp_' + k] = `assets/camp/${k}.webp`; // alat masak kemah (blok ALAT MASAK KEMAH)
 // perlengkapan dipajang per tempat (supaya kavling tidak penuh seperti pasar); semua barang yang dimiliki tetap memberi efek
-const GEAR_SLOT = { masak: ['pemanggang', 'kuali', 'kompor', 'wajan', 'kastrol', 'ceret', 'kendil'], santai: ['hammock', 'kursi'], ekstra: ['lentera', 'teleskop'] };
-const SLOT_NAME = { masak: '🍳 Tempat masak', santai: '🌴 Tempat santai', ekstra: '✨ Tambahan' };
+const GEAR_SLOT = { atap: ['flysheet'], masak: ['pemanggang', 'kuali', 'kompor', 'wajan', 'kastrol', 'ceret', 'kendil'], santai: ['hammock', 'kursi'], ekstra: ['lentera', 'teleskop'] };
+const SLOT_NAME = { atap: '⛺ Atap kavling', masak: '🍳 Tempat masak', santai: '🌴 Tempat santai', ekstra: '✨ Tambahan' };
 function gearShown(C) { C.slot = C.slot || {}; const g = C.gear || [], out = [];
   for (const sl in GEAR_SLOT) { const own = GEAR_SLOT[sl].filter(k => g.includes(k)); if (!own.length) continue; out.push(own.includes(C.slot[sl]) ? C.slot[sl] : own[0]); }
   return out; }
@@ -2774,7 +2777,7 @@ function gearShop(body) {
       own ? el('b', {}, 'Dimiliki') : button(`Beli ${rp(Math.round(G2.price * gearDisc()))}${gearDisc() < 1 ? ' 🏅' : ''}`, 'orange', () => { G.money -= Math.round(G2.price * gearDisc()); C.gear.push(k); sfx('coin'); toast(`${G2.ic} ${G2.name} dibeli! Ikut dipasang di samping tenda.`); }, G.money < G2.price))); }
 }
 // gambar perlengkapan di samping tenda Bambi
-const GEAR_POS = { wajan: [-112, 26, 50], kastrol: [-114, 22, 56], ceret: [-104, 30, 42], kendil: [-110, 26, 40], kursi: [-70, 44, 42], lentera: [72, 10, 26], matras: [-26, 52, 46], kompor: [74, 44, 32], pemanggang: [-114, 22, 62], kuali: [114, 20, 56], hammock: [132, -12, 84], teleskop: [-106, -22, 54] };
+const GEAR_POS = { flysheet: [150, -4, 104], wajan: [-112, 26, 50], kastrol: [-114, 22, 56], ceret: [-104, 30, 42], kendil: [-110, 26, 40], kursi: [-70, 44, 42], lentera: [72, 10, 26], matras: [-26, 52, 46], kompor: [74, 44, 32], pemanggang: [-114, 22, 62], kuali: [114, 20, 56], hammock: [132, -12, 84], teleskop: [-106, -22, 54] };
 // tempat cadangan kalau tempat utama menabrak tenda, barang lain, atau papan/kayu di peta (dicoba dari yang terdekat)
 const GEAR_ALT = [[-150, 12], [150, 12], [-140, 54], [140, 54], [0, 74], [-84, 80], [84, 80], [-150, -30], [150, -30], [-42, 88], [42, 88], [-190, 34], [190, 34], [-120, 96], [120, 96]];
 // benda di peta yang tidak boleh ditimpa perlengkapan (koordinat gambar: x1, y1, x2, y2)
@@ -2802,7 +2805,7 @@ function drawGear(items) {
   const C = campState(); if (!C.tent || (C.tent.site || 'camp') !== campSite() || !C.gear || !C.gear.length) return;
   const s = CAMP_PT.spots.find(q => q.id === C.tent.spot); if (!s) return;
   const x0 = s.x * SS, y0 = s.y * SS, k = campObjScale(y0), night = tod().malam > 0.4;
-  const BIG = { wajan: [-0.42, 0.45], kastrol: [-0.42, 0.42], ceret: [-0.4, 0.46], kendil: [-0.42, 0.44], pemanggang: [-0.42, 0.45], kuali: [-0.42, 0.42], kompor: [-0.38, 0.48], hammock: [0.66, 0.12], kursi: [0.5, 0.5], lentera: [-0.8, -0.12], teleskop: [-0.8, -0.18] }, shown = gearShown(C);
+  const BIG = { flysheet: [0.58, -0.3], wajan: [-0.42, 0.45], kastrol: [-0.42, 0.42], ceret: [-0.4, 0.46], kendil: [-0.42, 0.44], pemanggang: [-0.42, 0.45], kuali: [-0.42, 0.42], kompor: [-0.38, 0.48], hammock: [0.66, 0.12], kursi: [0.5, 0.5], lentera: [-0.8, -0.12], teleskop: [-0.8, -0.18] }, shown = gearShown(C);
   const list = s.big ? shown.map(g => { const p = GEAR_POS[g], im = IMG[(g === 'kursi' || g === 'lentera' || g === 'kompor' || g === 'matras' ? 'tn_' : 'cp_') + ({ kuali: 'tungku_kuali', ceret: 'ceret_termos' }[g] || g)], f = BIG[g]; if (!p || !im || !f) return null;
     const w = p[2] * k, h = w * im.height / im.width; return { g, im, x: (s.big.cx + f[0] * s.big.rx) * SS, y: (s.big.cy + f[1] * s.big.ry) * SS, w, h }; }).filter(Boolean) : gearLayout(x0, y0, k, { gear: shown });
   for (const { g, im, x, y, w, h } of list) {
@@ -3241,12 +3244,12 @@ function puncakDraw() {
 for (const t of ['siang', 'sore', 'malam']) toLoad['pano_leuwi_' + t] = `assets/bg/pano_leuwi_${t}.webp?t2`;
 for (const k of ['jamur', 'pakis', 'jamur_bakar', 'tumis_pakis']) toLoad['cp_' + k] = `assets/camp/${k}.webp`;
 const LEUWI_PT = [1262, 525]; // tepi sungai di Hutan Pinus → naik perahu kecil ke leuwi (lubuk dalam di bawah curug)
-const HFORAGE = { jamur: ['Jamur Tiram Liar', '🍄'], pakis: ['Pucuk Pakis', '🌿'] };
+const HFORAGE = { jamur: ['Jamur Tiram Liar', '🍄'], pakis: ['Pucuk Pakis', '🌿'], kopiceri: ['Buah Kopi Hutan', '☕'] };
 const FORAGE_PTS = [[335, 335], [470, 255], [640, 232], [1010, 232], [1170, 295], [345, 520], [300, 650], [560, 790], [880, 770], [960, 740], [1215, 430], [700, 610]];
 function forageToday() { const C = campState(); if (!C.forage || C.forage.day !== G.day) C.forage = { day: G.day, done: [] }; return C.forage; }
 function forageSpots() {
   if (scene !== 'hutan') return []; const T = forageToday(), p = musim() === 'ngijih' ? 0.45 : 0.3; // musim hujan: jamur lebih banyak
-  return FORAGE_PTS.map(([x, y], i) => ({ i, x: x * SS, y: y * SS, k: hash01(G.day * 2.3 + i * 1.7) < 0.55 ? 'jamur' : 'pakis', on: hash01(G.day * 7.7 + i * 3.1) < p })).filter(s => s.on && !T.done.includes(s.i));
+  return FORAGE_PTS.map(([x, y], i) => ({ i, x: x * SS, y: y * SS, k: musim() === 'pancaroba' && hash01(G.day * 9.1 + i * 2.2) < 0.35 ? 'kopiceri' : hash01(G.day * 2.3 + i * 1.7) < 0.55 ? 'jamur' : 'pakis', on: hash01(G.day * 7.7 + i * 3.1) < p })).filter(s => s.on && !T.done.includes(s.i));
 }
 function forageInteract() {
   const s = forageSpots().map(s => ({ ...s, d: dist(P.x, P.y, s.x, s.y) })).sort((a, b) => a.d - b.d)[0];
@@ -3383,11 +3386,14 @@ function campSleep() {
   const C = campState(), lux = TENTS[C.tent.type] && TENTS[C.tent.type][2];
   campJournalWrite(C.tent.site || 'camp');
   camp.sit = false; camp.cook = null;
-  G.day++; G.minute = 4 * 60 + 45; G.servedToday = false; resto.S = null; rollDay(); G.energy = 100;
+  const rainNight = campRainNight(), leak = rainNight && !lux && !hasGear('flysheet');
+  G.day++; G.minute = 4 * 60 + 45; G.servedToday = false; resto.S = null; rollDay(); G.energy = leak ? 70 : 100;
   G.buff = G.buff || {}; G.buff.subuh = G.day; if (hasGear('matras')) G.buff.segar = Math.max(G.buff.segar || 0, G.day);
   if (lux) G.ilham = (G.ilham || 0) + 1;
   setTimeout(() => gainXp(20, 'camping semalam'), 1500);
   toast(`🌄 Hari ${G.day} — bangun subuh di tenda. Udara segar, ikan lagi rajin!${lux ? ' · 💡 +1 Ilham (tidur nyenyak)' : ''}`, 4500);
+  if (leak) setTimeout(() => toast('💧 <b>Tenda bocor semalam!</b> Hujan musim ngijih merembes, kantong tidur basah. ⚡ hanya 70. Pasang <b>Flysheet</b> (pos jaga/kios) supaya aman.', 6000), 2600);
+  else if (rainNight) setTimeout(() => { santaiAdd(30); toast(`☔ Semalam hujan deras, tapi ${lux ? 'tenda mewahmu' : 'flysheet'} menahan semuanya. Tidur nyenyak diiringi suara hujan 😌`, 5000); }, 2600);
   const site = C.tent.site || 'camp';
   goto(site, () => { const s = CAMP_SITES[site].spots.find(s => s.id === C.tent.spot); P.x = s.x * SS + 40; P.y = s.y * SS + 12; P.dir = 'down'; camp.wakeT = 2.6; });
 }
@@ -4691,9 +4697,10 @@ const lbPage = ix => ix >= 2300 ? 2 : ix >= 1150 ? 1 : 0;
 const LBAHAN = { // id: [nama, emoji, ikon (assets/camp), halaman]
   jamur: ['Jamur Liar', '🍄', 'jamur', 0], pakis: ['Pucuk Pakis', '🌿', 'pakis', 0], cabai: ['Cabai Rawit Liar', '🌶️', 'lb_cabai', 0], madu: ['Madu Hutan', '🍯', 'lb_madu', 0],
   rebung: ['Rebung', '🎍', 'lb_rebung', 1], jahe: ['Jahe Liar', '🫚', 'lb_jahe', 1], daun: ['Daun Pisang', '🍃', 'lb_daun', 1], salam: ['Daun Salam', '🍂', 'lb_salam', 1],
+  durian: ['Durian Jatuh', '🍈', 'lb_durian', 0], mangga: ['Mangga Arumanis', '🥭', 'lb_mangga', 1],
   kangkung: ['Kangkung', '🥬', 'lb_kangkung', 2], genjer: ['Genjer', '🌼', 'lb_genjer', 2], keong: ['Keong Sawah', '🐌', 'lb_keong', 2], bawang: ['Daun Bawang', '🧅', 'lb_bawang', 2],
 };
-for (const k of ['lb_jahe', 'lb_daun', 'lb_rebung', 'lb_kangkung', 'lb_genjer', 'lb_keong', 'lb_bawang', 'lb_cabai', 'lb_salam', 'lb_madu', 'sayur_rebung', 'tumis_kangkung', 'tumis_genjer', 'keong_bakar', 'pisang_goreng', 'bala_bala', 'teh_manis', 'madu_toples'])
+for (const k of ['lb_durian', 'lb_mangga', 'kopiceri', 'lb_jahe', 'lb_daun', 'lb_rebung', 'lb_kangkung', 'lb_genjer', 'lb_keong', 'lb_bawang', 'lb_cabai', 'lb_salam', 'lb_madu', 'sayur_rebung', 'tumis_kangkung', 'tumis_genjer', 'keong_bakar', 'pisang_goreng', 'bala_bala', 'teh_manis', 'madu_toples'])
   toLoad['cp_' + k] = `assets/camp/${k}.webp`;
 // titik bahan (koordinat gambar) di tepi jalan setapak: atas y≈585, bawah y≈752
 const LB_PTS = [[120, 586, 0], [340, 590, 0], [560, 584, 0], [760, 590, 0], [980, 586, 0], [250, 752, 0], [650, 756, 0], [900, 750, 0],
@@ -4704,6 +4711,7 @@ function lbToday() { if (!G.lembur || G.lembur.day !== G.day) G.lembur = { day: 
 function lbSpots() {
   const T = lbToday(), wet = musim() === 'ngijih';
   const out = LB_PTS.map(([x, y, pg], i) => { let k = LB_KIND[pg][Math.floor(hash01(G.day * 4.1 + i * 2.9) * 6)];
+    if (wet && pg === 0 && hash01(G.day * 6.1 + i) < 0.22) k = 'durian'; if (musim() === 'halodo' && pg === 1 && hash01(G.day * 5.3 + i) < 0.25) k = 'mangga';
     if (wet && pg === 0 && k === 'cabai') k = 'jamur'; if (!wet && pg === 1 && k === 'rebung' && hash01(G.day + i) < 0.4) k = 'jahe'; // hujan: jamur & rebung · kemarau: cabai & jahe
     return { i, x, y, k, on: hash01(G.day * 8.3 + i * 5.7) < (wet ? 0.4 : 0.32) }; }); // ±8–10 titik per hari
   if (hash01(G.day * 1.9) < (wet ? 0.12 : 0.25)) out.push({ i: 99, x: 262, y: 590, k: 'madu', on: true }); // madu hutan langka, di bawah sarang lebah
@@ -4818,11 +4826,12 @@ Object.assign(MEAL_SAY, { rebung: ['Rebungnya empuk, kuahnya gurih…', 'Rasa ma
 // =====================================================================
 SPR.ngemil = { w: 160, h: 257, n: 4, ax: 80, k: 2.7128 }; toLoad.b_ngemil = 'assets/bambi_hd/ngemil.webp';
 const SNACK = { // id: [nama, harga, ikon (assets/camp), energi]
-  kelapa: ['Kelapa Muda', 0, 'ss_kelapa', 22], pisang: ['Pisang Goreng', 3000, 'pisang_goreng', 25], balabala: ['Bala-bala', 2000, 'bala_bala', 18], teh: ['Teh Manis Hangat', 2000, 'teh_manis', 12], madu: ['Madu Hutan', 0, 'madu_toples', 35],
+  kelapa: ['Kelapa Muda', 0, 'ss_kelapa', 22], durian: ['Durian (musim hujan)', 0, 'lb_durian', 30], mangga: ['Mangga Arumanis (kemarau)', 0, 'lb_mangga', 20], kopiceri: ['Kopi Hutan Sangrai (pancaroba)', 0, 'kopiceri', 15], pisang: ['Pisang Goreng', 3000, 'pisang_goreng', 25], balabala: ['Bala-bala', 2000, 'bala_bala', 18], teh: ['Teh Manis Hangat', 2000, 'teh_manis', 12], madu: ['Madu Hutan', 0, 'madu_toples', 35],
 };
 const energy = () => (G.energy === undefined ? (G.energy = 100) : G.energy);
 const energyK = () => energy() <= 0 ? 0.7 : energy() < 25 ? 0.85 : 1;
-const snackHave = k => k === 'madu' || k === 'kelapa' ? (campState().items[k] || 0) : ((G.snack || {})[k] || 0);
+const SNACK_ITEM = ['madu', 'kelapa', 'durian', 'mangga', 'kopiceri']; // camilan yang disimpan di tas kemah (hasil temuan)
+const snackHave = k => SNACK_ITEM.includes(k) ? (campState().items[k] || 0) : ((G.snack || {})[k] || 0);
 function energyAdd(n, quiet) {
   if (n < 0) n *= dk('en');
   const b = energy(); G.energy = clamp(b + n, 0, 100);
@@ -4855,12 +4864,12 @@ function menuSnack() {
 }
 let EAT = null;
 function snackEat(k) {
-  if (k === 'madu' || k === 'kelapa') campState().items[k]--; else G.snack[k]--;
+  if (SNACK_ITEM.includes(k)) campState().items[k]--; else G.snack[k]--;
   EAT = { k, t: 0 }; sfx('pop');
 }
 function eatUpdate(dt) {
   EAT.t += dt; if (Math.floor(EAT.t * 2.5) !== Math.floor((EAT.t - dt) * 2.5) && EAT.t > 0.3 && EAT.t < 2) sfx('pop', 0.4);
-  if (EAT.t >= 2.4) { const [nm, , , en] = SNACK[EAT.k]; EAT = null; energyAdd(en); santaiAdd(3, '😋 Ngemil sebentar.'); toast(`😋 ${nm} — nyam! <b>⚡ +${en}</b>`, 2400); save(); }
+  if (EAT.t >= 2.4) { const [nm, , , en] = SNACK[EAT.k]; const k0 = EAT.k; EAT = null; energyAdd(en); santaiAdd(k0 === 'durian' ? 15 : 3, '😋 Ngemil sebentar.'); if (k0 === 'kopiceri') { G.buff = G.buff || {}; G.buff.segar = Math.max(G.buff.segar || 0, G.day); setTimeout(() => toast('☕ Kopi hutan sangrai bikin melek: 🌿 <b>Segar</b> hari ini!', 3000), 1200); } toast(`😋 ${nm} — nyam! <b>⚡ +${en}</b>`, 2400); save(); }
 }
 function drawEat() { if (!EAT) return false; const sc = drawEat.sc || 1; drawChar('ngemil', [0, 1, 2, 1, 2, 3][Math.min(5, Math.floor(EAT.t * 2.5))], P.x, P.y, sc); return true; }
 function drawEnergyPops() {
@@ -9798,6 +9807,7 @@ function actMark(x, my, gy, items) { // x, tinggi tanda my, titik tanah gy (untu
   if (items) items.push({ y: 1e6, d: draw }); else draw();
 }
 function campMarks(items) { // api unggun, tenda Bambi, jalur & tempat khusus di lokasi kemah
+  fireSpreadDraw(items);
   if (camp.sit || camp.pitch) return; const M = (x, y, up = 80) => actMark(x * SS, (y - up) * SS, y * SS, items);
   M(CAMP_PT.seatB[0], CAMP_PT.seatB[1], 95);
   const C = campState(); if (C.tent && (C.tent.site || 'camp') === campSite()) { const sp = CAMP_PT.spots.find(o => o.id === C.tent.spot); if (sp) M(sp.x, sp.y + 10, 150); }
@@ -11849,6 +11859,37 @@ function recCard() { const R = G.locRec || {}, ls = Object.keys(R); if (!ls.leng
   for (const l of ls) { const r = R[l], F = FISH[r.type]; g.append(el('div', { style: `background:#fff8e7;border:2px solid ${b && b.loc === l ? '#d4a017' : '#e3c98f'};border-radius:10px;padding:6px;display:flex;gap:6px;align-items:center`,
     html: `<img src="assets/fish/${r.type}.webp" style="width:56px;height:36px;object-fit:contain"><div><b>${FLOC_NAME[l] || l}</b><div class="sub">${F.name} · <b>${r.kg.toFixed(2)} kg</b>${r.babon ? ' 🐋 babon' : ''}<br>hari ke-${r.day}${b && b.loc === l ? ' · 🖼️ dipajang di warung' : ''}</div></div>` })); }
   return [el('div', { style: 'font-weight:700', html: '🏆 Papan Rekor per Lokasi <span class="sub" style="font-weight:400">ikan terberat yang pernah Bambi tangkap di tiap lokasi · rekor paling istimewa dipajang di dinding warung</span>' }), g]; }
+
+// =====================================================================
+//  MUSIM & KEMAH (28 Des 2026): hujan = tenda bocor tanpa flysheet · kemarau = api merembet · bahan musiman
+// =====================================================================
+// malam ini hujan? musim ngijih 60% (tetap untuk hari itu), pancaroba 25%, kemarau tidak; hujan yang sedang turun selalu dihitung
+const campRainNight = () => isRaining() || hash01(G.day * 3.7 + 11) < ({ ngijih: 0.6, pancaroba: 0.25 }[musim()] || 0);
+// kemarau: api unggun buatan sendiri yang ditinggal jauh bisa merembet ke rumput kering
+const FS = { on: null };
+function fireSpreadTick() {
+  if (!G || menuOpen || !['camp', 'hutan', 'pantai', 'bedul'].includes(scene) || musim() !== 'halodo' || !myFireOn() || FS.on || G.minute < 9 * 60 || G.minute > 17 * 60) return;
+  const C = campState(); if (C.spreadDay === G.day) return; const f = fireBase(); if (dist(P.x, P.y, f.x, f.y) < 300 * SS) return;
+  if (Math.random() > 0.12) return; C.spreadDay = G.day;
+  const sd = Math.random() < 0.5 ? -1 : 1; FS.on = { x: f.x + sd * rand(170, 210) * SS, y: f.y + rand(40, 80) * SS, t: 0, hp: 10, site: campSite(), splash: [] };
+  sfx('lose'); toast('🔥 <b>Api merembet ke rumput kering!</b> Kemarau bikin rumput gampang terbakar. Cepat ke api unggun, padamkan (tekan <kbd>E</kbd> berkali-kali)!', 5000);
+}
+setInterval(fireSpreadTick, 2500);
+function fireSpreadInteract() { const F = FS.on; if (!F || F.site !== campSite()) return false;
+  F.t += 1 / 60; if (F.t > 30) { FS.on = null; campState().myFire = null; energyAdd(-10); toast('😟 Api akhirnya padam sendiri, tapi rumput di sekitar api unggun hangus. Penjaga kemah menegur: "Kalau kemarau, jangan tinggalkan api menyala, A!" ⚡ −10', 6000); return false; }
+  if (dist(P.x, P.y, F.x, F.y) > 90 * SS) return false;
+  hint(`<kbd>E</kbd> 🪣 Siram & tepuk apinya! (${F.hp})`);
+  if (hit('e')) { F.hp--; sfx('pop'); for (let i = 0; i < 6; i++) F.splash.push({ x: F.x + rand(-14, 14), y: F.y - rand(10, 30), vx: rand(-60, 60), vy: rand(-120, -40), t: 0 });
+    if (F.hp <= 0) { FS.on = null; campState().myFire = null; gainXp(15, 'memadamkan api'); santaiAdd(10); toast('💦 <b>Api padam!</b> Untung cepat. Pelajaran musim kemarau: jangan tinggalkan api unggun menyala. +15 XP', 5000); } }
+  return true; }
+function fireSpreadDraw(items) { const F = FS.on; if (!F || F.site !== campSite()) return; const im = IMG.fx_api;
+  items.push({ y: F.y, d: () => { const g = Math.min(1, 0.45 + F.t / 20) * (0.4 + F.hp / 16), k = campObjScale(F.y);
+    ctx.fillStyle = 'rgba(40,25,10,.45)'; ctx.beginPath(); ctx.ellipse(F.x, F.y, 46 * k * g + 10, 12 * k * g + 4, 0, 0, 7); ctx.fill();
+    if (im) { const fw = im.width / 4, fh = im.height; for (let i = 0; i < 3; i++) { const h = (62 + i * 14) * k * g, w = h * fw / fh, fr = Math.floor(now * 10 + i * 1.3) % 4;
+      ctx.drawImage(im, fr * fw, 0, fw, fh, F.x + (i - 1) * 22 * k * g - w / 2, F.y - h + (i === 1 ? 2 : 0), w, h); } }
+    const sm = IMG.fx_asap; if (sm) { const sw = sm.width / 4; ctx.globalAlpha = 0.55; ctx.drawImage(sm, (Math.floor(now * 6) % 4) * sw, 0, sw, sm.height, F.x - 30 * k, F.y - 110 * k * g, 60 * k, 60 * k * sm.height / sw); ctx.globalAlpha = 1; }
+    for (const p of F.splash) { p.t += 1 / 60; p.x += p.vx / 60; p.y += p.vy / 60; p.vy += 300 / 60; ctx.fillStyle = `rgba(150,210,255,${1 - p.t * 1.5})`; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 7); ctx.fill(); }
+    F.splash = F.splash.filter(p => p.t < 0.66); } }); }
 
 // =====================================================================
 //  MENU BAMBI (Tab / tombol 📖) — buku catatan gaya Story of Seasons: Status · Teman · Peta Tokoh · Pencapaian · Koleksi
