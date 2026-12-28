@@ -1659,9 +1659,11 @@ function dermagaDraw() {
   actMark(DERMAGA.boat.x, 530, DERMAGA.boat.y); actMark(INFO_BOARD.x, INFO_BOARD.y - 75, INFO_BOARD.y + 30);
   drawJetty(JETTY.dermaga); drawEgrets();
   drawPedestrians('dermaga');
+  if (SAUNG_D.y <= P.y) drawSaungD();
   if (ujang.here && ujang.here.y <= P.y) drawUjang();
   if (PAS_SPOT.nirmala.y <= P.y) pasDraw('dermaga');
   fdObjs(false); drawCatBack(); drawPlayer(dermagaScale(P.y)); drawCatFront(); fdObjs(true);
+  if (SAUNG_D.y > P.y) drawSaungD();
   if (ujang.here && ujang.here.y > P.y) drawUjang();
   if (PAS_SPOT.nirmala.y > P.y) pasDraw('dermaga');
   if (boardFront) drawInfoBoard();
@@ -2093,6 +2095,7 @@ const ujang = { pose: 0, t: 0, poseT: 8, next: null, fishT: 0, say: null, sayT: 
 function ujangWhere() { // {scene, x, y, mode:'walk'|'fish'|'jual', dir} atau null
   if (!G) return null;
   const m = G.minute, perMin = UJ_SPEED / 1.2;           // px per menit game
+  if (ujStorm()) for (const s of ujSchedule()) if (s.act === 'fish' && m >= s.from && m < s.to) return { scene: 'dermaga', x: SAUNG_D.seat[0], y: SAUNG_D.seat[1], mode: 'shelter', dir: 'r' };
   for (const s of ujSchedule()) {
     if (m < s.from || m >= s.to) continue;
     const inL = ujLen(s.inP), inDur = inL / perMin;
@@ -2152,7 +2155,11 @@ function ujSay(t, sec = 2.8) { ujang.say = t; ujang.sayT = sec; }
 function drawUjang() {
   const u = ujang.here; if (!u) return;
   const cf = charFilter(), tall = ujTall(scene, u.y);
-  if (u.mode === 'fish' && IMG.ujang_mancing) {
+  if (u.mode === 'shelter' && IMG.ujang_duduk) { // berteduh di saung saat badai, sambil ngopi
+    const im = IMG.ujang_duduk, cw = im.width / 4, h = 74, w = h * cw / im.height, fr = ujang.sayT > 0 ? 2 : (G.minute % 9 === 4 ? 3 : [0, 0, 1, 0, 0, 0][Math.floor(now / 1.3) % 6]);
+    ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, fr * cw, 0, cw, im.height, u.x - w / 2, u.y - h, w, h); ctx.restore();
+    const steam = (now * 0.8) % 1; ctx.fillStyle = `rgba(255,255,255,${0.35 * (1 - steam)})`; ctx.beginPath(); ctx.arc(u.x + 9 + Math.sin(now * 3) * 2, u.y - 40 - steam * 14, 2.5 + steam * 3, 0, 7); ctx.fill();
+  } else if (u.mode === 'fish' && IMG.ujang_mancing) {
     const k = ujK(), im = IMG.ujang_mancing, fl = ujFloat();
     // pelampung + riak
     ctx.strokeStyle = `rgba(255,255,255,${0.35 + Math.sin(now * 2) * 0.15})`; ctx.lineWidth = 1;
@@ -2172,7 +2179,7 @@ function drawUjang() {
     ctx.restore();
   }
   // nama + gelembung omongan
-  const top = u.y - (u.mode === 'fish' ? tall * 0.7 : tall * 0.92);
+  const top = u.y - (u.mode === 'fish' ? tall * 0.7 : u.mode === 'shelter' ? 80 : tall * 0.92);
   friendMark('ujang', u.x, top, 120);
   if (ujang.sayT > 0 && ujang.say) {
     ctx.font = 'bold 13px "Trebuchet MS", sans-serif'; const tw = ctx.measureText(ujang.say).width + 22, by = top - 40;
@@ -2189,6 +2196,7 @@ const ujPerk = k => ({ sentak: 2, umpan: 4, ilham: 5 }[k] <= ujHearts());
 function ujangNear() { const u = ujang.here; return u && dist(P.x, P.y, u.x, u.y) < 70 ? u : null; }
 function ujangCheck(otherD = 1e9) { // dipanggil dari update scene; true = interaksi Mang Ujang diprioritaskan
   const u = ujangNear(); if (!u || dist(P.x, P.y, u.x, u.y) > otherD) return false;
+  if (u.mode === 'shelter' && !sceneReady('ujang') && (G.ujKopi || -1) !== G.day) { hint('<kbd>E</kbd> ☕ Berteduh & ngopi bareng <b>Mang Ujang</b>'); if (hit('e')) ujKopi(); return true; }
   hint(sceneReady('ujang') ? '<kbd>E</kbd> ✨ Mang Ujang ingin bercerita…' : '<kbd>E</kbd> Ngobrol sama <b>Mang Ujang</b>');
   if (hit('e')) ujangTalk();
   return true;
@@ -2713,6 +2721,7 @@ for (const k of ['gl_darsa', 'gl_ade', 'gl_pm1', 'gl_pm2', 'gl_pm3', 'gl_pm4']) 
 for (const t of ['siang', 'sore', 'malam']) { toLoad['akbar_' + t] = `assets/bg/akbar_${t}.webp`; toLoad['pano_akbar_' + t] = `assets/bg/pano_akbar_${t}.webp`; } // Galatama Akbar Malang
 for (const k of ['ak_doel', 'ak_gatot', 'ak_pm1', 'ak_pm2', 'ak_pm3', 'ak_pm4']) toLoad['np_' + k] = `assets/npc/${k}.webp`; toLoad.kv_bebek = 'assets/kawi/v_bebek.webp';
 toLoad.fx_pancur = 'assets/extra/fx_pancur.webp';
+toLoad.saung_ujang = 'assets/extra/saung_ujang.webp'; toLoad.ujang_duduk = 'assets/npc/ujang_duduk.webp'; toLoad.bingkai_rekor = 'assets/extra/bingkai_rekor.webp'; // Mang Ujang berteduh & foto rekor
 for (const k of ['panggung', 'rakit_hias', 'umbul', 'lampion']) toLoad['fs_' + k] = `assets/fest/${k}.webp`; // Festival Situ
 for (const k of ['ms_saung', 'ms_lisung', 'ms_wayang', 'ms_belut']) toLoad[k] = `assets/fest/${k}.webp`; // Mapag Sri
 for (const k of ['fd_booth', 'fd_kites', 'fd_jukung', 'fd_pasar']) toLoad[k] = `assets/fest/${k}.webp`; // Festival Layangan & Dayung
@@ -7092,7 +7101,7 @@ function drawSideWalls() {
   ctx.lineCap = 'butt';
 }
 function drawRoom() { // latar HD warung (1672x941) + cahaya hidup
-  const bg = IMG[LY.bg]; if (bg) ctx.drawImage(bg, 0, 0, W, H); else { ctx.fillStyle = '#2a1608'; ctx.fillRect(0, 0, W, H); } if (VENUE === 'warung') bossWall();
+  const bg = IMG[LY.bg]; if (bg) ctx.drawImage(bg, 0, 0, W, H); else { ctx.fillStyle = '#2a1608'; ctx.fillRect(0, 0, W, H); } if (VENUE === 'warung') { bossWall(); recWall(); }
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (const [x, y, r] of LY.lamps) { // lampu gantung berkedip halus
     const td = tod(), dusk = Math.min(1, td.sore + td.malam), fl = Math.sin(now * 2.3 + x) * 0.03 + Math.sin(now * 9.7 + x * 3) * 0.012 * (1 + dusk * 2);
@@ -7940,7 +7949,7 @@ const fishing = {
     if (FISH[f.type].rar === 'Langka' || FISH[f.type].rar === 'Legenda') missionProgress('rare', null, 1); tutCheck();
     gainXp((FISH_XP[FISH[f.type].rar] || 6) + (isNew ? 50 : 0), isNew ? 'ikan jenis baru!' : FISH[f.type].name); questProgress('catch'); if (f.kg >= 2) questProgress('big');
     if (isNew) { const ide = Object.keys(DISH).filter(k => !G.recipes[k] && DISH[k].fish.includes(f.type)).map(k => DISH[k].name); gainIlham(1, ide.length ? `ikan baru! Bambi kepikiran bikin ${ide[0]}` : `ikan baru: ${FISH[f.type].name}`); }
-    tourCatch(f, this.loc); glCatch(f, this.loc); akCatch(f, this.loc); festCatch(f, this.loc); const rec = recordCheck(f, prevMax, this.loc); baitLearn(f.type, this.castBait);
+    locRecord(f, this.loc); tourCatch(f, this.loc); glCatch(f, this.loc); akCatch(f, this.loc); festCatch(f, this.loc); const rec = recordCheck(f, prevMax, this.loc); baitLearn(f.type, this.castBait);
     this.state = 'caught'; this.catchT = 0.6; this.catchCard = { f, isNew, t: 0, rec, medal: medalOf(f.type, f.kg), kecil };
     this.addFx('splash', BOAT.x + BOAT.face * 90, WATER_Y - 30, 1); if (FISH[f.type].rar === 'Legenda') jingle('legend'); else { sfx('catch'); if (isNew) setTimeout(() => sfx('sparkle'), 380); } save();
   },
@@ -11808,6 +11817,40 @@ function diffPick() { G.diffAsk = 0;
 BADGES.push(['tangguh', 'Pemancing Tangguh', 'Tangkap 3 ikan Legenda di mode Menantang', () => statOf().tangguh || 0, 3, 75000]);
 
 // =====================================================================
+//  MANG UJANG BERTEDUH SAAT BADAI + PAPAN REKOR PER LOKASI (28 Des 2026)
+// =====================================================================
+// hujan biasa: Mang Ujang tetap mancing (adegan ❤4 "Hujan di Atas Waduk"). Badai petir: berteduh di saung dermaga sambil ngopi.
+const SAUNG_D = { x: 1150, y: 552, h: 136, seat: [1145, 541] };   // koordinat layar dermaga (kaki saung / tempat duduk)
+function ujStorm() { const r = rainLevel(); if (r > 0.75) ujang.storm = true; else if (r < 0.45) ujang.storm = false; return !!ujang.storm; }
+function drawSaungD() { const im = IMG.saung_ujang; if (!im) return; const h = SAUNG_D.h, w = h * im.width / im.height, cf = charFilter();
+  shadow(SAUNG_D.x, SAUNG_D.y, w * 0.42); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, SAUNG_D.x - w / 2, SAUNG_D.y - h, w, h); ctx.restore();
+  if (isRaining()) { ctx.strokeStyle = 'rgba(200,220,255,.55)'; ctx.lineWidth = 1.2; for (let i = 0; i < 7; i++) { const x = SAUNG_D.x - w * 0.48 + i * w * 0.16, y = SAUNG_D.y - h * 0.68 + ((now * 160 + i * 23) % 40); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 6); ctx.stroke(); } } }
+const UJ_KOPI = [
+  [['Eh, Nak Bambi! Sini, sini, berteduh dulu. Kalau sudah ada petir begini, Mamang juga berhenti mancing.', 1], ['Joran itu kayak penangkal petir, Nak. Hujan biasa mah hajar, tapi geledek jangan dilawan. Nih, kopi tubruk, masih panas.', 0]],
+  [['Duduk, Nak. Dengarkan suara hujan di atap ijuk ini… dari kecil Mamang suka.', 1], ['Dulu Ema-nya Mamang bilang, hujan itu rezeki buat sawah, buat ikan, buat kita juga. Asal sabar menunggu redanya.', 0]],
+  [['Hehe, kamu basah juga, Nak? Sini, kopinya Mamang tuangkan.', 1], ['Nanti kalau sudah reda, ikan langka biasanya lapar. Kita serbu bareng, ya!', 2]],
+  [['Wah, petirnya galak hari ini. Pas buat ngopi sambil ngobrol.', 1], ['Ceritain dong, Nak, kerja di kota itu kayak gimana? Mamang mah dari lahir di pinggir waduk ini terus.', 0]],
+];
+function ujKopi() { G.ujKopi = G.day; const L = UJ_KOPI[(G.day + (G.ujKopiN || 0)) % UJ_KOPI.length]; G.ujKopiN = (G.ujKopiN || 0) + 1;
+  ujSay('Sini, ngopi dulu! ☕', 3); energyAdd(12); santaiAdd(25); fAdd('ujang', 1); sfx('sparkle');
+  friendChat('ujang', L[0][0], L[0][1], [['Lanjut', 'green', () => friendChat('ujang', L[1][0], L[1][1], [['☕ Makasih, Mang', 'green', () => { closeMenu(); toast('☕ Ngopi bareng Mang Ujang di saung: ⚡ +12, 😌 santai, ★ +1', 3200); }]])]]); }
+// ---- papan rekor: ikan terberat per lokasi (G.locRec), foto rekor terbesar di dinding warung
+function locRecord(f, loc) { if (FISH[f.type].boss || !loc) return; G.locRec = G.locRec || {}; const R = G.locRec[loc], kg = +f.kg.toFixed(2);
+  if (R && kg <= R.kg) return; G.locRec[loc] = { type: f.type, kg, day: G.day, babon: kg > FISH[f.type].kg[1] ? 1 : 0 };
+  if (R) setTimeout(() => toast(`🏆 <b>Rekor baru ${FLOC_NAME[loc] || loc}!</b> ${FISH[f.type].name} ${kg.toFixed(2)} kg (sebelumnya ${FISH[R.type].name} ${R.kg.toFixed(2)} kg)`, 4200), 1800);
+  recBest(); }
+function recBest() { const R = G.locRec || {}; let b = null; for (const l in R) { const r = R[l], q = r.kg / FISH[r.type].kg[1]; if (!b || q > b.q) b = { ...r, loc: l, q }; } return b; }
+const REC_WALL = { x: 632, y: 236, w: 94 };            // dinding anyaman di bawah papan nama warung (koordinat layar)
+function recWall() { const b = recBest(), fr = IMG.bingkai_rekor; if (!b || !fr) return; const im = IMG['f_' + b.type]; const { x, y, w } = REC_WALL, h = w * fr.height / fr.width;
+  ctx.drawImage(fr, x - w / 2, y - h / 2, w, h); if (im) { const fw = w * 0.5, fh = fw * im.height / im.width; ctx.drawImage(im, x - fw / 2, y - fh / 2 - h * 0.06, fw, fh); }
+  label(`${b.kg.toFixed(1)} kg`, x, y + h * 0.39, 8, '#4a2a08', 'center'); }
+function recCard() { const R = G.locRec || {}, ls = Object.keys(R); if (!ls.length) return null; const b = recBest();
+  const g = el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0 12px' });
+  for (const l of ls) { const r = R[l], F = FISH[r.type]; g.append(el('div', { style: `background:#fff8e7;border:2px solid ${b && b.loc === l ? '#d4a017' : '#e3c98f'};border-radius:10px;padding:6px;display:flex;gap:6px;align-items:center`,
+    html: `<img src="assets/fish/${r.type}.webp" style="width:56px;height:36px;object-fit:contain"><div><b>${FLOC_NAME[l] || l}</b><div class="sub">${F.name} · <b>${r.kg.toFixed(2)} kg</b>${r.babon ? ' 🐋 babon' : ''}<br>hari ke-${r.day}${b && b.loc === l ? ' · 🖼️ dipajang di warung' : ''}</div></div>` })); }
+  return [el('div', { style: 'font-weight:700', html: '🏆 Papan Rekor per Lokasi <span class="sub" style="font-weight:400">ikan terberat yang pernah Bambi tangkap di tiap lokasi · rekor paling istimewa dipajang di dinding warung</span>' }), g]; }
+
+// =====================================================================
 //  MENU BAMBI (Tab / tombol 📖) — buku catatan gaya Story of Seasons: Status · Teman · Peta Tokoh · Pencapaian · Koleksi
 // =====================================================================
 const MAP_LOC = { // posisi di gambar peta (persen) + nama + kunci lokasi
@@ -11938,7 +11981,7 @@ function bmKoleksi(B) {
   const kol = ['bintang', 'cangkang', 'mutiara', 'botol', 'kerang', 'teripang', 'koin', 'sampah'].filter(k => SSB[k]);
   B.append(el('div', { class: 'bm-card', html: `<div style="flex:1"><b>🐚 Koleksi Pantai & Laut</b><div class="sub">${kol.map(k => `${SSB[k][1]} ${SSB[k][0]} ×${K[k] || 0}`).join(' · ')}</div></div>` }));
   B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: `<div style="flex:1"><b>✨ Rasi Bintang</b> ${Object.keys(R).length}/${RASI.length}<div class="sub">${RASI.map(r => R[r.id] ? '✨ ' + r.name : '❔ ???').join(' · ')}</div></div>` }));
-  B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: bossCard() })); B.append(pcCard()); B.append(festCard());
+  B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: bossCard() })); B.append(pcCard()); B.append(festCard()); { const rc = recCard(); if (rc) B.append(...rc); }
   { const BT = campState().botram || []; B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: `<div style="flex:1"><b>🍃 Album Botram</b> ${BT.length}×<div class="sub">${BT.length ? BT.slice(0, 6).map(b => `Hari ${b.day} · ${'★'.repeat(b.st)} · ${b.who.join(', ') || 'tetangga'} — ${b.lauk.slice(0, 5).join(', ')}`).join('<br>') : 'Belum pernah botram. Punya 2 alat masak + ajak teman ke api unggun.'}</div></div>` })); }
   B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: `<div style="flex:1"><b>🍽️ Masakan Kemah</b> ${Object.keys(M).length}/${Object.keys(COOK).length}<div class="sub">${Object.keys(COOK).map(k => M[k] ? COOK[k].name : '???').join(' · ')}</div></div>` }));
 }
