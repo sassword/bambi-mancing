@@ -132,6 +132,7 @@ const FISH = {
   mas_merah:   { name: 'Ikan Mas Merah', rar: 'Langka', price: 55000, kg: [0.8, 2.5], str: 1.8, sta: 10, zone: [450, 900], w: 0, rain: 'situ', base: 'ikan_mas', tint: 'hue-rotate(-38deg) saturate(1.8) brightness(1.05)' },
   // ikan tebaran Kolam Barokah (galatama) — 28 Des 2026
   bawal:   { name: 'Ikan Bawal', rar: 'Umum', price: 15000, kg: [0.4, 2.2], str: 1.3, sta: 7, zone: [350, 900], w: 0, gala: 1 },
+  nila_merah: { name: 'Nila Merah', rar: 'Sedang', price: 20000, kg: [0.5, 1.8], str: 1.25, sta: 7, zone: [320, 880], w: 0, akbar: 1 },
   // PENGUASA DANAU (ikan bos, sekali tangkap) — tidak muncul biasa; lihat blok PENGUASA DANAU
   bos_kumis:  { name: 'Si Kumis',       rar: 'Legenda', price: 400000, kg: [9, 16],  str: 3.0, sta: 24, zone: [1000, 1320], w: 0, boss: 'saguling', dif: 4, pat: 'kabur' },
   bos_gurame: { name: 'Nyai Gurame',    rar: 'Legenda', price: 350000, kg: [7, 12],  str: 2.7, sta: 22, zone: [700, 1200],  w: 0, boss: 'situ', dif: 4, pat: 'ngotot' },
@@ -555,13 +556,13 @@ function updateHUD() { debtPay();
   $('hud-time').textContent = (isRaining() ? '🌧️ ' : G.minute >= 19 * 60 || G.minute < 5 * 60 ? '🌙 ' : isEvening() ? '🌇 ' : '☀️ ') + clock(G.minute);
   $('hud-money').textContent = rp(G.money);
   $('hud-cooler').textContent = `🧊 ${G.cooler.length}/${coolerMax()}`;
-  $('hud-loc').textContent = scene === 'perahu' && fishing.loc === 'situ' ? 'Lokasi 4 · Mancing di Situ Datar Buana' : scene === 'perahu' && fishing.loc === 'pantai' ? 'Lokasi 5 · Mancing di Laut Ciletuh' : scene === 'perahu' && fishing.loc === 'sarangan' ? 'Lokasi 6 · Mancing di Telaga Sarangan' : scene === 'perahu' && fishing.loc === 'leuwi' ? 'Lokasi 4 · Mancing di Leuwi Hutan Pinus' : scene === 'perahu' && fishing.loc === 'bakau' ? `Lokasi 7 · Mancing di ${KY_ZN[fishing.bkZone] || 'Lorong Bakau'}` : scene === 'perahu' && fishing.loc === 'galatama' ? `Lokasi 2 · Galatama Kolam Barokah · lapak ${fishing.glLapak || 1}` : (LOCNAME[scene] || '');
+  $('hud-loc').textContent = scene === 'perahu' && fishing.loc === 'situ' ? 'Lokasi 4 · Mancing di Situ Datar Buana' : scene === 'perahu' && fishing.loc === 'pantai' ? 'Lokasi 5 · Mancing di Laut Ciletuh' : scene === 'perahu' && fishing.loc === 'sarangan' ? 'Lokasi 6 · Mancing di Telaga Sarangan' : scene === 'perahu' && fishing.loc === 'leuwi' ? 'Lokasi 4 · Mancing di Leuwi Hutan Pinus' : scene === 'perahu' && fishing.loc === 'bakau' ? `Lokasi 7 · Mancing di ${KY_ZN[fishing.bkZone] || 'Lorong Bakau'}` : scene === 'perahu' && fishing.loc === 'galatama' ? `Lokasi 2 · Galatama Kolam Barokah · lapak ${fishing.glLapak || 1}` : scene === 'perahu' && fishing.loc === 'akbar' ? `Malang · Galatama Akbar, Kolam Sumber Rejeki · lapak ${fishing.glLapak || 1}` : (LOCNAME[scene] || '');
 }
 
 // dish icon -> dataURL (cropped from market image)
 const DISH_ICON = {};
 // sprite ikan HD: ukuran tampil tetap seperti sprite lama (lebar logis), gambar asli dipakai sebagai resolusi
-const FISH_LW = { baronang: 92, tongkol: 122, cumi: 96, kakap: 112, layur: 132, kakatua: 108, kerapu: 114, kuwe: 126, lobster: 110, layaran: 152, paray: 84, beunteur: 78, lalawak: 112, kancra: 142, betok: 95, betutu: 126, gabus: 128, hampal: 117, ikan_mas: 109, nila: 103, nilem: 99, patin: 107, red_devil: 97, tawes: 98, mujair: 100, wader: 80, lele: 118, sidat: 140, tombro_kencana: 130, bawal: 104, bos_kumis: 230, bos_gurame: 215, bos_karang: 250, bos_tombro: 220, bos_belang: 245, bos_hampal: 210 };
+const FISH_LW = { baronang: 92, tongkol: 122, cumi: 96, kakap: 112, layur: 132, kakatua: 108, kerapu: 114, kuwe: 126, lobster: 110, layaran: 152, paray: 84, beunteur: 78, lalawak: 112, kancra: 142, betok: 95, betutu: 126, gabus: 128, hampal: 117, ikan_mas: 109, nila: 103, nilem: 99, patin: 107, red_devil: 97, tawes: 98, mujair: 100, wader: 80, lele: 118, sidat: 140, tombro_kencana: 130, bawal: 104, nila_merah: 104, bos_kumis: 230, bos_gurame: 215, bos_karang: 250, bos_tombro: 220, bos_belang: 245, bos_hampal: 210 };
 function fishHD() { for (const k in FISH_LW) { const im = IMG['f_' + k]; if (im) im.hd = im.width / FISH_LW[k]; } }
 const fhd = im => (im && im.hd) || 1;
 const FISH_REAL = {}; // ikan yang sprite aslinya sudah ada (gambar opsional)
@@ -717,7 +718,7 @@ const BG_SETS = { hub: /^hub_/, dermaga: /^dermaga/, situ: /^situ_/, camp: /^cam
 const BG_ORIG = {}, BG_BMP = {};
 function bgKeys(sc) {
   let re = BG_SETS[sc];
-  if (sc === 'perahu') re = fishing.loc === 'galatama' ? /^(pano_gala_|dalam$)/ : fishing.loc === 'pantai' ? /^(pano_pantai_|dalam$)/ : fishing.loc === 'sarangan' ? /^(pano_sar_|dalam$)/ : fishing.loc === 'leuwi' ? /^(pano_leuwi_|dalam$)/ : fishing.loc === 'bakau' ? /^(lorong_|dalam$)/ : fishing.loc === 'situ' ? /^(pano_(siang|sore|malam)|dalam$)/ : /^(perahu|pano_(siang|sore|malam)|dalam$)/;
+  if (sc === 'perahu') re = fishing.loc === 'galatama' ? /^(pano_gala_|dalam$)/ : fishing.loc === 'akbar' ? /^(pano_akbar_|dalam$)/ : fishing.loc === 'pantai' ? /^(pano_pantai_|dalam$)/ : fishing.loc === 'sarangan' ? /^(pano_sar_|dalam$)/ : fishing.loc === 'leuwi' ? /^(pano_leuwi_|dalam$)/ : fishing.loc === 'bakau' ? /^(lorong_|dalam$)/ : fishing.loc === 'situ' ? /^(pano_(siang|sore|malam)|dalam$)/ : /^(perahu|pano_(siang|sore|malam)|dalam$)/;
   return re ? Object.keys(BG_ORIG).filter(k => re.test(k)) : [];
 }
 // sprite besar (bus, burung, kucing, pelanggan, Bambi HD, dst.) disimpan permanen sebagai ImageBitmap:
@@ -755,7 +756,7 @@ function bgPrep(sc) {
 function enterScene(sc) {
   chill.on = false; chill.k = 0; chill.idle = 0; document.body.classList.remove('cinema');
   if (G) { const v = statOf().visit = statOf().visit || []; const pl = sc === 'perahu' ? 'f_' + fishing.loc : sc; if (!v.includes(pl)) v.push(pl); }
-  scene = sc; G.scene = sc === 'perahu' ? (fishing.loc === 'situ' ? 'situ' : fishing.loc === 'pantai' ? 'pantai' : fishing.loc === 'sarangan' ? 'sarangan' : fishing.loc === 'leuwi' ? 'hutan' : fishing.loc === 'bakau' ? 'bedul' : fishing.loc === 'galatama' ? 'galatama' : 'dermaga') : sc === 'kayak' ? 'bedul' : sc === 'selam' ? 'susur' : sc; ambientReset();
+  scene = sc; G.scene = sc === 'perahu' ? (fishing.loc === 'situ' ? 'situ' : fishing.loc === 'pantai' ? 'pantai' : fishing.loc === 'sarangan' ? 'sarangan' : fishing.loc === 'leuwi' ? 'hutan' : fishing.loc === 'bakau' ? 'bedul' : fishing.loc === 'galatama' ? 'galatama' : fishing.loc === 'akbar' ? 'akbar' : 'dermaga') : sc === 'kayak' ? 'bedul' : sc === 'selam' ? 'susur' : sc; ambientReset();
   CAMP_PT = CAMP_SITES[sc === 'pantai' ? 'pantai' : sc === 'hutan' ? 'hutan' : sc === 'bedul' ? 'bedul' : 'camp'];
   if (sc === 'warung' || sc === 'kafe' || sc === 'penyetan') setVenue(sc === 'kafe' ? 'kafe' : sc === 'penyetan' ? 'kawi' : 'warung');
   if (sc !== 'penyetan') PG = null;
@@ -764,7 +765,7 @@ function enterScene(sc) {
   updateHUD(); save(); bgPrep(sc);
 }
 function advanceTime(min) {
-  const before = G.minute; G.minute += min; tourTick(); glTick(); replyTick(); coldTick();
+  const before = G.minute; G.minute += min; tourTick(); glTick(); akTick(); replyTick(); coldTick();
   if (before < 17 * 60 && G.minute >= 17 * 60) toast('🌇 Sudah sore! Ke <b>Lokasi 3</b>, masuk warung & buka.', 4500);
   if (before < 20 * 60 && G.minute >= 20 * 60 && !resto.active && !G.servedToday) toast('🌙 Sudah malam — warung belum buka!', 3500);
 }
@@ -2699,6 +2700,8 @@ for (const k of ['fx_asap', 'fx_api', 'hammock_bambi']) toLoad[k] = `assets/camp
 for (const [k, f] of [['np_jaka', 'jaka'], ['np_jaka_duduk', 'jaka_duduk']]) toLoad[k] = `assets/npc/${f}.webp`;
 for (const t of ['siang', 'sore', 'malam']) { toLoad['galatama_' + t] = `assets/bg/galatama_${t}.webp`; toLoad['pano_gala_' + t] = `assets/bg/pano_gala_${t}.webp`; } // galatama Kolam Barokah
 for (const k of ['gl_darsa', 'gl_ade', 'gl_pm1', 'gl_pm2', 'gl_pm3', 'gl_pm4']) toLoad['np_' + k] = `assets/npc/${k}.webp`;
+for (const t of ['siang', 'sore', 'malam']) { toLoad['akbar_' + t] = `assets/bg/akbar_${t}.webp`; toLoad['pano_akbar_' + t] = `assets/bg/pano_akbar_${t}.webp`; } // Galatama Akbar Malang
+for (const k of ['ak_doel', 'ak_gatot', 'ak_pm1', 'ak_pm2', 'ak_pm3', 'ak_pm4']) toLoad['np_' + k] = `assets/npc/${k}.webp`; toLoad.kv_bebek = 'assets/kawi/v_bebek.webp';
 toLoad.fx_pancur = 'assets/extra/fx_pancur.webp';
 for (const k of ['panggung', 'rakit_hias', 'umbul', 'lampion']) toLoad['fs_' + k] = `assets/fest/${k}.webp`; // Festival Situ
 for (const k of ['ms_saung', 'ms_lisung', 'ms_wayang', 'ms_belut']) toLoad[k] = `assets/fest/${k}.webp`; // Mapag Sri
@@ -6230,7 +6233,7 @@ function kawiDraw() {
   if (IMG.fx_asap && G.minute < 22 * 60) { const x = 2905 * SS, y = 560 * SS, f = Math.floor(now * 6) % 4; ctx.save(); ctx.globalAlpha = 0.35; ctx.drawImage(IMG.fx_asap, f * 128, 0, 128, 128, x - 16, y - 34 - Math.sin(now) * 2, 32, 32); ctx.restore(); }
   const items = [], cf = charFilter(), day = G.minute >= 7 * 60 && G.minute < 18 * 60;
   for (const c of KW.cars) kwVehicle(c, items, cf);
-  angDraw(items, cf, kwCam); carParked('kawi', items, cf, kwCam); actDraw('kawi', items);
+  angDraw(items, cf, kwCam); carParked('kawi', items, cf, kwCam); akMotorParked('kawi', items, cf, kwCam); actDraw('kawi', items);
   if (G.minute >= 8 * 60 && G.minute < 17 * 60) { const nb = dist(P.x, P.y, KW_BAYU[0] * SS, KW_BAYU[1] * SS) < 110; kwNpc('kw_bayu', ...KW_BAYU, 124, nb ? (now % 3 < 1.4 ? 2 : 3) : ((now + 0.7) % 4 < 0.15 ? 1 : 0), false, cf, items, 'Mas Bayu', nb); }
   for (const p of KW.peds) { const ws = WALKSHEET[p.look]; if (!ws || !IMG[ws[0]]) continue; const x = p.x * SS, y = p.y * SS; if (x < kwCam - 60 || x > kwCam + W + 60) continue;
     const tall = 112 * kwScale(y) * 0.9, kk = tall / 184, row = p.dir > 0 ? 2 : 1, fr = Math.floor(now * 6 + p.ph) % 4;
@@ -6275,7 +6278,7 @@ function menuBus(from) {
   const routes = ROUTES_FROM[from] || [from];
   openMenu(BUS_RUTE[routes[0]].title, body => {
     { const d = driveBtn(); if (d) body.append(d); }
-    if (from === 'kawi') body.append(el('div', { class: 'big-actions' }, button('🚐 Angkot ke Jalan Sigura-gura (Rp 5.000, 15 menit)', 'orange', () => { closeMenu(); setTimeout(() => menuAngkot('kawi'), 50); })));
+    if (from === 'kawi') body.append(el('div', { class: 'big-actions' }, button('🚐 Angkot ke Jalan Sigura-gura (Rp 5.000, 15 menit)', 'orange', () => { closeMenu(); setTimeout(() => menuAngkot('kawi'), 50); }), ...(akOpen() ? [button('🎣 Angkot ke Kolam Sumber Rejeki · Galatama Akbar (Rp 5.000, 20 menit)', 'orange', () => { closeMenu(); setTimeout(() => menuAngkot('kawi', 'akbar'), 50); })] : [])));
     if (routes.length === 1) { const po = poOf(routes[0]); body.append(el('img', { src: po.img, style: 'display:block;margin:2px auto 2px;height:76px;max-width:90%;object-fit:contain' }), el('div', { class: 'sub', style: 'text-align:center', html: `<b>PO ${po.n}</b> — ${po.tag}` })); }
     body.append(el('div', { class: 'sub', html: `Sekarang jam <b>${clock(G.minute)}</b>${isLibur() ? ' · 🎉 akhir pekan: ada bus tambahan' : ''}` }));
     for (const rk of routes) {
@@ -7569,7 +7572,7 @@ function baitMenu() {
 const MEDAL = ['', '🥉', '🥈', '🥇'], MEDAL_NAME = ['', 'perunggu', 'perak', 'emas'];
 function medalOf(t, kg) { const F = FISH[t]; if (kg == null) { const d = G.dex[t]; if (!d) return 0; kg = d.max; } const fr = (kg - F.kg[0]) / (F.kg[1] - F.kg[0]); return fr >= 0.8 ? 3 : fr >= 0.5 ? 2 : 1; }
 const FLOC_NAME = { saguling: 'Waduk Saguling', situ: 'Situ Datar Buana', pantai: 'Pantai Ciletuh', sarangan: 'Telaga Sarangan', leuwi: 'Leuwi Hutan Pinus', bakau: 'Hutan Bakau Alas Purwo' };
-function locFish(loc) { return Object.keys(FISH).filter(k => { const F = FISH[k]; if (loc === 'galatama') return GALA_FISH[k] > 0; if (F.rain) return F.rain === loc; return loc === 'bakau' ? F.bakau > 0 : loc === 'leuwi' ? LEUWI_FISH[k] > 0 : loc === 'pantai' ? F.laut > 0 : loc === 'sarangan' ? (SAR_FISH[k] || F.sar) > 0 : loc === 'situ' ? (SITU_FISH[k] || F.situW) > 0 : F.w > 0; }); }
+function locFish(loc) { return Object.keys(FISH).filter(k => { const F = FISH[k]; if (loc === 'galatama') return GALA_FISH[k] > 0; if (loc === 'akbar') return AKBAR_FISH[k] > 0; if (F.rain) return F.rain === loc; return loc === 'bakau' ? F.bakau > 0 : loc === 'leuwi' ? LEUWI_FISH[k] > 0 : loc === 'pantai' ? F.laut > 0 : loc === 'sarangan' ? (SAR_FISH[k] || F.sar) > 0 : loc === 'situ' ? (SITU_FISH[k] || F.situW) > 0 : F.w > 0; }); }
 function recordCheck(f, prevMax, loc) {
   const out = [], m0 = prevMax ? medalOf(f.type, prevMax) : 0, m1 = medalOf(f.type, Math.max(prevMax || 0, f.kg));
   if (prevMax && f.kg > prevMax) out.push(`🏆 Rekor baru! (sebelumnya ${prevMax.toFixed(2)} kg)`);
@@ -7589,7 +7592,7 @@ const fishing = {
   enter() {
     BOAT.x = 1000; BOAT.face = -1; BOAT.vx = 0;
     this.state = 'idle'; this.cam = 0; this.hook = null; this.target = null; this.fish = []; this.fx = []; this.catchCard = null;
-    for (let i = 0; i < (this.loc === 'galatama' && this.glLapak === 1 ? 22 : 16); i++) this.spawn(true); // lapak 1 dekat pipa: ikan lebih banyak
+    for (let i = 0; i < ((this.loc === 'galatama' || this.loc === 'akbar') && this.glLapak === 1 ? 22 : 16); i++) this.spawn(true); // lapak 1 dekat pipa: ikan lebih banyak
     if (this.loc === 'saguling' && tourOpen()) setTimeout(menuTour, 600);
     else if (isNight() && (this.loc === 'saguling' || this.loc === 'situ' || this.loc === 'leuwi') && G.nightTip !== G.day) { G.nightTip = G.day; setTimeout(() => toast(`🌙 <b>Mancing malam</b> — Ikan Lele & Sidat keluar dari persembunyian${hasGear('lentera') ? ' · 🏮 lentera menarik lebih banyak ikan' : ''}.`, 4500), 700); }
     for (let i = 0; i < 30; i++) this.bubbles.push({ x: rand(0, W), y: rand(WATER_Y, WORLD_H), s: rand(1, 3) });
@@ -7600,7 +7603,7 @@ const fishing = {
     else if (st === 'fight') { const fr = Math.floor(1 + (keys[' '] ? now * 14 : now * 3) % 7); oy = [-198, -198, -162, -162, -144, -144, -129, -129][fr]; }
     return { x: BOAT.x + BOAT.face * ox * f, y: BOAT.y + oy * f + this.bob() };
   },
-  get raft() { return (this.loc === 'situ' || this.loc === 'galatama') && !!IMG.rakit_samping; }, // di Situ mancing dari rakit (geladak lebih rendah dari perahu)
+  get raft() { return (this.loc === 'situ' || this.loc === 'galatama' || this.loc === 'akbar') && !!IMG.rakit_samping; }, // di Situ mancing dari rakit (geladak lebih rendah dari perahu)
   bob() { return this.raft ? 14 + Math.sin(now * 1.6) * 1.2 : this.loc === 'pantai' ? Math.sin(now * 1.7) * 4 + Math.sin(now * 0.8) * 2.5 : Math.sin(now * 2.2) * 2; }, // laut: ombak lebih besar
   spawn(initial, at) {
     const w = {}; let tot = 0;
@@ -7608,7 +7611,7 @@ const fishing = {
     for (const k in FISH) {
       const F = FISH[k];
       if (F.season && !F.season.includes(musim()) && !(this.loc === 'leuwi' && k === 'kancra')) continue; // ikan musiman (Kancra di Leuwi sepanjang tahun)
-      let v = this.loc === 'galatama' ? (GALA_FISH[k] || 0) : F.rain ? (rn && F.rain === this.loc ? 4 : 0) : this.loc === 'bakau' ? ((KY_FISH[this.bkZone || 'dangkal'] || {})[k] || 0) : this.loc === 'leuwi' ? (LEUWI_FISH[k] || 0) : this.loc === 'pantai' ? (F.laut || 0) : this.loc === 'sarangan' ? (SAR_FISH[k] || F.sar || 0) : (this.loc === 'situ' ? (SITU_FISH[k] || F.situW || 0) : F.w);
+      let v = this.loc === 'akbar' ? (AKBAR_FISH[k] || 0) : this.loc === 'galatama' ? (GALA_FISH[k] || 0) : F.rain ? (rn && F.rain === this.loc ? 4 : 0) : this.loc === 'bakau' ? ((KY_FISH[this.bkZone || 'dangkal'] || {})[k] || 0) : this.loc === 'leuwi' ? (LEUWI_FISH[k] || 0) : this.loc === 'pantai' ? (F.laut || 0) : this.loc === 'sarangan' ? (SAR_FISH[k] || F.sar || 0) : (this.loc === 'situ' ? (SITU_FISH[k] || F.situW || 0) : F.w);
       v = Math.max(v, nightFishW(k, this.loc));
       if (!v) continue;
       if (this.loc === 'pantai' && F.rar === 'Langka' && hperk('lautDalam')) v *= 1.3;
@@ -7627,7 +7630,7 @@ const fishing = {
     for (const k in w) { r -= w[k]; if (r <= 0) { type = k; break; } }
     const F = FISH[type];
     let kg = Math.min(F.kg[1], rand(F.kg[0], F.kg[1]) * lvKg()), babon = false;
-    if (this.loc === 'galatama' && glBabon()) { kg = +(F.kg[1] * rand(1.5, 2.3)).toFixed(2); babon = true; } // ikan babon (paling berat) saat lomba
+    if ((this.loc === 'galatama' && glBabon()) || (this.loc === 'akbar' && akBabon())) { kg = +(F.kg[1] * rand(1.5, 2.3)).toFixed(2); babon = true; } // ikan babon (paling berat) saat lomba
     this.fish.push({
       type, kg, x: x0, y: at ? clamp(at.y + rand(-50, 50), F.zone[0], F.zone[1]) : rand(F.zone[0], F.zone[1]), hot: !!at,
       vx: dir * rand(25, 55) * (0.8 + F.str * 0.2), scale: 0.42 + (kg - F.kg[0]) / (F.kg[1] - F.kg[0]) * 0.3 + (F.rar === 'Legenda' ? .1 : 0),
@@ -7649,7 +7652,7 @@ const fishing = {
   update(dt) {
     if (menuOpen) return;
     if (this.loc === 'bakau' && scene === 'perahu' && this.bkCroc(dt)) return;
-    this.t += dt; advanceTime(dt * (this.loc === 'galatama' && glLive() ? 0.7 : 1.2)); ambientUpdate(dt, this.loc === 'situ' ? 'perahu_situ' : 'perahu'); windUpdate(dt, 'leaf');
+    this.t += dt; advanceTime(dt * ((this.loc === 'galatama' && glLive()) || (this.loc === 'akbar' && akLive()) ? 0.7 : 1.2)); ambientUpdate(dt, this.loc === 'situ' ? 'perahu_situ' : 'perahu'); windUpdate(dt, 'leaf');
     if (this.loc === 'pantai') { surfS.t -= dt; if (surfS.t <= 0) { surfS.t = rand(4, 7); sfx('wave', 0.55); } }
     const tip = this.rodTip();
     this.hotUpdate(dt);
@@ -7688,6 +7691,7 @@ const fishing = {
         else if (this.loc === 'sarangan') goto('sarangan', () => { P.x = 2260 * SS; P.y = 640 * SS; P.dir = 'down'; });
         else if (this.loc === 'leuwi') goto('hutan', () => { P.x = LEUWI_PT[0] * SS - 20; P.y = LEUWI_PT[1] * SS; P.dir = 'left'; });
         else if (this.loc === 'bakau') { this.croc = null; KY.st = 'paddle'; KY.v = 0; goto('kayak'); }
+        else if (this.loc === 'akbar') { const lp = GL_LAPAK[(this.glLapak || 1) - 1]; goto('akbar', () => { P.x = lp[0] * SS; P.y = 630 * SS; P.dir = 'down'; }); }
         else if (this.loc === 'galatama') { const lp = GL_LAPAK[(this.glLapak || 1) - 1]; goto('galatama', () => { P.x = lp[0] * SS; P.y = 630 * SS; P.dir = 'down'; }); }
         else goto('dermaga', () => { P.x = DERMAGA.boat.x; P.y = DERMAGA.boat.y + 30; P.dir = 'down'; });
         return;
@@ -7697,7 +7701,7 @@ const fishing = {
       let mv = 0; if (down('a', 'arrowleft')) mv -= 1; if (down('d', 'arrowright')) mv += 1;
       if (mv) BOAT.face = mv;
       BOAT.vx += (mv * 170 - BOAT.vx) * Math.min(1, dt * 3);
-      BOAT.x = clamp(BOAT.x + BOAT.vx * dt, this.loc === 'galatama' ? 840 : 90, this.loc === 'galatama' ? 1160 : W - 90); // galatama: tetap di lapak
+      BOAT.x = clamp(BOAT.x + BOAT.vx * dt, this.loc === 'galatama' || this.loc === 'akbar' ? 840 : 90, this.loc === 'galatama' || this.loc === 'akbar' ? 1160 : W - 90); // galatama: tetap di lapak
       if (Math.abs(BOAT.vx) > 40 && Math.random() < dt * 5) this.addFx('ripple', BOAT.x - BOAT.face * 150, WATER_Y - 22, 0.55);
       if (hit(' ')) {
         if (this.loc === 'bakau' && KY.basket.length >= KY_CAP) { toast('🧺 Keranjang kayak penuh! Tekan Q lalu dayung pulang ke dermaga.'); }
@@ -7913,7 +7917,7 @@ const fishing = {
     if (FISH[f.type].rar === 'Langka' || FISH[f.type].rar === 'Legenda') missionProgress('rare', null, 1); tutCheck();
     gainXp((FISH_XP[FISH[f.type].rar] || 6) + (isNew ? 50 : 0), isNew ? 'ikan jenis baru!' : FISH[f.type].name); questProgress('catch'); if (f.kg >= 2) questProgress('big');
     if (isNew) { const ide = Object.keys(DISH).filter(k => !G.recipes[k] && DISH[k].fish.includes(f.type)).map(k => DISH[k].name); gainIlham(1, ide.length ? `ikan baru! Bambi kepikiran bikin ${ide[0]}` : `ikan baru: ${FISH[f.type].name}`); }
-    tourCatch(f, this.loc); glCatch(f, this.loc); festCatch(f, this.loc); const rec = recordCheck(f, prevMax, this.loc); baitLearn(f.type, this.castBait);
+    tourCatch(f, this.loc); glCatch(f, this.loc); akCatch(f, this.loc); festCatch(f, this.loc); const rec = recordCheck(f, prevMax, this.loc); baitLearn(f.type, this.castBait);
     this.state = 'caught'; this.catchT = 0.6; this.catchCard = { f, isNew, t: 0, rec, medal: medalOf(f.type, f.kg) };
     this.addFx('splash', BOAT.x + BOAT.face * 90, WATER_Y - 30, 1); if (FISH[f.type].rar === 'Legenda') jingle('legend'); else { sfx('catch'); if (isNew) setTimeout(() => sfx('sparkle'), 380); } save();
   },
@@ -7940,7 +7944,7 @@ const fishing = {
       if (this.loc === 'situ') { const sw = 1672 * Z, sh = 350 * Z, sx = pan * (1672 - sw), sy = 120 + 350 - sh; drawTOD('situ_siang', 'situ_sore', 'situ_malam', sx, sy, sw, sh, 0, 0, W, 268);
         surfaceWaves(['situ_siang', 'situ_sore', 'situ_malam'], sx, sy, sw, sh, 268, 214, 266); }
       else { // panorama 2000x667 (Saguling / Pantai Ciletuh), cakrawala di y≈386 disejajarkan dgn garis air game (y≈182)
-        const K = this.loc === 'galatama' ? ['pano_gala_siang', 'pano_gala_sore', 'pano_gala_malam'] : this.loc === 'pantai' ? ['pano_pantai_siang', 'pano_pantai_sore', 'pano_pantai_malam'] : this.loc === 'sarangan' ? ['pano_sar_siang', 'pano_sar_sore', 'pano_sar_malam'] : this.loc === 'leuwi' ? ['pano_leuwi_siang', 'pano_leuwi_sore', 'pano_leuwi_malam'] : this.loc === 'bakau' ? Array(3).fill('lorong_' + (this.bkZone || 'dangkal')) : ['pano_siang', 'pano_sore', 'pano_malam'];
+        const K = this.loc === 'akbar' ? ['pano_akbar_siang', 'pano_akbar_sore', 'pano_akbar_malam'] : this.loc === 'galatama' ? ['pano_gala_siang', 'pano_gala_sore', 'pano_gala_malam'] : this.loc === 'pantai' ? ['pano_pantai_siang', 'pano_pantai_sore', 'pano_pantai_malam'] : this.loc === 'sarangan' ? ['pano_sar_siang', 'pano_sar_sore', 'pano_sar_malam'] : this.loc === 'leuwi' ? ['pano_leuwi_siang', 'pano_leuwi_sore', 'pano_leuwi_malam'] : this.loc === 'bakau' ? Array(3).fill('lorong_' + (this.bkZone || 'dangkal')) : ['pano_siang', 'pano_sore', 'pano_malam'];
         const PW = (IMG[K[0]] && IMG[K[0]].width) || 2000, ps = PW / 2000, dh = 196 * PS, sw = PW * Z, sh = sw * dh / W, sx = pan * (PW - sw), sy = 386 * ps - sh * (182 / dh); // panorama 3:1 (Kolam Barokah 1536 lebar)
         drawTOD(K[0], K[1], K[2], sx, sy, sw, sh, 0, 0, W, dh);
         if (this.loc === 'bakau') { const T = tod(); if (T.sore > 0) { ctx.fillStyle = `rgba(255,120,40,${T.sore * 0.2})`; ctx.fillRect(0, 0, W, dh); } if (T.malam > 0) { ctx.fillStyle = `rgba(10,20,50,${T.malam * 0.55})`; ctx.fillRect(0, 0, W, dh); } }
@@ -7977,7 +7981,7 @@ const fishing = {
     // zona kedalaman
     for (const [y, t] of [[640, 'Dangkal'], [960, 'Sedang'], [1240, 'Dalam']]) label(`— ${t} · ${Math.round((y - WATER_Y) / 30)} m —`, 70, y, 12, 'rgba(160,210,240,.55)', 'left');
     // label spot mancing
-    for (const [x, t] of this.loc === 'galatama' ? [[W * 0.18, '💧 Dekat Pipa · ikan rajin makan'], [W * 0.51, '🐟 Tengah Kolam · mas & bawal'], [W * 0.83, '🐋 Arah Pojok · babon suka ngendap']] : this.loc === 'pantai' ? [[W * 0.18, '🪸 Dekat Karang · kerapu & kakatua'], [W * 0.51, '🌊 Laut Lepas · tongkol & layaran'], [W * 0.83, '🏖️ Dekat Pantai · baronang & cumi']] : this.loc === 'bakau' ? [[W * 0.18, '🌿 Akar Bakau · udang & glodok'], [W * 0.51, '🌊 Tengah Lorong · belanak & udang galah'], [W * 0.83, '🦀 Lumpur Tepi · kepiting & kakap']] : this.loc === 'leuwi' ? [[W * 0.18, '🪨 Dekat Batu · paray & wader'], [W * 0.51, '🌊 Lubuk Tengah · soro & baung'], [W * 0.83, '💦 Bawah Curug · hampal & kancra']] : this.loc === 'sarangan' ? [[W * 0.18, '🏘️ Dekat Kota · mujair & nila'], [W * 0.51, '🌊 Tengah Telaga · wader & tombro'], [W * 0.83, '🌲 Dekat Pulau · lele & sidat']] : [[W * 0.18, '🐟 Dekat Keramba · nila & mas'], [W * 0.51, '🌊 Tengah · campuran'], [W * 0.83, '🦈 Dekat Tepi · gabus & betok']])
+    for (const [x, t] of this.loc === 'galatama' || this.loc === 'akbar' ? [[W * 0.18, '💧 Dekat Pipa · ikan rajin makan'], [W * 0.51, '🐟 Tengah Kolam · mas & bawal'], [W * 0.83, '🐋 Arah Pojok · babon suka ngendap']] : this.loc === 'pantai' ? [[W * 0.18, '🪸 Dekat Karang · kerapu & kakatua'], [W * 0.51, '🌊 Laut Lepas · tongkol & layaran'], [W * 0.83, '🏖️ Dekat Pantai · baronang & cumi']] : this.loc === 'bakau' ? [[W * 0.18, '🌿 Akar Bakau · udang & glodok'], [W * 0.51, '🌊 Tengah Lorong · belanak & udang galah'], [W * 0.83, '🦀 Lumpur Tepi · kepiting & kakap']] : this.loc === 'leuwi' ? [[W * 0.18, '🪨 Dekat Batu · paray & wader'], [W * 0.51, '🌊 Lubuk Tengah · soro & baung'], [W * 0.83, '💦 Bawah Curug · hampal & kancra']] : this.loc === 'sarangan' ? [[W * 0.18, '🏘️ Dekat Kota · mujair & nila'], [W * 0.51, '🌊 Tengah Telaga · wader & tombro'], [W * 0.83, '🌲 Dekat Pulau · lele & sidat']] : [[W * 0.18, '🐟 Dekat Keramba · nila & mas'], [W * 0.51, '🌊 Tengah · campuran'], [W * 0.83, '🦈 Dekat Tepi · gabus & betok']])
       label(t, x, WATER_Y + 22, 11, 'rgba(220,240,255,.55)');
     // batas senar
     const md = maxDepth();
@@ -8054,7 +8058,7 @@ const fishing = {
     }
     if (this.loc !== 'pantai') fireflyDraw(0);
     ctx.restore();
-    this.drawUI(); tourDraw(); glHud(); festHud();
+    this.drawUI(); tourDraw(); glHud(); akHud(); festHud();
   },
   drawUI() {
     if (this.loc === 'bakau' && this.croc) { const C = this.croc, wy = WATER_Y - px(this.cam), sink = Math.max(0, C.t - C.warn + 1);
@@ -8063,7 +8067,7 @@ const fishing = {
       const left = Math.max(0, Math.ceil(C.warn - C.t)); roundRect(W / 2 - 330, 300, 660, 54, 12, 'rgba(120,20,10,.88)', '#ffcf66');
       label(`🐊 Mata buaya muncul! ${this.state === 'idle' ? 'Tetap DIAM, jangan melempar…' : 'Gulung senar cepat: tekan Q!'} (${left})`, W / 2, 334, 21, '#fff', 'center'); }
     const tip = this.rodTip();
-    if (this.state === 'idle') hint(`<kbd>A</kbd>/<kbd>D</kbd> ${this.loc === 'galatama' ? 'geser di lapak' : 'jalankan ' + (this.loc === 'situ' ? 'rakit' : this.loc === 'pantai' ? 'jukung' : this.loc === 'bakau' ? 'kayak' : 'perahu')} · <kbd>SPASI</kbd> lempar (bidik ✨ riak!) · <kbd>E</kbd> umpan · <kbd>Q</kbd> ${this.loc === 'galatama' ? 'ke pinggir kolam' : this.loc === 'situ' ? 'ke tepi situ' : this.loc === 'pantai' ? 'ke pantai' : this.loc === 'leuwi' ? 'ke tepi sungai' : this.loc === 'bakau' ? 'lanjut mendayung' : 'ke dermaga'}`);
+    if (this.state === 'idle') hint(`<kbd>A</kbd>/<kbd>D</kbd> ${(this.loc === 'galatama' || this.loc === 'akbar') ? 'geser di lapak' : 'jalankan ' + (this.loc === 'situ' ? 'rakit' : this.loc === 'pantai' ? 'jukung' : this.loc === 'bakau' ? 'kayak' : 'perahu')} · <kbd>SPASI</kbd> lempar (bidik ✨ riak!) · <kbd>E</kbd> umpan · <kbd>Q</kbd> ${(this.loc === 'galatama' || this.loc === 'akbar') ? 'ke pinggir kolam' : this.loc === 'situ' ? 'ke tepi situ' : this.loc === 'pantai' ? 'ke pantai' : this.loc === 'leuwi' ? 'ke tepi sungai' : this.loc === 'bakau' ? 'lanjut mendayung' : 'ke dermaga'}`);
     else if (this.state === 'charge') {
       hint('Lepas <kbd>SPASI</kbd> untuk melempar!');
       roundRect(BOAT.x - 90, BOAT.y - 130, 180, 18, 6, 'rgba(0,0,0,.6)', '#fff');
@@ -8532,6 +8536,7 @@ function frame(ts) {
       else if (scene === 'rumah') rumahUpdate(dt);
       else if (scene === 'rooftop') rooftopUpdate(dt);
       else if (scene === 'galatama') galatamaUpdate(dt);
+      else if (scene === 'akbar') akbarUpdate(dt);
       ujangUpdate(dt);
     }
     ctx.setTransform(RES, 0, 0, RES, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -8555,6 +8560,7 @@ function frame(ts) {
     else if (scene === 'rumah') rumahDraw();
     else if (scene === 'rooftop') rooftopDraw();
     else if (scene === 'galatama') galatamaDraw();
+    else if (scene === 'akbar') akbarDraw();
     boardDraw(); drawChill(); drawXpFx(); drawLvUp(); drawEnergyPops();
     if (nap) { drawNap(); hint(null); }
     if (menuOpen) hint(null);
@@ -8604,6 +8610,7 @@ function start(g) {
   else if (G.scene === 'rumah') { scene = 'rumah'; P.x = 856 * SS; P.y = 800 * SS; }
   else if (G.scene === 'susur') { scene = 'susur'; P.x = 120 * SS; P.y = 630 * SS; }
   else if (G.scene === 'galatama') { scene = 'galatama'; P.x = 700 * SS; P.y = 700 * SS; }
+  else if (G.scene === 'akbar') { scene = 'akbar'; P.x = 700 * SS; P.y = 700 * SS; }
   else if (G.scene === 'lembur') { scene = 'lembur'; P.x = (LB_W - 90) * SS; P.y = 660 * SS; }
   else if (G.scene === 'sarangan') { scene = 'sarangan'; P.x = SAR_HALTE[0] * SS + 40; P.y = SAR_HALTE[1] * SS; }
   else if (G.scene === 'hutan' || G.scene === 'puncak') { scene = 'hutan'; CAMP_PT = CAMP_SITES.hutan; P.x = 650 * SS; P.y = 820 * SS; }
@@ -9370,20 +9377,20 @@ const angHide = () => !!(ANG && ANG.gone);
 // ---- angkot Kawi ⇄ Sigura-gura (angkot datang, Bambi naik, angkot pergi)
 let ANG = null;
 const ANG_FARE = 5000, ANG_MIN = 15;
-function menuAngkot(from) {
-  const to = from === 'kawi' ? 'sigura' : 'kawi', nm = to === 'sigura' ? 'Jalan Sigura-gura' : 'Jalan Kawi', run = G.minute >= 5 * 60 && G.minute < 21 * 60;
+function menuAngkot(from, to2) {
+  const to = to2 || (from === 'kawi' ? 'sigura' : 'kawi'), nm = to === 'sigura' ? 'Jalan Sigura-gura' : to === 'akbar' ? 'Kolam Sumber Rejeki' : 'Jalan Kawi', mins = to === 'akbar' ? AK_ANG_MIN : ANG_MIN, walk = to === 'akbar' ? 60 : 40, run = G.minute >= 5 * 60 && G.minute < 21 * 60;
   openMenu('🚐 Angkot Malang', body => {
-    body.append(el('div', { class: 'row' }, el('img', { src: 'assets/kawi/v_angkot.webp', style: 'width:96px;height:56px;object-fit:cover;object-position:0 50%' }), el('div', { class: 'grow', html: `<b>Angkot biru ke ${nm}</b><div class="sub">💰 ${rp(ANG_FARE)} · ⏱️ ${ANG_MIN} menit · lewat tiap beberapa menit, 05:00–21:00</div>` })));
+    body.append(el('div', { class: 'row' }, el('img', { src: 'assets/kawi/v_angkot.webp', style: 'width:96px;height:56px;object-fit:cover;object-position:0 50%' }), el('div', { class: 'grow', html: `<b>Angkot biru ke ${nm}</b><div class="sub">💰 ${rp(ANG_FARE)} · ⏱️ ${mins} menit · lewat tiap beberapa menit, 05:00–21:00</div>` })));
     { const d = driveBtn(); if (d) body.append(d); }
-    const btn = [];
+    const btn = []; { const mb = akMotorBtn(to, nm, () => angArrive(to)); if (mb) btn.push(mb); }
     if (run && G.money >= ANG_FARE) btn.push(button(`🚐 Naik angkot (${rp(ANG_FARE)})`, 'green', () => { closeMenu(); angStart(to, false); }));
     else if (run && !(G.utang > 0)) btn.push(button(`🙏 Naik dulu, ${rp(ANG_FARE)} dibayar nanti`, 'orange', () => { closeMenu(); angStart(to, true); }));
     if (!run) body.append(el('div', { class: 'sub', html: '🌙 Angkot sudah tidak lewat jam segini.' }));
-    btn.push(button('🚶 Jalan kaki (40 menit, ⚡ −4)', '', () => { closeMenu(); goto(to, () => { advanceTime(40); energyAdd(-4, true); angArrive(to); toast(`🚶 Jalan kaki ke ${nm}. Lumayan, sambil lihat-lihat kota Malang.`, 3200); }); }));
+    btn.push(button(`🚶 Jalan kaki (${walk} menit, ⚡ −${walk / 10})`, '', () => { closeMenu(); goto(to, () => { advanceTime(walk); energyAdd(-walk / 10, true); angArrive(to); toast(`🚶 Jalan kaki ke ${nm}. Lumayan, sambil lihat-lihat kota Malang.`, 3200); }); }));
     btn.push(button('Tutup', 'orange', closeMenu)); body.append(el('div', { class: 'big-actions' }, ...btn));
   });
 }
-function angArrive(sc) { if (sc === 'sigura') { P.x = 150 * SS; P.y = 700 * SS; P.dir = 'right'; } else { P.x = 230 * SS; P.y = 720 * SS; P.dir = 'right'; } } // angkot dari Sigura berhenti di halte Kawi
+function angArrive(sc) { if (sc === 'akbar') return akArrive(); if (sc === 'sigura') { P.x = 150 * SS; P.y = 700 * SS; P.dir = 'right'; } else { P.x = 230 * SS; P.y = 720 * SS; P.dir = 'right'; } } // angkot dari Sigura berhenti di halte Kawi
 function angStart(to, bon) {
   if (bon) { G.utang = (G.utang || 0) + ANG_FARE; toast(`🧾 Sopir angkot: <i>"Wis, gampang, Mas. Bayar besok ae."</i> (utang ${rp(ANG_FARE)})`, 3600); } else { G.money -= ANG_FARE; updateHUD(); }
   const dir = scene === 'kawi' ? -1 : 1, ww = scene === 'kawi' ? KW_W : SG_W, stop = clamp(P.x / SS + (dir > 0 ? -150 : 150), 200, ww - 200);
@@ -9393,7 +9400,7 @@ function angStart(to, bon) {
 }
 function angUpdate(dt) {
   const A = ANG; if (!A) return false; if (scene !== A.sc) { ANG = null; menuOpen = false; return false; }
-  A.t += dt; const fin = () => { ANG = null; menuOpen = false; energyAdd(-1, true); goto(A.to, () => { advanceTime(ANG_MIN); angArrive(A.to); toast(`🚐 Turun di ${A.to === 'sigura' ? 'Jalan Sigura-gura' : 'Jalan Kawi'}. Matur suwun, Pak Sopir!`, 2800); }); };
+  A.t += dt; const fin = () => { ANG = null; menuOpen = false; energyAdd(-1, true); goto(A.to, () => { advanceTime(A.to === 'akbar' ? AK_ANG_MIN : ANG_MIN); angArrive(A.to); toast(`🚐 Turun di ${A.to === 'sigura' ? 'Jalan Sigura-gura' : A.to === 'akbar' ? 'Kolam Sumber Rejeki' : 'Jalan Kawi'}. Matur suwun, Pak Sopir!`, 2800); }); };
   if (hit('e') || A.t > 20) return fin(), true;
   if (A.ph === 'in') { const left = (A.stop - A.x) * A.dir; A.v = 60 + clamp(left / 300, 0, 1) * 300; A.x += A.v * dt * A.dir; if (left <= 0) { A.x = A.stop; A.ph = 'stop'; A.w = 0; sfx('bell', 0.5); } }
   else if (A.ph === 'stop') { A.w += dt; const door = (A.x + (A.dir > 0 ? 75 : -75)) * SS, gy = (A.y - 60) * SS, dx = door - P.x, dy = gy - P.y, d = Math.hypot(dx, dy);
@@ -9506,7 +9513,7 @@ function siguraDraw() {
   signPost(115 * SS, 668 * SS, 'kawi');
   const items = [], cf = charFilter();
   for (const c of SG.cars) kwVehicle(c, items, cf, sgCam);
-  angDraw(items, cf, sgCam); carParked('sigura', items, cf, sgCam); actDraw('sigura', items);
+  angDraw(items, cf, sgCam); carParked('sigura', items, cf, sgCam); akMotorParked('sigura', items, cf, sgCam); actDraw('sigura', items);
   for (const p of SG.peds) { const ws = WALKSHEET[p.look]; if (!ws || !IMG[ws[0]]) continue; const x = p.x * SS, y = p.y * SS; if (x < sgCam - 60 || x > sgCam + W + 60) continue;
     const tall = 112 * sgScale(y) * 0.9, kk = tall / 184, row = p.dir > 0 ? 2 : 1, fr = Math.floor(now * 6 + p.ph) % 4;
     items.push({ y, d: () => { shadow(x, y, tall * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG[ws[0]], (row * 4 + fr) * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk, 112 * kk, 184 * kk); ctx.restore(); } }); }
@@ -9635,9 +9642,10 @@ const DRIVE = { // [nama, peta (x,y kira-kira), kunci lokasi, tiba]
   sarangan: ['🏔️ Telaga Sarangan', [10, 0], 'sarangan', () => { P.x = SAR_HALTE[0] * SS + 40; P.y = SAR_HALTE[1] * SS; P.dir = 'right'; sarCam = 0; G.sarOk = true; }],
   kawi: ['🏠 Jalan Kawi, Malang', [13, 1], 'kawi', () => { P.x = 3060 * SS; P.y = 715 * SS; P.dir = 'left'; G.kawiOk = true; }],
   sigura: ['🏡 Jl. Sigura-gura (rumah)', [13.3, 1.2], 'kawi', () => { P.x = 1560 * SS; P.y = 700 * SS; P.dir = 'right'; }],
+  akbar: ['🎣 Kolam Sumber Rejeki (Malang)', [13.5, 0.5], 'akbar', () => akArrive()],
   bedul: ['🐊 Bedul, Alas Purwo', [19, 3.5], 'bedul', () => { P.x = 1080 * SS; P.y = 790 * SS; P.dir = 'up'; G.bedulOk = true; }],
 };
-const driveHere = () => ({ hub: 'hub', warung: 'hub', dermaga: 'dermaga', lembur: 'dermaga', camp: 'camp', situ: 'camp', hutan: 'camp', puncak: 'camp', pantai: 'pantai', kafe: 'pantai', susur: 'pantai', selam: 'pantai', sarangan: 'sarangan', kawi: 'kawi', sigura: 'sigura', rumah: 'sigura', bedul: 'bedul', kayak: 'bedul' }[scene]);
+const driveHere = () => ({ hub: 'hub', warung: 'hub', dermaga: 'dermaga', lembur: 'dermaga', camp: 'camp', situ: 'camp', hutan: 'camp', puncak: 'camp', pantai: 'pantai', kafe: 'pantai', susur: 'pantai', selam: 'pantai', sarangan: 'sarangan', kawi: 'kawi', sigura: 'sigura', rumah: 'sigura', akbar: 'akbar', bedul: 'bedul', kayak: 'bedul' }[scene]);
 const driveLand = k => DRIVE[k][1][0] >= 15 ? 'bwi' : DRIVE[k][1][0] >= 8 ? 'jatim' : 'sunda';
 function driveCost(a, b) {
   const [x0, y0] = DRIVE[a][1], [x1, y1] = DRIVE[b][1], d = Math.hypot(x1 - x0, y1 - y0), ct = carType();
@@ -9714,6 +9722,7 @@ function bayuTalk() {
     if (C.type) { const late = G.day - (C.serv ?? C.day); body.append(el('h3', {}, '🔧 Bengkel'), el('div', { class: 'row' }, el('div', { class: 'grow', html: `Servis rutin tiap ${SERVIS_DAYS} hari · ${rp(SERVIS_PR)}<div class="sub">Terakhir servis ${late} hari lalu${late > SERVIS_DAYS ? ' · <b>sudah lewat!</b>' : ''}</div>` }),
       button('Servis', 'green', () => { if (!kwPay(SERVIS_PR)) return; C.serv = G.day; closeMenu(); advanceTime(40); sfx('stepwood'); toast('🔧 Mobil diservis. Mesin halus lagi!', 2800); save(); }, G.money < SERVIS_PR || late === 0)),
       el('div', { class: 'row' }, el('div', { class: 'grow', html: 'Cuci mobil · Rp 10.000<div class="sub">Mobil kinclong, hati senang (😌 santai +10).</div>' }), button('Cuci', '', () => { if (!kwPay(10000)) return; C.wash = G.day; closeMenu(); advanceTime(30); santaiAdd(10, '🫧 Mobil kinclong'); save(); }, C.wash === G.day || G.money < 10000))); }
+    { const r = akSimRow(); if (r) body.append(el('h3', {}, '🛵 Motor Bebek'), r); }
     body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu)));
   });
   if (!C.bayu) { C.bayu = true; return narrate('🚗 KAWI MOTOR', [['by', 2, 'Monggo, Mas! Bayu, Kawi Motor. Lho, sampeyan Mas Bambi yang buka rumah makan di sebelah sana, to?'], ['b', 0, 'Iya, Mas. Saya bolak-balik naik bus terus, kepikiran punya mobil sendiri.'], ['by', 1, 'Pas! Mobil itu bukan gaya-gayaan, Mas, tapi kebebasan. Mau mancing subuh, kemah dadakan, pulang ke Malang tengah malam: langsung berangkat!'], ['by', 0, 'Syaratnya cuma satu: SIM A. Saya bantu daftarkan ujiannya. Teori rambu sama praktik parkir, gampang.']], menu); }
@@ -10848,7 +10857,7 @@ const glBusy = () => glDay() && GL_SES.some(s => G.minute >= s - 15 && G.minute 
 function glSesNow() { if (!glDay()) return null; const L = glS().live; for (const s of GL_SES) if (G.minute >= s - 30 && G.minute < s + 40 && !(L && L.day === G.day && L.ses === s)) return s; return null; }
 const hhmm = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}.${String(Math.floor(m % 60)).padStart(2, '0')}`;
 function glNextTxt() { for (let d = 0; d < 8; d++) { const day = G.day + d; if (!glDay(day)) continue; for (const s of GL_SES) if (d > 0 || G.minute < s + 40) return `${d === 0 ? 'hari ini' : d === 1 ? 'besok' : ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'][dow(day)]} jam ${hhmm(s)}`; } return ''; }
-const adeOn = () => glOpen() && G.minute < 17 * 60 && dow(G.day) !== 5;
+const adeOn = () => glOpen() && G.minute < 17 * 60 && dow(G.day) !== 5 && !akAdeHere(); // Sabtu liga Akbar: Kang Ade di Malang
 const darsaOn = () => glOpen();
 // ---------- lawan & papan skor ----------
 function glRivals(ses) { const S = glS(), boost = 1 + Math.min(S.wins, 5) * 0.06, seed = G.day * 7.3 + ses * 0.013, pool = Object.keys(GALA_FISH), tot = pool.reduce((a, k) => a + GALA_FISH[k], 0);
@@ -11029,7 +11038,7 @@ SCENES.ade = [
       ['ad', 2, 'Saingan di kolam, sahabat di luar kolam. Itu aturan galatama yang nggak tertulis.'],
       ['n', 0, 'Kang Ade menepuk bahu Bambi. Di ujung kolam, Pak Haji Darsa tersenyum melihat keduanya.'],
     ],
-    reward: () => { G.money += 100000; santaiAdd(20, '🤝 Sahabat dari kolam galatama.'); return '💰 Kang Ade menitipkan uang pendaftaran tim: <b>Rp 100.000</b> (Galatama Akbar Malang akan datang di tahap berikutnya).'; } },
+    reward: () => { G.money += 100000; santaiAdd(20, '🤝 Sahabat dari kolam galatama.'); return '💰 Kang Ade menitipkan uang pendaftaran tim: <b>Rp 100.000</b> untuk <b>Galatama Akbar Malang Raya</b>: tiap Sabtu di Kolam Sumber Rejeki, Malang (angkot dari halte Jalan Kawi).'; } },
 ];
 BADGES.push(['galatama', 'Raja Galatama', 'Juara 1 galatama Kolam Barokah 3 kali', () => (G.gala && G.gala.wins) || 0, 3, 100000]);
 // =====================================================================
@@ -11493,6 +11502,248 @@ function fdObjs(front) { if (!fdDecor()) return; const m = G.minute, cf = charFi
 BADGES.push(['anakfest', 'Anak Festival', 'Ikut ketiga festival musiman: Situ, Mapag Sri, Layangan & Dayung', () => { const F = G.fest; if (!F) return 0; const v = Object.keys(F.log).map(Number), L = F.log;
   return [v.some(d => festSituDay(d) && (L[d].ikan || L[d].rakit || L[d].lampion)), v.some(d => festMapagDay(d) && (L[d].lisung || L[d].belut || L[d].wayang || L[d].jajan)), v.some(d => festDayungDay(d) && (L[d].kite || L[d].row || L[d].fw))].filter(Boolean).length; }, 3, 150000]);
 // =====================================================================
+//  GALATAMA AKBAR MALANG RAYA (28 Des 2026, usulan USULAN_GALATAMA_AKBAR.md)
+//  Kolam Pancing "Sumber Rejeki" (pinggiran Malang, latar Gunung Arjuno) · Tim Saguling = Bambi + Kang Ade · rival Cak Doel
+//  Liga 3 babak tiap Sabtu: penyisihan 07:00 (12 tim, 6 lolos) → semifinal 07:00 (6 tim, 3 lolos) → final 15:00 (3 tim) · nilai tim = berat total ikan
+//  Dibuka setelah adegan ★8 Kang Ade (ad8) + Jalan Kawi terbuka. Akses: angkot dari halte Jalan Kawi / mobil / Motor Bebek (hadiah juara 1, butuh SIM C).
+// =====================================================================
+Object.assign(BG_SETS, { akbar: /^akbar_/ });
+Object.assign(LOCNAME, { akbar: 'Malang · Kolam Pancing Sumber Rejeki (Galatama Akbar)' });
+Object.assign(PLACE_NAME, { akbar: 'Kolam Sumber Rejeki' });
+FLOC_NAME.akbar = 'Kolam Sumber Rejeki';
+FRIENDS.doel = { name: 'Cak Doel', ic: '😎', face: 'assets/npc/ak_doel_potret.webp', role: 'Juara bertahan Galatama Malang Raya, arek Malang asli', where: 'Kolam Sumber Rejeki, Malang (Sabtu & Minggu 07:00–17:00)', day: 16 };
+SPK.dl = { name: 'Cak Doel', face: 'assets/npc/ak_doel_potret.webp' };
+SPK.gt = { name: 'Pak Gatot', face: 'assets/npc/ak_gatot_potret.webp' };
+KV.bebek = [104, 300];
+const AKBAR_FISH = { ikan_mas: 22, nila: 15, nila_merah: 15, patin: 14, lele: 12, bawal: 12 };
+const AK_ROUND = [{ n: 'Penyisihan', ses: 7 * 60, teams: 12, pass: 6, prize: [50000] }, { n: 'Semifinal', ses: 7 * 60, teams: 6, pass: 3, prize: [100000] }, { n: 'Final', ses: 15 * 60, teams: 3, pass: 1, prize: [0, 500000, 250000, 100000] }];
+const AK_DUR = 120, AK_FEE = 50000, AK_HARIAN = 15000, AK_ANG_MIN = 20;
+const AK_TEAMS = [['Tim Cak Doel · Malang Kota', 1.32, 'np_ak_doel', 'doel'], ['Tim Batu Apel', 1.1, 'np_ak_pm1'], ['Tim Singosari', 1.06, 'np_ak_pm2'], ['Tim Lawang', 1.0, 'np_ak_pm3'], ['Tim Kepanjen', 0.97, 'np_ak_pm4'],
+  ['Tim Tumpang', 0.94, 'np_gl_pm1'], ['Tim Pujon', 0.91, 'np_gl_pm2'], ['Tim Dampit', 0.89, 'np_gl_pm3'], ['Tim Turen', 0.87, 'np_gl_pm4'], ['Tim Blitar', 0.85], ['Tim Pasuruan', 0.82]];
+const AK_TARGET = ['ikan_mas', 'nila_merah', 'patin', 'bawal'];
+const AK_FANS = [[48, 520, 712, 'sit', 1], [49, 600, 716, 'sit', 1], [56, 1250, 712, 'sit', -1], [52, 860, 905, 'u'], [55, 1010, 908, 'u'], [47, 1160, 904, 'u'], [53, 700, 906, 'u']];
+LAKE.akbar = LAKE.galatama; JUMP_POOL.akbar = ['ikan_mas', 'nila_merah', 'bawal', 'nila', 'patin'];
+ENSI.nila_merah = ['Oreochromis sp. (nila merah hibrida)', 'Hasil persilangan nila; dikembangkan di Asia Tenggara sejak 1970-an', 'Kolam budidaya & kolam pemancingan', 'Pelet, plankton, lumut, cacing', 'Warnanya merah muda keemasan karena pigmen, bukan karena jenis yang berbeda jauh. Di kolam galatama Jawa Timur, nila merah babon jadi incaran karena tarikannya bandel dan sering jadi "ikan target" panitia.'];
+GIFT_PREF.doel = (it) => it.k === 'fish' ? (['ikan_mas', 'nila_merah', 'patin'].includes(it.key) ? 3 : FISH[it.key] && FISH[it.key].rar !== 'Umum' ? 2 : 1) : (['kopi', 'kopisusu', 'sate', 'goreng'].includes(it.key) ? 3 : 1);
+const akS = () => (G.akbar = G.akbar || { stage: 0, wait: 0, last: 0, live: null, played: 0, champ: 0, lost: 0, harian: 0 });
+const akOpen = () => !!(G && G.scenes && G.scenes.ad8 && isUnlocked('kawi'));
+const akRoundDay = (d = G.day) => akOpen() && dow(d) === 6 && d >= (akS().wait || 0) && (akS().last || 0) < d;
+const akLive = () => { const L = G && akS().live; return L && L.day === G.day && L.active ? L : null; };
+const akBusy = () => !!akLive() || (akRoundDay() && G.minute >= AK_ROUND[akS().stage].ses - 15 && G.minute < AK_ROUND[akS().stage].ses + AK_DUR);
+function akSesNow() { if (!akRoundDay() || akLive()) return null; const s = AK_ROUND[akS().stage].ses; return G.minute >= s - 30 && G.minute < s + 40 ? s : null; }
+function akNextTxt() { const A = akS(); if (!akOpen()) return ''; for (let d = 0; d < 35; d++) { const day = G.day + d; if (!akRoundDay(day)) continue; const s = AK_ROUND[A.stage].ses; if (d === 0 && G.minute >= s + 40) continue; return `${AK_ROUND[A.stage].n}: ${d === 0 ? 'hari ini' : d === 1 ? 'besok' : `Sabtu (hari ke-${day})`} jam ${hhmm(s)}`; } return ''; }
+function akAdeHere() { return !!(G && (akLive() || (akRoundDay() && G.minute >= 6 * 60 && G.minute < 17.5 * 60))); }
+const akDoelOn = () => akLive() || ([6, 7].includes(dow(G.day)) && G.minute >= 7 * 60 && G.minute < 17 * 60);
+const akMotorOk = () => !!(G && G.akbar && G.akbar.motor && G.akbar.simC);
+// ---------- lawan & papan skor ----------
+function akTeamsFor(stage) { const A = akS(), seed = (A.league || 1) * 13.7, js = AK_TEAMS.map((t, i) => ({ t, k: t[1] * (i === 0 ? 1 : 0.94 + hash01(seed + i * 3.1) * 0.12) })); js.sort((a, b) => b.k - a.k);
+  return js.slice(0, AK_ROUND[stage].teams - 1); }
+function akSim(k, n0, seed, pool) { const tot = pool.reduce((a, q) => a + AKBAR_FISH[q], 0), n = Math.round(n0 * k), ev = [];
+  for (let j = 0; j < n; j++) { let x = hash01(seed * 1.9 + j * 3.3) * tot, t = pool[0]; for (const q of pool) { x -= AKBAR_FISH[q]; if (x <= 0) { t = q; break; } }
+    const F = FISH[t], u = hash01(seed * 2.7 + j * 7.1); let kg = F.kg[0] + (F.kg[1] - F.kg[0]) * Math.min(1, u * (0.5 + 0.35 * k)), bab = false;
+    if (hash01(seed * 5.3 + j) < 0.05 * k) { kg = F.kg[1] * (1.4 + hash01(seed + j * 9) * 0.6); bab = true; }
+    ev.push({ t: Math.round(5 + hash01(seed * 4.1 + j * 1.3) * (AK_DUR - 8)), type: t, kg: +kg.toFixed(2), bab }); }
+  return ev.sort((a, b) => a.t - b.t); }
+function akRivals(stage) { const pool = Object.keys(AKBAR_FISH), sk = [1, 1.08, 1.15][stage], seed = G.day * 3.7 + stage * 11;
+  return akTeamsFor(stage).map(({ t, k }, i) => ({ name: t[0], spr: t[2], id: t[3], k, ev: akSim(k * sk, 6.4 + hash01(seed + i) * 1.6, seed + i * 17, pool), kg: 0, cnt: 0, best: null })); }
+function akEv(r, e, L) { const w = e.kg * (e.type === L.target ? 1.2 : 1); r.kg += w; r.cnt++; r.lastT = G.minute; if (!r.best || e.kg > r.best.kg) r.best = { type: e.type, kg: e.kg, bab: e.bab }; }
+function akRank(L) { const me = { name: 'Tim Saguling (Bambi & Kang Ade)', kg: L.kg + L.ade.kg, cnt: L.cnt + L.ade.cnt, me: true };
+  return [...L.riv.map(r => ({ name: r.name, kg: r.kg, cnt: r.cnt, id: r.id })), me].sort((a, b) => b.kg - a.kg || (a.me ? -1 : b.me ? 1 : 0)); }
+function akTick() { const L = akLive(); if (!L) return; const el = G.minute - L.start;
+  for (const r of [...L.riv, L.ade]) while (r.ev.length && r.ev[0].t <= el) { const e = r.ev.shift(); akEv(r, e, L);
+    if (e.bab && scene !== 'title') toast(`📣 Pak Gatot: <b>"BABON! ${r === L.ade ? 'Kang Ade, Tim Saguling' : r.name}!"</b> ${FISH[e.type].name} ${e.kg.toFixed(2)} kg`, 3200); }
+  if (!L.hot && L.end - G.minute <= 10) { L.hot = 1; toast('⏰ <b>10 menit terakhir!</b> Menit-menit panas: ikan babon lebih sering lewat. Penonton bersorak!', 3800); sfx('bell'); }
+  if (G.minute >= L.end) akEnd(); }
+function akBabon() { const L = akLive(); if (!L || (L.babN || 0) >= 3) return false; const p = (L.lapak === 6 ? 0.07 : 0.035) * (L.end - G.minute <= 10 ? 2.2 : 1) * (hperk('adeBabon') ? 1.3 : 1); if (Math.random() < p) { L.babN = (L.babN || 0) + 1; return true; } return false; }
+function akCatch(f, loc) { if (loc !== 'akbar') return; const L = akLive(); if (!L) return; const w = f.kg * (f.type === L.target ? 1.2 : 1); L.kg += w; L.cnt++; if (!L.best || f.kg > L.best.kg) L.best = { type: f.type, kg: f.kg, bab: !!f.babon };
+  if (f.babon) statAdd('babon'); const rank = akRank(L).findIndex(r => r.me) + 1;
+  setTimeout(() => toast(`${f.babon ? '🐋 <b>BABON!</b> ' : '⚖️ '}${FISH[f.type].name} ${f.kg.toFixed(2)} kg${f.type === L.target ? ' · 🎯 ikan target ×1,2' : ''} · tim kita <b>#${rank}</b> (${(L.kg + L.ade.kg).toFixed(2)} kg)`, 3000), 900); }
+function akStart(lapak) { const A = akS(), st = A.stage, R = AK_ROUND[st];
+  if (st === 0) { const free = !A.paidOnce; if (!free && G.money < AK_FEE) return toast('Uang pendaftaran kurang (Rp 50.000).'); if (free) A.paidOnce = 1; else G.money -= AK_FEE; A.league = (A.league || 0) + 1; }
+  A.played++; closeMenu(); if (G.minute < R.ses) advanceTime(R.ses - G.minute);
+  const tg = AK_TARGET[Math.floor(hash01(G.day * 1.7 + st) * AK_TARGET.length)], adeK = 0.95 + fHearts('ade') * 0.03;
+  A.live = { day: G.day, stage: st, start: R.ses, end: R.ses + AK_DUR, active: true, lapak, kg: 0, cnt: 0, best: null, target: tg, babN: 0, riv: akRivals(st), ade: { ev: akSim(adeK, 5.4, G.day * 9.1 + st, Object.keys(AKBAR_FISH)), kg: 0, cnt: 0 } };
+  sfx('bell'); jingle('level'); toast(`📣 <b>Priiit!</b> ${R.n} Galatama Akbar dimulai! 🎯 Ikan target: <b>${FISH[tg].name}</b> (berat ×1,2) · lapakmu <b>${lapak}</b>, Kang Ade di sebelahmu. Nilai tim = berat total!`, 5200);
+  updateHUD(); save(); fishing.loc = 'akbar'; fishing.glLapak = lapak; goto('perahu'); }
+function akEnd() { const A = akS(), L = A.live; if (!L || !L.active) return; L.active = false;
+  for (const r of [...L.riv, L.ade]) while (r.ev.length) akEv(r, r.ev.shift(), L);
+  const R = AK_ROUND[L.stage], rows = akRank(L), rank = rows.findIndex(r => r.me) + 1, pass = rank <= R.pass, fin = L.stage === 2; A.last = G.day; L.rank = rank;
+  let prize = 0, msg = '';
+  if (!fin) { if (pass) { prize = R.prize[0]; A.stage++; msg = `✅ <b>Lolos ke ${AK_ROUND[A.stage].n}!</b> Sabtu depan jam ${hhmm(AK_ROUND[A.stage].ses)}.`; } else { A.stage = 0; A.wait = G.day + 21; A.lost++; msg = `❌ Tim Saguling belum lolos (butuh ${R.pass} besar). Liga berikutnya dibuka hari ke-${A.wait}.`; } }
+  else { prize = R.prize[rank] || 0; A.stage = 0; A.wait = G.day + (rank === 1 ? 28 : 21);
+    G.trophies = G.trophies || []; if (L.best) G.trophies.push({ day: G.day, type: L.best.type, kg: L.best.kg, ev: 'akbar', nm: `${['', 'Juara 1', 'Juara 2', 'Juara 3'][rank]} Galatama Akbar Malang Raya` });
+    msg = rank === 1 ? '🏆 <b>JUARA 1 GALATAMA AKBAR MALANG RAYA!</b>' : `🏅 Juara ${rank} Galatama Akbar Malang Raya. Piala masuk Lemari Piala.`; }
+  G.money += prize; gainXp(fin ? [0, 200, 120, 80][rank] : pass ? 80 : 30, 'galatama akbar'); fAdd('ade', fin && rank === 1 ? 2 : 1); fAdd('doel', 1);
+  jingle(fin && rank === 1 ? 'legenda' : pass ? 'level' : 'level'); updateHUD();
+  openMenu(`🏁 ${R.n} · Galatama Akbar Malang Raya`, body => {
+    body.append(el('div', { class: 'row' }, el('div', { style: `width:64px;height:64px;flex:none;border-radius:50%;background:url(assets/npc/ak_gatot_potret.webp) ${pass ? '-64px' : '0'} 0/192px 64px no-repeat;border:2px solid #c99a5b` }),
+      el('div', { class: 'grow', html: `<b>Pak Gatot:</b> <i>"${fin ? (rank === 1 ? 'Juara satu… TIM SAGULING! Arek Malang sing mulih kampung, nggowo piala!' : `Juara ${rank}, Tim Saguling. Apik, Rek!`) : pass ? 'Tim Saguling lolos! Sabtu ngarep ketemu maneh, Rek!' : 'Durung rejeki, Mas. Taun ngarep… eh, bulan ngarep coba maneh!'}"</i>` })));
+    const tb = el('table', { class: 'bus-table' }); tb.append(el('tr', {}, el('th', {}, '#'), el('th', {}, 'Tim'), el('th', {}, 'Total'), el('th', {}, 'Ekor')));
+    rows.forEach((r, i) => tb.append(el('tr', { class: r.me ? 'next' : i < R.pass && !fin ? '' : '' }, el('td', {}, (['🥇', '🥈', '🥉'][i] || String(i + 1)) + (!fin && i === R.pass - 1 ? ' ┄' : '')), el('td', {}, `${r.me ? '🧢' : r.id === 'doel' ? '😎' : '🎣'} ${r.name}`), el('td', {}, `${r.kg.toFixed(2)} kg`), el('td', {}, String(r.cnt)))));
+    body.append(tb, el('div', { class: 'dlg-perk', html: `${msg}${prize ? ` · 💰 +${rp(prize)}` : ''}<br>Ikan Bambi: ${L.cnt} ekor (${L.kg.toFixed(2)} kg) · Kang Ade: ${L.ade.cnt} ekor (${L.ade.kg.toFixed(2)} kg). Ikan hasil lomba sudah di cooler.` }));
+    body.append(el('div', { class: 'big-actions' }, button(fin && rank === 1 ? 'Ke panggung! ▶' : 'Matur suwun!', 'green', () => { closeMenu(); if (fin && rank === 1) akChampion(); })));
+  });
+  save(); }
+function akChampion() { const A = akS(), first = !A.motor; A.champ = (A.champ || 0) + 1; fAdd('doel', 2);
+  const mar = G.love && G.love.wed && G.love.id;
+  loveCG('assets/extra/cg_akbar.webp', '🏆 Juara Galatama Akbar Malang Raya', [
+    ['gt', 1, 'Juara satu Galatama Akbar Malang Raya taun iki… TIM SAGULING! Bambi lan Kang Ade!'],
+    ['ad', 2, first ? 'BAM! Kita juara! Motor, Bam! MOTOR!' : 'Juara lagi, Bam! Saguling nggak ada matinya!'],
+    ['ibu', 1, 'Le… Ibu nonton dari tadi. Anake Ibu juara mancing di Malang. Ibu bangga, Le.'],
+    ['dl', 1, 'Oyi, sampeyan menang adil, Rek. Tapi eling: tahun ngarep ayas balas!'],
+    ...(mar ? [['n', 0, `${FRIENDS[mar].name} berlari dari kerumunan dan memeluk Bambi di bawah panggung.`]] : []),
+    ['b', 1, 'Dulu aku ke Saguling buat healing. Sekarang bawa nama Saguling juara di kampung sendiri. Matur suwun, Kang Ade.']], () => {
+    if (first) { A.motor = G.day; A.motorAt = 'kawi'; toast('🛵 <b>Motor Bebek</b> jadi milikmu! Butuh <b>SIM C</b> dulu: ujian di Mas Bayu (Kawi Motor). Motor diparkir di Jalan Kawi.', 6500); }
+    santaiAdd(40, '🏆 Juara Galatama Akbar Malang Raya.'); if (mar) fAdd(mar, 2); save(); }); }
+function akHud() { const L = akLive(); if (!L) return; const left = Math.max(0, L.end - G.minute), rows = akRank(L), me = rows.findIndex(r => r.me) + 1, R = AK_ROUND[L.stage], show = rows.slice(0, 4), x = W - 342, y = 84, w = 332, h = 56 + show.length * 17;
+  ctx.save(); ctx.fillStyle = 'rgba(16,30,58,.88)'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = left <= 10 ? '#ff7a5a' : '#ffd76a'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+  ctx.textAlign = 'left'; ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = left <= 10 ? '#ff9a7a' : '#ffe28a'; ctx.fillText(`🏆 ${R.n} Akbar · sisa ${Math.floor(left)} mnt${left <= 10 ? ' 🔥' : ''}`, x + 10, y + 19);
+  ctx.font = '12px sans-serif'; ctx.fillStyle = '#d9e8ff'; ctx.fillText(`Tim kita #${me}${L.stage < 2 ? ` (lolos: ${R.pass} besar)` : ''} · 🎯 ${FISH[L.target].name}`, x + 10, y + 35);
+  ctx.fillText(`Bambi ${L.kg.toFixed(2)} kg · Kang Ade ${L.ade.kg.toFixed(2)} kg`, x + 10, y + 50);
+  show.forEach((r, i) => { ctx.fillStyle = r.me ? '#ffe28a' : '#ffffff'; ctx.font = (r.me ? 'bold ' : '') + '12px sans-serif'; ctx.fillText(`${['🥇', '🥈', '🥉', '4.'][i]} ${r.me ? 'Tim Saguling' : r.name.replace(' · Malang Kota', '')}`, x + 10, y + 67 + i * 17);
+    ctx.textAlign = 'right'; ctx.fillText(`${r.kg.toFixed(2)} kg`, x + w - 10, y + 67 + i * 17); ctx.textAlign = 'left'; });
+  if (me > 4) { ctx.fillStyle = '#ffe28a'; ctx.fillText(`… #${me} Tim Saguling ${(L.kg + L.ade.kg).toFixed(2)} kg`, x + 10, y + h - 4); }
+  ctx.restore(); }
+// ---------- pengumuman ----------
+function akAnn() { if (!G || typeof scene === 'undefined' || scene === 'title') return; const A = akS();
+  if (akOpen() && !A.ann && G.minute >= 7 * 60) { A.ann = G.day; G.unlocked = G.unlocked || {}; G.unlocked.akbar = true; toast('📩 Kang Ade: <i>"Bam! Galatama Akbar Malang Raya tiap <b>Sabtu</b> di Kolam Sumber Rejeki, Malang. Naik angkot dari <b>halte Jalan Kawi</b>. Pendaftaran pertama pakai uang titipanku!"</i>', 7000); save(); }
+  if (akRoundDay(G.day + 1) && A.annF !== G.day && G.minute >= 9 * 60) { A.annF = G.day; const R = AK_ROUND[A.stage]; toast(`📣 Besok Sabtu: <b>${R.n} Galatama Akbar</b> jam ${hhmm(R.ses)} di Kolam Sumber Rejeki, Malang (daftar 30 menit sebelumnya).`, 5000); }
+  if (akRoundDay() && A.annS !== G.day && G.minute >= 5 * 60 && G.minute < AK_ROUND[A.stage].ses + 40) { A.annS = G.day; toast(`🏆 Hari ini <b>${AK_ROUND[A.stage].n} Galatama Akbar</b> jam ${hhmm(AK_ROUND[A.stage].ses)}. Angkot ke kolam ada di halte Jalan Kawi.`, 5000); } }
+setInterval(akAnn, 2500);
+// ---------- Pak Gatot, warung, Cak Doel ----------
+function akGatot() { const A = akS(), L = akLive(), ses = akSesNow(), R = AK_ROUND[A.stage];
+  openMenu('🏆 Pak Gatot · Panitia Galatama Akbar', body => {
+    body.append(el('div', { class: 'row' }, el('div', { style: 'width:72px;height:72px;flex:none;border-radius:50%;background:url(assets/npc/ak_gatot_potret.webp) 0 0/216px 72px no-repeat;border:2px solid #c99a5b' }),
+      el('div', { class: 'grow', html: `<i>"Monggo, Mas! Sugeng rawuh nang Kolam Sumber Rejeki. ${L ? 'Lomba lagi jalan, ndang balik nang lapak!' : ses ? `Pendaftaran ${R.n} dibuka!` : akOpen() ? 'Galatama Akbar saben Setu.' : 'Mancing harian monggo, Mas.'}"</i>
+      <div class="sub">🏆 <b>Galatama Akbar Malang Raya</b>: tiap <b>Sabtu</b>, 3 babak berurutan · <b>Penyisihan</b> 07.00 (12 tim, 6 lolos) → <b>Semifinal</b> 07.00 (6 tim, 3 lolos) → <b>Final</b> 15.00 (3 tim). Nilai tim = <b>berat total</b> ikan Bambi + Kang Ade. Tiap babak ada 🎯 <b>ikan target</b> (berat ×1,2).<br>💰 Lolos penyisihan Rp 50.000 · lolos semifinal Rp 100.000 · Final: 🥇 <b>Motor Bebek</b> + Rp 500.000 + piala · 🥈 Rp 250.000 · 🥉 Rp 100.000. Daftar liga ${A.paidOnce ? rp(AK_FEE) : '<b>gratis</b> (titipan Kang Ade)'}.</div>` })));
+    if (L) body.append(el('div', { class: 'dlg-req', html: `🏁 ${AK_ROUND[L.stage].n} berjalan · lapakmu <b>${L.lapak}</b> · sisa ${Math.floor(L.end - G.minute)} menit` }), el('div', { class: 'big-actions' }, button('🎣 Kembali ke lapak', 'green', () => { closeMenu(); fishing.loc = 'akbar'; fishing.glLapak = L.lapak; goto('perahu'); })));
+    else if (ses) { body.append(el('h3', {}, `📋 ${R.n} · pilih lapak (Kang Ade di sebelahmu)`)); const row = el('div', { class: 'big-actions' }), cant = A.stage === 0 && A.paidOnce && G.money < AK_FEE;
+      for (let i = 1; i <= 6; i++) row.append(button(`${i}${i === 1 ? ' 💧' : i === 6 ? ' 🐋' : ''}`, i === 1 || i === 6 ? 'orange' : 'green', () => akStart(i), cant));
+      body.append(row, el('div', { class: 'sub', html: `Lapak 1 dekat pipa = ikan lebih banyak · lapak 6 pojok = babon lebih sering. ${cant ? '<b>Uangmu belum cukup untuk daftar.</b>' : ''}` })); }
+    else if (akOpen()) body.append(el('div', { class: 'dlg-req', html: `📅 Babak berikutnya: <b>${akNextTxt() || '—'}</b> · posisi liga: <b>${R.n}</b>` }));
+    if (!L) { const busy = akBusy(), have = A.harian === G.day;
+      body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `🎫 <b>Tiket mancing harian</b> · ${rp(AK_HARIAN)}<div class="sub">${have ? 'Sudah punya tiket hari ini. Duduk di lapak 1–6 lalu tekan E.' : busy ? 'Kolam sedang dipakai lomba.' : 'Mancing di lapak 1–6 sampai jam 18.00. Ikan kolam besar: mas, nila merah, patin.'}</div>` }),
+        button(have ? '✔ Punya' : 'Beli', 'green', () => { G.money -= AK_HARIAN; A.harian = G.day; sfx('coin'); updateHUD(); save(); menuRefresh(); }, have || busy || G.money < AK_HARIAN))); }
+    body.append(el('div', { class: 'sub', html: `🏆 Juara Akbar: <b>${A.champ || 0}×</b> · ikut babak: ${A.played}×${A.motor ? ` · 🛵 Motor Bebek${A.simC ? '' : ' (belum punya SIM C)'}` : ''}` }));
+    body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu)));
+  }); }
+function akWarung() { const A = akS();
+  openMenu('🍢 Lapak Cilok & Es Degan', body => {
+    body.append(el('div', { class: 'sub', html: 'Lapak jajanan pinggir kolam. Penjualnya logat Malang kental: "Monggo, Mas, cilok anget!"' }));
+    for (const [k, nm, pr, en, ds] of [['cilok', '🍢 Cilok kuah pedas', 5000, 12, 'bulat kenyal, kuah kacang pedas'], ['degan', '🥥 Es degan', 7000, 15, 'kelapa muda segar, cocok siang terik']]) { const done = A['w_' + k] === G.day;
+      body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<b>${nm}</b> · ${rp(pr)}<div class="sub">${ds} · ⚡ +${en}${done ? ' · sudah hari ini' : ''}</div>` }),
+        button(rp(pr), 'green', () => { G.money -= pr; A['w_' + k] = G.day; energyAdd(en); advanceTime(10); sfx('pop'); updateHUD(); toast(`${nm.split(' ')[0]} Nyam… ⚡ +${en}`, 2200); menuRefresh(); }, done || G.money < pr))); }
+    baitCur(); for (const k of ['adonan', 'pelet']) { const B = BAITS[k], n = G.bait.inv[k] || 0;
+      body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<span style="font-size:22px">${B.ic}</span> <b>${B.name}</b> — ${rp(B.price)}/buah<div class="sub">${B.desc} Punya: <b>${n}</b></div>` }),
+        button(`+10 (${rp(B.price * 10)})`, 'green', () => { G.money -= B.price * 10; G.bait.inv[k] = n + 10; sfx('coin'); updateHUD(); toast(`${B.ic} +10 ${B.name}`); menuRefresh(); }, G.money < B.price * 10))); }
+    body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu)));
+  }); }
+const DL_TALK = ['Ayas wis telung taun juara nang kene, Rek. Kolam iki ayas apal kabeh lubange.', 'Nila merah iku licik. Narik sitik, terus mandeg. Ojok kesusu!', 'Arek Malang mbalik kampung, nggowo konco Sunda? Menarik, menarik…',
+  'Umpan adonan oke, tapi ayas duwe resep rahasia. Ojok takon!', 'Menit-menit terakhir iku kuncine. Babon metu pas penonton rame.', 'Kerja nang Jakarta? Wah, nggak betah ayas. Mending mancing.'];
+function doelTalk() { const A = akS();
+  if (!A.doelMet) { A.doelMet = G.day; fTalk('doel'); fData('doel').flavDay = G.day;
+    return friendChat('doel', 'Hoo, iki tim teko Saguling? Kenalno, ayas <b>Doel</b>. Juara Galatama Malang Raya telung taun. Arek Malang asli, kera Ngalam!<br>Sampeyan wong Malang? Wah, kok malah mancing nang Sunda. Yo wis, ketemu nang final… nek iso tekan kono, hehe.', 0); }
+  if (akLive()) return friendChat('doel', ['Ssst, ojok ganggu, Rek! Ayas lagi fokus.', 'Wis oleh piro? Ayas wis rodok akeh, hehe.', 'Babon e durung metu. Sabar…'][Math.floor(now / 5) % 3], 2);
+  const first = fTalk('doel'), t = A.champ ? (hash01(G.day * 1.9) < 0.5 ? `Juara ${A.champ}× sampeyan, Rek. Ayas sik penasaran. Liga ngarep ayas balas!` : DL_TALK[G.day % DL_TALK.length]) : DL_TALK[(G.day + (first ? 0 : 2)) % DL_TALK.length];
+  friendChat('doel', (first ? 'Lho, Bambi! ' : '') + t + (akOpen() ? `<div class="dlg-req">📅 ${akNextTxt() || 'Liga berikutnya menunggu jadwal panitia'}</div>` : ''), first ? 1 : 0); }
+// ---------- lapak, masuk/keluar ----------
+function akFishGo(n) { closeMenu(); fishing.loc = 'akbar'; fishing.glLapak = n; goto('perahu'); }
+function akLapakHint(n) { const L = akLive(), A = akS();
+  if (L) { if (n === L.lapak) { hint(`<kbd>E</kbd> 🎣 Duduk di <b>lapak ${n}</b> · lanjut lomba (sisa ${Math.floor(L.end - G.minute)} mnt)`); if (hit('e')) akFishGo(n); } else hint(`Lapak ${n} · lapakmu nomor <b>${L.lapak}</b>`); return; }
+  if (!glOpen()) return hint(`Lapak ${n} · kolam tutup (buka 06.00–18.00)`);
+  if (akBusy()) return hint(`Lapak ${n} · kolam dipakai lomba. Daftar ke <b>Pak Gatot</b>.`);
+  if (A.harian === G.day) { hint(`<kbd>E</kbd> 🎣 Mancing harian di <b>lapak ${n}</b>`); if (hit('e')) akFishGo(n); return; }
+  hint(`Lapak ${n} · beli <b>tiket harian</b> ke Pak Gatot dulu (${rp(AK_HARIAN)})`); }
+function akArrive() { P.x = 120 * SS; P.y = 845 * SS; P.dir = 'right'; const A = akS(); if (A.motor) A.motorAt = A.motorAt || 'kawi';
+  if (!A.seen) { A.seen = G.day; gainXp(15, 'menemukan Kolam Sumber Rejeki'); }
+  const L = akLive(), s = akSesNow(); setTimeout(() => toast(L ? '🏁 Lomba sedang berjalan! Kembali ke lapakmu.' : s ? `📣 Pendaftaran <b>${AK_ROUND[A.stage].n}</b> dibuka! Daftar ke Pak Gatot.` : `🎣 <b>Kolam Sumber Rejeki</b>, Malang${akOpen() ? ` · ${akNextTxt()}` : ''}. Di luar lomba bisa mancing harian.`, 4200), 700); }
+function akMotorBtn(to, nm, fn) { return akMotorOk() ? button(`🛵 Naik Motor Bebek sendiri (gratis, 10 menit)`, 'green', () => { closeMenu(); akS().motorAt = to; goto(to, () => { advanceTime(10); energyAdd(-1, true); fn(); toast(`🛵 Brumm… sampai di ${nm}. Enak, nggak nunggu angkot!`, 2800); save(); }); }) : null; }
+function akExitMenu() {
+  openMenu('🚐 Pulang dari Kolam Sumber Rejeki', body => {
+    { const d = driveBtn(); if (d) body.append(d); }
+    const btn = [], run = G.minute >= 5 * 60 && G.minute < 21 * 60, mb = akMotorBtn('kawi', 'Jalan Kawi', () => angArrive('kawi')); if (mb) btn.push(mb);
+    const go = bon => { closeMenu(); if (bon) { G.utang = (G.utang || 0) + ANG_FARE; toast(`🧾 Sopir angkot: <i>"Wis, bayar besok ae, Mas."</i> (utang ${rp(ANG_FARE)})`, 3400); } else { G.money -= ANG_FARE; updateHUD(); }
+      goto('kawi', () => { advanceTime(AK_ANG_MIN); energyAdd(-1, true); angArrive('kawi'); toast('🚐 Turun di halte Jalan Kawi. Matur suwun, Pak Sopir!', 2800); save(); }); };
+    if (run && G.money >= ANG_FARE) btn.push(button(`🚐 Angkot ke Jalan Kawi (${rp(ANG_FARE)}, ${AK_ANG_MIN} menit)`, 'orange', () => go(false)));
+    else if (run && !(G.utang > 0)) btn.push(button(`🙏 Naik angkot dulu, ${rp(ANG_FARE)} dibayar nanti`, 'orange', () => go(true)));
+    if (!run) body.append(el('div', { class: 'sub', html: '🌙 Angkot sudah tidak lewat jam segini.' }));
+    btn.push(button('🚶 Jalan kaki ke Jalan Kawi (60 menit, ⚡ −6)', '', () => { closeMenu(); goto('kawi', () => { advanceTime(60); energyAdd(-6, true); angArrive('kawi'); toast('🚶 Jalan kaki ke Jalan Kawi. Capek, tapi Gunung Arjuno cantik sore ini.', 3200); }); }));
+    btn.push(button('Tutup', 'orange', closeMenu)); body.append(el('div', { class: 'big-actions' }, ...btn));
+  }); }
+// ---------- SIM C (Mas Bayu) ----------
+const SIMC_Q = [['Saat naik motor, helm yang benar…', ['Helm SNI, tali dikunci', 'Topi saja cukup', 'Helm digantung di spion'], 0], ['Lampu motor di siang hari…', ['Wajib menyala', 'Dimatikan biar hemat', 'Hanya saat hujan'], 0],
+  ['Boleh berboncengan berapa orang?', ['Maksimal 1 penumpang', 'Tiga orang asal pelan', 'Bebas'], 0], ['Melewati genangan air, yang aman…', ['Pelan & jaga keseimbangan', 'Ngebut biar cepat', 'Lepas satu tangan'], 0]];
+function akSimRow() { const A = G.akbar; if (!A || !A.motor) return null;
+  if (A.simC) return el('div', { class: 'sub', html: '🪪 SIM C ✅ · 🛵 Motor Bebek siap dipakai (tombol 🛵 di menu angkot).' });
+  return el('div', { class: 'row' }, el('div', { class: 'grow', html: '🛵 <b>Ujian SIM C</b> (motor) · Rp 75.000<div class="sub">3 soal keselamatan berkendara, lulus kalau semua benar. Boleh diulang besok (tanpa bayar lagi).</div>' }),
+    button('🪪 Ujian', 'green', () => { closeMenu(); setTimeout(akSimTest, 60); }, A.simTry === G.day || (!A.simPaid && G.money < 75000))); }
+function akSimTest() { const A = akS(); if (A.simTry === G.day) return toast('🪪 Ujian SIM C bisa diulang besok.', 2600); if (!A.simPaid) { G.money -= 75000; A.simPaid = 1; updateHUD(); }
+  A.simTry = G.day; let qi = 0, ok = 0; const qs = [...SIMC_Q].sort(() => Math.random() - 0.5).slice(0, 3);
+  const ask = () => openMenu(`🪪 Ujian SIM C (${qi + 1}/3)`, body => { const [q, opts, ans] = qs[qi], ord = [0, 1, 2].sort(() => Math.random() - 0.5);
+    body.append(el('div', { html: `<b>${q}</b>` }), el('div', { class: 'big-actions' }, ...ord.map(i => button(opts[i], '', () => { if (i === ans) { ok++; sfx('pop'); } else sfx('lose'); qi++; closeMenu(); setTimeout(qi < 3 ? ask : done, 60); })))); });
+  const done = () => { if (ok < 3) return toast(`🪪 ${ok}/3 benar. Belum lulus, coba lagi besok!`, 3600); A.simC = G.day; gainXp(30, 'lulus SIM C'); jingle('level');
+    narrate('🪪 SIM C', [['by', 1, 'Lulus! Monggo, Mas, Motor Bebek e wis siap. Helm e ojok lali!'], ['b', 1, 'Akhirnya bisa motoran keliling Malang kayak jaman SMA.']], () => toast('🛵 Motor Bebek siap! Di menu angkot Kawi/Sigura/kolam ada tombol <b>🛵 Naik Motor Bebek sendiri</b>.', 5000)); save(); };
+  ask(); }
+function akMotorParked(sc, items, cf, cam) { const A = G && G.akbar; if (!A || !A.motor || (A.motorAt || 'kawi') !== sc) return; if (G.car && G.car.type && G.car.at === sc && sc !== 'akbar') { kwVehicle({ k: 'bebek', dir: 1, x: sc === 'kawi' ? 2840 : 1160, y: 760, ph: 0, v: 0 }, items, cf, cam); return; } kwVehicle(sc === 'akbar' ? { k: 'bebek', dir: -1, x: 1500, y: 885, ph: 0, v: 0 } : { k: 'bebek', dir: 1, x: sc === 'kawi' ? 2985 : 1300, y: 760, ph: 0, v: 0 }, items, cf, cam); }
+// ---------- scene ----------
+function akbarUpdate(dt) {
+  ambientUpdate(dt, 'akbar'); windUpdate(dt, 'leaf');
+  if (menuOpen) return;
+  walkUpdate(dt, 170, glStand, campScale); advanceTime(dt * 1.2);
+  const ix = P.x / SS, iy = P.y / SS, near = (p, r) => Math.hypot(ix - p[0], iy - p[1]) < r;
+  if (ix < 40 && iy > 755) { hint('<kbd>E</kbd> / terus ke kiri ← pulang ke <b>Jalan Kawi</b>'); if (hit('e') || ix < 22) { P.x = 60 * SS; akExitMenu(); } return; }
+  if (glOpen() && near(GL_PT.darsa, 80)) { const s = akSesNow(); hint(`<kbd>E</kbd> 💬 Pak Gatot${akLive() ? ' · lomba berjalan' : s ? ` · 📋 daftar ${AK_ROUND[akS().stage].n}` : ' · tiket harian & jadwal liga'}`); if (hit('e')) akGatot(); return; }
+  if (near(GL_PT.warung, 100)) { hint('<kbd>E</kbd> 🍢 Lapak cilok & es degan · umpan'); if (hit('e')) akWarung(); return; }
+  if (akDoelOn() && near(GL_LAPAK[6], 75)) { hint('<kbd>E</kbd> 💬 Ngobrol dengan <b>Cak Doel</b>'); if (hit('e')) doelTalk(); return; }
+  const L = akLive(), adeLp = L ? (L.lapak < 6 ? L.lapak + 1 : 5) : null;
+  if (akAdeHere() && adeLp && Math.abs(ix - GL_LAPAK[adeLp - 1][0]) < 50 && iy < 668) { hint('<kbd>E</kbd> 💬 Kang Ade'); if (hit('e')) friendChat('ade', ['Ayo, Bam! Tim Saguling pasti bisa!', 'Saya udah dapet lumayan. Giliran kamu!', 'Jangan lihat papan skor terus, lihat pelampung!'][Math.floor(now / 5) % 3], 2); return; }
+  for (let i = 0; i < 6; i++) { const p = GL_LAPAK[i]; if (Math.abs(ix - p[0]) < 62 && iy < 668) { akLapakHint(i + 1); return; } }
+  hint(null);
+}
+function akWho() { // pemancing di lapak: [lapak, sprite, frame, id]
+  if (!glOpen()) return []; const L = akLive(), out = [];
+  if (L) { const used = new Set([L.lapak, L.lapak < 6 ? L.lapak + 1 : 5]); out.push([L.lapak < 6 ? L.lapak + 1 : 5, 'np_gl_ade', L.ade.lastT != null && G.minute - L.ade.lastT < 3 ? 2 : (now % 13) < 2 ? 3 : 0, 'ade']);
+    let lp = 1; for (const r of L.riv) { if (!r.spr) continue; if (r.id === 'doel') { out.push([7, r.spr, r.lastT != null && G.minute - r.lastT < 3 ? 2 : (now % 11) < 1.5 ? 3 : 0, 'doel']); continue; }
+      while (used.has(lp) || lp === 7) lp++; if (lp > 11) break; used.add(lp); const nx = r.ev[0]; out.push([lp, r.spr, r.lastT != null && G.minute - r.lastT < 3 ? 2 : nx && nx.t - (G.minute - L.start) < 2.5 ? 1 : (now + lp * 3) % 17 < 2.5 ? 3 : 0]); }
+    return out; }
+  if (akAdeHere()) out.push([8, 'np_gl_ade', (now % 9) < 1.5 ? 3 : 0, 'ade']);
+  if (akDoelOn()) out.push([7, 'np_ak_doel', [0, 0, 1, 2, 0, 3][Math.floor(now / 5) % 6], 'doel']);
+  AK_TEAMS.slice(1, 5).forEach((t, i) => { if (G.minute >= 7 * 60 && G.minute < 17 * 60 && hash01(G.day * 2.3 + i * 1.9) < 0.5) out.push([9 + (i % 3), t[2], [0, 0, 1, 2, 0, 3][Math.floor(now / 5 + i * 1.7) % 6]]); });
+  const seen = new Set(); return out.filter(o => !seen.has(o[0]) && seen.add(o[0])); }
+function akbarDraw() {
+  const K = ['akbar_siang', 'akbar_sore', 'akbar_malam'];
+  drawTOD(K[0], K[1], K[2], 0, 0, GL_W, GL_H, 0, 0, W, H);
+  drawWater('akbar');
+  { const I = IMG.fx_pancur, gk = 1672 / GL_W * SS;
+    for (let r = 0; r < 3; r++) { const t = (now * 0.6 + r / 3) % 1; ctx.save(); ctx.globalAlpha = 0.45 * (1 - t); ctx.strokeStyle = '#e8fbff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(GL_PANCUR[4] * gk, GL_PANCUR[5] * gk, (14 + t * 46) * gk, (5 + t * 16) * gk, 0, 0, 7); ctx.stroke(); ctx.restore(); }
+    if (I) { const fw = I.width / 4, f = Math.floor(now * 9) % 4, [mx, my, dw] = GL_PANCUR, dh = dw * I.height / fw; ctx.save(); const cf = charFilter(); if (cf) ctx.filter = cf; ctx.drawImage(I, f * fw, 0, fw, I.height, mx * gk, my * gk, dw * gk, dh * gk); ctx.restore(); } }
+  { const L = akLive(), x = 1358 * SS, y = 152 * SS; ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,190,90,.95)'; ctx.font = 'bold 9px monospace'; // papan skor tenda panitia (LED)
+    if (L) { ctx.fillText(`${AK_ROUND[L.stage].n.toUpperCase()} · ${Math.floor(L.end - G.minute)} MNT`, x, y); akRank(L).slice(0, 3).forEach((r, i) => { ctx.font = '8px monospace'; ctx.fillText(`${i + 1}.${r.me ? 'SAGULING' : r.name.replace('Tim ', '').replace(' · Malang Kota', '').toUpperCase()} ${r.kg.toFixed(1)}`, x, y + 12 + i * 10); }); }
+    else { ctx.fillText('GALATAMA AKBAR', x, y + 4); ctx.font = '8px monospace'; ctx.fillText('MALANG RAYA', x, y + 15); ctx.fillText('SETU · 07.00', x, y + 26); } ctx.restore(); }
+  if (tod().malam > 0.35) for (const [x, y] of [[262, 48], [1115, 46], [1588, 52]]) lampGlow(x * SS, y * SS);
+  if (tod().malam < 0.5 && !isRaining()) drawBirds();
+  const items = [], cf = charFilter(), L = akLive(), busyDay = !!L || akRoundDay();
+  for (const [lp, spr, fr, id] of akWho()) { const [lx, ly] = GL_LAPAK[lp - 1], x = lx * SS, y = ly * SS, I = IMG[spr]; if (!I) continue; const fw = I.width / 4, tall = 112 * campScale(y), q = tall / I.height * 1.05;
+    items.push({ y, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(I, fr * fw, 0, fw, I.height, -fw * q / 2, y - I.height * q, fw * q, I.height * q); ctx.restore();
+      if (id) friendMark(id, x, y - tall * 0.95, 130, id === 'ade' ? 'Kang Ade · Tim Saguling' : 'Cak Doel · juara bertahan'); } }); }
+  AK_FANS.forEach(([lk, x0, y0, mode, dir], i) => { if (!busyDay && i % 2) return; const x = x0 * SS, y = y0 * SS, tall = 110 * campScale(y), cheer = L && (L.hot || (now + i * 1.3) % 9 < 1.2);
+    if (mode === 'sit') { const SI = IMG['sit_' + lk]; if (!SI) return; const fw = SI.width / 4, qq = tall * 0.74 / SI.height, f = cheer ? 2 : (now + i * 3) % 10 < 2 ? 1 : 0;
+      items.push({ y, d: () => { shadow(x, y, tall * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.translate(x, 0); if (dir < 0) ctx.scale(-1, 1); ctx.drawImage(SI, f * fw, 0, fw, SI.height, -fw * qq / 2, y - SI.height * qq, fw * qq, SI.height * qq); ctx.restore(); } }); }
+    else { const ws = WALKSHEET[lk]; if (!ws || !IMG[ws[0]]) return; const kk = tall / 184, hop = cheer ? Math.abs(Math.sin(now * 9 + i)) * 5 : 0;
+      items.push({ y, d: () => { shadow(x, y, tall * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG[ws[0]], (3 * 4 + (cheer ? Math.floor(now * 6 + i) % 4 : 0)) * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk - hop, 112 * kk, 184 * kk); ctx.restore(); } }); } });
+  if (glOpen() && IMG.np_ak_gatot) { const x = GL_PT.darsa[0] * SS, y = GL_PT.darsa[1] * SS, I = IMG.np_ak_gatot, nearD = dist(P.x, P.y, x, y) < 110, tall = 112 * campScale(y), k = tall / I.height;
+    const fr = L && (now % 6) < 1.5 ? 2 : nearD ? 2 : (now % 4 < 0.15 ? 1 : 0);
+    items.push({ y, d: () => { shadow(x, y, tall * 0.17); ctx.save(); if (cf) ctx.filter = cf; ctx.translate(x, 0); if (P.x > x) ctx.scale(-1, 1); ctx.drawImage(I, fr * 112, 0, 112, 184, -56 * k, y - tall, 112 * k, tall); ctx.restore();
+      if (nearD) label('Pak Gatot · panitia', x, y - tall - 6, 11, '#ffe9b8'); else if (now % 11 < 3) speech(x, y - tall - 14, L ? 'Tenang, Rek, ojok rame!' : akSesNow() ? 'Daftar! Daftar galatama!' : 'Monggo mancing harian!'); } });
+    actMark(x, y - tall - 40, y, items); }
+  actMark(GL_PT.warung[0] * SS, (GL_PT.warung[1] - 190) * SS, GL_PT.warung[1] * SS, items);
+  akMotorParked('akbar', items, cf, 0);
+  items.push({ y: P.y, d: () => drawPlayer(campScale(P.y)) });
+  items.sort((a, b) => a.y - b.y).forEach(i => i.d());
+  drawRain();
+}
+BADGES.push(['akbar', 'Juara Malang Raya', 'Juara 1 final Galatama Akbar Malang Raya bersama Kang Ade', () => (G.akbar && G.akbar.champ) || 0, 1, 200000]);
+// =====================================================================
 //  MENU BAMBI (Tab / tombol 📖) — buku catatan gaya Story of Seasons: Status · Teman · Peta Tokoh · Pencapaian · Koleksi
 // =====================================================================
 const MAP_LOC = { // posisi di gambar peta (persen) + nama + kunci lokasi
@@ -11511,6 +11762,8 @@ function friendNow(id) { // [lokasi, kegiatan, aktif?] — mengikuti jam & hari
   if (id === 'odo') return H(6, 21) ? ['pantai', 'Membakar ikan di Saung Seafood', true] : ['pantai', 'Tidur, besok subuh melaut', false];
   if (id === 'asep') return H(7.5, 15.5) ? ['camp', 'Jualan ikan keliling di Area Camping', true] : H(5, 7.5) ? ['hub', 'Kulakan ikan di Pasar', true] : ['hub', 'Istirahat di rumah', false];
   if (id === 'jaka') { const s = jakaSite(); return s ? [s, H(17.5, 22) ? 'Duduk di api unggun, cerita-cerita' : H(7, 9.5) ? 'Ngopi pagi sambil merekam vlog' : 'Ngaprak & merekam vlog kemah', true] : ['camp', G.minute >= 22 * 60 || G.minute < 7 * 60 ? 'Tidur di tendanya' : isRaining() ? 'Berteduh di tenda, ngedit vlog' : 'Libur, ngedit vlog di rumah', false]; }
+  if (id === 'ade' && akAdeHere()) return ['kawi', 'Ikut Galatama Akbar Malang bareng Bambi (Kolam Sumber Rejeki)', true];
+  if (id === 'doel') return akDoelOn() ? ['kawi', akLive() ? 'Bertanding di Galatama Akbar, Kolam Sumber Rejeki' : 'Latihan di Kolam Sumber Rejeki, Malang', true] : ['kawi', 'Di rumah, Malang Kota', false];
   if (id === 'ade') return glLive() ? ['lembur', 'Ikut lomba galatama di Kolam Barokah', true] : adeOn() ? ['lembur', 'Latihan mancing di Kolam Barokah (ujung Lembur)', true] : ['lembur', dow(G.day) === 5 ? 'Libur Jumatan, di rumah' : 'Sudah pulang dari kolam', false];
   if (id === 'slamet') return H(5, 21) ? ['bedul', H(17, 19) ? 'Patroli sore di tepi bakau' : 'Berjaga di pondok ranger Dermaga Bedul', true] : ['bedul', 'Tidur di pondok ranger', false];
   if (id === 'dimas' || id === 'sari') {
