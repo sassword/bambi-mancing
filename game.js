@@ -3279,7 +3279,7 @@ function menuCampShop() {
     body.append(el('div', { class: 'sub', html: 'Beli tenda sekali, bisa dipasang berkali-kali di petak ▼. Tenda ✨ mewah: tidur lebih nyenyak (bonus 💡 Ilham).' }));
     body.append(el('h3', {}, '🔥 Bahan masak api unggun'));
     for (const [k, [nm, pr, im]] of Object.entries(CAMP_FOOD))
-      body.append(el('div', { class: 'row' }, el('img', { src: `assets/camp/${im}.webp` }), el('div', { class: 'grow', html: `<b>${nm}</b> — ${rp(pr)}<div class="sub">Punya: <b>${C.items[k] || 0}</b></div>` }),
+      body.append(el('div', { class: 'row' }, el('img', { src: `assets/camp/${im}.webp` }), el('div', { class: 'grow', html: `<b>${nm}</b> — ${rp(pr)}<div class="sub">Punya: <b>${C.items[k] || 0}</b>${FOOD_NEED[k] && !hasGear(FOOD_NEED[k]) ? ` · <span style="color:#e67e22">perlu ${CAMP_GEAR[FOOD_NEED[k]].name}</span>` : ''}</div>` }),
         button('+1', '', () => { G.money -= pr; C.items[k] = (C.items[k] || 0) + 1; }, G.money < pr), button(`+3 (${rp(pr * 3)})`, 'green', () => { G.money -= pr * 3; C.items[k] = (C.items[k] || 0) + 3; }, G.money < pr * 3)));
     snackShop(body);
     gearShop(body);
@@ -3336,7 +3336,7 @@ function campSleep() {
 function menuCampCook() {
   const C = campState();
   openMenu('🔥 Masak di Api Unggun', body => {
-    body.append(el('div', { class: 'sub', html: 'Masak buat dimakan sendiri. Siapkan bahan dulu, lalu angkat (<kbd>E</kbd>/<kbd>Spasi</kbd>) saat bar di zona <b style="color:#27ae60">MATANG</b> — telat sedikit bisa gosong 😅' }));
+    body.append(el('div', { class: 'sub', html: 'Masak buat dimakan sendiri. Tanpa alat, api unggun hanya untuk <b>membakar</b> (ikan, jagung, singkong, ubi, jamur, pepes). Nasi, kuah, gorengan & minuman perlu alat masak. Siapkan bahan dulu, lalu angkat (<kbd>E</kbd>/<kbd>Spasi</kbd>) saat bar di zona <b style="color:#27ae60">MATANG</b> — telat sedikit bisa gosong 😅' }));
     { const B = woodBag(), can = B.daun >= 1 && B.ranting >= 2 && B.kayu >= 1, F = campState().myFire;
       const c = el('div', { class: 'row' }, el('div', { class: 'grow', html: myFireOn() ? `🔥 <b>Api buatanmu menyala</b> — awet sampai ${clock((F.until % 1440))}. Masakan lebih stabil.` : `🔥 <b>Nyalakan api sendiri</b> — tas: 🍂${B.daun} 🌿${B.ranting} 🪵${B.kayu} <span class="sub">(butuh 🍂1 🌿2 🪵1 · pungut di titik berkilau sekitar kemah)</span>` }));
       if (!myFireOn()) c.append(button('🔥 Nyalakan', 'orange', () => { closeMenu(); setTimeout(fireGame, 60); }, !can));
@@ -3348,8 +3348,8 @@ function menuCampCook() {
       ['ikan', fishI !== undefined, fishI !== undefined ? `pakai 1 ${FISH[G.cooler[fishI].type].name} dari cooler` : 'butuh 1 ikan di cooler', 'Kenyang 💪: tarikan joran lebih ringan sampai besok'],
       ['jagung', (C.items.jagung || 0) > 0, `punya ${C.items.jagung || 0}`, 'dibagi ke teman di api unggun (❤️ +1)'],
       ['singkong', (C.items.singkong || 0) > 0, `punya ${C.items.singkong || 0}`, 'dibagi ke teman di api unggun (❤️ +1)'],
-      ['liwet', (C.items.liwet || 0) > 0, `punya ${C.items.liwet || 0} paket`, 'Kenyang 💪 + 💡 +1 Ilham (sekali sehari)'],
-      ['kopi', (C.items.kopi || 0) > 0, `punya ${C.items.kopi || 0}`, 'Melek ☕: waktu sentak kail +0,25 detik hari ini'],
+      ['liwet', (C.items.liwet || 0) > 0 && hasGear('kastrol'), hasGear('kastrol') ? `punya ${C.items.liwet || 0} paket` : '🔒 butuh Kastrol Liwet (nasi tidak bisa ditanak langsung di api)', 'Kenyang 💪 + 💡 +1 Ilham (sekali sehari)'],
+      ['kopi', (C.items.kopi || 0) > 0 && hasGear('ceret'), hasGear('ceret') ? `punya ${C.items.kopi || 0}` : '🔒 butuh Ceret Enamel untuk merebus air', 'Melek ☕: waktu sentak kail +0,25 detik hari ini'],
       ['sate', fishI !== undefined && hasGear('pemanggang'), hasGear('pemanggang') ? (fishI !== undefined ? 'pakai 1 ikan' : 'butuh 1 ikan') : '🔒 butuh Pemanggang Kawat', 'Kenyang 💪 + dibagi ke teman (❤️ +1)'],
       ['pepes', fishI !== undefined && (C.items.daun || 0) > 0, `1 ikan + daun pisang (punya ${C.items.daun || 0})`, 'Kenyang 💪 + 🎣 ikan langka sedikit lebih sering besok'],
       ['sop', fishI !== undefined && hasGear('kuali'), hasGear('kuali') ? '1 ikan' : '🔒 butuh Tungku Kuali', 'Hangat 🍲: meter santai +20, Kenyang 💪'],
@@ -10247,8 +10247,8 @@ setInterval(kwC5Tick, 2500);
 // =====================================================================
 Object.assign(CAMP_GEAR, {
   wajan:   { name: 'Wajan Lipat', ic: '🍳', price: 85000, img: 'assets/camp/wajan.webp', desc: 'Wajan lipat + kompor kecil. Gorengan garing untuk bekal & dijual.' },
-  kastrol: { name: 'Kastrol Liwet Besar', ic: '🍚', price: 110000, img: 'assets/camp/kastrol.webp', desc: 'Kastrol besar di atas tungku tripod. Liwet porsi ramai.' },
-  ceret:   { name: 'Ceret Enamel + Termos', ic: '☕', price: 60000, img: 'assets/camp/ceret_termos.webp', desc: 'Seduh minuman lebih cepat, sisanya masuk termos.' },
+  kastrol: { name: 'Kastrol Liwet', ic: '🍚', price: 80000, img: 'assets/camp/kastrol.webp', desc: 'Kastrol di atas tungku tripod. Wajib untuk menanak nasi liwet.' },
+  ceret:   { name: 'Ceret Enamel + Termos', ic: '☕', price: 60000, img: 'assets/camp/ceret_termos.webp', desc: 'Wajib untuk merebus air: kopi, wedang. Sisanya masuk termos.' },
   kendil:  { name: 'Kendil Tanah Liat', ic: '🏺', price: 180000, img: 'assets/camp/kendil.webp', desc: 'Kendil di atas anglo arang. Masak pelan untuk ikan istimewa.' },
 });
 Object.assign(CAMP_FOOD, { pisang: ['Pisang Kepok', 2000, 'pisang_goreng'], tepung: ['Adonan Bala-bala', 3000, 'bala_bala'], mie: ['Mi Kering', 3000, 'mie_rebus'], telur: ['Telur Ayam', 2500, 'telur_dadar'] });
@@ -10289,10 +10289,12 @@ const GEAR_INFO = { // resep yang dibuka & kelebihan khas tiap alat masak
   pemanggang: { rec: ['sate', 'kecap'], perk: 'Bakar 2 tusuk sekaligus: ikan bakar/sate/kecap memberi <b>1 Bekal Ikan Bakar</b> (⚡+30, makan di mana saja pakai G). Masakan bakar susah gosong.' },
   kuali: { rec: ['sop', 'bandrek', 'tumis', 'supkep'], perk: 'Porsi besar: masakan kuah dibagi ke teman di api unggun (❤️ +2) & pekemah tetangga (santai +5).' },
   wajan: { rec: ['goreng', 'pisgor', 'bala'], perk: 'Gorengan jadi 3 camilan di tas (⭐ menambah jumlah), dan pekemah tetangga ikut <b>membeli</b> (uang saku, 1×/hari).' },
-  kastrol: { rec: ['liwetikan'], perk: 'Liwet ramai-ramai: semua teman di api unggun ❤️ +2, pekemah tetangga santai, Masak Bareng ❤️ +1 tambahan.' },
-  ceret: { rec: ['kopisusu', 'wedang'], perk: 'Minuman matang 25% lebih cepat, sisanya mengisi <b>2 Minuman Termos</b> (⚡+15, diminum sambil mancing pakai G).' },
+  kastrol: { rec: ['liwet', 'liwetikan'], perk: 'Menanak nasi liwet. Liwet ramai-ramai: semua teman di api unggun ❤️ +2, pekemah tetangga santai, Masak Bareng ❤️ +1 tambahan.' },
+  ceret: { rec: ['kopi', 'kopisusu', 'wedang'], perk: 'Merebus air untuk kopi & wedang. Minuman matang 25% lebih cepat, sisanya mengisi <b>2 Minuman Termos</b> (⚡+15, diminum sambil mancing pakai G).' },
   kendil: { rec: ['pindang'], perk: 'Memakai ikan termahal di cooler. Ikan Langka/Legenda: <b>XP ×1,5</b> + 💡 Ilham, santai penuh.' },
 };
+// bahan yang butuh alat (tampil di lapak): masakan api unggun tanpa alat hanya yang dibakar langsung (ikan, jagung, singkong, ubi, jamur, pepes, keong, siput, udang)
+const FOOD_NEED = { liwet: 'kastrol', kopi: 'ceret', mie: 'kompor', telur: 'kompor', pisang: 'wajan', tepung: 'wajan' };
 const GEAR_OF = { mie: 'kompor', telur: 'kompor', ikan: 'pemanggang', sate: 'pemanggang', kecap: 'pemanggang', jagung: 'pemanggang', singkong: 'pemanggang', ubi: 'pemanggang', jamur: 'pemanggang',
   sop: 'kuali', bandrek: 'kuali', tumis: 'kuali', kepiting: 'kuali', supkep: 'kuali', goreng: 'wajan', pisgor: 'wajan', bala: 'wajan', liwet: 'kastrol', liwetikan: 'kastrol', kopi: 'ceret', kopisusu: 'ceret', wedang: 'ceret', pindang: 'kendil' };
 const gearLv = k => (campState().gearLv || {})[k] || 1;
