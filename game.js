@@ -580,7 +580,7 @@ function button(label, cls, fn, disabled) {
 }
 const LOCNAME = { dermaga: 'Lokasi 2 · Dermaga Saguling', perahu: 'Lokasi 1 · Di Atas Perahu', hub: 'Lokasi 3 · Halte, Pasar & Warung', warung: 'Lokasi 3 · Dalam Warung Sambelan Sunda', situ: 'Lokasi 4 · Situ Datar Buana', camp: 'Lokasi 4 · Area Camping Situ Datar Buana', pantai: 'Lokasi 5 · Pantai Palangpang, Geopark Ciletuh', kafe: 'Lokasi 5 · Dalam Saung Seafood Ciletuh', sarangan: 'Lokasi 6 · Telaga Sarangan, Magetan' };
 function debtPay() { if (!G || !(G.utang > 0) || G.money < G.utang) return; G.money -= G.utang; toast(`🧾 Utang ongkos bus ${rp(G.utang)} ke kernet sudah lunas. Hatur nuhun!`, 3500); G.utang = 0; }
-function updateHUD() { debtPay();
+function updateHUD() { debtPay(); setTimeout(() => { const k = $('hud-left').textContent.length + '|' + $('hud-right').textContent.length + '|' + $('hud').clientWidth; if (k !== hudFitKey) { hudFitKey = k; hudFit(); } }, 0);
   $('hud-day').textContent = 'Hari ' + G.day;
   { const l = G.lv || 1, a = lvTotal(l), b = lvTotal(l + 1), pct = l >= LV_MAX ? 100 : Math.max(0, Math.min(100, ((G.xp || 0) - a) / (b - a) * 100));
     const ec = $('hud-cuti'); if (ec && G.cuti) { const L = cutiLeft(); ec.textContent = G.cuti.end ? (G.cuti.end === 'resign' ? 'Pengusaha' : 'Akhir pekan') : `Cuti ${Math.max(0, L)}h`; ec.title = G.cuti.end ? 'Cerita cuti sudah selesai' : `Sisa cuti besar: ${Math.max(0, L)} hari`; ec.classList.toggle('low', !G.cuti.end && L <= 10); }
@@ -591,6 +591,15 @@ function updateHUD() { debtPay();
   $('hud-cooler').textContent = `${G.cooler.length}/${coolerMax()}` + (hard() ? ` · 🎣${catchToday().n}/${CATCH_MAX}` : '');
   $('hud-loc').textContent = scene === 'perahu' && fishing.loc === 'situ' ? 'Lokasi 4 · Mancing di Situ Datar Buana' : scene === 'perahu' && fishing.loc === 'pantai' ? 'Lokasi 5 · Mancing di Laut Ciletuh' : scene === 'perahu' && fishing.loc === 'sarangan' ? 'Lokasi 6 · Mancing di Telaga Sarangan' : scene === 'perahu' && fishing.loc === 'leuwi' ? 'Lokasi 4 · Mancing di Leuwi Hutan Pinus' : scene === 'perahu' && fishing.loc === 'bakau' ? `Lokasi 7 · Mancing di ${KY_ZN[fishing.bkZone] || 'Lorong Bakau'}` : scene === 'perahu' && fishing.loc === 'galatama' ? `Lokasi 2 · Galatama Kolam Barokah · lapak ${fishing.glLapak || 1}` : scene === 'perahu' && fishing.loc === 'akbar' ? `Malang · Galatama Akbar, Kolam Sumber Rejeki · lapak ${fishing.glLapak || 1}` : (LOCNAME[scene] || '');
 }
+// v449: HUD menyesuaikan diri: ukuran huruf (--hf) diperkecil sampai kotak kiri + nama lokasi (min ±150 px) + kotak kanan muat di layar 1280;
+// kalau masih sempit, sisa cuti lalu bar XP disembunyikan. Nama lokasi panjang disingkat (…).
+function hudFit() { const H = $('hud'), L = $('hud-left'), R = $('hud-right'); if (!H || H.classList.contains('hidden')) return;
+  const avail = H.clientWidth - 16, need = () => L.scrollWidth + R.scrollWidth + 150 + 24; H.classList.remove('tight', 'tight2');
+  let f = 18; H.style.setProperty('--hf', f + 'px');
+  while (need() > avail && f > 13) { f -= 0.5; H.style.setProperty('--hf', f + 'px'); }
+  if (need() > avail) H.classList.add('tight'); if (need() > avail) H.classList.add('tight2');
+  while (need() > avail && f > 11) { f -= 0.5; H.style.setProperty('--hf', f + 'px'); } }
+let hudFitKey = '';
 
 // dish icon -> dataURL (cropped from market image)
 const DISH_ICON = {};
@@ -9040,7 +9049,7 @@ const OPTIONAL_IMG = { lvup_badge: 'assets/ui/lvup_badge.webp', pantai2_siang: '
 for (const k in FISH) if (FISH[k].opt) OPTIONAL_IMG['f_' + k] = `assets/fish/${k}.webp`; // sprite asli ikan Jatiluhur (kalau sudah ada)
 function loadOptional() { for (const k in OPTIONAL_IMG) { if (k.startsWith('f_')) { const im = new Image(), t = k.slice(2); im.onload = () => { im.hd = im.width / (FISH_LW[t] || 110); FISH_REAL[t] = true; IMG[k] = im; toLoad[k] = im.src; delete fishSilC[t]; }; im.onerror = () => { pngFallback(im); }; im.src = OPTIONAL_IMG[k]; continue; } const im = new Image(); im.onload = () => { IMG[k] = im; if (Object.keys(BG_ORIG).length) BG_ORIG[k] = im; }; im.onerror = () => { pngFallback(im); }; im.src = OPTIONAL_IMG[k]; } }
 for (const n of ['rani', 'nirmala', 'wulan', 'dewi']) toLoad['pas_' + n] = `assets/npc/pas_${n}.webp?c3`; // calon pasangan (v3 semi-chibi gaya Mas Tejo) (blok CALON PASANGAN)
-for (const t of ['siang', 'sore', 'malam']) { toLoad['sigura_' + t] = `assets/bg/sigura_${t}.webp`; for (const n of ['beli', 'renov']) toLoad[`rm_${n}_${t}`] = `assets/rumah/rumah_${n}_${t}.webp`; }
+for (const t of ['siang', 'sore', 'malam']) { toLoad['sigura_' + t] = `assets/bg/sigura_${t}.webp?g2`; for (const n of ['beli', 'renov']) toLoad[`rm_${n}_${t}`] = `assets/rumah/rumah_${n}_${t}.webp`; }
 Object.assign(toLoad, { rumah_dalam: 'assets/bg/rumah_dalam.webp?r2', sg_endah: 'assets/npc/sg_endah.webp', sg_darto: 'assets/npc/sg_darto.webp', sg_lumi: 'assets/npc/sg_lumi.webp', papan_sigura: 'assets/extra/papan_sigura.webp', papan_kawi: 'assets/extra/papan_kawi.webp' });
 for (const t of ['siang', 'sore', 'malam']) toLoad['kwsr_' + t] = `assets/kawi/showroom_${t}.webp?s2`; toLoad.kw_bayu = 'assets/npc/kawi_bayu.webp';
 toLoad.fx_aksi = 'assets/extra/fx_aksi.webp'; toLoad.papan_buka = 'assets/extra/papan_buka.webp'; // TITIK AKSI

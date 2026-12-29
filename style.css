@@ -281,9 +281,10 @@ body.scene-mode #wrap::after { bottom: 0; }
 #hud-loc { font-size: 17px; }
 /* v422: ukuran HUD ikut lebar layar (dulu bar kanan terpotong kalau uang & cooler angkanya panjang) */
 #hud { gap: 8px; }
-#hud-left, #hud-right { font-size: clamp(12px, 1.35vw, 20px); gap: clamp(5px, .75vw, 12px); }
+#hud-left, #hud-right { font-size: var(--hf, 18px); gap: calc(var(--hf, 18px) * .55); } /* v449: --hf diatur hudFit() di game.js supaya semua kotak muat */
 #hud-right { flex: none; } #hud-left { flex: 0 1 auto; min-width: 0; }
-#hud-loc { flex: 0 1 auto; min-width: 70px; overflow: hidden; text-overflow: ellipsis; font-size: clamp(11px, 1.1vw, 17px); }
+#hud-loc { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: calc(var(--hf, 18px) * .85); }
+#hud.tight #hud-cuti { display: none; } #hud.tight2 #hud-lv i { display: none; }
 #hud-cuti { font-size: .72em; }
 #hud-day::before, #hud-time::before, #hud-en::before, #hud-money::before, #hud-cooler::before, #hud-tas::before, #hud-lv::before { width: 1.3em; height: 1.3em; }
 #hud-phone::before, #hud-book::before { width: 1.5em; height: 1.5em; } #hud-cuti::before { width: 1.45em; height: 1.45em; }
