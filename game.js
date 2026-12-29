@@ -6781,21 +6781,32 @@ function napUpdate(dt) {
     toast(`☕ Bambi bangun segar — jam ${clock(G.minute)}${n ? ` · ${n} porsi siap di panci` : ''}`, 3500);
   }
 }
-function drawNap() {
-  const p = Math.min(1, nap.t / nap.dur), a = Math.sin(p * Math.PI);
+function drawNap() { // v443: jam dinding kayu pixel art (assets/ui/jam_istirahat.webp), jarum halus, lonceng bergoyang, cahaya & bintang
+  const p = Math.min(1, nap.t / nap.dur), a = Math.sin(p * Math.PI), I = IMG.jam_istirahat, mal = tod().malam;
   ctx.fillStyle = `rgba(8,10,30,${0.25 + a * 0.5})`; ctx.fillRect(0, 0, W, H);
-  // jam besar berputar
-  const cx = W / 2, cy = H / 2 - 20, r = 70;
-  ctx.globalAlpha = Math.min(1, a * 2);
-  roundRect(cx - 150, cy - 110, 300, 230, 18, 'rgba(25,14,4,.85)', '#ffd76a');
-  ctx.strokeStyle = '#f5e6c8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
-  const hAng = (G.minute / 720) * Math.PI * 2 - Math.PI / 2, mAng = ((G.minute % 60) / 60) * Math.PI * 2 - Math.PI / 2;
-  ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(hAng) * r * 0.5, cy + Math.sin(hAng) * r * 0.5); ctx.stroke();
-  ctx.lineWidth = 3; ctx.strokeStyle = '#ffd76a'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(mAng) * r * 0.85, cy + Math.sin(mAng) * r * 0.85); ctx.stroke();
-  label(clock(G.minute), cx, cy + r + 24, 26, '#ffd76a');
-  for (let i = 0; i < 3; i++) { const t = (now * 0.8 + i / 3) % 1; label('z', cx + 95 + t * 30, cy - 50 - t * 60, 16 + i * 6, `rgba(255,255,255,${1 - t})`); }
-  label('💤 Istirahat…', cx, cy - 88, 18, '#f5e6c8');
-  ctx.globalAlpha = 1;
+  const cx = W / 2, cy = H / 2 - 10, sc = Math.min(1, H / 520), al = Math.min(1, a * 2.2);
+  ctx.save(); ctx.globalAlpha = al;
+  // cahaya hangat di belakang jam
+  ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, 190 * sc); g.addColorStop(0, mal > 0.5 ? 'rgba(120,150,255,.35)' : 'rgba(255,200,110,.38)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(cx - 200 * sc, cy - 200 * sc, 400 * sc, 400 * sc);
+  ctx.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < 14; i++) { const t = (now * 0.35 + i * 0.137) % 1, ang = i * 2.399, rr = (120 + (i * 37) % 70) * sc; ctx.globalAlpha = al * Math.sin(t * Math.PI) * 0.9; ctx.fillStyle = i % 3 ? '#fff3c4' : '#bfe1ff'; const sx = cx + Math.cos(ang + now * 0.1) * rr, sy = cy + Math.sin(ang + now * 0.1) * rr * 0.8, z = (i % 2 ? 2 : 3) * sc; ctx.fillRect(sx - z / 2, sy - z * 1.5, z, z * 3); ctx.fillRect(sx - z * 1.5, sy - z / 2, z * 3, z); }
+  ctx.globalAlpha = al;
+  if (I) { const k = 0.82 * sc * (1 + 0.012 * Math.sin(now * 2.2)), w = I.width * k, h = I.height * k, ox = cx - 131 * k, oy = cy - 186 * k, rot = Math.sin(now * 1.6) * 0.025;
+    ctx.save(); ctx.translate(cx, oy + 10 * k); ctx.rotate(rot); ctx.translate(-cx, -(oy + 10 * k));
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(I, ox, oy, w, h); ctx.imageSmoothingEnabled = true;
+    const R = 92 * k, hAng = (G.minute / 720) * Math.PI * 2 - Math.PI / 2, mAng = ((G.minute % 60) / 60) * Math.PI * 2 - Math.PI / 2;
+    const hand = (ang, len, wd, col, tail) => { ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.moveTo(-tail, 2 * k); ctx.lineTo(len, 2 * k + wd * 0.1); ctx.lineTo(-tail, 2 * k + wd); ctx.fill();
+      ctx.fillStyle = '#3a2210'; ctx.beginPath(); ctx.moveTo(-tail, -wd / 2 - 1.5 * k); ctx.lineTo(len * 0.78, -wd / 2 - 1.5 * k); ctx.lineTo(len + 2 * k, 0); ctx.lineTo(len * 0.78, wd / 2 + 1.5 * k); ctx.lineTo(-tail, wd / 2 + 1.5 * k); ctx.fill();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-tail + k, -wd / 2); ctx.lineTo(len * 0.78, -wd / 2); ctx.lineTo(len - k, 0); ctx.lineTo(len * 0.78, wd / 2); ctx.lineTo(-tail + k, wd / 2); ctx.fill(); ctx.restore(); };
+    hand(hAng, R * 0.52, 7 * k, '#8a5a2b', 8 * k); hand(mAng, R * 0.8, 4.5 * k, '#e7b53c', 11 * k);
+    ctx.fillStyle = '#3a2210'; ctx.beginPath(); ctx.arc(cx, cy, 7 * k, 0, 7); ctx.fill(); ctx.fillStyle = '#f2c94c'; ctx.beginPath(); ctx.arc(cx, cy, 5 * k, 0, 7); ctx.fill(); ctx.fillStyle = '#fff6c8'; ctx.fillRect(cx - 2.5 * k, cy - 2.5 * k, 2 * k, 2 * k);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = al * (0.25 + 0.2 * Math.sin(now * 3)); const sy = mal > 0.5 ? cy + 52 * k : cy - 52 * k, gg = ctx.createRadialGradient(cx, sy, 1, cx, sy, 26 * k); gg.addColorStop(0, mal > 0.5 ? 'rgba(170,200,255,1)' : 'rgba(255,210,90,1)'); gg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gg; ctx.fillRect(cx - 26 * k, sy - 26 * k, 52 * k, 52 * k);
+    ctx.restore(); ctx.globalAlpha = al;
+    label(clock(G.minute), cx, oy + h + 30 * sc, 26, '#ffd76a'); }
+  else { label(clock(G.minute), cx, cy, 26, '#ffd76a'); }
+  for (let i = 0; i < 3; i++) { const t = (now * 0.8 + i / 3) % 1; label(i === 2 ? 'Z' : 'z', cx + 120 * sc + t * 34, cy - 70 * sc - t * 64, 16 + i * 6, `rgba(220,230,255,${1 - t})`); }
+  label('💤 Istirahat…', cx, cy - 175 * sc, 18, '#f5e6c8');
+  ctx.restore(); ctx.globalAlpha = 1;
 }
 // =====================================================================
 //  v424: LAPAR SEIRING WAKTU · JAM MAKAN · BANGUN KESIANGAN · ALARM
@@ -8627,12 +8638,14 @@ const trackGet = (k, ext) => fetch(TRACKS[k] + ext + '?v=' + MUS_V).then(r => { 
 // file lagu (versi terkompresi, kecil) diunduh sejak halaman dibuka dan DISIMPAN; versi siap-putar (besar di RAM) hanya dibuat
 // untuk lagu yang sedang/akan diputar, lalu dibuang lagi setelah selesai → hemat memori tanpa menurunkan kualitas suara
 const trkRaw = {}, trkHas = {};
-for (const k of ['intro', 'dermaga', 'pasar', 'mancing', 'resto', 'pantai', 'resto_pantai', 'situ', 'sarangan', 'malam', ...NEW_TRACKS]) trkRaw[k] = trackGet(k, OGG_OK ? '.ogg' : '.mp3').then(a => { trkHas[k] = true; return a; }).catch(() => null);
+const trkPre = k => { if (!trkRaw[k]) trkRaw[k] = trackGet(k, OGG_OK ? '.ogg' : '.mp3').then(a => { trkHas[k] = true; return a; }).catch(() => null); };
+trkPre('intro'); // v443: lagu lain baru diunduh setelah semua gambar termuat (dulu ±16 MB lagu berebut internet dengan gambar saat loading awal)
+{ const rest = ['dermaga', 'pasar', 'mancing', 'resto', 'pantai', 'resto_pantai', 'situ', 'sarangan', 'malam', ...NEW_TRACKS]; const iv = setInterval(() => { if (!loadDone) return; clearInterval(iv); rest.forEach((k, i) => setTimeout(() => trkPre(k), i * 250)); }, 500); }
 function trackLoad(k) {
   if (trk.st[k]) return; trk.st[k] = 'loading';
   const dec = a => new Promise((res, rej) => AC.decodeAudioData(a, res, rej));
   const get = ext => trackGet(k, ext).then(dec);
-  const first = trkRaw[k] ? trkRaw[k].then(a => { if (!a) throw 0; return dec(a.slice(0)); }) : get(OGG_OK ? '.ogg' : '.mp3'); // slice: salinan, karena decode menghabiskan datanya
+  if (TRACKS[k]) trkPre(k); const first = trkRaw[k] ? trkRaw[k].then(a => { if (!a) throw 0; return dec(a.slice(0)); }) : get(OGG_OK ? '.ogg' : '.mp3'); // slice: salinan, karena decode menghabiskan datanya
   first.catch(() => get(OGG_OK ? '.mp3' : '.ogg')) // Safari tidak bisa OGG → MP3
     .then(b => { if (trk.st[k] === 'loading') { trk.buf[k] = b; trk.st[k] = 'ok'; } }).catch(() => { trk.bad[k] = true; trk.st[k] = 'bad'; });
 }
@@ -9002,6 +9015,7 @@ for (const t of ['siang', 'sore', 'malam']) toLoad['kawung_' + t] = `assets/bg/k
 Object.assign(toLoad, { toko_dalam: 'assets/bg/toko_dalam.webp', klinik_dalam: 'assets/bg/klinik_dalam.webp', kl_nisa: 'assets/npc/kl_nisa.webp', kl_hendri: 'assets/npc/kl_hendri.webp', kl_ahong: 'assets/npc/kl_ahong.webp?a2', papan_kawung: 'assets/extra/papan_kawung.webp', gerobak_kupat: 'assets/extra/gerobak_kupat.webp?g2', bangku_kayu: 'assets/extra/bangku_kayu.webp', bambi_kupat: 'assets/bambi_hd/makan_kupat.webp' });
 Object.assign(toLoad, { kos_icebox: 'assets/kos/icebox.webp', kos_kamar: 'assets/bg/kos_kamar.webp', kos_lebar: 'assets/bg/kos_lebar.webp', kos_gerbang_siang: 'assets/kos/gerbang_siang.webp', kos_gerbang_sore: 'assets/kos/gerbang_sore.webp', kos_gerbang_malam: 'assets/kos/gerbang_malam.webp', kos_ooh: 'assets/npc/kos_ooh.webp', kos_yogi: 'assets/npc/kos_yogi.webp', kos_rini: 'assets/npc/kos_rini.webp' }); // v440 kos
 for (const n of ['kasur2', 'kulkas1', 'kulkas2', 'freezer', 'rak', 'meja', 'kompor', 'akuarium', 'ac', 'kipas']) { toLoad['kos_p_' + n] = 'assets/kos/p_' + n + '.webp'; toLoad['kos_pl_' + n] = 'assets/kos/pl_' + n + '.webp'; } // v441 perabot di kamar
+toLoad.jam_istirahat = 'assets/ui/jam_istirahat.webp'; // v443 jam layar istirahat
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
   if (loadDone) return; loadDone = true;
@@ -13287,8 +13301,17 @@ function lkBubuDraw(items) { const L = lkS(), m = G.minute % 1440, I = IMG.lb_bu
       if (cf) ctx.filter = cf; ctx.drawImage(I, (Math.floor(now * 1.2 + i) % 2) * 160, 0, 160, 160, x - z / 2, y - z * 0.78 + bob, z, z); ctx.restore();
       if (dist(P.x, P.y, x, y) < 260 * SS) label(T.day < G.day ? '🪤 siap diangkat' : '🪤 bubu terpasang', x, y - z * 0.85, 10, T.day < G.day ? '#ffe28a' : '#d8f0ff'); } });
     if (T ? (T.day < G.day && !(T.day === G.day - 1 && m < 270)) : (L.bubu > L.traps.length && m >= 15 * 60 && m < 21 * 60)) actMark(x, y - 60 * SS, y, items); }); }
-function lkEmberDraw(sc) { const I = IMG.lb_ember, L = lkS(); if (!I) return; const n = L.emb || 0, z = 30 * sc, x = P.x + (P.dir === 'left' ? 26 : -26) * sc, y = P.y; ctx.save(); const cf = charFilter(); if (cf) ctx.filter = cf; ctx.drawImage(I, (n > 0 ? 1 : 0) * 96, 0, 96, 96, x - z / 2, y - z, z, z); ctx.restore(); if (n > 0) label('×' + n, x, y - z - 4, 10, '#ffe9b8'); }
+function lkEmberDraw(sc, mode) { const I = IMG.lb_ember, L = lkS(); if (!I) return; const n = L.emb || 0, d = P.dir, cf = charFilter();
+  const busy = nap || LK.grab || LK.urek || P.pose || (lkNyuluhOn() && (LK.snap > 0 || !P.moving)); // v443: sedang beraksi → ember ditaruh di tanah; selain itu dijinjing
+  if (busy) { if (mode !== 'front') return; const z = 30 * sc, x = P.x + (d === 'left' ? 26 : -26) * sc, y = P.y; ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, (n > 0 ? 1 : 0) * 96, 0, 96, 96, x - z / 2, y - z, z, z); ctx.restore(); if (n > 0) label('×' + n, x, y - z - 4, 10, '#ffe9b8'); return; }
+  const behind = d === 'up'; if ((mode === 'back') !== behind) return;
+  const hx = P.x + (d === 'down' ? 17 : d === 'up' ? -17 : d === 'left' ? 3 : -3) * sc, hy = P.y - 33 * sc, sw = P.moving ? Math.sin(now * 11) * 0.22 : Math.sin(now * 2) * 0.04, z = 24 * sc;
+  ctx.save(); if (cf) ctx.filter = cf; ctx.translate(hx, hy); ctx.rotate(sw);
+  ctx.strokeStyle = 'rgba(70,70,74,.95)'; ctx.lineWidth = Math.max(1, 1.4 * sc); ctx.beginPath(); ctx.moveTo(-z * 0.36, z * 0.42); ctx.quadraticCurveTo(0, -z * 0.12, z * 0.36, z * 0.42); ctx.stroke(); // gagang ember
+  ctx.drawImage(I, (n > 0 ? 1 : 0) * 96, 0, 96, 96, -z / 2, z * 0.28, z, z); ctx.restore();
+  if (n > 0) label('×' + n, hx + (d === 'left' ? -16 : 16) * sc, hy + 30 * sc, 10, '#ffe9b8'); }
 function lkPlayerDraw() { const sc = lkScale(P.y), ix = P.x / SS, iy = P.y / SS, mud = lkInMud(ix, iy), flip = P.dir === 'left';
+  lkEmberDraw(sc, 'back');
   const body = () => { if (LK.grab) drawChar('belut2', 5, P.x + Math.sin(now * 25) * 1.5, P.y, sc, LK.grab.o.x * SS < P.x);
     else if (LK.urek) drawChar('belut2', 0, P.x, P.y + 4 * sc, sc, false);
     else if (P.pose) drawChar(P.pose.k, P.pose.f, P.x, P.y, sc, flip);
@@ -13301,7 +13324,7 @@ function lkPlayerDraw() { const sc = lkScale(P.y), ix = P.x / SS, iy = P.y / SS,
   if (LK.drip > 0) { LK.drip -= 1 / 60; for (let j = 0; j < 4; j++) { const p = (now * 2 + j * 0.25) % 1; ctx.fillStyle = `rgba(190,225,255,${0.8 * (1 - p)})`; ctx.fillRect(P.x + (flip ? -1 : 1) * 22 * sc + (j - 1.5) * 4 * sc, P.y - 70 * sc + p * 60 * sc, 2, 4); } }
   if (LK.grab) { const g = LK.grab, bw = 60 * sc, x = P.x - bw / 2, y = P.y - 110 * sc; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x - 2, y - 2, bw + 4, 10); ctx.fillStyle = g.grip > 66 ? '#7be07b' : g.grip > 33 ? '#ffd76a' : '#ff7a6a'; ctx.fillRect(x, y, bw * clamp(g.grip, 0, 100) / 100, 6);
     label(g.dir < 0 ? '◀◀' : '▶▶', P.x + g.dir * 44 * sc, P.y - 70 * sc, 18, '#ffe28a'); label('genggam', P.x, y - 6, 9, '#fff'); }
-  lkEmberDraw(sc); }
+  lkEmberDraw(sc, 'front'); }
 // ---------- HEWAN LIAR SAWAH LEBAK (v437): berang-berang pencuri belut & ular sawah pemburu kodok ----------
 //  Berang-berang (sero/berang-berang cakar kecil) datang sesekali: REBUTAN belut yang sedang diincar Bambi (riak lumpur siang / belut nyuluh malam)
 //  atau NYOLONG belut dari ember Bambi saat lengah. Usir dengan mendekat sambil lari / tekan E. Yang kabur membawa belut bisa menjatuhkannya kalau dikejar.
