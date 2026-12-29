@@ -734,10 +734,12 @@ function drawPicks(scale) {
 }
 function drawPlayer(scale) {
   if (boardHide()) return; // sudah naik bus
-  const benchSit = (ssSit && scene === 'susur') || (stSit && scene === 'stasiun');
+  const benchSit = (ssSit && scene === 'susur') || (stSit && scene === 'stasiun') || (kkSit && scene === 'kawung');
   if (!benchSit) shadow(P.x, P.y, 20 * scale); drawPicks(scale);
   if (EAT) { drawEat.sc = scale; drawEat(); return; }
   if (nap) { drawChar('sit', now * 2, P.x, P.y, scale * 0.95); return; }
+  if (kkSit && kkSit.eat && scene === 'kawung' && IMG.bambi_kupat) { const q = scale / 2.95, t = kkSit.t, f = t > 6.5 && kkSit.lada ? 3 : [0, 1, 2, 2, 0, 1, 2, 2][Math.floor(t / 0.8) % 8], cf = charFilter(); // makan kupat tahu sambil duduk (v430)
+    ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG.bambi_kupat, f * 200, 0, 200, 220, px(P.x - 100 * q), px(P.y - 219 * q), 200 * q, 220 * q); ctx.restore(); return; }
   if (benchSit && IMG.bambi_kursi) { const im = IMG.bambi_kursi, q = scale / 2.95, t = performance.now() / 1000, ph = t % 13; // duduk di bangku/kursi menghadap depan (v416): santai, kedip, lihat jam, menguap
     const f = (t % 4.2) < 0.16 ? 1 : scene === 'stasiun' && ph > 8 && ph < 9.6 ? 2 : (tod().malam > 0.4 || G.minute < 6 * 60) && ph > 3 && ph < 4.4 ? 3 : 0, cf = charFilter();
     ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, f * 200, 0, 200, 220, px(P.x - 100 * q), px(P.y - 219 * q), 200 * q, 220 * q); ctx.restore(); return; }
@@ -8981,7 +8983,7 @@ Object.assign(toLoad, { lb_engkos: 'assets/npc/lb_engkos.webp', kuntul: 'assets/
   cp_bubu_belut: 'assets/camp/bubu_belut.webp', cp_belut_kremes: 'assets/camp/belut_kremes.webp', cp_sate_belut: 'assets/camp/sate_belut.webp', cp_swike: 'assets/camp/swike.webp', ular: 'assets/npc/ular.webp', bd_rajabelut: 'assets/badge/rajabelut.webp' });
 // KEBON KAWUNG & KLINIK (blok di bawah, didaftarkan sebelum loop muat)
 for (const t of ['siang', 'sore', 'malam']) toLoad['kawung_' + t] = `assets/bg/kawung_${t}.webp`;
-Object.assign(toLoad, { klinik_dalam: 'assets/bg/klinik_dalam.webp', kl_nisa: 'assets/npc/kl_nisa.webp', kl_hendri: 'assets/npc/kl_hendri.webp', kl_ahong: 'assets/npc/kl_ahong.webp', papan_kawung: 'assets/extra/papan_kawung.webp', gerobak_kupat: 'assets/extra/gerobak_kupat.webp' });
+Object.assign(toLoad, { klinik_dalam: 'assets/bg/klinik_dalam.webp', kl_nisa: 'assets/npc/kl_nisa.webp', kl_hendri: 'assets/npc/kl_hendri.webp', kl_ahong: 'assets/npc/kl_ahong.webp', papan_kawung: 'assets/extra/papan_kawung.webp', gerobak_kupat: 'assets/extra/gerobak_kupat.webp', bangku_kayu: 'assets/extra/bangku_kayu.webp', bambi_kupat: 'assets/bambi_hd/makan_kupat.webp' });
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
   if (loadDone) return; loadDone = true;
@@ -12539,7 +12541,7 @@ Object.assign(LOCNAME, { kawung: 'Kebon Kawung · pertokoan Stasiun Bandung', kl
 Object.assign(PLACE_NAME, { kawung: 'Kebon Kawung', klinik: 'Klinik' });
 const KK_W = 2352; let kkCam = 0;
 const kkWW = () => KK_W * SS, kkScale = y => kwScale(y);
-const KK_BLK = [[225, 612, 460, 650], [860, 612, 1030, 662], [220, 630, 252, 662], [1253, 630, 1285, 662], [1904, 630, 1936, 662], [1998, 612, 2178, 650]];
+const KK_BLK = [[108, 616, 192, 650], [225, 612, 460, 650], [860, 612, 1030, 662], [220, 630, 252, 662], [1253, 630, 1285, 662], [1904, 630, 1936, 662], [1998, 612, 2178, 650]];
 const kkStand = (x, y) => { const ix = x / SS, iy = y / SS; if (ix < 14 || ix > KK_W - 14 || iy < 628 || iy > 680) return false; return !KK_BLK.some(b => ix > b[0] && ix < b[2] && iy > b[1] && iy < b[3]); };
 const KK_PT = { kupat: [345, 660], klinik: [505, 636], toko: [820, 636], kopi: [1130, 640], travel: [2085, 660], ahong: [905, 640] };
 const KK = { cars: [], carT: 1, peds: [] }, KK_OPT = { where: 'pasar', lanes: [760, 860, 925], pedY: 652 };
@@ -12549,6 +12551,9 @@ const tkTen = () => [1, 0.93, 0.86][tkAlat().leader || 0];
 const tkBite = () => [0, 0.2, 0.35][tkAlat().kail || 0];
 const tkApproach = () => { const p = tkAlat().pel || 0; return p === 0 ? 1 : p === 1 ? 1.1 : (tod().malam > 0.5 ? 1.25 : 1.1); };
 const tokoOpen = () => { const m = G.minute % 1440; return m >= 8 * 60 && m < 20 * 60; };
+let kkSit = null; // duduk di bangku kayu dekat gerobak kupat tahu {eat, t, lada}
+const KK_BENCH = [150, 652];
+function kkSitDown(eat, lada) { kkSit = { eat, t: 0, lada }; P.x = KK_BENCH[0] * SS; P.y = KK_BENCH[1] * SS; P.dir = 'down'; P.moving = false; }
 const kupatOpen = () => { const m = G.minute % 1440; return m >= 6 * 60 && m < 15 * 60; };
 const kopiOpen = () => { const m = G.minute % 1440; return m >= 6 * 60 && m < 22 * 60; };
 function kkGo() { goto('kawung', () => { advanceTime(3); P.x = 70 * SS; P.y = 655 * SS; P.dir = 'right'; kkCam = 0;
@@ -12557,9 +12562,14 @@ function kawungUpdate(dt) {
   ambientUpdate(dt, 'kawung'); windUpdate(dt, 'leaf'); kwLifeUpdate(dt, KK, KK_OPT);
   for (const p of KK.peds) if (p.x > KK_W + 60) { p.x = KK_W + 60; p.dir = -1; }
   if (menuOpen) return;
+  if (kkSit) { kkSit.t += dt; advanceTime(dt * 1.2); santaiAdd(dt * 0.5);
+    if (kkSit.eat && kkSit.t > 8.5) { kkSit.eat = false; toast(`😋 Kupat tahunya habis${kkSit.lada ? ', bibir masih kepedasan' : ''}. Alhamdulillah, kenyang! Duduk-duduk dulu sambil lihat jalan.`, 3600); }
+    if (!kkSit.eat && down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) { kkSit = null; P.y = 668 * SS; return; }
+    hint(kkSit.eat ? '🍢 Makan kupat tahu… nyam!' : '🪑 Duduk santai di bangku · gerak untuk berdiri'); return; }
   walkUpdate(dt, 170, kkStand, kkScale); advanceTime(dt * 1.2);
   const ix = P.x / SS, near = (p, r = 70) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
   if (ix < 40) { hint('<kbd>E</kbd> / terus ← kembali ke <b>Stasiun Bandung</b>'); if (hit('e') || ix < 22) { stS().at = 'bd'; stS().area = 'depan'; goto('stasiun', () => { P.x = 1600 * SS; P.y = 700 * SS; P.dir = 'left'; }); } return; }
+  if (near(KK_BENCH, 60)) { hint('<kbd>E</kbd> 🪑 Duduk di bangku kayu'); if (hit('e')) kkSitDown(false); return; }
   if (near(KK_PT.kupat, 70)) { hint(kupatOpen() ? '<kbd>E</kbd> 🍢 Makan <b>Kupat Tahu Mang Oman</b>' : '🍢 Kupat tahu sudah habis (jualan 06:00–15:00)'); if (kupatOpen() && hit('e')) kkKupat(); return; }
   if (near(KK_PT.klinik, 60)) { hint('<kbd>E</kbd> 🏥 Masuk <b>Klinik Sehat Waluya</b> (24 jam)'); if (hit('e')) goto('klinik', () => { P.x = 843 * SS; P.y = 730 * SS; P.dir = 'up'; }); return; }
   if (near(KK_PT.toko, 60)) { hint(tokoOpen() ? '<kbd>E</kbd> 🎣 Masuk <b>Toko Pancing Kail Juara</b>' : '🎣 Kail Juara sudah tutup (buka 08:00–20:00)'); if (tokoOpen() && hit('e')) tkShop(); return; }
@@ -12579,7 +12589,7 @@ function kkKupat() { const K = (G.kk = G.kk || {});
     if (K.kupat === G.day) { body.append(el('div', { class: 'dlg-req', html: '😋 Sudah makan kupat tahu hari ini. "Énjing deui, A!"' })); return; }
     const eat = (lada) => { if (G.money < 15000) return toast('💸 Uangnya kurang Rp 15.000.', 2200);
       G.money -= 15000; K.kupat = G.day; energyAdd(mealAdd(22)); santaiAdd(lada ? 8 : 5); G.buff = G.buff || {}; G.buff.kenyang = G.day; sfx('coin'); updateHUD(); closeMenu();
-      toast(`🍢 Kupat tahu ${lada ? 'pedas, sambal 3 sendok! 🥵' : 'tidak pedas,'} kuah kacangnya gurih manis, kerupuknya kriuk. ⚡ +22 · kenyang`, 4200); };
+      kkSitDown(true, lada); toast(`🍢 Mang Oman: <i>"Mangga, calik heula!"</i> Kupat tahu ${lada ? 'pedas, sambal 3 sendok! 🥵' : 'tidak pedas,'} kuah kacangnya gurih manis, kerupuknya kriuk. ⚡ +22 · kenyang`, 4200); };
     body.append(el('div', { class: 'big-actions' }, button('🍢 Kupat tahu, lada! (Rp 15.000) · ⚡ +22', 'green', () => eat(true)), button('🍢 Kupat tahu, teu lada (Rp 15.000) · ⚡ +22', 'blue', () => eat(false))));
     body.append(el('div', { class: 'sub', html: 'Makanan olahan: dihitung makan tepat waktu & bikin kenyang (energi lebih awet).' }));
   }); }
@@ -12606,6 +12616,7 @@ function kawungDraw() {
   for (const p of KK.peds) { const ws = WALKSHEET[p.look]; if (!ws || !IMG[ws[0]]) continue; const x = p.x * SS, y = p.y * SS; if (x < kkCam - 60 || x > kkCam + W + 60) continue;
     const tall = 112 * kkScale(y) * 0.9, kk = tall / 184, row = p.dir > 0 ? 2 : 1, fr = Math.floor(now * 6 + p.ph) % 4;
     items.push({ y, d: () => { shadow(x, y, tall * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG[ws[0]], (row * 4 + fr) * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk, 112 * kk, 184 * kk); ctx.restore(); } }); }
+  if (IMG.bangku_kayu) { const B = IMG.bangku_kayu, bw = 88 * SS, bh = bw * B.height / B.width, x = KK_BENCH[0] * SS, y = (KK_BENCH[1] + 1) * SS; items.push({ y: y - 4 * SS, d: () => { shadow(x, y, bw * 0.45); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(B, x - bw / 2, y - bh, bw, bh); ctx.restore(); } }); }
   if (IMG.gerobak_kupat) { const G0 = IMG.gerobak_kupat, h = 215 * kkScale(640 * SS) * SS, w = h * G0.width / G0.height, x = 345 * SS, y = 640 * SS, open = kupatOpen();
     items.push({ y, d: () => { shadow(x + w * 0.05, y, w * 0.42); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(G0, x - w / 2, y - h + (open ? Math.abs(Math.sin(now * 5)) * 0.6 : 0), w, h); ctx.restore();
       if (open && IMG.fx_asap) { ctx.save(); ctx.globalAlpha = 0.5; const f = Math.floor(now * 6) % 4; ctx.drawImage(IMG.fx_asap, f * 128, 0, 128, 128, x + w * 0.27, y - h * 0.62 - Math.sin(now) * 2, 26, 26); ctx.restore(); }
