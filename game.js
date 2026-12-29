@@ -9002,8 +9002,19 @@ function start(g) {
 // yang dipakai: area simpanan terakhir dulu, sisanya diunduh di belakang setelah game siap. Masuk area yang latarnya belum ada → layar
 // tetap gelap "Memuat area…" sampai siap. Selama belum ada, IMG[k] = kanvas 1×1 (PH_IMG) supaya kode gambar tidak error.
 const BG_LAZY = {}, BG_CORE = new Set(['dalam', 'boat']), PH_IMG = document.createElement('canvas'); PH_IMG.width = PH_IMG.height = 1; PH_IMG.ph = 1;
-for (const k of Object.keys(toLoad)) if (String(toLoad[k]).includes('assets/bg/') && !BG_CORE.has(k)) { BG_LAZY[k] = toLoad[k]; delete toLoad[k]; IMG[k] = PH_IMG; }
-const BG_LAZY_ALL = Object.keys(BG_LAZY);
+// v448: sprite khusus area juga dimuat per area: [pola nama, scene yang butuh] ('perahu:bakau' = layar mancing di lokasi itu)
+const SPR_LAZY = [[/^(tr_|tw_walk)/, ['kafe', 'pantai']], [/^(kwr\d|kwa_|kwsr_|sm_kw_|kw_bunting)/, ['kawi']], [/^(kw_tangga|bambi_masak)$/, ['penyetan']],
+  [/^(rm_beli_|rm_renov_|sg_)/, ['sigura']], [/^fs_/, ['camp']], [/^ms_/, ['lembur']], [/^fd_/, ['dermaga']],
+  [/^(uwsw_|selam_bambi$|penyu$|ubur$|ikan_belang$)/, ['selam']], [/^(ky_buaya|ky_kayak|ky_kura|kayak_samping|ky_selamat)$/, ['bedul', 'kayak', 'perahu:bakau']],
+  [/^(sar_|kuda_|bambi_kuda$|speedboat$)/, ['sarangan']], [/^np_gl_pm/, ['galatama']], [/^np_ak_/, ['akbar']], [/^kl_(hendri|nisa)$/, ['klinik']], [/^kl_ahong$/, ['kawung', 'tokopancing']],
+  [/^kos_(ooh|yogi|rini)$/, ['kawung', 'kos']], [/^kos_(p_|pl_)/, ['kos']], [/^kos_gerbang_/, ['kawung']], [/^(rahmat|oyo|camar|kepiting_jalan|menara_jaga)$/, ['susur']],
+  [/^(petani|tandur|kerbau|kupu)$/, ['lembur']], [/^(lb_engkos|br_berang|ular|lb_bubu|lb_ember|lb_lubang|b_nyuluh|b_\w+_lamp)$/, ['lebak']],
+  [/^(rusa|pj_imas|kios_hutan)$/, ['hutan']], [/^(pj_sum|kios_bedul)$/, ['bedul']], [/^(gerobak_kupat|bangku_kayu)$/, ['kawung']], [/^bus_anim/, ['camp']]];
+const SPR_OF = {}; let BG_LAZY_ALL = [];
+function lazySplit() { // dipanggil tepat sebelum loop muat (semua toLoad sudah terdaftar)
+  for (const k of Object.keys(toLoad)) { const u = String(toLoad[k]); if (u.startsWith('data:')) continue; const bg = u.includes('assets/bg/') && !BG_CORE.has(k), sp = bg ? null : SPR_LAZY.find(([re]) => re.test(k));
+    if (!bg && !sp) continue; BG_LAZY[k] = u; delete toLoad[k]; IMG[k] = PH_IMG; if (sp) SPR_OF[k] = sp[1]; }
+  BG_LAZY_ALL = Object.keys(BG_LAZY); }
 const PANO3 = 'pano_(siang|sore|malam)';
 function bgNeedRe(sc) { const R = {
     hub: /^hub_/, dermaga: /^dermaga/, situ: /^situ_/, camp: new RegExp(`^(camp_|${PANO3})`), pantai: /^(pantai2?_|pano_pantai_)/, sarangan: /^sarangan2?_/,
@@ -9013,11 +9024,11 @@ function bgNeedRe(sc) { const R = {
     tokopancing: /^toko_dalam$/, galatama: /^galatama_/, akbar: /^akbar_/ };
   if (sc === 'perahu') return fishing.loc === 'galatama' ? /^pano_gala_/ : fishing.loc === 'akbar' ? /^pano_akbar_/ : fishing.loc === 'pantai' ? /^pano_pantai_/ : fishing.loc === 'sarangan' ? /^pano_sar_/ : fishing.loc === 'leuwi' ? /^pano_leuwi_/ : fishing.loc === 'bakau' ? /^lorong_/ : fishing.loc === 'situ' ? new RegExp(`^${PANO3}`) : new RegExp(`^(perahu|${PANO3})`);
   return R[sc] || null; }
-const bgNeed = sc => { const re = bgNeedRe(sc); return re ? Object.keys(BG_LAZY).filter(k => re.test(k)) : []; };
+const bgNeed = sc => { const re = bgNeedRe(sc), sk = sc === 'perahu' ? 'perahu:' + fishing.loc : sc; return Object.keys(BG_LAZY).filter(k => SPR_OF[k] ? SPR_OF[k].includes(sk) : re && re.test(k)); };
 let lazyQ = [], lazyRun = 0, lazyAll = false; const LAZY_MAX = 4;
 function lazyPump() { while (lazyRun < LAZY_MAX && lazyQ.length) { const k = lazyQ.shift(); if (!BG_LAZY[k] || BG_LAZY[k] === 1) continue; const url = BG_LAZY[k]; BG_LAZY[k] = 1; lazyRun++;
     const im = new Image(); let tried = false;
-    const fin = ok => { lazyRun--; delete BG_LAZY[k]; if (ok) { IMG[k] = im; if (Object.keys(BG_ORIG).length) BG_ORIG[k] = im; const re = bgNeedRe(scene); if (re && re.test(k) && G) bgPrep(scene); } else console.warn('Gagal memuat latar', url); lazyPump(); };
+    const fin = ok => { lazyRun--; delete BG_LAZY[k]; if (ok) { IMG[k] = im; if (SPR_OF[k]) { lazyPump(); return; } if (Object.keys(BG_ORIG).length) BG_ORIG[k] = im; const re = bgNeedRe(scene); if (re && re.test(k) && G) bgPrep(scene); } else console.warn('Gagal memuat latar', url); lazyPump(); };
     im.onload = () => fin(true); im.onerror = () => { if (!tried && url.includes('.webp')) { tried = true; im.src = url.replace('.webp', '.png'); return; } fin(false); }; im.src = url; } }
 function bgWant(sc) { const ks = bgNeed(sc).filter(k => BG_LAZY[k] !== 1); if (!ks.length) return; lazyQ = [...ks, ...lazyQ.filter(k => !ks.includes(k))]; lazyPump(); }
 function lazyRest() { if (lazyAll) return; lazyAll = true; for (const k of BG_LAZY_ALL) if (BG_LAZY[k] && BG_LAZY[k] !== 1 && !lazyQ.includes(k)) lazyQ.push(k); lazyPump(); }
@@ -9045,6 +9056,7 @@ Object.assign(toLoad, { toko_dalam: 'assets/bg/toko_dalam.webp', klinik_dalam: '
 Object.assign(toLoad, { kos_icebox: 'assets/kos/icebox.webp', kos_kamar: 'assets/bg/kos_kamar.webp', kos_lebar: 'assets/bg/kos_lebar.webp', kos_gerbang_siang: 'assets/kos/gerbang_siang.webp', kos_gerbang_sore: 'assets/kos/gerbang_sore.webp', kos_gerbang_malam: 'assets/kos/gerbang_malam.webp', kos_ooh: 'assets/npc/kos_ooh.webp', kos_yogi: 'assets/npc/kos_yogi.webp', kos_rini: 'assets/npc/kos_rini.webp' }); // v440 kos
 for (const n of ['kasur2', 'kulkas1', 'kulkas2', 'freezer', 'rak', 'meja', 'kompor', 'akuarium', 'ac', 'kipas']) { toLoad['kos_p_' + n] = 'assets/kos/p_' + n + '.webp'; toLoad['kos_pl_' + n] = 'assets/kos/pl_' + n + '.webp'; } // v441 perabot di kamar
 toLoad.jam_istirahat = 'assets/ui/jam_istirahat.webp'; // v443 jam layar istirahat
+lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
   if (loadDone) return; loadDone = true;
