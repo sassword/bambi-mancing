@@ -730,10 +730,11 @@ function drawPicks(scale) {
 }
 function drawPlayer(scale) {
   if (boardHide()) return; // sudah naik bus
-  if (!(ssSit && scene === 'susur')) shadow(P.x, P.y, 20 * scale); drawPicks(scale);
+  const benchSit = (ssSit && scene === 'susur') || (stSit && scene === 'stasiun');
+  if (!benchSit) shadow(P.x, P.y, 20 * scale); drawPicks(scale);
   if (EAT) { drawEat.sc = scale; drawEat(); return; }
   if (nap) { drawChar('sit', now * 2, P.x, P.y, scale * 0.95); return; }
-  if (ssSit && scene === 'susur') { const im = IMG.bambi_camp_hd, M = CAMP_HD; if (im) { const q = scale / M.k, cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, (tod().malam > 0.4 ? 9 : 0) * M.w, 0, M.w, M.h, px(P.x - M.ax * q), px(P.y - 24 * scale - (M.h - 1) * q), M.w * q, M.h * q); ctx.restore(); } else drawChar('sit', 0, P.x, P.y, scale * 0.95); return; } // duduk di bangku tebing Susur (pose duduk bangku seperti di api unggun)
+  if (benchSit) { const im = IMG.bambi_camp_hd, M = CAMP_HD; if (im) { const q = scale / M.k, cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, (tod().malam > 0.4 ? 9 : 0) * M.w, 0, M.w, M.h, px(P.x - M.ax * q), px(P.y - 24 * scale - (M.h - 1) * q), M.w * q, M.h * q); ctx.restore(); } else drawChar('sit', 0, P.x, P.y, scale * 0.95); return; } // duduk di bangku tebing Susur (pose duduk bangku seperti di api unggun)
   if (P.moving) drawChar('walk_' + P.dir, P.t, P.x, P.y, scale);
   else if (P.dir === 'left' || P.dir === 'right') drawChar('walk_' + P.dir, 0, P.x, P.y, scale);
   else if (P.dir === 'up') drawChar('walk_up', 0, P.x, P.y, scale);
@@ -5986,7 +5987,8 @@ const BUS_PO = {
 function poOf(rk) { if (BUS_RUTE[rk].po) return BUS_PO[BUS_RUTE[rk].po]; const d = BUS_RUTE[rk].dest, k = BUS_RUTE[rk].ke; const x = [rk, d, k].join(' '); return BUS_PO[/pantai/.test(x) ? 'doaema' : /sarangan/.test(x) ? 'sugeng' : /bedul/.test(x) ? 'gandroeng' : /kawi/.test(x) ? 'sugeng' : 'baraya']; }
 // ---- bus datang dulu ke halte (semua tempat): bus masuk, berhenti, Bambi naik, bus berangkat, lalu animasi perjalanan
 let BOARD = null;
-const BOARD_ROAD = { sarangan: { gy: 706, dir: 1 }, pantai: { gy: 630, dir: -1, door: 560 }, bedul: { gy: 760, dir: 1 } }; // jalan tempat bus berhenti (layar) & arah datang
+const BOARD_ROAD = { // pantai: berhenti di lapangan parkir aspal depan halte (dulu di atas rumput/batu, v405)
+  sarangan: { gy: 706, dir: 1 }, pantai: { gy: 712 * SS, dir: -1, door: 1060 * SS }, bedul: { gy: 760, dir: 1 } }; // jalan tempat bus berhenti (layar) & arah datang
 const boardHide = () => BOARD && BOARD.gone; // Bambi sudah di dalam bus
 function busBoard(from, dep) {
   { const L = lockOf(from); if (L && !isUnlocked(L.id)) { toast(`🔒 ${L.name} belum terbuka`); return; } }
@@ -5994,6 +5996,7 @@ function busBoard(from, dep) {
   BOARD = { from, dep, t: 0, ph: 'in', sc: scene, gone: false, wait: 0 };
   if (scene === 'hub') { const pk = Object.keys(BUS_PO).find(k => BUS_PO[k] === poOf(from)) || 'baraya'; if (bus.state !== 'stop' || bus.po !== pk) { bus.state = 'in'; bus.y = 40; } bus.po = pk; } // bus yang datang = bus yang dinaiki
   else if (scene === 'camp') { if (!(cbus.state === 'stop' && cbus.up)) { cbus.up = true; cbus.state = 'in'; cbus.d = Math.max(0, CBUS_STOP - 520); cbus.v = 200; } }
+  else if (scene === 'bedul') { BOARD.walk = true; } // halte Bedul di luar layar (ujung jalan setapak): Bambi berjalan turun, tanpa bus di atas semak (v405)
   else { const po = poOf(from), R = BOARD_ROAD[scene] || { gy: P.y + 40, dir: 1 }, im = new Image(); BOARD.dir = R.dir; BOARD.gy = R.gy; BOARD.door = R.door;
     im.src = R.dir < 0 && /assets\/bus\//.test(po.img) ? po.img.replace('.webp', '_kiri.webp') : po.img; BOARD.im = im; BOARD.h = 150; BOARD.x = R.dir > 0 ? -700 : W + 40; BOARD.v = 520; }
   BOARD.skip = e => { if (BOARD && e.target && e.target.id === 'game' || e.key === 'e' || e.key === 'E' || e.key === ' ') boardGo(); };
@@ -6008,6 +6011,7 @@ function boardUpdate(dt) { const B = BOARD; if (!B) return; B.t += dt; if (scene
   if (B.sc === 'camp') { if (B.ph === 'in' && cbus.state === 'stop') { B.ph = 'stop'; cbus.t = 2; sfx('bell'); }
     if (B.ph === 'stop') { B.wait += dt; if (B.wait > 0.7 && !B.gone) B.gone = true; if (cbus.state === 'out') { B.ph = 'out'; B.wait = 0; } }
     if (B.ph === 'out') { B.wait += dt; if (B.wait > 1.6 || cbus.state === 'wait') boardGo(); } return; }
+  if (B.walk) { P.moving = true; P.dir = 'down'; P.t += dt * 8; P.y += 150 * dt; if (P.y > H + 30 || B.t > 3) { B.gone = true; boardGo(); } return; }
   const w = B.im.complete && B.im.width ? B.h * B.im.width / B.im.height : 380, dk = B.dir > 0 ? 0.82 : 0.18, stopX = clamp((B.door || P.x) - w * dk, 16, W - w - 16), door = stopX + w * dk;
   if (B.ph === 'in') { const left = (stopX - B.x) * B.dir; B.v = 70 + clamp(left / 260, 0, 1) * 450; B.x += B.v * dt * B.dir; if ((stopX - B.x) * B.dir <= 0) { B.x = stopX; B.ph = 'stop'; B.wait = 0; B.dip = 0.6; sfx('bell'); } }
   else if (B.ph === 'stop') { B.wait += dt; B.dip = Math.max(0, (B.dip || 0) - dt);
@@ -6016,7 +6020,7 @@ function boardUpdate(dt) { const B = BOARD; if (!B) return; B.t += dt; if (scene
     if (B.gone && B.wait - B.goneT > 1.1) { B.ph = 'out'; B.v = 30; } }
   else { B.v = Math.min(560, B.v + 380 * dt); B.x += B.v * dt * B.dir; if (Math.random() < dt * 10) (B.puff = B.puff || []).push({ x: B.dir > 0 ? B.x + 6 : B.x + w - 6, y: B.gy - 18, t: 0 }); if (B.x > W + 40 || B.x < -w - 40) boardGo(); }
   for (const p of B.puff || []) { p.t += dt; p.x -= 20 * dt; p.y -= 12 * dt; } }
-function boardDraw() { const B = BOARD; if (!B || B.sc === 'hub' || B.sc === 'camp' || !B.im.complete || !B.im.width) return;
+function boardDraw() { const B = BOARD; if (!B || B.walk || B.sc === 'hub' || B.sc === 'camp' || !B.im.complete || !B.im.width) return;
   const h = B.h, w = h * B.im.width / B.im.height, moving = B.ph !== 'stop', dip = B.dip > 0 ? Math.sin((0.6 - B.dip) / 0.6 * Math.PI) * 3 : 0, bob = moving ? Math.abs(Math.sin(B.t * 18)) * -1.2 : Math.sin(now * 28) * 0.4;
   for (const p of B.puff || []) { const k = Math.min(1, p.t / 1.2); if (IMG.fx_asap) { ctx.save(); ctx.globalAlpha = 0.5 * (1 - k); ctx.drawImage(IMG.fx_asap, 0, 0, 128, 128, p.x - 14 - k * 10, p.y - 14 - k * 10, 28 + k * 20, 28 + k * 20); ctx.restore(); } }
   ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(B.x + w / 2, B.gy, w * 0.5, 9, 0, 0, Math.PI * 2); ctx.fill();
@@ -6029,7 +6033,7 @@ function busRide(from, dep, car) {
   const land = car ? car.land : po.n === 'Sugeng Rawuh' ? 'jatim' : po.n === 'Gandroeng Asri' ? 'bwi' : 'sunda', td = tod();
   const ov = el('div', { style: 'position:absolute;inset:0;z-index:60;overflow:hidden;cursor:pointer;background:#000' });
   const cv = el('canvas', { width: 1280, height: 720, style: 'position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated' }); ov.append(cv);
-  ov.insertAdjacentHTML('beforeend', `<div style="position:absolute;top:6%;left:0;right:0;text-align:center;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;font-size:26px;font-weight:700">${car ? '🚗 ' + po.n : '🚌 PO ' + po.n}</div>
+  ov.insertAdjacentHTML('beforeend', `<div style="position:absolute;top:6%;left:0;right:0;text-align:center;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;font-size:26px;font-weight:700">${car ? (car.ico || '🚗') + ' ' + po.n : '🚌 PO ' + po.n}</div>
     <div style="position:absolute;top:13%;left:0;right:0;text-align:center;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;font-size:16px">${clock(G.minute)} · menuju <b>${r.tujuan}</b> · ${car ? car.min : rTrip(from)} menit</div>
     <div style="position:absolute;top:19%;left:50%;transform:translateX(-50%);background:#fff8e7;border:3px solid #8a5a2b;border-radius:6px;padding:8px 14px;font-size:15px;max-width:70%;color:#3b2a1a;box-shadow:0 3px 0 #5a3412">${car ? '💭 Bambi:' : '🧢 Kernet:'} <i>"${po.say[G.day % po.say.length]}"</i></div>
     <div style="position:absolute;bottom:3%;left:0;right:0;text-align:center;color:#fff;opacity:.8;font-size:13px;text-shadow:0 1px 0 #000">klik untuk lewati</div>`);
@@ -12053,7 +12057,7 @@ const ST = {
 const ST_CLS = { eko: { n: 'Ekonomi', fare: 60000, en: 70, say: 'Kursi tegak berhadapan, kipas angin berputar pelan. Bambi tidur meringkuk berbantal ransel.' },
   eks: { n: 'Eksekutif', fare: 150000, en: 100, say: 'Kursi empuk bisa direbahkan, selimut tipis, lampu redup. Bambi tidur nyenyak sampai pagi.' } };
 if (ST_IMG_OK) { for (const s of ['bandung', 'malang']) for (const t of ['siang', 'sore', 'malam']) { OPTIONAL_IMG[`st_${s}_${t}`] = `assets/bg/st_${s}_${t}.webp`; OPTIONAL_IMG[`stdp_${s}_${t}`] = `assets/bg/stdp_${s}_${t}.webp`; }
-  OPTIONAL_IMG.kereta_malabar = 'assets/kereta/malabar.webp'; }
+  OPTIONAL_IMG.kereta_malabar = 'assets/kereta/malabar.webp'; OPTIONAL_IMG.st_kondektur = 'assets/npc/st_kondektur.webp'; OPTIONAL_IMG.st_cs = 'assets/npc/st_cs.webp'; }
 Object.assign(LOCNAME, { stasiun: 'Stasiun Kereta' }); Object.assign(PLACE_NAME, { stasiun: 'Stasiun' }); LOC_NEW.stasiun = 'kota';
 const stS = () => (G.st = G.st || { at: 'bd', area: 'depan', tix: null, n: 0 });
 const stReady = () => ST_IMG_OK && !!IMG.st_bandung_siang && !!IMG.st_malang_siang && !!IMG.stdp_bandung_siang && !!IMG.stdp_malang_siang;
@@ -12067,6 +12071,7 @@ const STL = {
         pr: { y: [486, 578], loket: [140, 548], trainY: 696,
           blk: [['r', 55, 380, 218, 532], ['r', 372, 440, 518, 523], ['r', 700, 440, 846, 523], ['r', 1282, 440, 1436, 523], ['e', 238, 504, 26, 14], ['e', 1125, 508, 28, 14],
             ...[28, 280, 610, 888, 1195, 1620].map(x => ['e', x, 534, 20, 12])],
+          bench: [445, 773, 1359], benchY: 510,
           wait: [[560, 560, 42], [1000, 548, 47], [1500, 562, 51]] } },
   ml: { dp: { y: [503, 866], door: [1150, 505], loket: [1390, 508], spawn: [1150, 850],
           blk: [['p', [[30, 600], [140, 556], [965, 556], [980, 616], [852, 824], [30, 826]]], ['r', 0, 530, 98, 645], ['r', 1338, 535, 1665, 748], ['e', 808, 538, 32, 14]],
@@ -12074,8 +12079,13 @@ const STL = {
         pr: { y: [500, 588], loket: [142, 560], trainY: 736,
           blk: [['r', 60, 410, 222, 546], ['r', 396, 470, 545, 538], ['r', 748, 470, 888, 538], ['r', 1076, 470, 1218, 538], ['r', 1396, 470, 1536, 538],
             ...[45, 235, 350, 632, 958, 1298, 1622].map(x => ['e', x, 540, 20, 12])],
+          bench: [470, 818, 1147, 1466], benchY: 525,
           wait: [[580, 575, 40], [1250, 560, 54], [1560, 574, 47]] } },
 };
+let stSit = null; // Bambi duduk di bangku peron {x, y}
+STL.bd.dp.cs = [752, 476]; STL.ml.dp.cs = [1290, 515]; // petugas Customer Service di halaman depan, dekat loket
+for (const k of ['bd', 'ml']) STL[k].dp.blk.push(['e', STL[k].dp.cs[0], STL[k].dp.cs[1], 18, 9]);
+let stCsT = 0; // petugas CS sedang menjelaskan (frame tangan menunjuk)
 const stA = () => STL[stS().at][stS().area === 'peron' ? 'pr' : 'dp'];
 const stBlk = (ix, iy, L) => L.blk.some(b => b[0] === 'r' ? ix > b[1] && ix < b[3] && iy > b[2] && iy < b[4] : b[0] === 'e' ? Math.hypot((ix - b[1]) / b[3], (iy - b[2]) / b[4]) < 1 : inPoly(ix, iy, b[1]));
 const stScale = y => { const L = stA(), t = clamp((y / SS - L.y[0]) / (L.y[1] - L.y[0]), 0, 1); return stS().area === 'peron' ? 0.9 + t * 0.06 : 0.8 + t * 0.2; };
@@ -12093,11 +12103,18 @@ function stTrainX() {
 }
 function stBusBtns(from) { // tombol di halte Pasar & Terminal Kawi
   if (!stReady()) return [];
-  if (from === 'pasar') return [button('🚆 Elf ke Stasiun Bandung · KA Malabar ke Malang (Rp 10.000, 45 menit)', 'orange', () => { closeMenu(); stHop('stasiun', 'bd', 10000, 45, '🚐 Naik elf ke kota Bandung…'); })];
-  if (from === 'kawi') return [button('🚆 Angkot ke Stasiun Malang · KA Malabar ke Bandung (Rp 5.000, 15 menit)', 'orange', () => { closeMenu(); stHop('stasiun', 'ml', 5000, 15, '🚐 Naik angkot ke Stasiun Malang…'); })];
+  if (from === 'pasar') return [stBtn('Travel ke Stasiun Bandung · KA Malabar ke Malang (Rp 10.000, 45 menit)', () => { closeMenu(); stHop('stasiun', 'bd', 10000, 45, '🚐 Naik travel ke Stasiun Bandung…', 'travel'); })];
+  if (from === 'kawi') return [stBtn('Angkot ke Stasiun Malang · KA Malabar ke Bandung (Rp 5.000, 15 menit)', () => { closeMenu(); stHop('stasiun', 'ml', 5000, 15, '🚐 Naik angkot ke Stasiun Malang…', 'angkot'); })];
   return [];
 }
-function stHop(dest, at, fare, min, msg) { // pindah tempat sebentar (elf/angkot), uang kurang → dicatat utang supaya tidak terjebak
+const stBtn = (txt, fn) => { const b = button('', 'orange', fn); b.innerHTML = `<img src="assets/kereta/ikon_cc206.webp" alt="" style="height:22px;vertical-align:-5px;margin-right:6px;image-rendering:pixelated">${txt}`; return b; }; // ikon lokomotif CC206 KA Malabar
+const ST_RIDE = { // kendaraan ke/dari stasiun: animasi perjalanan memakai busRide (mode mobil)
+  travel: { n: 'Travel Stasiun Bandung', img: 'assets/kereta/v_travel.webp', land: 'sunda', say: ['Travel melaju lewat Padalarang. Sopirnya muter lagu Sunda pelan-pelan.', 'Kursi travel empuk. Bambi hampir ketiduran sebelum sampai.', 'Jalan Pasteur macet sedikit, tapi sopirnya tahu jalan tikus.'] },
+  angkot: { n: 'Angkot Malang', img: 'assets/kawi/v_angkot.webp', land: 'jatim', say: ['Angkot biru berhenti-berhenti cari penumpang. Khas Malang, Rek.', 'Lewat Alun-alun Tugu, air mancurnya berkilau.', 'Sopir angkot nyetel lagu campursari. Bambi ikut manggut-manggut.'] } };
+function stHop(dest, at, fare, min, msg, ride) {
+  if (ride && ST_RIDE[ride]) { const V = ST_RIDE[ride], nm = { stasiun: (ST[at] || {}).nm, hub: 'Pasar & Warung', kawi: 'Jalan Kawi' }[dest];
+    if (G.money >= fare) G.money -= fare; else if (fare) { G.utang = (G.utang || 0) + fare; setTimeout(() => toast(`🧾 Ongkos ${rp(fare)} dicatat sopir. Dibayar otomatis begitu ada uang.`, 3800), 900); }
+    updateHUD(); busRide(null, 0, { po: { n: V.n, img: V.img, say: [V.say[G.day % V.say.length]] }, tujuan: nm, min, land: V.land, ico: '🚐', go: () => stHop(dest, at, 0, min, msg) }); return; } // pindah tempat sebentar (elf/angkot), uang kurang → dicatat utang supaya tidak terjebak
   if (G.money >= fare) G.money -= fare; else if (fare) { G.utang = (G.utang || 0) + fare; setTimeout(() => toast(`🧾 Ongkos ${rp(fare)} dicatat sopir. Dibayar otomatis begitu ada uang.`, 3800), 900); }
   energyAdd(-3); toast(msg, 2000);
   if (dest === 'stasiun') { stS().at = at; stS().area = 'depan'; goto('stasiun', () => { advanceTime(min); const sp = STL[at].dp.spawn; P.x = sp[0] * SS; P.y = sp[1] * SS; P.dir = 'up'; const H = stHere();
@@ -12108,8 +12125,8 @@ function stHop(dest, at, fare, min, msg) { // pindah tempat sebentar (elf/angkot
 function stExitMenu() {
   const H = stHere();
   openMenu(`🚏 Keluar ${H.nm}`, body => {
-    if (stS().at === 'bd') body.append(el('div', { class: 'big-actions' }, button('🚐 Elf ke Pasar & Warung (Rp 10.000, 45 menit)', 'orange', () => { closeMenu(); stHop('hub', 0, 10000, 45, '🚐 Elf melaju ke arah Saguling…'); })));
-    else body.append(el('div', { class: 'big-actions' }, button('🚐 Angkot ke Jalan Kawi (Rp 5.000, 15 menit)', 'orange', () => { closeMenu(); stHop('kawi', 0, 5000, 15, '🚐 Angkot biru melaju ke Jalan Kawi…'); }),
+    if (stS().at === 'bd') body.append(el('div', { class: 'big-actions' }, button('🚐 Travel ke Pasar & Warung (Rp 10.000, 45 menit)', 'orange', () => { closeMenu(); stHop('hub', 0, 10000, 45, '🚐 Travel melaju ke arah Saguling…', 'travel'); })));
+    else body.append(el('div', { class: 'big-actions' }, button('🚐 Angkot ke Jalan Kawi (Rp 5.000, 15 menit)', 'orange', () => { closeMenu(); stHop('kawi', 0, 5000, 15, '🚐 Angkot biru melaju ke Jalan Kawi…', 'angkot'); }),
       button('🚶 Jalan kaki ke Jalan Kawi (gratis, 30 menit)', 'blue', () => { closeMenu(); stHop('kawi', 0, 0, 30, '🚶 Jalan kaki lewat Alun-alun Tugu…'); })));
     body.append(el('div', { class: 'sub', html: `KA Malabar ke ${ST[H.to].kota} berangkat ${clock(H.dep)}.` }));
   });
@@ -12128,17 +12145,52 @@ function stLoket() {
           G.money -= C.fare; S.tix = { day: G.day, from: S.at, cls: k }; sfx('coin'); updateHUD(); save(); closeMenu(); toast(`🎫 Tiket KA Malabar ${C.n} terbeli. Kereta masuk peron ${clock(H.dep - 30)}.`, 3600); }))); }
   });
 }
-function stBoard() { // naik kereta → malam di perjalanan → tiba pagi di stasiun tujuan
+function stCS() { // Customer Service: jadwal, beda kelas, ganti kelas, batalkan tiket
+  const S = stS(), H = stHere(), T = S.tix, okT = T && T.day === G.day && T.from === S.at, m = G.minute; stCsT = now + 4;
+  const face = '<span style="display:inline-block;width:56px;height:92px;background:url(assets/npc/st_cs.webp) -112px 0/224px 92px;vertical-align:middle;margin-right:8px;image-rendering:pixelated"></span>';
+  const say = t => toast(`💁 <b>Mbak CS:</b> ${t}`, 5200);
+  openMenu(`💁 Customer Service ${H.nm}`, body => {
+    body.append(el('div', { html: `${face}<span>“Selamat ${m < 660 ? 'pagi' : m < 900 ? 'siang' : m < 1110 ? 'sore' : 'malam'}, ada yang bisa kami bantu?”</span>` }));
+    if (okT) body.append(el('div', { class: 'dlg-req', html: `🎫 Tiketmu: <b>${ST_CLS[T.cls].n}</b> · KA Malabar ${clock(H.dep)} ke ${ST[H.to].kota}` }));
+    const acts = [button('🕒 Jadwal KA Malabar', 'blue', () => { closeMenu(); say(`KA Malabar berangkat dari Bandung <b>18:10</b>, tiba di Malang <b>06:52</b>. Dari Malang <b>15:50</b>, tiba di Bandung <b>05:45</b>. Kereta masuk peron 30 menit sebelum berangkat, Mas.`); }),
+      button('💺 Beda Ekonomi & Eksekutif', 'blue', () => { closeMenu(); say(`<b>Ekonomi ${rp(ST_CLS.eko.fare)}</b>: kursi tegak, cukup buat tidur, pagi ⚡${ST_CLS.eko.en}. <b>Eksekutif ${rp(ST_CLS.eks.fare)}</b>: kursi empuk bisa direbahkan, selimut & bantal, pagi ⚡${ST_CLS.eks.en} + segar & santai.`); })];
+    if (okT && m <= H.dep - 10) {
+      const up = T.cls === 'eko', C2 = ST_CLS[up ? 'eks' : 'eko'], diff = ST_CLS.eks.fare - ST_CLS.eko.fare, back = diff - 5000;
+      acts.push(button(up ? `🔁 Naik ke Eksekutif (+${rp(diff)})` : `🔁 Turun ke Ekonomi (kembali ${rp(back)})`, 'green', () => {
+        if (up && G.money < diff) return toast(`💸 Uangmu kurang ${rp(diff - G.money)}.`, 3000);
+        G.money += up ? -diff : back; T.cls = up ? 'eks' : 'eko'; sfx('coin'); updateHUD(); save(); closeMenu(); say(`Tiket sudah diganti ke <b>${C2.n}</b>. ${up ? 'Selamat beristirahat nyaman ya, Mas.' : 'Selisihnya kami kembalikan, dipotong biaya administrasi Rp 5.000.'}`); }));
+      const refund = Math.round(ST_CLS[T.cls].fare * 0.75 / 1000) * 1000;
+      acts.push(button(`❌ Batalkan tiket (kembali ${rp(refund)})`, 'orange', () => { G.money += refund; S.tix = null; updateHUD(); save(); closeMenu(); say(`Tiket dibatalkan, dana kembali <b>${rp(refund)}</b> (75%). Ditunggu perjalanan berikutnya, Mas.`); }));
+    } else if (okT) body.append(el('div', { class: 'sub', html: 'Ganti/batal tiket ditutup 10 menit sebelum berangkat.' }));
+    else acts.push(button('🎫 Beli tiket di loket sebelah', 'green', () => { closeMenu(); stLoket(); }));
+    body.append(el('div', { class: 'big-actions' }, ...acts));
+  });
+}
+function stBoard() { stSit = null; toast(`👮 <b>Kondektur:</b> “Tiket ${ST_CLS[stS().tix.cls].n}, silakan naik, Mas. Selamat jalan!”`, 2600); // naik kereta → malam di perjalanan → tiba pagi di stasiun tujuan
   const S = stS(), H = stHere(), T = S.tix, C = ST_CLS[T.cls], to = H.to;
   S.tix = null; S.n = (S.n || 0) + 1; closeMenu(); sfx('bell');
   const ov = el('div', { style: 'position:absolute;inset:0;z-index:60;overflow:hidden;cursor:pointer;background:#000' });
-  const img = el('img', { src: 'assets/kereta/jendela_malam.webp', style: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;transition:opacity 1.2s' });
+  // jendela bergerak: pemandangan pixel art bergulir di balik kaca (malam = sawah Sunda, pagi = pegunungan Jawa Timur), bulan/matahari diam, gerbong bergoyang
+  const img = el('canvas', { width: 1536, height: 864, style: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;transition:opacity 1.2s' });
+  const LD = src => { const im = new Image(); im.src = src; return im; };
+  const JW = { malam: { fr: LD('assets/kereta/jendela_malam_bingkai.webp'), full: LD('assets/kereta/jendela_malam.webp'), bg: LD(`assets/bus/jalan_${S.at === 'bd' ? 'sunda' : 'jatim'}.webp`), g: [334, 24, 1426, 676], filt: 'brightness(.36) saturate(.65) hue-rotate(12deg) contrast(1.1)' },
+    pagi: { fr: LD('assets/kereta/jendela_pagi_bingkai.webp'), full: LD('assets/kereta/jendela_pagi.webp'), bg: LD(`assets/bus/jalan_${to === 'bd' ? 'sunda' : 'jatim'}.webp`), g: [112, 28, 1448, 758], filt: 'sepia(.3) saturate(1.25) brightness(1.04) hue-rotate(-12deg)' } };
+  let jw = 'malam', jDist = 0, jT0 = performance.now(), jLast = 0, jRaf = 0;
+  const jDraw = () => { const c = img.getContext('2d'), J = JW[jw], t = (performance.now() - jT0) / 1000, dt = Math.min(0.05, t - jLast); jLast = t; jDist += dt * 300;
+    c.imageSmoothingEnabled = false; c.clearRect(0, 0, 1536, 864); c.save(); c.translate(0, Math.sin(t * 7.3) * 1.6 + (t % 2.4 < 0.12 ? 2.5 : 0)); // goyang gerbong + hentakan sambungan rel
+    const [x0, y0, x1, y1] = J.g, gh = y1 - y0;
+    if (J.bg.complete && J.bg.width) { const sh = J.bg.height * 0.8, k = (gh + 40) / sh, w = J.bg.width * k, off = jDist % (w * 2); c.save(); c.beginPath(); c.rect(x0, y0, x1 - x0, gh); c.clip(); c.filter = J.filt;
+      for (let i = -1; i < Math.ceil((x1 - x0) / w) + 2; i++) { const x = x0 + i * w - off, mir = ((i % 2) + 2) % 2 === 1; c.save(); if (mir) { c.translate(x + w, y0 - 20); c.scale(-1, 1); c.drawImage(J.bg, 0, 0, J.bg.width, sh, 0, 0, w, gh + 40); } else c.drawImage(J.bg, 0, 0, J.bg.width, sh, x, y0 - 20, w, gh + 40); c.restore(); }
+      c.filter = 'none';
+      if (J.full.complete) { c.globalAlpha = 0.1; c.drawImage(J.full, 0, 0); c.globalAlpha = 1; } c.restore(); } // pantulan samar kabin di kaca
+    if (J.fr.complete && J.fr.width) c.drawImage(J.fr, 0, 0); c.restore(); jRaf = requestAnimationFrame(jDraw); };
+  jRaf = requestAnimationFrame(jDraw);
   const txt = el('div', { style: 'position:absolute;left:50%;bottom:8%;transform:translateX(-50%);background:#fff8e7;border:3px solid #8a5a2b;border-radius:6px;padding:10px 16px;font-size:16px;max-width:76%;color:#3b2a1a;box-shadow:0 3px 0 #5a3412;text-align:center' });
   const say = [`🚆 <b>KA Malabar</b> ${H.kota} → ${ST[to].kota} · ${C.n}<br><i>"Kereta segera diberangkatkan. Periksa kembali barang bawaan Anda."</i>`, `🌙 ${C.say}`, `☀️ Pagi. Sawah dan gunung lewat di jendela. Sebentar lagi tiba di <b>${ST[to].nm}</b>.`];
   ov.append(img, txt); $('wrap').append(ov); menuOpen = true; let i = 0; txt.innerHTML = say[0];
-  const step = () => { i++; if (i === 2) { img.style.opacity = 0; setTimeout(() => { img.src = 'assets/kereta/jendela_pagi.webp'; img.style.opacity = 1; }, 1200); } if (i < say.length) { txt.innerHTML = say[i]; return; } fin(); };
+  const step = () => { i++; if (i === 2) { img.style.opacity = 0; setTimeout(() => { jw = 'pagi'; img.style.opacity = 1; }, 1200); } if (i < say.length) { txt.innerHTML = say[i]; return; } fin(); };
   let done = false; const timer = setInterval(step, 3200);
-  const fin = () => { if (done) return; done = true; clearInterval(timer); ov.remove(); menuOpen = false;
+  const fin = () => { if (done) return; done = true; clearInterval(timer); cancelAnimationFrame(jRaf); ov.remove(); menuOpen = false;
     G.day++; G.minute = ST[to].arr; G.servedToday = false; resto.S = null; rollDay(); G.energy = C.en;
     G.buff = G.buff || {}; if (T.cls === 'eks') { G.buff.segar = Math.max(G.buff.segar || 0, G.day); santaiAdd(20, '🛋️ Tidur nyenyak di kereta'); }
     statAdd('kereta'); setTimeout(() => gainXp(15, 'naik KA Malabar'), 1200);
@@ -12150,12 +12202,18 @@ function stBoard() { // naik kereta → malam di perjalanan → tiba pagi di sta
 }
 function stasiunUpdate(dt) {
   if (menuOpen) return;
+  if (stSit && (stS().area !== 'peron' || Math.abs(P.x - stSit.x) > 4)) stSit = null;
+  if (stSit) { const H0 = stHere(), m0 = G.minute, tx0 = stTrainX();
+    if (down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) { stSit = null; P.y = (stA().benchY + 22) * SS; P.dir = 'down'; return; }
+    hint(tx0 === 120 && m0 <= H0.dep ? '🚆 KA Malabar sudah di jalur 1! Gerak untuk berdiri lalu naik.' : `🪑 Duduk menunggu kereta${m0 < H0.dep ? ` · KA Malabar ke ${ST[H0.to].kota} ${clock(H0.dep)}` : ''} · waktu berjalan lebih cepat · gerak untuk berdiri`);
+    advanceTime(dt * (tx0 === 120 ? 1.2 : 6)); santaiAdd(dt * 0.6); return; }
   walkUpdate(dt, 170, stStand, stScale); advanceTime(dt * 1.2);
   const S = stS(), H = stHere(), L = stA(), ix = P.x / SS, iy = P.y / SS, near = (p, r) => Math.hypot(ix - p[0], iy - p[1]) < r, m = G.minute;
   const okT = S.tix && S.tix.day === G.day && S.tix.from === S.at;
   if (okT && m > H.dep + 3) { S.tix = null; toast('😢 KA Malabar sudah berangkat… tiketmu hangus.', 4200); }
   if (S.area !== 'peron') { // halaman depan
-    if (iy > L.y[1] - 12 || ix < 30 || ix > 1642) { hint('<kbd>E</kbd> / terus ← keluar stasiun (elf / angkot)'); if (hit('e') || iy > L.y[1] - 4 || ix < 18 || ix > 1654) { P.y = Math.min(P.y, (L.y[1] - 30) * SS); P.x = clamp(P.x, 60 * SS, 1612 * SS); stExitMenu(); } return; }
+    if (iy > L.y[1] - 12 || ix < 30 || ix > 1642) { hint('<kbd>E</kbd> / terus ← keluar stasiun (travel / angkot)'); if (hit('e') || iy > L.y[1] - 4 || ix < 18 || ix > 1654) { P.y = Math.min(P.y, (L.y[1] - 30) * SS); P.x = clamp(P.x, 60 * SS, 1612 * SS); stExitMenu(); } return; }
+    if (near(L.cs, 60)) { hint('<kbd>E</kbd> 💁 Customer Service · tanya jadwal, kelas, ganti tiket'); if (hit('e')) stCS(); return; }
     if (near(L.loket, 70)) { hint('<kbd>E</kbd> 🎫 Loket tiket KA Malabar'); if (hit('e')) stLoket(); return; }
     if (near(L.door, 80)) { hint(okT ? `<kbd>E</kbd> 🚪 Tunjukkan tiket · masuk ke peron (KA Malabar ${clock(H.dep)})` : '🚪 Pintu masuk peron · 🎫 beli tiket dulu di loket sebelah');
       if (okT && hit('e')) { sfx('bell'); S.area = 'peron'; goto('stasiun', () => { P.x = 120 * SS; P.y = (stA().y[0] + 40) * SS; P.dir = 'right'; toast(`🚉 Di peron. KA Malabar ke ${ST[H.to].kota} masuk jalur 1 jam ${clock(H.dep - 30)}.`, 3600); }); } return; }
@@ -12164,8 +12222,10 @@ function stasiunUpdate(dt) {
   // peron
   if (ix < 36) { hint('<kbd>E</kbd> / terus ke kiri ← keluar ke gedung stasiun'); if (hit('e') || ix < 20) { S.area = 'depan'; goto('stasiun', () => { const d = stA().door; P.x = d[0] * SS; P.y = (d[1] + 40) * SS; P.dir = 'down'; }); } return; }
   if (near(L.loket, 80)) { hint('<kbd>E</kbd> 🎫 Loket KA Malabar'); if (hit('e')) stLoket(); return; }
+  { const bx = (L.bench || []).find(x => Math.abs(ix - x) < 60 && iy < L.benchY + 40);
+    if (bx) { hint('<kbd>E</kbd> 🪑 Duduk di bangku peron, menunggu kereta'); if (hit('e')) { stSit = { x: bx * SS, y: L.benchY * SS }; P.x = stSit.x; P.y = stSit.y; P.dir = 'down'; P.moving = false; } return; } }
   const tx = stTrainX(), k = ST_TH / 164;
-  if (tx === 120 && m <= H.dep && iy > L.y[1] - 34 && ix > tx + ST_COACH[0] * k && ix < tx + ST_COACH[1] * k) {
+  if (tx === 120 && m <= H.dep && m >= H.dep - 31 && iy > L.y[1] - 34 && ix > tx + ST_COACH[0] * k && ix < tx + ST_COACH[1] * k) {
     hint(okT ? `<kbd>E</kbd> 🚆 Naik KA Malabar ke ${ST[H.to].kota} (${ST_CLS[S.tix.cls].n})` : '🎫 Tidak punya tiket untuk kereta ini'); if (okT && hit('e')) stBoard(); return; }
   if (tx === null && m < H.dep && m > H.dep - 120) { hint(`🚉 KA Malabar ke ${ST[H.to].kota} masuk jalur 1 jam ${clock(H.dep - 30)}`); return; }
   hint(null);
@@ -12179,7 +12239,14 @@ function stasiunDraw() {
     if (S.area === 'peron' && tx !== null && m > Z.dep - 25 && m <= Z.dep + 3) continue; // penumpang sudah naik
     const tall = 112 * stScale(y) * 0.92, kk = tall / 184, fr = (now + px) % 5 < 0.2 ? 1 : 0;
     items.push({ y, d: () => { shadow(x, y, tall * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG[ws[0]], fr * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk, 112 * kk, 184 * kk); ctx.restore(); } }); }
+  const stNpc = (im, x, y, fr) => { const tall = 112 * stScale(y) * 0.95, kk = tall / 184; items.push({ y, d: () => { shadow(x, y, tall * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, fr * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk, 112 * kk, 184 * kk); ctx.restore(); } }); };
+  const blink = now % 4.2 < 0.15 ? 1 : 0;
+  if (S.area !== 'peron' && IMG.st_cs && L.cs) { const x = L.cs[0] * SS, y = L.cs[1] * SS, nb = Math.hypot(P.x - x, P.y - y) < 90 * SS;
+    stNpc(IMG.st_cs, x, y, stCsT > now ? 2 : nb ? 3 : blink); }
+  if (S.area === 'peron' && IMG.st_kondektur && tx === 120) { const th = ST_TH * SS, x = 120 * SS + (ST_COACH[0] + 40) * th / 164 - 46 * SS, y = (L.trainY - ST_TH - 4) * SS, nb = Math.hypot(P.x - x, P.y - y) < 120 * SS;
+    stNpc(IMG.st_kondektur, x, y, m >= Z.dep - 4 ? 3 : nb ? 2 : blink); } // kondektur di pintu gerbong: periksa tiket, tiup peluit menjelang berangkat
   actMark(L.loket[0] * SS, (L.loket[1] - 110) * SS, L.loket[1] * SS, items);
+  if (S.area !== 'peron' && L.cs) actMark(L.cs[0] * SS, (L.cs[1] - 120) * SS, L.cs[1] * SS, items);
   if (S.area !== 'peron') actMark(L.door[0] * SS, (L.door[1] - 110) * SS, L.door[1] * SS, items);
   items.push({ y: P.y, d: () => drawPlayer(stScale(P.y)) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
