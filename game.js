@@ -140,6 +140,8 @@ const FISH = {
   bos_tombro: { name: 'Mbah Tombro',    rar: 'Legenda', price: 450000, kg: [8, 14],  str: 2.9, sta: 23, zone: [800, 1250],  w: 0, boss: 'sarangan', dif: 4, pat: 'ngotot' },
   bos_belang: { name: 'Si Belang',      rar: 'Legenda', price: 480000, kg: [12, 20], str: 3.2, sta: 25, zone: [800, 1200],  w: 0, boss: 'bakau', dif: 5, pat: 'sentak' },
   bos_hampal: { name: 'Hampal Siluman', rar: 'Legenda', price: 420000, kg: [6, 10],  str: 3.1, sta: 22, zone: [800, 1250],  w: 0, boss: 'leuwi', dif: 4, pat: 'licin' },
+  bos_udang:  { name: 'Si Galah Biru',  rar: 'Legenda', price: 380000, kg: [3, 5.5], str: 2.8, sta: 22, zone: [700, 1150],  w: 0, boss: 'bakau', dif: 5, pat: 'sentak' }, // v421: udang galah raksasa (asli Alas Purwo)
+  bos_capit:  { name: 'Si Capit Baja',  rar: 'Legenda', price: 420000, kg: [4, 7],   str: 3.3, sta: 26, zone: [900, 1300],  w: 0, boss: 'bakau', dif: 5, pat: 'ngotot' }, // v421: kepiting bakau raksasa
 };
 const FISHN = () => Object.keys(FISH).filter(k => !FISH[k].boss); // ikan biasa (tanpa Penguasa Danau) — dipakai hitungan galeri/ensiklopedia
 for (const k in FISH) if (!FISH[k].base) toLoad['f_' + k] = `assets/fish/${k}.webp`;
@@ -591,7 +593,7 @@ function updateHUD() { debtPay();
 // dish icon -> dataURL (cropped from market image)
 const DISH_ICON = {};
 // sprite ikan HD: ukuran tampil tetap seperti sprite lama (lebar logis), gambar asli dipakai sebagai resolusi
-const FISH_LW = { soro: 118, baung: 112, baronang: 92, tongkol: 122, cumi: 96, kakap: 112, layur: 132, kakatua: 108, kerapu: 114, kuwe: 126, lobster: 110, layaran: 152, paray: 84, beunteur: 78, lalawak: 112, kancra: 142, betok: 95, betutu: 126, gabus: 128, hampal: 117, ikan_mas: 109, nila: 103, nilem: 99, patin: 107, red_devil: 97, tawes: 98, mujair: 100, wader: 80, lele: 118, sidat: 140, tombro_kencana: 130, bawal: 104, nila_merah: 104, bos_kumis: 230, bos_gurame: 215, bos_karang: 250, bos_tombro: 220, bos_belang: 245, bos_hampal: 210 };
+const FISH_LW = { soro: 118, baung: 112, baronang: 92, tongkol: 122, cumi: 96, kakap: 112, layur: 132, kakatua: 108, kerapu: 114, kuwe: 126, lobster: 110, layaran: 152, paray: 84, beunteur: 78, lalawak: 112, kancra: 142, betok: 95, betutu: 126, gabus: 128, hampal: 117, ikan_mas: 109, nila: 103, nilem: 99, patin: 107, red_devil: 97, tawes: 98, mujair: 100, wader: 80, lele: 118, sidat: 140, tombro_kencana: 130, bawal: 104, nila_merah: 104, bos_kumis: 230, bos_gurame: 215, bos_karang: 250, bos_tombro: 220, bos_belang: 245, bos_hampal: 210, bos_udang: 235, bos_capit: 215 };
 function fishHD() { for (const k in FISH_LW) { const im = IMG['f_' + k]; if (im) im.hd = im.width / FISH_LW[k]; } }
 const fhd = im => (im && im.hd) || 1;
 const FISH_REAL = {}; // ikan yang sprite aslinya sudah ada (gambar opsional)
@@ -10940,11 +10942,13 @@ const BOSS = { // ikan: lokasi rumor, Lv, yang bercerita, cerita, syarat, umpan
   bos_karang: { sc: ['pantai', 'susur'], lv: 12, lock: 'pantai', who: 'Mang Oyo', ic: '🧔', say: 'Jang, nelayan sini takut sama <b>Raja Karang</b>, kerapu raksasa penunggu karang. Munculnya sore waktu air pasang. Umpannya udang hidup, dan siapkan tangan kuat!', cond: () => pasang() && G.minute >= 15 * 60 && G.minute < 18.5 * 60, condTxt: 'sore 15:00–18:30 saat air PASANG di Pantai Ciletuh', bait: 'udang' },
   bos_tombro: { sc: ['sarangan'], lv: 15, lock: 'sarangan', who: 'Mas Gino', ic: '🚤', say: 'Mas, ning telaga iki ono tombro tuwo, wong kene nyebut <b>Mbah Tombro</b>. Sisike lumuten. Metune isuk-isuk, senengane pelet.', cond: () => G.minute >= 5 * 60 && G.minute < 9 * 60, condTxt: 'pagi 05:00–09:00 di Telaga Sarangan', bait: 'pelet' },
   bos_belang: { sc: ['bedul', 'kayak'], lv: 20, lock: 'bedul', who: 'Pak Slamet', ic: '🧑‍🌾', say: 'Mas, di Lubuk Bakau ada kakap putih raksasa bergaris, kami sebut <b>Si Belang</b>. Dia berburu waktu senja, ya pas buaya juga keluar. Udang hidup kesukaannya.', cond: z => z === 'lubuk' && G.minute >= 16.5 * 60 && G.minute < 19 * 60, condTxt: 'senja 16:30–19:00 di zona Lubuk (kayak Bedul)', bait: 'udang' },
+  bos_udang:  { sc: ['bedul', 'kayak'], lv: 21, lock: 'bedul', who: 'Pak Slamet', ic: '🧑‍🌾', say: 'Nelayan Bedul cerita ada udang galah sebesar lengan, capitnya biru mengilap. Namanya <b>Si Galah Biru</b>. Dia keluar subuh di lorong Tengah, waktu air masih tenang. Anehnya, dia doyan pelet!', cond: z => z === 'tengah' && G.minute >= 5 * 60 && G.minute < 7.5 * 60, condTxt: 'subuh 05:00–07:30 di zona Tengah (kayak Bedul)', bait: 'pelet' },
+  bos_capit:  { sc: ['bedul', 'kayak'], lv: 22, lock: 'bedul', who: 'Mbok Sum', ic: '👵', say: 'Le, ati-ati nek ning akar bakau sing cethek. Ono kepiting gedhene sak tampah, wong kene nyebut <b>Si Capit Baja</b>. Metu pas banyu surut, senengane umpan racikan iwak.', cond: z => z === 'dangkal' && !pasang(), condTxt: 'saat air SURUT di zona Dangkal (kayak Bedul)', bait: 'rahasia' },
   bos_hampal: { sc: ['hutan'], lv: 14, who: 'Kang Jaka', ic: '🎒', say: 'Jang, pendaki tua sering cerita soal <b>Hampal Siluman</b> di Leuwi. Siripnya kayak kabut. Cuma muncul waktu hujan, dan cuma mau umpan racikan sendiri.', cond: () => isRaining(), condTxt: 'saat HUJAN di Leuwi (Hutan Pinus)', bait: 'rahasia' },
 };
 const bossS = () => (G.boss = G.boss || { know: {}, got: {} });
 function bossSpawnK(loc, zone) { const S = bossS();
-  for (const k in BOSS) { if (FISH[k].boss !== loc) continue; const B = BOSS[k]; if (!S.know[k] || S.got[k] || !B.cond(zone)) return null; return baitCur() === B.bait ? k : null; } return null; }
+  for (const k in BOSS) { if (FISH[k].boss !== loc) continue; const B = BOSS[k]; if (!S.know[k] || S.got[k] || !B.cond(zone) || baitCur() !== B.bait) continue; return k; } return null; } // v421: satu lokasi bisa punya beberapa bos
 function bossSeen(k) { if (fishing.bossT === k) return; fishing.bossT = k; sfx('bell'); toast(`🌊 Air bergolak… ada bayangan raksasa di kedalaman. <b>${FISH[k].name}</b> muncul!`, 4500); }
 function bossLand(f) { const S = bossS(), k = f.type, F = FISH[k]; S.got[k] = { day: G.day, kg: +f.kg.toFixed(2) };
   G.money += F.price; G.ilham = (G.ilham || 0) + 2; gainXp(200, 'Penguasa Danau'); statAdd('bos'); updateHUD();
@@ -10953,9 +10957,9 @@ setInterval(() => { try { if (!G || menuOpen) return; const S = bossS();
   for (const k in BOSS) { const B = BOSS[k]; if (S.know[k] || !B.sc.includes(scene) || G.lv < B.lv || (B.lock && !isUnlocked(B.lock))) continue;
     S.know[k] = G.day; save(); toast(`📜 <b>Rumor dari ${B.who}</b>: “${B.say}”<br><span style="opacity:.85">🐉 Penguasa Danau: ${B.condTxt} · umpan ${BAITS[B.bait].ic} ${BAITS[B.bait].name}</span>`, 11000); return; } } catch (e) {} }, 3000);
 function bossCard() { const S = bossS(), n = Object.keys(S.got).length;
-  return `<div style="flex:1"><b>🐉 Penguasa Danau · ${n}/6 ditaklukkan</b>` + Object.keys(BOSS).map(k => { const B = BOSS[k], got = S.got[k];
+  return `<div style="flex:1"><b>🐉 Penguasa Danau · ${n}/${Object.keys(BOSS).length} ditaklukkan</b>` + Object.keys(BOSS).map(k => { const B = BOSS[k], got = S.got[k];
     return `<div class="sub" style="margin-top:3px">${got ? `✅ <b>${FISH[k].name}</b> ${got.kg} kg (hari ${got.day})` : S.know[k] ? `❓ <b>${FISH[k].name}</b> · ${B.condTxt} · umpan ${BAITS[B.bait].ic} ${BAITS[B.bait].name}` : `🔒 ??? · rumornya belum terdengar (${B.who}, Lv ${B.lv})`}</div>`; }).join('') + '</div>'; }
-const BOSS_WALL = [[305, 142], [367, 142], [429, 142], [831, 142], [893, 142], [955, 142]]; // papan pajangan di dinding warung (koordinat layar)
+const BOSS_WALL = [[243, 142], [305, 142], [367, 142], [429, 142], [831, 142], [893, 142], [955, 142], [1017, 142]]; // v421: 8 papan, 4 kiri + 4 kanan papan nama // papan pajangan di dinding warung (koordinat layar)
 function bossWall() { const S = bossS(); let i = 0;
   for (const k in BOSS) { const got = S.got[k], [x, y] = BOSS_WALL[i++], im = IMG['f_' + k]; if (!got || !im) continue;
     ctx.fillStyle = '#5a3416'; ctx.strokeStyle = '#2b1606'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(x - 29, y - 17, 58, 34, 5); ctx.fill(); ctx.stroke();
