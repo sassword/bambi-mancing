@@ -8767,7 +8767,7 @@ function frame(ts) {
     if (photoReq) photoTake(); drawPhotoFlash(dt);
     if (Math.floor(now * 4) !== Math.floor((now - dt) * 4)) updateHUD();
     if (scene !== 'perahu' && scene !== 'title' && Math.floor(now / 10) !== Math.floor((now - dt) / 10)) save();
-  } else if (loaded === total) {
+  } else if (loadDone && IMG.dermaga && IMG.b_walk_right) {
     ctx.drawImage(IMG.dermaga, 0, 0, W, H);
     drawChar('walk_right', now * 8, ((now * 90) % (W + 200)) - 100, 650, 1.1);
   }
@@ -8855,8 +8855,11 @@ function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh 
   if (load()) $('btn-continue').classList.remove('hidden');
   if (devOn()) { $('btn-new').textContent = '🛠️ Main Baru (Developer)'; $('btn-continue').textContent = '🛠️ Lanjutkan (Developer)'; }
   if ([1, 2, 3].some(i => readSlot(i))) $('btn-slots').classList.remove('hidden');
+  document.body.classList.remove('title-wait'); if (titlePend) { const k = titlePend; titlePend = null; setTimeout(() => $(k === 'new' ? 'btn-new' : 'btn-continue').click(), 50); }
 }
-const loadTick = () => { $('loading').textContent = `Memuat aset... ${loaded}/${total}`; if (loaded >= total) loadFinish(); };
+const loadTick = () => { const pc = Math.floor(loaded / total * 100); $('loading').innerHTML = `${titlePend ? '⏳ Sebentar ya, game dibuka otomatis setelah selesai memuat · ' : ''}Memuat gambar ${pc}% <span class="ld-bar"><i style="width:${pc}%"></i></span>`; if (loaded >= total) loadFinish(); };
+let titlePend = null; // tombol judul dipencet saat masih memuat → dijalankan otomatis setelah selesai (dulu tombol diam saja, terasa rusak)
+function titleWait(k) { titlePend = k; document.body.classList.add('title-wait'); loadTick(); }
 for (const k in toLoad) {
   const im = new Image(); let done = false;
   im.onload = () => { if (done) return; done = true; IMG[k] = im; loaded++; if (!loadDone) loadTick(); };
@@ -12786,7 +12789,7 @@ function titleSlots() {
   for (let i = 1; i <= 3; i++) { const g = readSlot(i); html += `<div class="ph-card"><b>Slot ${i}</b><div class="sub">${slotInfo(g)}</div><button class="ph-btn" data-slot="${i}" ${g ? '' : 'disabled'} style="margin-top:6px">Muat</button></div>`; }
   html += '<button class="ph-btn red" id="slot-x">Tutup</button></div>';
   box.innerHTML = html; $('wrap').append(box);
-  box.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { if (loaded !== total) return; const g = readSlot(+b.dataset.slot); box.remove(); loadGame(g); });
+  box.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { if (!loadDone) return toast("⏳ Masih memuat gambar, sebentar ya…", 2000); const g = readSlot(+b.dataset.slot); box.remove(); loadGame(g); });
   $('slot-x').onclick = () => box.remove();
 }
 $('btn-slots').onclick = titleSlots;
@@ -12827,6 +12830,6 @@ function touchCtx() { // tombol tambahan sesuai keadaan: tombol keyboard yang di
 })();
 $('hud-right').onclick = () => { if (scene !== 'title' && !menuOpen) menuTas(); };
 { const wake = () => { if (audioInit() && AC.state !== 'running') AC.resume().catch(() => {}); }; addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true); } // browser mengizinkan suara setelah klik/tombol; kalau suara sempat tertahan, klik berikutnya menyalakannya lagi // browser baru mengizinkan suara setelah klik/tombol pertama
-$('btn-new').onclick = () => { if (loaded !== total) return; audioInit(); $('title').classList.add('hidden'); if (devOn()) start(newGame()); else storyPlay(INTRO, () => start(newGame()), { noSkip: true }); /* cerita awal wajib ditonton (developer: langsung main) */ };
-$('btn-continue').onclick = () => { if (loaded === total) { const s = load(); s.servedToday = s.servedToday || false; start(s); } };
+$('btn-new').onclick = () => { if (!loadDone) return titleWait('new'); audioInit(); $('title').classList.add('hidden'); if (devOn()) start(newGame()); else storyPlay(INTRO, () => start(newGame()), { noSkip: true }); /* cerita awal wajib ditonton (developer: langsung main) */ };
+$('btn-continue').onclick = () => { if (!loadDone) return titleWait('cont'); const s = load(); s.servedToday = s.servedToday || false; start(s); };
 requestAnimationFrame(loop);

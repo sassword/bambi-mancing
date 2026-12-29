@@ -281,3 +281,7 @@ body.scene-mode #wrap::after { bottom: 0; }
 #hud-loc { font-size: 17px; }
 @media (max-width: 1100px) { #hud-left, #hud-right { font-size: 16px; gap: 8px; } #hud-loc { font-size: 14px; } #hud-cuti { font-size: 13px; }
   #hud-day::before, #hud-time::before, #hud-en::before, #hud-money::before, #hud-cooler::before, #hud-tas::before, #hud-lv::before { width: 21px; height: 21px; } }
+/* v418: progres memuat di layar judul + tombol redup saat menunggu */
+#loading .ld-bar { display: inline-block; width: 120px; height: 9px; margin-left: 6px; vertical-align: middle; border: 2px solid #f3c76b; border-radius: 4px; background: #2a1708; overflow: hidden; }
+#loading .ld-bar i { display: block; height: 100%; background: #6fdc5a; transition: width .3s; }
+body.title-wait #btn-new, body.title-wait #btn-continue { opacity: .6; cursor: progress; }
