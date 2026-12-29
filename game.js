@@ -1673,7 +1673,7 @@ function dermagaUpdate(dt) {
 function dermagaDraw() {
   drawTOD('dermaga', 'dermaga_sore', 'dermaga_malam', 0, 0, 1672, 941, 0, 0, W, H);
   drawSway(['dermaga', 'dermaga_sore', 'dermaga_malam'], W / 1672, SWAY_DERMAGA);
-  drawShiftRegion(['dermaga', 'dermaga_sore', 'dermaga_malam'], W / 1672, [898, 548, 1372, 732], 0, Math.sin(now * 1.5) * 1.6);   // perahu tertambat terayun
+  drawBoats('dermaga'); // kapal-kapal mengapung bergoyang
   drawWater('dermaga'); if (tod().malam < 0.5 && !isRaining()) drawBirds(); fdSky();
   signPost(1222, 610, 'warung');
   signPost(74, 628, 'lembur');
@@ -4563,7 +4563,7 @@ function campSceneDraw() {
   { const hh = CAMP_HH * SS, tg = clamp(P.y - H * 0.55, 0, hh - H); campCamY = Math.abs(tg - campCamY) > 400 ? tg : campCamY + (tg - campCamY) * 0.12; } // kamera halus naik-turun
   ctx.save(); ctx.translate(0, -Math.round(campCamY * RES) / RES);
   { const hs = IMG.camp_siang.height, a = campCamY / SS, b = Math.min(hs, a + H / SS + 2); drawTOD('camp_siang', 'camp_sore', 'camp_malam', 0, a, 1672, b - a, 0, campCamY, W, (b - a) * SS); }
-  drawWater('camp'); festDrawWater(); drawEgrets(); drawSparrows();
+  drawBoats('camp'); drawWater('camp'); festDrawWater(); drawEgrets(); drawSparrows();
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   label('⬆ DANAU SITU', CP('gate').x, CP('gate').y - 8 + Math.sin(now * 3) * 2, 12, '#ffe9b8');
   signPost(950 * SS + 85, 1590 * SS, 'hutan');
@@ -5320,7 +5320,7 @@ const SAR_GLINT = Array.from({ length: 46 }, (_, i) => { const r = n => ((Math.s
 function saranganDraw() {
   { const tg = clamp((SPEED ? speedPos(SPEED.t).x : P.x) - W / 2, 0, sarWW() - W); sarCam = Math.abs(tg - sarCam) > 400 && !SPEED ? tg : sarCam + (tg - sarCam) * (SPEED ? 0.06 : 0.12); } // kamera halus
   ctx.save(); ctx.translate(-Math.round(sarCam * RES) / RES, 0);
-  sarDrawBG(); if (sarCam < 1000 * SS) drawSway(['sarangan_siang', 'sarangan_sore', 'sarangan_malam'], SS, SWAY_SAR); drawWater('sarangan', sarCam); drawSpeedboat();
+  sarDrawBG(); if (sarCam < 1000 * SS) drawSway(['sarangan_siang', 'sarangan_sore', 'sarangan_malam'], SS, SWAY_SAR); if (sarCam + W > (SAR_W1 + 250) * SS) drawBoats('sarangan'); drawWater('sarangan', sarCam); drawSpeedboat();
   { const t = tod(), a0 = (1 - t.malam * 0.75) * (isRaining() ? 0.4 : 1); // kilau air telaga
     for (const [x, y, ph, len] of SAR_GLINT) { const a = Math.max(0, Math.sin(now * 1.3 + ph)) * 0.45 * a0; if (a < 0.03) continue;
       ctx.fillStyle = `rgba(235,250,255,${a})`; ctx.fillRect((x + Math.sin(now * 0.5 + ph) * 6) * SS, y * SS, len * SS, 1.6); } }
@@ -5620,6 +5620,7 @@ function bedulDraw() {
   for (const [k, off, wd] of [['bedul', 0, 1672], ['bedul2', 1672, BEDUL_WW - 1672]]) { if (!IMG[k + '_siang']) continue;
     const a = Math.max(bedulCam, off * SS), b = Math.min(bedulCam + W, (off + wd) * SS); if (b <= a) continue;
     drawTOD(k + '_siang', k + '_sore', k + '_malam', a / SS - off, 0, (b - a) / SS, 941, a, 0, b - a, H); }
+  if (bedulCam < 700 * SS) drawBoats('bedul');
   drawWater('bedul', bedulCam);
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   const bob = Math.sin(now * 3) * 2;
@@ -11964,6 +11965,55 @@ function rahmatDraw(items, cf) {
     if (near) label('Kang Rahmat', x, y - tall - 6, 11, '#ffe9b8'); else if (fr === 1) speech(x, y - tall - 14, 'PRIIIT! 🛟'); } });
 }
 
+// KAPAL MENGAPUNG BERGOYANG: potongan kapal dari latar itu sendiri (tepi dihaluskan) naik-turun + miring pelan, irama tiap kapal beda.
+// p = poligon koordinat gambar (dengan sedikit air di tepinya, lebih lebar dari ayunan → kapal asli di latar tidak pernah terlihat). Urut belakang → depan.
+const BOATS = {
+  dermaga: { k: ['dermaga', 'dermaga_sore', 'dermaga_malam'], b: [
+    { p: [0,550,72,509,168,510,163,560,150,610,118,660,90,700,60,745,42,765,0,765], ph: 0 },
+    { p: [267,472,347,472,342,505,322,560,285,645,238,700,170,750,100,775,78,768,80,752,150,600], ph: 1.9 },
+    { p: [395,492,472,497,466,515,450,580,400,676,352,722,285,758,220,762,215,748,280,605], ph: 3.7 },
+    { p: [560,512,622,515,614,540,600,585,576,606,530,666,452,720,385,742,332,744,328,734,350,718,420,600], ph: 5.2 },
+    { p: [895,684,960,650,1010,630,1058,598,1180,568,1295,558,1368,572,1345,612,1300,648,1255,668,1150,690,1040,708,940,712,905,700], ph: 2.6 },
+    { p: [1330,420,1385,412,1388,388,1400,384,1470,388,1480,398,1478,405,1460,410,1475,430,1470,452,1440,452,1335,440], ph: 4.4, a: 0.6 } ] },
+  camp: { k: ['camp_siang', 'camp_sore', 'camp_malam'], b: [
+    { p: [228,640,250,620,320,583,345,585,440,605,450,625,420,650,360,680,300,684,232,670], ph: 1.1, a: 0.8 } ] },
+  sarangan: { k: ['sarangan2_siang', 'sarangan2_sore', 'sarangan2_malam'], ox: SAR_W1 - 4, b: [
+    { p: [650,540,700,530,770,530,816,542,818,562,860,565,876,580,870,600,735,600,700,592,655,572], ph: 2.2, a: 0.8 },
+    { p: [300,606,330,600,400,597,424,600,420,614,400,628,330,638,305,628], ph: 0.4 },
+    { p: [352,622,380,614,470,612,478,620,470,640,450,650,370,655,354,640], ph: 2.9 },
+    { p: [400,640,430,632,510,625,520,632,512,660,490,670,420,674,402,660], ph: 4.6 },
+    { p: [453,664,480,655,555,648,562,655,556,676,535,686,470,690,455,680], ph: 1.5 } ] },
+  bedul: { k: ['bedul_siang', 'bedul_sore', 'bedul_malam'], b: [
+    { p: [262,250,300,228,500,222,536,248,530,300,516,314,498,324,455,342,400,346,330,340,300,334,240,325,245,305,258,270], ph: 0.8, a: 0.7 },
+    { p: [52,426,90,436,150,452,198,466,196,485,150,490,100,478,52,457], ph: 3.3 },
+    { p: [92,398,130,404,200,424,262,450,262,467,225,470,180,458,140,443,95,418], ph: 5.0 } ] },
+};
+const boatCache = {};
+function boatSprite(sc, j, i) { // kanvas potongan kapal j (lapisan waktu i), dibuat sekali
+  const id = sc + j + '_' + i; if (boatCache[id]) return boatCache[id];
+  const S = BOATS[sc], b = S.b[j], im = IMG[S.k[i]]; if (!im || !im.width) return null;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let n = 0; n < b.p.length; n += 2) { x0 = Math.min(x0, b.p[n]); x1 = Math.max(x1, b.p[n]); y0 = Math.min(y0, b.p[n + 1]); y1 = Math.max(y1, b.p[n + 1]); }
+  x0 = Math.max(0, Math.floor(x0 - 5)); y0 = Math.max(0, Math.floor(y0 - 5)); x1 = Math.min(im.width, Math.ceil(x1 + 5)); y1 = Math.min(im.height, Math.ceil(y1 + 5));
+  const c = document.createElement('canvas'); c.width = x1 - x0; c.height = y1 - y0; const g = c.getContext('2d');
+  g.drawImage(im, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+  const m = document.createElement('canvas'); m.width = c.width; m.height = c.height; const mg = m.getContext('2d');
+  mg.filter = 'blur(1.5px)'; mg.beginPath(); for (let n = 0; n < b.p.length; n += 2) mg[n ? 'lineTo' : 'moveTo'](b.p[n] - x0, b.p[n + 1] - y0); mg.closePath();
+  mg.fillStyle = '#000'; mg.strokeStyle = '#000'; mg.lineWidth = 4; mg.lineJoin = 'round'; mg.fill(); mg.stroke();
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0);
+  return (boatCache[id] = { c, x0, y0, cx: (x0 + x1) / 2, by: y1 });
+}
+function drawBoats(sc) { // dipanggil di dalam transform kamera scene, sebelum drawWater
+  const S = BOATS[sc]; if (!S) return; const t = tod(), al = [1, t.sore * (1 - t.malam), t.malam], ox = (S.ox || 0) * SS;
+  const wk = Math.min(1.5, (isRaining() ? 1.4 : 1) * (0.7 + wind.s * 0.6)); // hujan/angin: ombak lebih besar
+  S.b.forEach((b, j) => {
+    const a = (b.a || 1) * wk, dy = (Math.sin(now * 1.25 + b.ph) * 1.2 + Math.sin(now * 0.55 + b.ph * 2.1) * 0.5) * a,
+      ang = (Math.sin(now * 0.85 + b.ph * 1.3) * 0.007 + Math.sin(now * 1.9 + b.ph) * 0.002) * a;
+    for (let i = 0; i < 3; i++) { if (!al[i]) continue; const o = boatSprite(sc, j, i); if (!o) continue;
+      const px0 = ox + o.cx * SS, py0 = o.by * SS;
+      ctx.save(); ctx.globalAlpha = i ? al[i] : 1; ctx.translate(px0, py0 + dy * SS); ctx.rotate(ang);
+      ctx.drawImage(o.c, (o.x0 - o.cx) * SS, (o.y0 - o.by) * SS, o.c.width * SS, o.c.height * SS); ctx.restore(); }
+  });
+}
 // =====================================================================
 //  MENU BAMBI (Tab / tombol 📖) — buku catatan gaya Story of Seasons: Status · Teman · Peta Tokoh · Pencapaian · Koleksi
 // =====================================================================
