@@ -913,6 +913,7 @@ function enterScene(sc) {
   if (sc === 'hub') hubEnter();
   updateHUD(); save(); bgPrep(sc);
 }
+const TIME_K = 1.0; // v472: 1 menit game per detik asli → hari 06:00–02:00 ±20 menit (dulu 1,2 = ±17 menit)
 function advanceTime(min) {
   const before = G.minute; G.minute += min; tourTick(); glTick(); akTick(); replyTick(); coldTick(); hungerTick(before, min);
   if (before < 17 * 60 && G.minute >= 17 * 60) toast('🌇 Sudah sore! Ke <b>Lokasi 3</b>, masuk warung & buka.', 4500);
@@ -1768,7 +1769,7 @@ function dermagaUpdate(dt) {
   if (menuOpen) return;
   if (introWalk) { introWalkUpdate(dt); return; }
   walkUpdate(dt, 170, dermagaStand, y => dermagaScale(y));
-  advanceTime(dt * 1.2);
+  advanceTime(dt * TIME_K);
   // jalan terus ke kanan -> langsung ke Lokasi 3
   if (P.x > 1250) { goto('hub', () => { advanceTime(10); P.x = 70 * HS; P.y = 372 * HS; P.dir = 'right'; }); return; }
   if (P.x < 58 && P.y > 620) { hint('<kbd>E</kbd> / terus ke kiri ← <b>Lembur Saguling</b> · cari rebung, genjer, jamur & bahan liar'); if (hit('e') || P.x < 36) { goto('lembur', () => { advanceTime(5); P.x = (LB_W - 90) * SS; P.y = 660 * SS; P.dir = 'left'; lbCam = lbWW() - W; }); } return; }
@@ -1853,7 +1854,7 @@ function situUpdate(dt) {
   ambientUpdate(dt, 'situ'); windUpdate(dt, 'leaf');
   if (menuOpen) return;
   walkUpdate(dt, 170, situStand, y => situScale(y));
-  advanceTime(dt * 1.2);
+  advanceTime(dt * TIME_K);
   if (P.x / SS > 1610 && P.y / SS > 780) { goto('camp', () => { P.x = 852 * SS; P.y = 262 * SS; P.dir = 'down'; }); return; }   // pojok kanan bawah → gerbang Area Camping
   if (ujangCheck(dist(P.x, P.y, SITU.boat.x, SITU.boat.y))) return;
   if (dist(P.x, P.y, SITU.boat.x, SITU.boat.y) < 60) {
@@ -1912,7 +1913,7 @@ function hubUpdate(dt) {
   ambientUpdate(dt, null); windUpdate(dt, 'petal'); busUpdate(dt); pedUpdate(dt, 'hub');
   if (menuOpen) return;
   walkUpdate(dt, 150, hubStand);
-  advanceTime(dt * 1.2);
+  advanceTime(dt * TIME_K);
   if (P.x / HS < 40) { goto('dermaga', () => { advanceTime(10); P.x = 1205; P.y = 650; P.dir = 'left'; }); return; }
   if (ujangCheck(Math.min(...Object.values(HUB_SPOTS).map(s => dist(P.x, P.y, s.x, s.y))))) return;
   let near = null;
@@ -3322,7 +3323,7 @@ function hutanUpdate(dt) {
   ambientUpdate(dt, 'hutan'); windUpdate(dt, 'leaf'); deerUpdate(dt);
   if (campTick(dt) || menuOpen) { if (!menuOpen) advanceTime(dt * chillSpeed()); return; }
   walkUpdate(dt, 170, hutanStand, y => campScale(y));
-  advanceTime(dt * 1.2);
+  advanceTime(dt * TIME_K);
   if (pasCheck('hutan')) return;
   const ex = HUTAN_EXIT, px = P.x / SS, py = P.y / SS;
   if (py > 915 && Math.abs(px - ex.camp[0]) < 80) { goto('camp', () => { advanceTime(25); P.x = 950 * SS; P.y = 1600 * SS; P.dir = 'up'; toast('🏕️ Kembali ke Area Camping Situ Datar Buana (jalan kaki 25 menit)', 3000); }); return; }
@@ -3361,7 +3362,7 @@ function puncakUpdate(dt) {
   if (camp.sit) { if (down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) (camp.sit = false, camp.seatAt = null); else { hint(chill.on ? null : '<i>Duduk diam, nikmati pemandangan…</i> · gerak untuk berdiri'); advanceTime(dt * chillSpeed()); return; } }
   if (menuOpen) return;
   walkUpdate(dt, 150, puncakStand, y => campScale(y));
-  advanceTime(dt * 1.2);
+  advanceTime(dt * TIME_K);
   const px = P.x / SS, py = P.y / SS;
   if (py > 925) { goto('hutan', () => { advanceTime(25); P.x = 1262 * SS; P.y = 150 * SS; P.dir = 'down'; toast('🥾 Turun ke Bumi Perkemahan Hutan Pinus', 2500); }); return; }
   const dk = PUNCAK.deck, bn = PUNCAK.bench;
@@ -4702,7 +4703,7 @@ function campSceneUpdate(dt) {
   ambientUpdate(dt, 'camp'); windUpdate(dt, 'leaf'); cbusUpdate(dt);
   if (campTick(dt) || menuOpen) { if (!menuOpen) advanceTime(dt * chillSpeed()); return; }
   walkUpdate(dt, 170, campStand, y => campScale(y));
-  advanceTime(dt * 1.2);
+  advanceTime(dt * TIME_K);
   if (P.y / SS < 236 && Math.abs(P.x / SS - 852) < 60) { goto('situ', () => { P.x = 1580 * SS; P.y = 853 * SS; P.dir = 'left'; }); return; } // lewat gerbang → danau Situ (pojok kanan bawah)
   if (asep.sellT > 0) asep.sellT -= dt;
   if (asepNear()) { hint('<kbd>E</kbd> 🛒 <b>Kang Asep</b> — jual ikan di sini'); if (hit('e')) asepTalk(); return; }
@@ -4748,7 +4749,7 @@ function pantaiUpdate(dt) {
   { const c = Math.floor(now / (SURF_T / 2)); if (surfS.c !== c) { surfS.c = c; sfx('wave', 0.75); } } // bunyi ombak tiap gelombang menyapu pantai
   if (campTick(dt) || menuOpen) { if (!menuOpen) advanceTime(dt * chillSpeed()); return; }
   walkUpdate(dt, 170, pantaiStand, y => campScale(y));
-  advanceTime(dt * 1.2);
+  advanceTime(dt * TIME_K);
   if (pasCheck('pantai')) return;
   const pp = pierPt();
   if (dist(P.x, P.y, pp.x, pp.y) < 46) {
@@ -4898,7 +4899,7 @@ function lemburUpdate(dt) {
   ambientUpdate(dt, 'lembur'); windUpdate(dt, 'leaf');
   if (menuOpen) return;
   walkUpdate(dt, 170, lbStand, lbScale);
-  advanceTime(dt * 1.2);
+  advanceTime(dt * TIME_K);
   const ix = P.x / SS, T = lbToday(), pg = lbPage(ix);
   if (T.page !== pg) { T.page = pg; const L = LB_PAGE[pg]; toast(`<b>${L[1]}</b> — ${L[2]}`, 3200); if (!(T.seen & (1 << pg))) { T.seen |= 1 << pg; gainXp(10, 'menjelajah ' + L[1]); } }
   if (ix > LB_W - 40) { hint('<kbd>E</kbd> / terus ke kanan → kembali ke <b>Dermaga Saguling</b>'); if (hit('e') || ix > LB_W - 22) goto('dermaga', () => { advanceTime(5); P.x = 70; P.y = 655; P.dir = 'right'; }); return; }
@@ -5214,9 +5215,9 @@ function susurUpdate(dt) {
   for (const c of SS_CRABS) { const d = Math.abs(P.x - c.x * SS) < 90 && Math.abs(P.y - c.y * SS) < 60; if (d) c.flee = 1.2; c.flee = Math.max(0, c.flee - dt);
     c.x += (c.flee > 0 ? Math.sign(c.x * SS - P.x || 1) * 140 : Math.sin(now * 0.8 + c.ph) * 18) * dt; c.x = clamp(c.x, c.x0 - 260, c.x0 + 260); }
   if (menuOpen) return;
-  if (ssSit) { if (down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) { ssSit = false; P.y = 612 * SS; } else { hint('Duduk santai di bangku tebing · gerak untuk berdiri'); advanceTime(dt * 1.2); santaiAdd(dt * 1.2); return; } }
+  if (ssSit) { if (down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) { ssSit = false; P.y = 612 * SS; } else { hint('Duduk santai di bangku tebing · gerak untuk berdiri'); advanceTime(dt * TIME_K); santaiAdd(dt * 1.2); return; } }
   walkUpdate(dt, 170, ssStand, ssScale);
-  advanceTime(dt * 1.2);
+  advanceTime(dt * TIME_K);
   const ix = P.x / SS, T = ssToday(), pg = ssPage(ix);
   if (T.page !== pg) { T.page = pg; const L = SS_PAGE[pg]; toast(`<b>${L[1]}</b> — ${L[2]}${pg === 1 ? (pasang() ? ' <i>(air sedang pasang)</i>' : ' <b>(air surut!)</b>') + '<br>🤿 Cari papan <b>SNORKEL</b> di tepi air untuk menyelam.' : pg === 0 ? '<br>➡️ Terus ke kanan: karang & tempat <b>snorkeling</b>.' : ''}`, 4200); if (!(T.seen & (1 << pg))) { T.seen |= 1 << pg; gainXp(10, 'menjelajah ' + L[1]); } }
   if (ix < 40) { hint('<kbd>E</kbd> / terus ke kiri → kembali ke <b>kampung nelayan</b>'); if (hit('e') || ix < 22) goto('pantai', () => { advanceTime(5); P.x = 2440 * SS; P.y = 600 * SS; P.dir = 'left'; }); return; }
@@ -5374,7 +5375,7 @@ function selamUpdate(dt) {
   for (const g of SL_SCHOOL) { const cx = g.cx + Math.sin(now * g.sp * 6 + g.ph) * g.ax, cy = g.cy + Math.sin(now * g.sp * 9 + g.ph) * g.ay, d = dist(P.x, P.y, (cx + g.fx) * SS, (cy + g.fy) * SS);
     if (d < 120) { const a = Math.atan2((cy + g.fy) * SS - P.y, (cx + g.fx) * SS - P.x); g.fx += Math.cos(a) * 260 * dt; g.fy += Math.sin(a) * 200 * dt; } g.fx *= 1 - dt * 0.4; g.fy *= 1 - dt * 0.4; }
   if (menuOpen) return;
-  advanceTime(dt * 1.2); SL.help = Math.max(0, (SL.help || 0) - dt);
+  advanceTime(dt * TIME_K); SL.help = Math.max(0, (SL.help || 0) - dt);
   const ix = P.x / SS, iy = P.y / SS, surf = iy < 82;
   // berenang: inersia, sedikit mengapung kalau diam
   let dx = 0, dy = 0; if (!EAT && SL.gasp <= 0) { if (down('a', 'arrowleft')) dx -= 1; if (down('d', 'arrowright')) dx += 1; if (down('w', 'arrowup')) dy -= 1; if (down('s', 'arrowdown')) dy += 1; }
@@ -5535,7 +5536,7 @@ function saranganUpdate(dt) {
   if (SPEED) { speedUpdate(dt); return; }
   if (menuOpen) return;
   walkUpdate(dt, 170, sarStand, sarScale);
-  advanceTime(dt * 1.2);
+  advanceTime(dt * TIME_K);
   if (sarNear(SAR_PIER, 70)) { hint('<kbd>E</kbd> Naik perahu → <b>mancing di Telaga Sarangan</b>'); if (hit('e')) { fishing.loc = 'sarangan'; goto('perahu'); } return; }
   if (sarNear(SAR_HALTE, 75)) { const nx = busNext('sarangan'); hint(`<kbd>E</kbd> Halte — bus ke Pasar & Malang${nx ? ' · berikutnya ' + clock(nx.t) : ' · bus hari ini sudah habis (ada travel)'}`); if (hit('e')) menuBus('sarangan'); return; }
   if (sarNear(SAR_SATE, 90)) { hint('<kbd>E</kbd> 🍢 Warung Sate Kelinci Bu Sarmi — makan & jual ikan'); if (hit('e')) menuSateSar(); return; }
@@ -5836,7 +5837,7 @@ function bedulUpdate(dt) {
   ambientUpdate(dt, 'bedul'); windUpdate(dt, 'leaf'); ctBedulUpdate(dt);
   if (campTick(dt) || menuOpen) { if (!menuOpen) advanceTime(dt * chillSpeed()); return; }
   walkUpdate(dt, ctInMud() ? 105 : 170, bedulStand, y => campScale(y)); // v454: lumpur surut = jalan pelan
-  advanceTime(dt * 1.2);
+  advanceTime(dt * TIME_K);
   if (pasCheck('bedul')) return;
   const px = P.x / SS, py = P.y / SS, near = (pt, r) => Math.hypot(px - pt[0], py - pt[1]) < r;
   if (py > 875) { hint('<kbd>E</kbd> 🚌 Jalan ke halte → <b>bus ke Pasar & Malang</b>'); if (hit('e')) menuBus('bedul'); return; }
@@ -6136,7 +6137,7 @@ function crocEnd() { KY.croc = null; KY.crocCd = rand(28, 55); }
 function kayakUpdate(dt) {
   KY.shake = Math.max(0, KY.shake - dt); ambientUpdate(dt, 'kayak');
   if (menuOpen) return;
-  advanceTime(dt * 1.2);
+  advanceTime(dt * TIME_K);
   if (G.minute >= 19 * 60 && !KY.leaving) { KY.leaving = true; toast('📣 Pak Slamet dari kejauhan: <i>"Mas Bambi! Sudah magrib, buaya mulai aktif. Pulang dulu!"</i>', 4000); kayakReturn(true); return; }
   if (KY.card) { KY.card.t += dt; hint('<kbd>E</kbd> lanjut'); if (KY.card.t > 0.5 && hit('e', ' ', 'enter')) { KY.card = null; hint(null); } return; }
   crocUpdate(dt);
@@ -6736,7 +6737,7 @@ function kawiUpdate(dt) {
   if (angUpdate(dt)) return;
   if (menuOpen) return;
   walkUpdate(dt, 170, kwStand, kwScale);
-  advanceTime(dt * 1.2);
+  advanceTime(dt * TIME_K);
   const ix = P.x / SS, day = G.minute >= 7 * 60 && G.minute < 18 * 60, near = (p, r = 58) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r;
   if (ix < 250) { hint('<kbd>E</kbd> 🚌 Terminal Jalan Kawi → <b>bus ke Saguling, Sarangan, Alas Purwo</b> · 🚆 kereta malam · 🚐 angkot'); if (hit('e')) menuBus('kawi'); return; }
   if (Math.abs(ix - KW_SHOWROOM.cx) < 110 && P.y / SS < 740) { const by = G.minute >= 8 * 60 && G.minute < 17 * 60; hint(by ? '<kbd>E</kbd> 🚗 Masuk showroom <b>KAWI MOTOR</b>' : '🚗 KAWI MOTOR sudah tutup (buka 08:00–17:00)'); if (by && hit('e')) showroomEnter(); return; }
@@ -6763,7 +6764,7 @@ function kawiDraw() {
       if (t.sore > 0 && t.malam < 1 && IMG[`kwr${n}_sore`]) { ctx.globalAlpha = t.sore; ctx.drawImage(IMG[`kwr${n}_sore`], R.x * SS, R.y * SS, R.w * SS, R.h * SS); }
       if (t.malam > 0 && IMG[`kwr${n}_malam`]) { ctx.globalAlpha = t.malam; ctx.drawImage(IMG[`kwr${n}_malam`], R.x * SS, R.y * SS, R.w * SS, R.h * SS); } ctx.globalAlpha = 1; } }
   if (K.st >= 5) annexDraw(t, null, null);
-  smKawiDraw(t);
+  smKawiDraw(t); smDoorDraw(t);
   if (K.st >= 5) roofLights(t);
   festBunting(t);
   // lampu toko & lampu jalan di malam hari
@@ -7741,7 +7742,7 @@ function warungUpdate(dt) {
   if (menuOpen) return;
   if (PG) { pgUpdate(dt); return; }
   if (R.mix) { R.mix.t += dt; R.moving = false; hint(mixStep(R.mix.t / MIX_T)); if (R.mix.t >= MIX_T) { R.carry.push({ drink: R.mix.d }); R.mix = null; sfx('bite'); } return; }
-  if (!resto.active) advanceTime(dt * 1.2);
+  if (!resto.active) advanceTime(dt * TIME_K);
   let dx = 0, dy = 0;
   if (down('a', 'arrowleft')) dx -= 1; if (down('d', 'arrowright')) dx += 1;
   if (down('w', 'arrowup')) dy -= 1; if (down('s', 'arrowdown')) dy += 1;
@@ -8458,7 +8459,7 @@ const fishing = {
   update(dt) {
     if (menuOpen) return;
     if (this.loc === 'bakau' && scene === 'perahu' && this.bkCroc(dt)) return;
-    this.t += dt; advanceTime(dt * ((this.loc === 'galatama' && glLive()) || (this.loc === 'akbar' && akLive()) ? 0.7 : 1.2)); ambientUpdate(dt, this.loc === 'situ' ? 'perahu_situ' : 'perahu'); windUpdate(dt, 'leaf');
+    this.t += dt; advanceTime(dt * ((this.loc === 'galatama' && glLive()) || (this.loc === 'akbar' && akLive()) ? 0.7 : TIME_K)); ambientUpdate(dt, this.loc === 'situ' ? 'perahu_situ' : 'perahu'); windUpdate(dt, 'leaf');
     if (this.loc === 'pantai') { surfS.t -= dt; if (surfS.t <= 0) { surfS.t = rand(4, 7); sfx('wave', 0.55); } }
     const tip = this.rodTip();
     this.hotUpdate(dt);
@@ -10393,7 +10394,7 @@ function siguraUpdate(dt) {
   if (angUpdate(dt)) return;
   if (menuOpen) return;
   walkUpdate(dt, 170, sgStand, sgScale);
-  advanceTime(dt * 1.2);
+  advanceTime(dt * TIME_K);
   const H = homeState(), ix = P.x / SS, near = (p, r = 62) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r, m = G.minute;
   if (ix < 230) { hint('<kbd>E</kbd> 🚐 Angkot ke <b>Jalan Kawi</b>'); if (hit('e')) menuAngkot('sigura'); return; }
   if (pasCheck('sigura')) return;
@@ -10453,7 +10454,7 @@ function spouseHomeSpot() { const m = G.minute; return m >= 6 * 60 && m < 8 * 60
 function rumahUpdate(dt) {
   if (menuOpen) return;
   walkUpdate(dt, 150, rmStand, rmScale);
-  advanceTime(dt * 1.2);
+  advanceTime(dt * TIME_K);
   const H = homeState(), L = G.love || {}, near = (p, r = 80) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r, m = G.minute;
   if (P.y / SS > 870) { hint('<kbd>E</kbd> 🚪 Keluar ke Jalan Sigura-gura'); if (hit('e')) goto('sigura', () => { P.x = SG_RUMAH.cx * SS; P.y = 690 * SS; P.dir = 'down'; }); return; }
   if (pasCheck('rumah')) return;
@@ -11111,7 +11112,7 @@ function roofCouple() { // pasangan (pacar kencan rooftop malam ini / sudah meni
 }
 function rooftopUpdate(dt) {
   if (menuOpen) return;
-  walkUpdate(dt, 150, rfStand, rfScale); advanceTime(dt * 1.2);
+  walkUpdate(dt, 150, rfStand, rfScale); advanceTime(dt * TIME_K);
   const near = (p, r = 85) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS / 0.77, L = G.love || {}, cp = roofCouple();
   if (near(RF_PT.hatch, 120)) { hint('<kbd>E</kbd> 🪜 Turun ke rumah makan'); if (hit('e')) roofExit(); return; }
   if (near(RF_PT.bar, 95)) { hint('<kbd>E</kbd> 🧋 Kedai minuman rooftop'); if (hit('e')) roofBar(); return; }
@@ -11917,7 +11918,7 @@ const glStand = (x, y) => { const ix = x / SS, iy = y / SS; if (iy < 600 || iy >
 function galatamaUpdate(dt) {
   ambientUpdate(dt, 'galatama'); windUpdate(dt, 'leaf');
   if (menuOpen) return;
-  walkUpdate(dt, 170, glStand, campScale); advanceTime(dt * 1.2);
+  walkUpdate(dt, 170, glStand, campScale); advanceTime(dt * TIME_K);
   const ix = P.x / SS, iy = P.y / SS, near = (p, r) => Math.hypot(ix - p[0], iy - p[1]) < r;
   if (ix < 40 && iy > 755) { hint('<kbd>E</kbd> / terus ke kiri ← kembali ke <b>Lembur Saguling</b>'); if (hit('e') || ix < 22) glExit(); return; }
   if (darsaOn() && near(GL_PT.darsa, 80)) { const s = glSesNow(); hint(`<kbd>E</kbd> 💬 Pak Haji Darsa${glLive() ? ' · lomba berjalan' : s ? ` · 📋 daftar galatama ${hhmm(s)}` : ' · tiket harian & jadwal lomba'}`); if (hit('e')) glDarsa(); return; }
@@ -12653,7 +12654,7 @@ function akMotorParked(sc, items, cf, cam) { const A = G && G.akbar; if (!A || !
 function akbarUpdate(dt) {
   ambientUpdate(dt, 'akbar'); windUpdate(dt, 'leaf');
   if (menuOpen) return;
-  walkUpdate(dt, 170, glStand, campScale); advanceTime(dt * 1.2);
+  walkUpdate(dt, 170, glStand, campScale); advanceTime(dt * TIME_K);
   const ix = P.x / SS, iy = P.y / SS, near = (p, r) => Math.hypot(ix - p[0], iy - p[1]) < r;
   if (ix < 40 && iy > 755) { hint('<kbd>E</kbd> / terus ke kiri ← pulang ke <b>Jalan Kawi</b>'); if (hit('e') || ix < 22) { P.x = 60 * SS; akExitMenu(); } return; }
   if (glOpen() && near(GL_PT.darsa, 80)) { const s = akSesNow(); hint(`<kbd>E</kbd> 💬 Pak Gatot${akLive() ? ' · lomba berjalan' : s ? ` · 📋 daftar ${AK_ROUND[akS().stage].n}` : ' · tiket harian & jadwal liga'}`); if (hit('e')) akGatot(); return; }
@@ -13170,14 +13171,14 @@ function stcDraw(items, cf) { const S = stS(); if (S.area === 'peron') return; c
   if (stcOn(S.at) && Math.hypot(P.x - V.vx * SS, P.y - V.vy * SS) < 260 * SS && now > stcCallT + 9 && Math.random() < 0.004) { stcCallT = now + 1.6; toast(`📣 Kernet: “${V.call}”`, 2400); } }
 function stasiunUpdate(dt) {
   if (menuOpen) return;
-  if (stGo) { stGoUpdate(dt); advanceTime(dt * 1.2); return; }
+  if (stGo) { stGoUpdate(dt); advanceTime(dt * TIME_K); return; }
   if (stSit && (stS().area !== 'peron' || Math.abs(P.x - stSit.x) > 4)) stSit = null;
   if (stSit) { const H0 = stCur(), m0 = G.minute, tx0 = stTrainX();
     if (down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) { stSit = null; P.y = (stA().benchY + 22) * SS; P.dir = 'down'; return; }
     hint(tx0 === 120 && m0 <= H0.dep ? `🚆 ${H0.nm} sudah di jalur 1! Gerak untuk berdiri lalu naik.` : `🪑 Duduk${m0 < H0.dep ? ` · ${H0.nm} ke ${ST[H0.to].kota} ${clock(H0.dep)}` : ''} · <kbd>E</kbd> ⏩ lewati waktu · gerak untuk berdiri`);
     if (hit('e')) stSkip();
-    advanceTime(dt * (tx0 === 120 ? 1.2 : 6)); santaiAdd(dt * 0.6); return; }
-  walkUpdate(dt, 170, stStand, stScale); advanceTime(dt * 1.2);
+    advanceTime(dt * (tx0 === 120 ? TIME_K : 6)); santaiAdd(dt * 0.6); return; }
+  walkUpdate(dt, 170, stStand, stScale); advanceTime(dt * TIME_K);
   const S = stS(), H = { ...stHere(), ...stCur() }, L = stA(), ix = P.x / SS, iy = P.y / SS, near = (p, r) => Math.hypot(ix - p[0], iy - p[1]) < r, m = G.minute;
   const okT = S.tix && S.tix.day === G.day && S.tix.from === S.at;
   if (okT && m > H.dep + 3) { S.lost = { day: G.day, from: S.at, cls: S.tix.cls, k: tixK(S.tix) }; S.tix = null; toast(`😢 ${H.nm} sudah berangkat… tiketmu hangus. Customer Service bisa memindahkan ke kereta besok (biaya 25%).`, 5200); }
@@ -13265,11 +13266,11 @@ function kawungUpdate(dt) {
   ambientUpdate(dt, 'kawung'); windUpdate(dt, 'leaf'); kwLifeUpdate(dt, KK, KK_OPT);
   for (const p of KK.peds) if (p.x > KK_W + 60) { p.x = KK_W + 60; p.dir = -1; }
   if (menuOpen) return;
-  if (kkSit) { kkSit.t += dt; advanceTime(dt * 1.2); santaiAdd(dt * 0.5);
+  if (kkSit) { kkSit.t += dt; advanceTime(dt * TIME_K); santaiAdd(dt * 0.5);
     if (kkSit.eat && kkSit.t > 8.5) { kkSit.eat = false; toast(`😋 Kupat tahunya habis${kkSit.lada ? ', bibir masih kepedasan' : ''}. Alhamdulillah, kenyang! Duduk-duduk dulu sambil lihat jalan.`, 3600); }
     if (!kkSit.eat && down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) { kkSit = null; P.y = 668 * SS; return; }
     hint(kkSit.eat ? jH('kupat') + 'Makan kupat tahu… nyam!' : '🪑 Duduk santai di bangku · gerak untuk berdiri'); return; }
-  walkUpdate(dt, 170, kkStand, kkScale); advanceTime(dt * 1.2);
+  walkUpdate(dt, 170, kkStand, kkScale); advanceTime(dt * TIME_K);
   const ix = P.x / SS, near = (p, r = 70) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
   if (ix < 40) { hint('<kbd>E</kbd> / terus ← kembali ke <b>Stasiun Bandung</b>'); if (hit('e') || ix < 22) { stS().at = 'bd'; stS().area = 'depan'; goto('stasiun', () => { P.x = 1600 * SS; P.y = 700 * SS; P.dir = 'left'; }); } return; }
   if (kosKawungUpdate()) return;
@@ -13347,7 +13348,7 @@ let klTalkT = 0;
 function klWake(msg) { goto('klinik', () => { P.x = 470 * SS; P.y = 700 * SS; P.dir = 'right'; setTimeout(() => toast(msg || '🏥 Kamu di Klinik Sehat Waluya. Keluar lewat pintu bawah; travel ke Pasar ada di ujung kanan Kebon Kawung.', 5000), 700); }); }
 function klinikUpdate(dt) {
   if (menuOpen) return;
-  walkUpdate(dt, 150, klStand, klScale); advanceTime(dt * 1.2);
+  walkUpdate(dt, 150, klStand, klScale); advanceTime(dt * TIME_K);
   const near = (p, r = 90) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
   if (P.y / SS > 765) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke Kebon Kawung'); if (hit('e') || P.y / SS > 790) goto('kawung', () => { P.x = KK_PT.klinik[0] * SS; P.y = 660 * SS; P.dir = 'down'; kkCam = clamp(P.x - W / 2, 0, kkWW() - W); }); return; }
   if (near(KL_PT.nisa, 100)) { hint('<kbd>E</kbd> 💁 <b>Suster Nisa</b> · cek kesehatan, vitamin, ngobrol'); if (hit('e')) klNisa(); return; }
@@ -13537,7 +13538,7 @@ function kosVisitDraw(items) { const v = kosVisitor(); if (!v || !IMG['kos_' + v
   kwNpc('kos_' + v, p[0], p[1], 93.3 * klScale(y) / SS / 0.88, near ? 2 : (now % 6 < 2.5 ? 3 : ((now % 4) < 0.15 ? 1 : 0)), P.x < p[0] * SS, null, items, v === 'yogi' ? 'Kang Yogi' : 'Teh Rini', near); }
 function kosUpdate(dt) {
   if (menuOpen) return;
-  walkUpdate(dt, 150, kosStand, klScale); advanceTime(dt * 1.2);
+  walkUpdate(dt, 150, kosStand, klScale); advanceTime(dt * TIME_K);
   const near = (p, r = 95) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
   if (P.y / SS > 760) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke Kebon Kawung'); if (hit('e') || P.y / SS > 790) goto('kawung', () => { P.x = KOS_DOOR[0] * SS; P.y = 662 * SS; P.dir = 'down'; kkCam = clamp(P.x - W / 2, 0, kkWW() - W); }); return; }
   { const v = kosVisitor(); if (v && near(KV_PT[v], 85)) { hint(`<kbd>E</kbd> 💬 <b>${v === 'yogi' ? 'Kang Yogi' : 'Teh Rini'}</b> mampir`); if (hit('e')) kosVisitTalk(v); return; } }
@@ -13621,7 +13622,7 @@ const TP_PT = { ahong: [850, 318], kasir: [850, 410] }; let tpTalkT = 0;
 function tkEnter() { goto('tokopancing', () => { P.x = 843 * SS; P.y = 720 * SS; P.dir = 'up'; tpTalkT = now + 3; toast(`🎣 <b>Koh Ahong:</b> ${AHONG_SAY[G.day % AHONG_SAY.length]}`, 3600); }); }
 function tokoUpdate(dt) {
   if (menuOpen) return;
-  walkUpdate(dt, 150, tpStand, klScale); advanceTime(dt * 1.2);
+  walkUpdate(dt, 150, tpStand, klScale); advanceTime(dt * TIME_K);
   if (P.y / SS > 755) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke Kebon Kawung'); if (hit('e') || P.y / SS > 790) goto('kawung', () => { P.x = KK_PT.toko[0] * SS; P.y = 660 * SS; P.dir = 'down'; kkCam = clamp(P.x - W / 2, 0, kkWW() - W); }); return; }
   if (dist(P.x, P.y, TP_PT.kasir[0] * SS, TP_PT.kasir[1] * SS) < 200 * SS) { hint('<kbd>E</kbd> 🎣 Belanja di etalase <b>Koh Ahong</b> · joran, alat, umpan'); if (hit('e')) { tpTalkT = now + 3; tkShop(); } return; }
   if (P.x / SS < 640 && P.y / SS < 660) { hint('🎣 Kotak pancing, jaring, umpan hidup… semua dibayar di etalase Koh Ahong.'); return; }
@@ -13659,13 +13660,31 @@ const SM_DRINK = ['tehbotol', 'airmineral', 'susu', 'eskrim'];
 const SM_PROMO = ['micup', 'lemper', 'risol', 'tehbotol', 'susu', 'arem', 'eskrim'];
 const smPromo = () => SM_PROMO[G.day % SM_PROMO.length];
 let mmFridge = 0, mmTalkT = 0;
-function mmEnter() { if (!smOpen('kawi')) return; goto('minimarket', () => { P.x = 843 * SS; P.y = 735 * SS; P.dir = 'up'; mmTalkT = now + 2.5; sfx('bell'); setTimeout(() => sfx('bell'), 260);
+// v472: pintu kaca bergeser (tampak depan & dalam). Panel pintu = piksel gambar sendiri, digeser keluar & dipotong di bingkai pintu; celah diisi isi kaca yang direntangkan.
+const SM_DOOR = { o: [80, 116, 63, 80], l: [80, 116, 30, 80], r: [110, 116, 33, 80], fill: [84, 122, 16, 68] }; // piksel overlay 254×220
+const MM_DOOR = { o: [708, 748, 278, 163], l: [708, 748, 136, 163], r: [844, 748, 142, 163], fill: [722, 756, 88, 146] }; // piksel latar dalam 1672×941
+let smDoorK = 0, mmDoorK = 0, doorT0 = 0;
+function slideDoor(drawSrc, D, k, map) {
+  if (k < 0.01) return; const e = k * k * (3 - 2 * k), [ox, oy, ow, oh] = D.o, [a, b] = map(ox, oy), [c, d] = map(ox + ow, oy + oh);
+  ctx.save(); ctx.beginPath(); ctx.rect(a, b, c - a, d - b); ctx.clip();
+  { const f = D.fill; drawSrc(f[0], f[1], f[2], f[3], a, b, c - a, d - b); ctx.fillStyle = 'rgba(255,240,200,0.18)'; ctx.fillRect(a, b, c - a, d - b); }
+  for (const [P0, dir] of [[D.l, -1], [D.r, 1]]) { const [x0, y0] = map(P0[0], P0[1]), [x1, y1] = map(P0[0] + P0[2], P0[1] + P0[3]), sh = dir * e * (x1 - x0) * 0.92; drawSrc(P0[0], P0[1], P0[2], P0[3], x0 + sh, y0, x1 - x0, y1 - y0); }
+  ctx.restore(); }
+function smDoorDraw(t) { if (!IMG.sm_kw_siang) return; const dt = Math.min(0.05, now - (smDoorDraw.t || now)); smDoorDraw.t = now;
+  const want = scene === 'kawi' && (dist(P.x, P.y, SM_KAWI.pt[0] * SS, SM_KAWI.pt[1] * SS) < 80 * SS || now - doorT0 < 1.1); smDoorK = clamp(smDoorK + (want ? 2.4 : -1.8) * dt, 0, 1);
+  const R0 = SM_KAWI, q = R0.w / 254, map = (x, y) => [(R0.x + x * q) * SS, (R0.y + y * q) * SS], L = [['sm_kw_siang', 1], ['sm_kw_sore', t.sore > 0 && t.malam < 1 ? t.sore : 0], ['sm_kw_malam', t.malam]];
+  slideDoor((sx, sy, sw, sh, dx, dy, dw, dh) => { for (const [k, al] of L) { if (!al || !IMG[k]) continue; ctx.globalAlpha = al; ctx.drawImage(IMG[k], sx, sy, sw, sh, dx, dy, dw, dh); } ctx.globalAlpha = 1; }, SM_DOOR, smDoorK, map); }
+function mmDoorDraw() { const I = IMG.minimarket_dalam; if (!I) return; const dt = Math.min(0.05, now - (mmDoorDraw.t || now)); mmDoorDraw.t = now;
+  const want = P.y / SS > 690 && Math.abs(P.x / SS - 846) < 170 || now - doorT0 < 1.1; mmDoorK = clamp(mmDoorK + (want ? 2.4 : -1.8) * dt, 0, 1);
+  const sx = I.width / 1672, sy = I.height / 941;
+  slideDoor((x, y, w, h, dx, dy, dw, dh) => ctx.drawImage(I, x * sx, y * sy, w * sx, h * sy, dx, dy, dw, dh), MM_DOOR, mmDoorK, (x, y) => [x * SS, y * SS]); }
+function mmEnter() { if (!smOpen('kawi')) return; doorT0 = now; smDoorK = 1; goto('minimarket', () => { doorT0 = now; mmDoorK = 1; P.x = 843 * SS; P.y = 735 * SS; P.dir = 'up'; mmTalkT = now + 2.5; sfx('bell'); setTimeout(() => sfx('bell'), 260);
   toast(`🏪 <i>Ting-tong!</i> <b>Mas Dodik:</b> "Sugeng rawuh nang SerbaMart, Mas! Promo dino iki: <b>${SNACK[smPromo()][0]}</b> diskon 20%."`, 4200); }); }
 function mmUpdate(dt) {
   mmFridge = Math.max(0, mmFridge - dt);
   if (menuOpen) return;
-  walkUpdate(dt, 150, mmStand, klScale); advanceTime(dt * 1.2);
-  if (P.y / SS > 760) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke Jalan Kawi'); if (hit('e') || P.y / SS > 795) goto('kawi', () => { P.x = SM_KAWI.pt[0] * SS; P.y = SM_KAWI.pt[1] * SS; P.dir = 'down'; kwCam = clamp(P.x - W / 2, 0, kwWW() - W); }); return; }
+  walkUpdate(dt, 150, mmStand, klScale); advanceTime(dt * TIME_K);
+  if (P.y / SS > 760) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke Jalan Kawi'); if (hit('e') || P.y / SS > 795) goto('kawi', () => { doorT0 = now; smDoorK = 1; sfx('bell'); P.x = SM_KAWI.pt[0] * SS; P.y = SM_KAWI.pt[1] * SS; P.dir = 'down'; kwCam = clamp(P.x - W / 2, 0, kwWW() - W); }); return; }
   const near = (p, r) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
   if (near(MM_PT.disp, 95)) { hint('<kbd>E</kbd> ♨️ Dispenser air panas · minta Mas Dodik seduhkan mi cup / kopi'); if (hit('e')) mmSeduh(); return; }
   if (near(MM_PT.kasir, 140)) { hint('<kbd>E</kbd> 🏪 Kasir <b>Mas Dodik</b> · belanja semua barang & promo hari ini'); if (hit('e')) { mmTalkT = now + 3; menuSerba('kawi'); } return; }
@@ -13689,7 +13708,7 @@ const mmShop = () => { const h = Math.floor(G.minute / 60), L = [17, 53, 54, 55,
 function mmWalker(o) { const n = o.path.length, u = ((now * o.sp + o.ph) % 1) * n, i = Math.floor(u), f = u - i, a = o.path[i], b = o.path[(i + 1) % n]; const stop = f < 0.25; const q = stop ? 0 : (f - 0.25) / 0.75;
   return { x: a[0] + (b[0] - a[0]) * q, y: a[1] + (b[1] - a[1]) * q, dir: stop ? 'u' : Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]) ? (b[0] > a[0] ? 'r' : 'l') : (b[1] > a[1] ? 'd' : 'u'), moving: !stop }; }
 function mmDraw() {
-  const t = tod(), I = IMG.minimarket_dalam; if (I) ctx.drawImage(I, 0, 0, W, H);
+  const t = tod(), I = IMG.minimarket_dalam; if (I) ctx.drawImage(I, 0, 0, W, H); mmDoorDraw();
   if (t.malam > 0) { ctx.save(); ctx.fillStyle = `rgba(20,30,60,${0.07 * t.malam})`; ctx.fillRect(0, 0, W, H); ctx.restore(); } // terang lampu neon, malam sedikit kebiruan
   { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const a = 0.05 + 0.03 * Math.sin(now * 2.3) + (mmFridge > 0 ? 0.16 : 0); ctx.fillStyle = `rgba(150,210,255,${a})`; ctx.fillRect(751 * SS, 70 * SS, 762 * SS, 130 * SS); // kilau dingin kulkas, makin terang saat pintunya dibuka
     if (mmFridge > 0) for (let i = 0; i < 6; i++) { const k = (now * 0.6 + i / 6) % 1; ctx.globalAlpha = 0.25 * (1 - k); ctx.fillStyle = '#e8f6ff'; ctx.beginPath(); ctx.arc((1060 + i * 30) * SS, (205 + k * 40) * SS, (8 + k * 14) * SS, 0, 7); ctx.fill(); } ctx.restore(); }
@@ -13719,7 +13738,7 @@ function srVisitor() { const h = Math.floor(G.minute / 60); if (h % 3 === 1) ret
   return { look: L, x: p.x + (p.x < 800 ? 175 : -175), y: p.y + 25, dir: p.x < 800 ? 'l' : 'r' }; }
 function showroomUpdate(dt) {
   if (menuOpen) return;
-  walkUpdate(dt, 150, srStand, klScale); advanceTime(dt * 1.2);
+  walkUpdate(dt, 150, srStand, klScale); advanceTime(dt * TIME_K);
   if (P.y / SS > 765) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke Jalan Kawi'); if (hit('e') || P.y / SS > 795) goto('kawi', () => { P.x = KW_SHOWROOM.cx * SS; P.y = 705 * SS; P.dir = 'down'; kwCam = clamp(P.x - W / 2, 0, kwWW() - W); }); return; }
   if (dist(P.x, P.y, SR_DESK[0] * SS, SR_DESK[1] * SS) < 170 * SS) { hint('<kbd>E</kbd> 🚗 Meja <b>Mas Bayu</b> · SIM A, beli mobil, servis & cuci'); if (hit('e')) { srTalkT = now + 3; bayuTalk(); } return; }
   for (const p of SR_POD) if (dist(P.x, P.y, p.x * SS, (p.y + 60) * SS) < 190 * SS) { hint(`<kbd>E</kbd> 🚗 Lihat <b>${CAR_SHOP[p.k][0].replace(/^\S+\s/, '')}</b> · ${rp(CAR_SHOP[p.k][1])}`); if (hit('e')) srCarCard(p.k); return; }
@@ -14161,9 +14180,9 @@ function lebakUpdate(dt) {
   if (P.pose) { P.pose.t -= dt; if (P.pose.t <= 0 && !menuOpen) P.pose = null; }
   if (menuOpen) return;
   if (lkNyuluhOk() && lkS().senter && lkS().japit && lkS().lampDay !== G.day && lkLamp()) toast('🔦 Senter kepala menyala. <b>Nyuluh dimulai!</b> Jalan pelan, cari belut & kodok di tepi petak.', 3600);
-  if (lkGrabUpdate(dt) || lkUrekUpdate(dt)) { advanceTime(dt * 1.2); lkLifeUpdate(dt); lkObUpdate(dt); brUpdate(dt); return; }
+  if (lkGrabUpdate(dt) || lkUrekUpdate(dt)) { advanceTime(dt * TIME_K); lkLifeUpdate(dt); lkObUpdate(dt); brUpdate(dt); return; }
   if (LK.snap <= 0 && !P.pose) walkUpdate(dt, (keys['shift'] ? 170 : 150) * (lkInMud(P.x / SS, P.y / SS) ? 0.5 : 1), lkStand, lkScale);
-  advanceTime(dt * 1.2); lkNyuluhUpdate(dt); lkLifeUpdate(dt); lkObUpdate(dt); brUpdate(dt); snUpdate(dt); snNightUpdate(dt);
+  advanceTime(dt * TIME_K); lkNyuluhUpdate(dt); lkLifeUpdate(dt); lkObUpdate(dt); brUpdate(dt); snUpdate(dt); snNightUpdate(dt);
   const ix = P.x / SS, L = lkS(), pg = lkPage(ix);
   if (L.page !== pg) { L.page = pg; const Q = LK_PAGE[pg]; toast(`<b>${Q[1]}</b> — ${Q[2]}`, 3400); }
   if (ix < 40) { hint('<kbd>E</kbd> / terus ke kiri ← kembali ke <b>Lembur Saguling</b>'); if (hit('e') || ix < 22) goto('lembur', () => { advanceTime(10); P.x = LK_ENTRY[0] * SS; P.y = (LK_ENTRY[1] - 30) * SS; P.dir = 'up'; lbCam = clamp(P.x - W / 2, 0, lbWW() - W); }); return; }
