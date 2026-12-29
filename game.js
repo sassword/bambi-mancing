@@ -759,7 +759,10 @@ function drawPlayer(scale) {
     const f = (t % 4.2) < 0.16 ? 1 : scene === 'stasiun' && ph > 8 && ph < 9.6 ? 2 : (tod().malam > 0.4 || G.minute < 6 * 60) && ph > 3 && ph < 4.4 ? 3 : 0, cf = charFilter();
     ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, f * 200, 0, 200, 220, px(P.x - 100 * q), px(P.y - 219 * q), 200 * q, 220 * q); ctx.restore(); return; }
   if (benchSit) { const im = IMG.bambi_camp_hd, M = CAMP_HD; if (im) { const q = scale / M.k, cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, (tod().malam > 0.4 ? 9 : 0) * M.w, 0, M.w, M.h, px(P.x - M.ax * q), px(P.y - 24 * scale - (M.h - 1) * q), M.w * q, M.h * q); ctx.restore(); } else drawChar('sit', 0, P.x, P.y, scale * 0.95); return; } // duduk di bangku tebing Susur (pose duduk bangku seperti di api unggun)
-  if (P.moving) drawChar('walk_' + P.dir, P.t, P.x, P.y, scale);
+  const running = P.moving && keys['shift'] && !P.lamp && IMG['b_run_' + P.dir] && !IMG['b_run_' + P.dir].ph;
+  if (running) { const f = Math.floor(P.t) % 8; if ((f === 1 || f === 5) && P.dustF !== f) { const c = scene === 'pantai' || scene === 'susur' ? '#e8d6a8' : inResto() || /rumah|kos|klinik|toko|penyetan|rooftop|stasiun|kawi|sigura|kawung/.test(scene) ? '#cfc6b8' : '#b89a6a';
+      DUST.push({ x: P.x, y: P.y, t: 0, vx: P.dir === 'right' ? -1 : P.dir === 'left' ? 1 : (Math.random() - 0.5), c }); } P.dustF = f; dustDraw(scale); drawChar('run_' + P.dir, P.t, P.x, P.y, scale); }
+  else if (P.moving) { if (DUST.length) dustDraw(scale); drawChar('walk_' + P.dir, P.t, P.x, P.y, scale); }
   else if (P.dir === 'left' || P.dir === 'right') drawChar('walk_' + P.dir, 0, P.x, P.y, scale);
   else if (P.dir === 'up') drawChar('walk_up', 0, P.x, P.y, scale);
   else drawChar('idle', now * 5, P.x, P.y, scale);
@@ -4936,7 +4939,7 @@ const SM_PLACE = { camp: { nm: 'Halte Situ', who: 'rina', open: [6, 22] }, kawi:
 const SM_WHO = { rina: { nm: 'Mbak Rina', say: ['Wilujeng sumping di SerbaMart, A! Aya promo roti peuting.', 'Mi cup-na tiasa diseduh di dieu, cai panasna aya.', 'Bade kemah deui? Ulah hilap kantong sampah nya.', 'Es krimna nembe sumping, tiis pisan!'] },
   dodik: { nm: 'Mas Dodik', say: ['Monggo Mas, SerbaMart buka 24 jam!', 'Roti diskon jam sewengi, lumayan Mas.', 'Mi cup iso diseduh langsung nang kene.', 'Wis maem durung, Mas? Lemper isih anget.'] } };
 for (const k of ['rina', 'dodik']) toLoad['sm_' + k] = `assets/npc/sm_${k}.webp`;
-toLoad.sm_kios = 'assets/extra/serbamart_kios.webp'; for (const t of ['siang', 'sore', 'malam']) toLoad['sm_kw_' + t] = `assets/kawi/serbamart_${t}.webp`;
+for (const t of ['siang', 'sore', 'malam']) toLoad['sm_situ_' + t] = `assets/extra/serbamart_situ_${t}.webp`; // v452: kios digambar di dalam latar Situ (edit bermasker, hasil_ai/serbamart_situ/) for (const t of ['siang', 'sore', 'malam']) toLoad['sm_kw_' + t] = `assets/kawi/serbamart_${t}.webp`;
 const SM_KIOS = { camp: { x: 1310, y: 508, w: 200, pt: [1235, 540], nx: 1188, ny: 522 } }; // hub = koordinat gambar 1670 (HS), camp = koordinat peta (SS)
 const SM_KAWI = { x: 488, y: 418, w: 254, h: 220, pt: [615, 690], nx: 700, ny: 668 };
 function hotWater() { const cs = ['camp', 'hutan', 'pantai', 'bedul'].includes(scene); return scene === 'rumah' || scene === 'penyetan' || (cs && (hasGear('ceret') || hasGear('kompor') || campFireLit())); }
@@ -4967,11 +4970,9 @@ function menuSerba(pl) { const P0 = SM_PLACE[pl], W0 = SM_WHO[P0.who], S = (G.sn
         button('+1', '', () => { G.money -= pr; M[k] = (M[k] || 0) + 1; sfx('coin'); updateHUD(); menuRefresh(); }, G.money < pr))); }
     body.append(el('div', { class: 'sub', html: '🎒 Makanan masuk tas camilan: makan kapan saja dengan tombol <kbd>G</kbd>. Makan di jam makan (sarapan 06–09, siang 11–14, malam 17–20) dapat bonus ⚡ +20%.' }));
   }); }
-function smKiosDraw(items) { const K = SM_KIOS[scene]; if (!K || !IMG.sm_kios) return; const im = IMG.sm_kios, cf = charFilter();
-  if (scene === 'hub') { const w = K.w * HS, h = w * im.height / im.width, x = K.x * HS, y = K.y * HS; ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, x - w / 2, y - h, w, h); ctx.restore();
-    if (dist(P.x, P.y, K.pt[0] * HS, K.pt[1] * HS) < 140 && smOpen('hub')) actMark(x - w * 0.3, y - h - 8, y); return; }
-  const w = K.w * SS, h = w * im.height / im.width, x = K.x * SS, y = K.y * SS; CAMP_BLK.push([x - w * 0.46, y - h * 0.4, x + w * 0.46, y - 3]);
-  items.push({ y, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, x - w / 2, y - h, w, h); ctx.restore(); if (tod().malam > 0.3 && smOpen('camp')) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 * tod().malam;
+function smKiosDraw(items) { const K = SM_KIOS[scene]; if (!K || !IMG.sm_situ_siang) return; const cf = charFilter();
+  const x = K.x * SS, y = K.y * SS, w = K.w * SS, h = w; CAMP_BLK.push([1205 * SS, 440 * SS, 1400 * SS, 494 * SS]);
+  items.push({ y: 496 * SS, d: () => { const T = tod(); ctx.save(); ctx.drawImage(IMG.sm_situ_siang, 1195 * SS, 285 * SS, 235 * SS, 243 * SS); if (T.sore > 0 && T.malam < 1) { ctx.globalAlpha = T.sore; ctx.drawImage(IMG.sm_situ_sore, 1195 * SS, 285 * SS, 235 * SS, 243 * SS); } if (T.malam > 0) { ctx.globalAlpha = T.malam; ctx.drawImage(IMG.sm_situ_malam, 1195 * SS, 285 * SS, 235 * SS, 243 * SS); } ctx.restore(); if (tod().malam > 0.3 && smOpen('camp')) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 * tod().malam;
     const g = ctx.createRadialGradient(x, y - h * 0.35, 4, x, y - h * 0.35, w * 0.8); g.addColorStop(0, 'rgba(255,240,190,1)'); g.addColorStop(1, 'rgba(255,240,190,0)'); ctx.fillStyle = g; ctx.fillRect(x - w, y - h * 1.2, w * 2, h * 1.6); ctx.restore(); } } });
   if (IMG.sm_rina && smOpen('camp')) { const nx = K.nx * SS, ny = K.ny * SS, tall = 110 * campScale(ny), kk = tall / 184, near = dist(P.x, P.y, nx, ny) < 110, fr = near ? (now % 3 < 1.2 ? 2 : 0) : (now % 15 > 11 && now % 15 < 13 ? 3 : now % 4 < 0.15 ? 1 : 0);
     items.push({ y: ny, d: () => { shadow(nx, ny, tall * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG.sm_rina, fr * 112, 0, 112, 184, nx - 56 * kk, ny - 184 * kk, 112 * kk, 184 * kk); ctx.restore(); actMark(nx, ny - tall - 10, ny); if (near) label('Mbak Rina', nx, ny - tall - 24, 11, '#ffe9b8'); } }); } }
@@ -9043,7 +9044,7 @@ const SPR_LAZY = [[/^(tr_|tw_walk)/, ['kafe', 'pantai']], [/^(kwr\d|kwa_|kwsr_|s
   [/^(sar_|kuda_|bambi_kuda$|speedboat$)/, ['sarangan']], [/^np_gl_pm/, ['galatama']], [/^np_ak_/, ['akbar']], [/^kl_(hendri|nisa)$/, ['klinik']], [/^kl_ahong$/, ['kawung', 'tokopancing']],
   [/^kos_(ooh|yogi|rini)$/, ['kawung', 'kos']], [/^kos_(p_|pl_)/, ['kos']], [/^kos_gerbang_/, ['kawung']], [/^(rahmat|oyo|camar|kepiting_jalan|menara_jaga)$/, ['susur']],
   [/^(petani|tandur|kerbau|kupu)$/, ['lembur']], [/^(lb_engkos|br_berang|ular|lb_bubu|lb_ember|lb_lubang|b_nyuluh|b_\w+_lamp)$/, ['lebak']],
-  [/^(rusa|pj_imas|kios_hutan)$/, ['hutan']], [/^(pj_sum|kios_bedul)$/, ['bedul']], [/^(gerobak_kupat|bangku_kayu)$/, ['kawung']], [/^bus_anim/, ['camp']]];
+  [/^(rusa|pj_imas|kios_hutan)$/, ['hutan']], [/^(pj_sum|kios_bedul)$/, ['bedul']], [/^(gerobak_kupat|bangku_kayu)$/, ['kawung']], [/^bus_anim/, ['camp']], [/^sm_situ_/, ['camp']]];
 const SPR_OF = {}; let BG_LAZY_ALL = [];
 function lazySplit() { // dipanggil tepat sebelum loop muat (semua toLoad sudah terdaftar)
   for (const k of Object.keys(toLoad)) { const u = String(toLoad[k]); if (u.startsWith('data:')) continue; const bg = u.includes('assets/bg/') && !BG_CORE.has(k), sp = bg ? null : SPR_LAZY.find(([re]) => re.test(k));
@@ -9090,6 +9091,12 @@ Object.assign(toLoad, { toko_dalam: 'assets/bg/toko_dalam.webp', klinik_dalam: '
 Object.assign(toLoad, { kos_icebox: 'assets/kos/icebox.webp', kos_kamar: 'assets/bg/kos_kamar.webp', kos_lebar: 'assets/bg/kos_lebar.webp', kos_gerbang_siang: 'assets/kos/gerbang_siang.webp', kos_gerbang_sore: 'assets/kos/gerbang_sore.webp', kos_gerbang_malam: 'assets/kos/gerbang_malam.webp', kos_ooh: 'assets/npc/kos_ooh.webp', kos_yogi: 'assets/npc/kos_yogi.webp', kos_rini: 'assets/npc/kos_rini.webp' }); // v440 kos
 for (const n of ['kasur2', 'kulkas1', 'kulkas2', 'freezer', 'rak', 'meja', 'kompor', 'akuarium', 'ac', 'kipas']) { toLoad['kos_p_' + n] = 'assets/kos/p_' + n + '.webp'; toLoad['kos_pl_' + n] = 'assets/kos/pl_' + n + '.webp'; } // v441 perabot di kamar
 toLoad.jam_istirahat = 'assets/ui/jam_istirahat.webp'; // v443 jam layar istirahat
+// v453: animasi lari khusus 4 arah (Shift / tombol lari), bahan hasil_ai/lari/ (olah.py); kiri = cerminan kanan
+for (const d of ['right', 'left', 'down', 'up']) { SPR['run_' + d] = { w: 200, h: 270, n: 8, ax: 100, k: 2.7128 }; toLoad['b_run_' + d] = `assets/bambi_hd/run_${d}.webp`; }
+const DUST = [];
+function dustDraw(scale) { if (!DUST.length) return; ctx.save(); const cf = charFilter(); if (cf) ctx.filter = cf;
+  for (const d of DUST) { d.t += 1 / 60; const k = d.t / 0.45, r = (3 + k * 7) * scale; ctx.globalAlpha = 0.45 * (1 - k); ctx.fillStyle = d.c; ctx.beginPath(); ctx.ellipse(d.x + d.vx * k * 14 * scale, d.y - k * 5 * scale, r, r * 0.6, 0, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore(); for (let i = DUST.length - 1; i >= 0; i--) if (DUST[i].t > 0.45) DUST.splice(i, 1); }
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
