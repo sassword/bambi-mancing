@@ -74,7 +74,7 @@ for (const k of ['dadang', 'euis', 'abah_odo']) toLoad['wc_' + k] = `assets/waru
 for (const k of ['dadang_hawu', 'wajan_aduk', 'odo_bakar']) toLoad[k] = `assets/warung_hd/${k}.webp`; // Mang Dadang masak di hawu (tampak belakang) + wajan di lubang tungku // koki & kasir baru
 Object.assign(toLoad, { pg_pose: 'assets/pegawai/pose.webp', pg_jalan0: 'assets/pegawai/jalan0.webp', pg_jalan1: 'assets/pegawai/jalan1.webp', pg_jalan2: 'assets/pegawai/jalan2.webp', pg_jalan3: 'assets/pegawai/jalan3.webp', pg_nampan0: 'assets/pegawai/nampan0.webp', pg_nampan1: 'assets/pegawai/nampan1.webp', pg_nampan2: 'assets/pegawai/nampan2.webp', pg_nampan3: 'assets/pegawai/nampan3.webp',
   tr_depan: 'assets/kafe/turis/turis_depan.webp', tr_belakang: 'assets/kafe/turis/turis_belakang.webp', tr_samping: 'assets/kafe/turis/turis_samping.webp', tw_walk0: 'assets/kafe/turis/walk_turis0.webp?s3', tw_walk1: 'assets/kafe/turis/walk_turis1.webp?s3', tw_walk2: 'assets/kafe/turis/walk_turis2.webp?s3', tw_walk3: 'assets/kafe/turis/walk_turis3.webp?s3', tw_walk4: 'assets/kafe/turis/walk_turis4.webp?s3', tw_walk5: 'assets/kafe/turis/walk_turis5.webp?s3',
-  kafe_bg: 'assets/bg/kafe_bg.webp', warung_bg: 'assets/bg/warung_bg.webp', warung_fg: 'assets/bg/warung_fg.webp', meja_set: 'assets/warung_hd/meja_set.webp', meja_depan: 'assets/warung_hd/meja_depan.webp', pelanggan_duduk: 'assets/warung_hd/pelanggan_duduk.webp' });
+  kafe_bg: 'assets/bg/kafe_bg.webp', warung_bg: 'assets/bg/warung_bg.webp', warung_fg: 'assets/bg/warung_fg.webp', meja_set: 'assets/warung_hd/meja_set.webp', meja_depan: 'assets/warung_hd/meja_depan.webp', pelanggan_duduk: 'assets/warung_hd/pelanggan_duduk.webp', pelanggan_duduk_jatim: 'assets/warung_hd/pelanggan_duduk_jatim.webp' });
 // versi HD (3x, dipertajam) untuk tampilan dalam warung
 for (const k of WARUNG_SPR.concat(WARUNG2)) toLoad['wh_' + k] = `assets/warung_hd/${k}.webp`;
 // Bambi di warung: Riku 4 arah (diam/jalan) dari Complete Asset Pack
@@ -4600,7 +4600,7 @@ SCENES.odo = [
     reward: () => { perk('odoW'); gainXp(80, 'resep warisan'); return '🍢 Semua menu <b>Saung Seafood</b> dijual <b>+5%</b> · +80 XP'; } },
 ];
 // ---- PEDAGANG IKAN KELILING (Kang Asep): dorong gerobak ke Area Camping, beli ikan Bambi di tempat
-toLoad.np_walk_keliling = 'assets/npc/walk_keliling.webp?s3'; toLoad.np_keliling_idle = 'assets/npc/keliling_idle.webp'; toLoad.np_keliling_jualan = 'assets/npc/keliling_jualan.webp';
+toLoad.np_walk_keliling = 'assets/npc/walk_keliling.webp?s3'; toLoad.np_keliling_cart = 'assets/npc/keliling_cart.webp'; // v466: semi-chibi 4 frame 144×172 (diam, kedip, melambai, serahkan ikan); lama keliling_idle/jualan di aset_png_asli/sprite_lama/keliling_v2/
 const asep = { sellT: 0 };
 const ASEP = { station: [960, 628], inP: [[1640, 470], [1420, 470], [1330, 600], [960, 628]] };
 function asepWhere() {
@@ -4616,8 +4616,8 @@ function drawAsep(items) {
   items.push({ y: w.y, d: () => {
     shadow(w.x, w.y, 34 * k); ctx.save(); if (cf) ctx.filter = cf;
     if (w.mode === 'walk' && IMG.np_walk_keliling) { const row = { d: 0, l: 1, r: 2, u: 3 }[w.dir], f = Math.floor(now * 6) % 4; ctx.drawImage(IMG.np_walk_keliling, (row * 4 + f) * 130, 0, 130, 174, w.x - 65 * k, w.y - 172 * k, 130 * k, 174 * k); }
-    else if (asep.sellT > 0 && IMG.np_keliling_jualan) { ctx.drawImage(IMG.np_keliling_jualan, 200, 0, 200, 200, w.x - 100 * k, w.y - 198 * k, 200 * k, 200 * k); }
-    else if (IMG.np_keliling_idle) { const im = IMG.np_keliling_idle, kk = k * 0.43, bob = Math.sin(now * 2) * 0.6; ctx.drawImage(im, w.x - im.width * kk * 0.45, w.y - im.height * kk + bob, im.width * kk, im.height * kk); }
+    else if (IMG.np_keliling_cart) { const im = IMG.np_keliling_cart, t = now % 7, f = asep.sellT > 0 ? 3 : t > 5.6 && t < 6.6 ? 2 : (now % 3.7) < 0.15 ? 1 : 0;
+      const q = k * 0.88; ctx.drawImage(im, f * 144, 0, 144, 172, w.x - 50 * q, w.y - 170 * q, 144 * q, 172 * q); }
     ctx.restore();
     if (dist(P.x, P.y, w.x, w.y) < 130 || !(w.mode === 'jual' && Math.floor(now * 1.5) % 6 === 0)) friendMark('asep', w.x, w.y - 172 * k + 8, 130, 'Kang Asep · Ikan Keliling');
     else if (w.mode === 'jual' && Math.floor(now * 1.5) % 6 === 0) label('🔔 Ikaaan! Ikan segar!', w.x, w.y - 172 * k - 4, 11, '#ffe9b8');
@@ -6907,25 +6907,28 @@ function lockCard(L) { // kartu syarat lokasi terkunci
 function menuBus(from) {
   const routes = ROUTES_FROM[from] || [from];
   openMenu(BUS_RUTE[routes[0]].title, body => {
-    { const tb = tripBtn(from); if (tb) body.append(tb); }
-    { const d = driveBtn(); if (d) body.append(d); }
-    { const sb = stBusBtns(from); if (sb.length) body.append(el('div', { class: 'big-actions' }, ...sb)); }
+    { const top = el('div', { class: 'bus-top' }); const tb = tripBtn(from), d = driveBtn(), sb = stBusBtns(from); if (tb) top.append(tb); if (d) top.append(d); sb.forEach(b => top.append(b)); if (top.children.length) body.append(top); }
     if (from === 'kawi') body.append(el('div', { class: 'big-actions' }, button('🚐 Angkot ke Jalan Sigura-gura (Rp 5.000, 15 menit)', 'orange', () => { closeMenu(); setTimeout(() => menuAngkot('kawi'), 50); }), ...(akOpen() ? [button('🎣 Angkot ke Kolam Sumber Rejeki · Galatama Akbar (Rp 5.000, 20 menit)', 'orange', () => { closeMenu(); setTimeout(() => menuAngkot('kawi', 'akbar'), 50); })] : [])));
-    if (routes.length === 1) { const po = poOf(routes[0]); body.append(el('img', { src: po.img, style: 'display:block;margin:2px auto 2px;height:76px;max-width:90%;object-fit:contain' }), el('div', { class: 'sub', style: 'text-align:center', html: `<b>PO ${po.n}</b> — ${po.tag}` })); }
     body.append(el('div', { class: 'sub', html: `Sekarang jam <b>${clock(G.minute)}</b>${isLibur() ? ' · 🎉 akhir pekan: ada bus tambahan' : ''}` }));
     for (const rk of routes) {
       const r = BUS_RUTE[rk], fare = rFare(rk);
-      if (routes.length > 1) body.append(el('h3', {}, ({ pantai: '🏖️ ', sarangan: '🏔️ ', bedul: '🐊 ', kawi: '🏠 ', hub: '🏪 ' }[r.dest || (/^Pasar/.test(r.tujuan) ? 'hub' : 'situ')] || '🏕️ ') + r.tujuan));
+      const ic = ({ pantai: '🏖️ ', sarangan: '🏔️ ', bedul: '🐊 ', kawi: '🏠 ', hub: '🏪 ' }[r.dest || (/^Pasar/.test(r.tujuan) ? 'hub' : 'situ')] || '🏕️ ');
+      if (routes.length > 1) body.append(el('h3', { class: 'bus-h' }, ic + r.tujuan));
       const L = lockOf(rk);
       if (L && !isUnlocked(L.id)) { if (!r.lock) body.append(lockCard(L)); else body.lastChild && body.lastChild.remove(); continue; }
-      if (routes.length > 1) { const po = poOf(rk); body.append(el('div', { style: 'display:flex;align-items:center;gap:10px' }, el('img', { src: po.img, style: 'height:44px;max-width:130px;object-fit:contain' }), el('div', { class: 'sub', html: `<b>PO ${po.n}</b><br>${po.tag}` }))); }
-      body.append(el('div', { html: `Tujuan: <b>${r.tujuan}</b> — ${r.desc}.<br><span class="sub">Ongkos ${rp(fare)} · perjalanan ${rTrip(rk)} menit</span>` }));
-      body.append(busTable(rk));
-      const nx = busNext(rk);
+      const nx = busNext(rk); // v465: kartu rute ringkas (PO, ongkos, lama) + deretan jam berangkat (chip), tombol naik langsung di bawahnya
+      { const po = poOf(rk), card = el('div', { class: 'bus-card' });
+        card.append(el('img', { src: po.img, class: 'bus-po' }), el('div', { class: 'bus-info', html: `<div class="bus-t">${routes.length > 1 ? '' : ic}${r.tujuan}</div><div class="bus-m"><b>PO ${po.n}</b> · <b>${rp(fare)}</b> · ${rTrip(rk)} menit</div><div class="bus-d">${r.desc}</div>` }));
+        if (routes.length > 1) body.lastChild.remove();
+        body.append(card);
+        const row = el('div', { class: 'bus-chips' });
+        for (const b of busJadwal(rk)) { const past = b.t < G.minute, isNx = nx && b.t === nx.t;
+          row.append(el('span', { class: 'bus-chip' + (past ? ' past' : isNx ? ' next' : '') + (b.extra ? ' extra' : ''), title: `tiba ${clock(b.t + rTrip(rk))}`, html: `${clock(b.t)}${isNx ? `<small>${b.t - G.minute <= 0 ? 'ngetem' : Math.ceil(b.t - G.minute) + ' mnt lagi'}</small>` : b.extra ? '<small>tambahan</small>' : ''}` })); }
+        body.append(row); }
       if (nx) {
         const wait = nx.t - G.minute;
         body.append(el('div', { class: 'big-actions' }, button(wait <= 0 ? `🚌 Naik ke ${BUS_KE[r.dest || r.ke] || r.tujuan} sekarang (${rp(fare)})` : `🚌 Ke ${BUS_KE[r.dest || r.ke] || r.tujuan} · bus jam ${clock(nx.t)} (${rp(fare)})`, 'green', () => busBoard(rk, nx.t), G.money < fare)));
-        if (wait > 60) body.append(el('div', { class: 'sub' }, `⌛ Masih ${Math.floor(wait / 60)} jam ${Math.ceil(wait % 60)} menit lagi — bisa mancing / jalan-jalan dulu.`));
+        body.append(el('div', { class: 'sub bus-arr' }, `Tiba jam ${clock(nx.t + rTrip(rk))}` + (wait > 60 ? ` · masih ${Math.floor(wait / 60)} jam ${Math.ceil(wait % 60)} menit lagi, bisa mancing / jalan-jalan dulu.` : '')));
       } else body.append(el('div', { class: 'sub', html: `🌙 Bus hari ini sudah habis. Bus pertama besok jam <b>${r.jam[0]}</b>.${from !== 'pasar' ? ' Bisa menginap di tenda dulu.' : ''}` }));
       if (G.money < fare && from !== 'pasar' && nx) { // jangan sampai terjebak di tempat jauh: kernet mau kasih utang ongkos pulang
         body.append(el('div', { class: 'sub', html: `⚠️ Uang kurang untuk ongkos pulang. ${(G.utang || 0) > 0 ? '' : 'Kernet: <i>"Ya udah, naik aja dulu. Bayarnya nanti kalau udah ada rezeki."</i>'}` }));
@@ -7990,13 +7993,14 @@ function scaled(x, y, k, f) { if (k === 1) return f(); ctx.save(); ctx.translate
 const seatK = t => t.floorY ? DS(t.floorY) : DS(t.y);
 const bubX = c => { const t = c.seat.t; return t.floorY ? c.seat.x + (c.seat.x < t.x ? -10 : 10) : c.seat.x; }; // gelembung meja berdua tidak saling tumpuk
 function drawTableSet(t, layer) { const im = IMG[layer]; if (im) ctx.drawImage(im, px(t.x - TBL_W / 2), px(t.y - TBL_H / 2), TBL_W, TBL_H); }
+const PD_JATIM = { 48: 0, 49: 1, 51: 2, 52: 3, 53: 4, 54: 5, 55: 6, 56: 7 }; // baris di pelanggan_duduk_jatim.webp
 function drawTableBody(t) { // pelanggan duduk (di bantal belakang) + lapisan depan meja + makanan
   const cx = t.x, cy = t.y;
   const K = seatK(t);
   for (const c of frontSeated(t)) scaled(c.seat.x, cy - 33, K, () => {
     const bob = c.state === 'eat' ? Math.sin(c.t * 10) * 1.2 : 0;
     const ws = WALKSHEET[c.look], sd = IMG.pelanggan_duduk;
-    if (c.look >= 30 && IMG.tr_depan) { // pengunjung pantai duduk tegak di bangku tinggi (kaki tertutup meja)
+    if (c.look >= 30 && c.look < 40 && IMG.tr_depan) { // v467: hanya turis pantai 30–35 (dulu warga Jatim 48+ ikut masuk sini → tidak tergambar) // pengunjung pantai duduk tegak di bangku tinggi (kaki tertutup meja)
       const FH = 76, k = FH / 245, w = TR_CELL[0] * k, h = TR_CELL[1] * k, top = cy - 33 - 6 - FH * 0.56, an = cy - 33;
       const cut = an + ((t.top ?? an) + 6 - an) / K; // potong di tepi belakang meja (kaki & lutut tersembunyi di balik meja)
       ctx.save(); ctx.beginPath(); ctx.rect(c.seat.x - 200, cut - 400, 400, 400); ctx.clip();
@@ -8004,6 +8008,9 @@ function drawTableBody(t) { // pelanggan duduk (di bantal belakang) + lapisan de
     } else if (sd && c.look >= 17 && c.look <= 25) { // pose duduk lesehan HD: 0 baca menu, 1-2 nyuap/ngunyah, 3 jempol
       const col = c.state === 'eat' ? 1 + Math.floor(c.t * 2.2) % 2 : c.state === 'happy' ? 3 : 0, dh = 72, dw = dh * 262 / 172;
       ctx.drawImage(sd, col * 262, (c.look - 17) * 172, 262, 172, px(c.seat.x - dw / 2), px(cy - 33 - dh), dw, dh);
+    } else if (IMG.pelanggan_duduk_jatim && PD_JATIM[c.look] !== undefined) { // v467: pelanggan Penyetan Kawi (warga Jatim) duduk lesehan, format sama
+      const col = c.state === 'eat' ? 1 + Math.floor(c.t * 2.2) % 2 : c.state === 'happy' ? 3 : 0, dh = 72, dw = dh * 262 / 172;
+      ctx.drawImage(IMG.pelanggan_duduk_jatim, col * 262, PD_JATIM[c.look] * 172, 262, 172, px(c.seat.x - dw / 2), px(cy - 33 - dh), dw, dh);
     } else if (ws) ctx.drawImage(IMG[ws[0]], 0, ws[1] - 1, 112, 100, c.seat.x - 30, cy - 34 + bob - 54, 60, 54);
     else wpart('cust_' + c.look, 0, 37, c.seat.x, cy - 34 + bob, 1.45);
   });
@@ -8979,7 +8986,7 @@ const musicStyle = () => localStorage.getItem('bambi_music_style') === 'funky' ?
 // tidak butuh server yang mendukung Range seperti <audio>), masuk ke MUSBUS → ikut tombol musik & volume. Gagal dimuat → musik kode tetap jalan
 const TRACKS = { intro: 'assets/music/intro', dermaga: 'assets/music/dermaga', mancing: 'assets/music/mancing', pasar: 'assets/music/pasar', resto: 'assets/music/resto', pantai: 'assets/music/pantai', resto_pantai: 'assets/music/resto_pantai', situ: 'assets/music/situ', sarangan: 'assets/music/sarangan', malam: 'assets/music/malam' };
 // lagu tambahan (prompt di PROMPT_MUSIK.md no. 10–16): dipakai hanya kalau filenya sudah ada, kalau belum → lagu lama
-const NEW_TRACKS = ['hutan', 'kota', 'lembur', 'bakau', 'laut', 'festival', 'resto_kawi'];
+const NEW_TRACKS = ['hutan', 'kota', 'lembur', 'bakau', 'laut', 'festival', 'resto_kawi', 'kereta'];
 for (const k of NEW_TRACKS) TRACKS[k] = 'assets/music/' + k;
 const LOC_NEW = { hutan: 'hutan', puncak: 'hutan', leuwi: 'hutan', kawi: 'kota', sigura: 'kota', rumah: 'kota', rooftop: 'kota', penyetan: 'kota', lembur: 'lembur', lebak: 'lembur', tokopancing: 'kota', kawung: 'kota', klinik: 'kota', galatama: 'lembur', akbar: 'lembur', bedul: 'bakau', kayak: 'bakau', bakau: 'bakau', susur: 'laut', selam: 'laut' };
 const festNow = () => G && G.minute >= 6 * 60 && ((scene === 'camp' && festSituDay(G.day)) || (scene === 'lembur' && festMapagDay(G.day)) || (scene === 'dermaga' && festDayungDay(G.day)));
@@ -9012,6 +9019,7 @@ function trackWant() { // lagu apa yang cocok sekarang
   if (scene === 'penyetan' && resto.active && nw('resto_kawi')) return 'resto_kawi';
   if ((inResto()) && resto.active && !trk.bad.resto) return 'resto';
   if (festNow() && nw('festival')) return 'festival'; // warung pasar sedang buka: "The Great Feast Chase"
+  if (scene === 'stasiun' && nw('kereta')) return 'kereta'; // v464: stasiun & naik kereta (siang/malam), kalau file kereta.ogg/mp3 ada; belum ada → lagu kota
   const cityNight = LOC_NEW[scene] === 'kota' && nw('kota'); // kota Malang tetap lagu kota walau malam (lagu malam = suasana api unggun)
   if (tod().malam > 0.5 && !cityNight && trk.st.malam !== 'bad' && trkHas.malam) return 'malam'; // lagu malam (kalau file malam.ogg/mp3 ada)
   if (scene === 'perahu' && !trk.bad.mancing) return 'mancing'; // di perahu memancing (semua lokasi): "Lempar Kail"
