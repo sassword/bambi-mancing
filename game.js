@@ -2767,7 +2767,7 @@ for (const t of ['siang', 'sore', 'malam']) { toLoad['galatama_' + t] = `assets/
 for (const k of ['gl_darsa', 'gl_ade', 'gl_pm1', 'gl_pm2', 'gl_pm3', 'gl_pm4']) toLoad['np_' + k] = `assets/npc/${k}.webp`;
 for (const t of ['siang', 'sore', 'malam']) { toLoad['akbar_' + t] = `assets/bg/akbar_${t}.webp`; toLoad['pano_akbar_' + t] = `assets/bg/pano_akbar_${t}.webp`; } // Galatama Akbar Malang
 for (const k of ['ak_doel', 'ak_gatot', 'ak_pm1', 'ak_pm2', 'ak_pm3', 'ak_pm4']) toLoad['np_' + k] = `assets/npc/${k}.webp`; toLoad.kv_bebek = 'assets/kawi/v_bebek.webp';
-toLoad.fx_pancur = 'assets/extra/fx_pancur.webp';
+// v443: fx_pancur (biru kartun) tidak dimuat lagi, diganti spoutFx
 toLoad.saung_ujang = 'assets/extra/saung_ujang.webp'; toLoad.ujang_duduk = 'assets/npc/ujang_duduk.webp'; toLoad.bingkai_rekor = 'assets/extra/bingkai_rekor.webp'; // Mang Ujang berteduh & foto rekor
 for (const k of ['panggung', 'rakit_hias', 'umbul', 'lampion']) toLoad['fs_' + k] = `assets/fest/${k}.webp`; // Festival Situ
 for (const k of ['ms_saung', 'ms_lisung', 'ms_wayang', 'ms_belut']) toLoad[k] = `assets/fest/${k}.webp`; // Mapag Sri
@@ -11224,6 +11224,26 @@ const GALA_FISH = { ikan_mas: 24, nila: 22, bawal: 11, lele: 14, patin: 11 };   
 const GL_LAPAK = [[418, 548], [567, 548], [725, 548], [882, 548], [1037, 548], [1189, 548], [1392, 530], [1372, 470], [1352, 414], [1332, 364], [1312, 318]]; // lapak 1–11
 const GL_PT = { darsa: [1560, 668], warung: [300, 770], ade: [1410, 615] };
 const GL_SIGN = [3230, 600];
+// v443: pancuran air alami (dipakai Sawah Lebak & kolam Galatama): aliran melengkung dengan kilau mengalir, tepi bergoyang, cipratan & riak
+// titik dalam piksel gambar latar; k = skala piksel latar → layar; ox = kamera (layar)
+function spoutFx(sx, sy, ex, ey, w, k, ox = 0, pool = 1) { const X = v => v * k - ox, Y = v => v * k, cx = sx + (ex - sx) * 0.9, cy = sy + (ey - sy) * 0.08, n = tod().malam;
+  const path = (dx = 0) => { ctx.beginPath(); ctx.moveTo(X(sx + dx * 0.3), Y(sy)); ctx.quadraticCurveTo(X(cx + dx), Y(cy), X(ex + dx * 1.3), Y(ey)); };
+  ctx.save(); ctx.lineCap = 'round';
+  // riak di kolam
+  for (let r = 0; r < 4; r++) { const t = (now * 0.55 + r / 4) % 1; ctx.globalAlpha = (0.4 - 0.15 * n) * (1 - t) * pool; ctx.strokeStyle = '#eef9ff'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(X(ex), Y(ey + 3), (w * 0.8 + t * w * 3.6) * k, (w * 0.25 + t * w * 1.2) * k, 0, 0, 7); ctx.stroke(); }
+  // badan aliran: tepi sedikit bergoyang, inti lebih terang
+  const wob = Math.sin(now * 11) * 0.6 + Math.sin(now * 17.3) * 0.4;
+  ctx.globalAlpha = 0.35; ctx.strokeStyle = n > 0.5 ? '#8fb0c8' : '#bfe6ff'; ctx.lineWidth = (w * 0.95 + wob * 0.8) * k; path(wob * 0.6); ctx.stroke();
+  ctx.globalAlpha = 0.28; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = w * 0.45 * k; path(-wob * 0.4); ctx.stroke();
+  // kilau mengalir turun (garis putus-putus bergerak)
+  for (const [dw, dx, sp, a, dash] of [[0.18, -w * 0.25, 95, 0.75, [4, 11]], [0.12, w * 0.18, 120, 0.6, [3, 14]], [0.1, 0, 140, 0.55, [2, 9]], [0.08, w * 0.32, 80, 0.4, [6, 16]]]) {
+    ctx.globalAlpha = a * (1 - 0.3 * n); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1, w * dw * k); ctx.setLineDash(dash.map(v => v * k * 1.6)); ctx.lineDashOffset = -now * sp * k; path(dx); ctx.stroke(); }
+  ctx.setLineDash([]);
+  // buih di titik jatuh
+  for (let i = 0; i < 7; i++) { const t = (now * 1.7 + i * 0.37) % 1, ang = -Math.PI / 2 + (i - 3) * 0.42 + Math.sin(i * 7.1) * 0.2, sp = (8 + (i * 13) % 9) * k, px = X(ex) + Math.cos(ang) * sp * t * 2.2, py = Y(ey) + Math.sin(ang) * sp * t * 2.4 + 22 * k * t * t;
+    ctx.globalAlpha = 0.8 * (1 - t); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(px, py, Math.max(0.8, (1.6 - t) * k * 1.2), 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 0.5 + 0.15 * Math.sin(now * 9); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(X(ex), Y(ey), (w * 0.7 + Math.sin(now * 13) * 1.2) * k, w * 0.28 * k, 0, 0, 7); ctx.fill();
+  ctx.restore(); }
 const GL_PANCUR = [372, 250, 92, 0, 432, 334]; // [x, y mulut pipa, lebar gambar, -, x, y riak] dalam piksel gambar latar 1536                                           // papan KOLAM BAROKAH di jalan sawah Lembur
 const GL_RIV = [{ name: 'Kang Ade', id: 'ade', spr: 'np_gl_ade', lp: 7, k: 1.25 }, { name: 'Pak Odin', spr: 'np_gl_pm1', lp: 8, k: 1.0 }, { name: 'A Rendi', spr: 'np_gl_pm2', lp: 9, k: 0.95 },
   { name: 'Aki Juhana', spr: 'np_gl_pm3', lp: 10, k: 1.05 }, { name: 'Teh Iis', spr: 'np_gl_pm4', lp: 11, k: 0.9 }];
@@ -11355,9 +11375,7 @@ function galatamaDraw() {
   drawTOD(K[0], K[1], K[2], 0, 0, GL_W, GL_H, 0, 0, W, H);
   drawSway(K, W / GL_W, GL_SWAY);
   drawWater('galatama');
-  { const I = IMG.fx_pancur, gk = 1672 / GL_W * SS; // pancuran pipa air masuk (sprite 4 frame, OpenAI) + riak melebar
-    for (let r = 0; r < 3; r++) { const t = (now * 0.6 + r / 3) % 1; ctx.save(); ctx.globalAlpha = 0.45 * (1 - t); ctx.strokeStyle = '#e8fbff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(GL_PANCUR[4] * gk, GL_PANCUR[5] * gk, (14 + t * 46) * gk, (5 + t * 16) * gk, 0, 0, 7); ctx.stroke(); ctx.restore(); }
-    if (I) { const fw = I.width / 4, f = Math.floor(now * 9) % 4, [mx, my, dw] = GL_PANCUR, dh = dw * I.height / fw; ctx.save(); const cf = charFilter(); if (cf) ctx.filter = cf; ctx.drawImage(I, f * fw, 0, fw, I.height, mx * gk, my * gk, dw * gk, dh * gk); ctx.restore(); } }
+  spoutFx(388, 266, 432, 322, 17, 1672 / GL_W * SS); // v443: pancuran alami di atas pancuran latar (sprite biru kartun fx_pancur tidak dipakai lagi)
   { const L = glLive(), x = 1360 * SS, y = 128 * SS; ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(230,255,230,.9)'; ctx.font = 'bold 9px sans-serif'; // papan skor saung juri
     if (L) { ctx.fillText(`SISA ${Math.floor(L.end - G.minute)} MNT`, x, y); glRank(L).slice(0, 3).forEach((r, i) => { ctx.font = '8px sans-serif'; ctx.fillText(`${i + 1}. ${r.me ? 'BAMBI' : r.name.toUpperCase()} ${r.kg ? r.kg.toFixed(2) : '-'}`, x, y + 12 + i * 10); }); }
     else { ctx.fillText('GALATAMA', x, y + 4); ctx.font = '8px sans-serif'; ctx.fillText('RABU & MINGGU', x, y + 16); ctx.fillText('07.00 · 15.00', x, y + 26); } ctx.restore(); }
@@ -12098,9 +12116,7 @@ function akbarDraw() {
   const K = ['akbar_siang', 'akbar_sore', 'akbar_malam'];
   drawTOD(K[0], K[1], K[2], 0, 0, GL_W, GL_H, 0, 0, W, H);
   drawWater('akbar');
-  { const I = IMG.fx_pancur, gk = 1672 / GL_W * SS;
-    for (let r = 0; r < 3; r++) { const t = (now * 0.6 + r / 3) % 1; ctx.save(); ctx.globalAlpha = 0.45 * (1 - t); ctx.strokeStyle = '#e8fbff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(GL_PANCUR[4] * gk, GL_PANCUR[5] * gk, (14 + t * 46) * gk, (5 + t * 16) * gk, 0, 0, 7); ctx.stroke(); ctx.restore(); }
-    if (I) { const fw = I.width / 4, f = Math.floor(now * 9) % 4, [mx, my, dw] = GL_PANCUR, dh = dw * I.height / fw; ctx.save(); const cf = charFilter(); if (cf) ctx.filter = cf; ctx.drawImage(I, f * fw, 0, fw, I.height, mx * gk, my * gk, dw * gk, dh * gk); ctx.restore(); } }
+  spoutFx(388, 266, 432, 322, 17, 1672 / GL_W * SS); // v443: pancuran alami
   { const L = akLive(), x = 1358 * SS, y = 152 * SS; ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,190,90,.95)'; ctx.font = 'bold 9px monospace'; // papan skor tenda panitia (LED)
     if (L) { ctx.fillText(`${AK_ROUND[L.stage].n.toUpperCase()} · ${Math.floor(L.end - G.minute)} MNT`, x, y); akRank(L).slice(0, 3).forEach((r, i) => { ctx.font = '8px monospace'; ctx.fillText(`${i + 1}.${r.me ? 'SAGULING' : r.name.replace('Tim ', '').replace(' · Malang Kota', '').toUpperCase()} ${r.kg.toFixed(1)}`, x, y + 12 + i * 10); }); }
     else { ctx.fillText('GALATAMA AKBAR', x, y + 4); ctx.font = '8px monospace'; ctx.fillText('MALANG RAYA', x, y + 15); ctx.fillText('SETU · 07.00', x, y + 26); } ctx.restore(); }
@@ -13117,8 +13133,14 @@ function lkCG() { openMenu('🔦 Malam Nyuluh Pertama', body => { body.append(el
   el('div', { html: '<b>Mang Engkos:</b> <i>"Tah kitu, Jang! Senterna ka handap, léngkahna laun-laun. Belut mah sieun ku sora, lain ku cahaya. Baheula Mamang nyuluh jeung Ujang leutik, manéhna mah sok ngajerit lamun aya oray, hahaha!"</i>' }),
   el('div', { class: 'big-actions' }, button('Hehe, lanjut nyuluh!', 'green', closeMenu))); santaiAdd(10, '🔦 Malam di sawah, kunang-kunang, suara kodok…'); }); }
 // ---------- ULAR (v427): weling berbisa (hitam-putih) & ular sawah (tidak berbisa) ----------
-const UL_CW = 616, UL_CH = 154; // sel lembar assets/npc/ular.webp: baris 0 weling, 1 ular sawah; frame 0-1 melata, 2 siap mematuk
-function ulDraw(c, row, fr, x, y, len, flip, alpha = 1) { const im = IMG.ular; if (!im) return; const h = len * UL_CH / UL_CW; c.save(); c.globalAlpha = alpha; c.translate(x, y); if (flip) c.scale(-1, 1); c.drawImage(im, fr * UL_CW, row * UL_CH, UL_CW, UL_CH, -len / 2, -h, len, h); c.restore(); }
+const UL_CW = 224, UL_CH = 154; // sel lembar assets/npc/ular.webp: baris 0 weling, 1 ular sawah; frame 0-1 melata, 2 siap mematuk
+function ulDraw(c, row, fr, x, y, len, flip, alpha = 1) { const im = IMG.ular; if (!im) return; const h = len * UL_CH / UL_CW; c.save(); c.globalAlpha = alpha; c.translate(x, y); if (flip) c.scale(-1, 1);
+  if (fr === 2) c.drawImage(im, 2 * UL_CW, row * UL_CH, UL_CW, UL_CH, -len / 2, -h, len, h);
+  else { // v443: melata = badan meliuk mulus (potongan tegak bergelombang, kepala di kiri tetap tenang), bukan gonta-ganti 2 frame
+    const N = 28, sw = UL_CW / N, dw = len / N, ph = now * 7 + x * 0.05;
+    for (let i = 0; i < N; i++) { const u = i / (N - 1), amp = h * 0.07 * Math.min(1, u * 1.6), dy = Math.sin(u * 9 - ph) * amp, sq = 1 - 0.03 * Math.cos(u * 9 - ph) * Math.min(1, u * 2);
+      c.drawImage(im, i * sw, row * UL_CH, sw + 0.6, UL_CH, -len / 2 + i * dw * sq + (1 - sq) * len * 0.5 * u, -h + dy, dw + 0.8, h); } }
+  c.restore(); }
 // v439: gigitan weling dibuat jarang: weling lebih sedikit (±25%), dan patukannya sering meleset
 function lkVenBite(how, p = 0.5) { if (Math.random() < p) return lkBite(true, how); P.pose = null; LK.snap = 0; sfx('splash'); toast('🐍 <b>Hampir saja!</b> Ular weling itu mematuk tapi meleset, lalu melata pergi. Jantung Bambi berdegup kencang…', 3400); santaiAdd(-2); gainXp(8, 'lolos dari weling'); }
 function lkBite(venom, how) { const L = lkS(); P.pose = null; LK.t = []; LK.snap = 0;
@@ -13255,7 +13277,15 @@ function lkHoleDraw(items) { const I = IMG.lb_lubang; if (!I) return; const cf =
     if (day && k !== 'done' && !LK.urek && dist(P.x, P.y, x, y) < 90 * SS) actMark(x, y - 40 * SS, y, items); }); }
 function lkBubuDraw(items) { const L = lkS(), m = G.minute % 1440, I = IMG.lb_bubu, cf = charFilter();
   LK_BUBU.forEach(([bx, by], i) => { const T = lkTrapAt(i), x = bx * SS, y = (by + 30) * SS; // di air parit
-    if (T && I) items.push({ y: y - 40 * SS, d: () => { const z = 88 * SS; ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, (Math.floor(now * 1.2 + i) % 2) * 160, 0, 160, 160, x - z / 2, y - z * 0.78 + Math.sin(now * 1.5 + i) * 0.8, z, z); ctx.restore(); } });
+    if (T && I) items.push({ y: y - 40 * SS, d: () => { const z = 104 * SS, bob = Math.sin(now * 1.5 + i) * 0.8, n = tod().malam; ctx.save();
+      // v443: jejak bubu terpasang: riak air, patok bambu + pita merah, tali ke bubu
+      ctx.globalAlpha = 0.55; ctx.strokeStyle = '#eaf6ff'; ctx.lineWidth = 1.4; for (let r = 0; r < 2; r++) { const q = (now * 0.5 + r * 0.5 + i * 0.3) % 1; ctx.globalAlpha = 0.5 * (1 - q); ctx.beginPath(); ctx.ellipse(x, y - 4 * SS, (18 + q * 34) * SS, (5 + q * 9) * SS, 0, 0, 7); ctx.stroke(); }
+      ctx.globalAlpha = 1; const px = x + 30 * SS, py = y - 6 * SS; ctx.strokeStyle = '#7a5a2a'; ctx.lineWidth = Math.max(2, 4 * SS); ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + 2 * SS, py - 46 * SS); ctx.stroke();
+      ctx.strokeStyle = 'rgba(60,40,20,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px + 1 * SS, py - 30 * SS); ctx.quadraticCurveTo(x + 14 * SS, py - 18 * SS, x + 6 * SS, y - z * 0.5); ctx.stroke();
+      const fw = Math.sin(now * 4 + i) * 3 * SS; ctx.fillStyle = '#d8342c'; ctx.beginPath(); ctx.moveTo(px + 2 * SS, py - 46 * SS); ctx.lineTo(px + 20 * SS + fw, py - 41 * SS); ctx.lineTo(px + 2 * SS, py - 36 * SS); ctx.fill();
+      if (n > 0.4) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * n; const g = ctx.createRadialGradient(px, py - 42 * SS, 1, px, py - 42 * SS, 26 * SS); g.addColorStop(0, 'rgba(255,120,90,1)'); g.addColorStop(1, 'rgba(255,120,90,0)'); ctx.fillStyle = g; ctx.fillRect(px - 26 * SS, py - 68 * SS, 52 * SS, 52 * SS); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+      if (cf) ctx.filter = cf; ctx.drawImage(I, (Math.floor(now * 1.2 + i) % 2) * 160, 0, 160, 160, x - z / 2, y - z * 0.78 + bob, z, z); ctx.restore();
+      if (dist(P.x, P.y, x, y) < 260 * SS) label(T.day < G.day ? '🪤 siap diangkat' : '🪤 bubu terpasang', x, y - z * 0.85, 10, T.day < G.day ? '#ffe28a' : '#d8f0ff'); } });
     if (T ? (T.day < G.day && !(T.day === G.day - 1 && m < 270)) : (L.bubu > L.traps.length && m >= 15 * 60 && m < 21 * 60)) actMark(x, y - 60 * SS, y, items); }); }
 function lkEmberDraw(sc) { const I = IMG.lb_ember, L = lkS(); if (!I) return; const n = L.emb || 0, z = 30 * sc, x = P.x + (P.dir === 'left' ? 26 : -26) * sc, y = P.y; ctx.save(); const cf = charFilter(); if (cf) ctx.filter = cf; ctx.drawImage(I, (n > 0 ? 1 : 0) * 96, 0, 96, 96, x - z / 2, y - z, z, z); ctx.restore(); if (n > 0) label('×' + n, x, y - z - 4, 10, '#ffe9b8'); }
 function lkPlayerDraw() { const sc = lkScale(P.y), ix = P.x / SS, iy = P.y / SS, mud = lkInMud(ix, iy), flip = P.dir === 'left';
@@ -13373,7 +13403,8 @@ function lebakDraw() {
   { const tg = clamp(P.x - W / 2, 0, lkWW() - W); lkCam = Math.abs(tg - lkCam) > 400 ? tg : lkCam + (tg - lkCam) * 0.12; }
   ctx.save(); ctx.translate(-Math.round(lkCam * RES) / RES, 0);
   { const k2 = IMG.lebak_siang ? IMG.lebak_siang.height / 941 : 1, a = lkCam / SS; drawTOD('lebak_siang', 'lebak_sore', 'lebak_malam', a * k2, 0, W / SS * k2, 941 * k2, lkCam, 0, W, H); }
-  drawWater('lebak', lkCam); lkDrawPadi(lkCam / SS - 40, (lkCam + W) / SS + 40);
+  drawWater('lebak', lkCam); spoutFx(963, 361, 982, 424, 14, SS); // v443: pancuran bambu mengalir
+  lkDrawPadi(lkCam / SS - 40, (lkCam + W) / SS + 40);
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   const items = [], cf = charFilter(), m = G.minute % 1440, L = lkS();
   drawPlants(items, 'lebak', lkCam / SS - 300, (lkCam + W) / SS + 300);
