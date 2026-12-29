@@ -12617,7 +12617,7 @@ function kawungDraw() {
     const tall = 112 * kkScale(y) * 0.9, kk = tall / 184, row = p.dir > 0 ? 2 : 1, fr = Math.floor(now * 6 + p.ph) % 4;
     items.push({ y, d: () => { shadow(x, y, tall * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG[ws[0]], (row * 4 + fr) * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk, 112 * kk, 184 * kk); ctx.restore(); } }); }
   if (IMG.bangku_kayu) { const B = IMG.bangku_kayu, bw = 88 * SS, bh = bw * B.height / B.width, x = KK_BENCH[0] * SS, y = (KK_BENCH[1] + 1) * SS; items.push({ y: y - 4 * SS, d: () => { shadow(x, y, bw * 0.45); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(B, x - bw / 2, y - bh, bw, bh); ctx.restore(); } }); }
-  if (IMG.gerobak_kupat) { const G0 = IMG.gerobak_kupat, h = 215 * kkScale(640 * SS) * SS, w = h * G0.width / G0.height, x = 345 * SS, y = 640 * SS, open = kupatOpen();
+  if (IMG.gerobak_kupat) { const G0 = IMG.gerobak_kupat, h = 110 * kkScale(640 * SS), w = h * G0.width / G0.height, x = 345 * SS, y = 640 * SS, open = kupatOpen();
     items.push({ y, d: () => { shadow(x + w * 0.05, y, w * 0.42); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(G0, x - w / 2, y - h + (open ? Math.abs(Math.sin(now * 5)) * 0.6 : 0), w, h); ctx.restore();
       if (open && IMG.fx_asap) { ctx.save(); ctx.globalAlpha = 0.5; const f = Math.floor(now * 6) % 4; ctx.drawImage(IMG.fx_asap, f * 128, 0, 128, 128, x + w * 0.27, y - h * 0.62 - Math.sin(now) * 2, 26, 26); ctx.restore(); }
       if (open && dist(P.x, P.y, x, y) > 160 && now % 15 < 3) speech(x - w * 0.25, y - h - 6, ['Kupat tahu, kupat tahuuu!', 'Haneut kénéh, A!', 'Lada atawa henteu?'][Math.floor(now / 15) % 3]); } });
