@@ -758,7 +758,7 @@ function drawPlayer(scale) {
 //  SCENES
 // =====================================================================
 let scene = 'title', now = 0, fade = 0, fadeTo = null, fadeCb = null;
-function goto(sc, cb) { if (fadeTo) return; fadeTo = sc; fadeCb = cb; bgPrep(sc); }
+function goto(sc, cb) { if (fadeTo) return; fadeTo = sc; fadeCb = cb; bgPrep(sc); if (typeof bgWant === 'function') bgWant(sc); }
 // latar besar disimpan sebagai ImageBitmap (sudah ter-decode, tidak dibuang browser) hanya untuk lokasi aktif + tujuan,
 // dan di-decode di latar belakang selama layar memudar → tidak patah-patah saat baru tiba
 const BG_SETS = { hub: /^hub_/, dermaga: /^dermaga/, situ: /^situ_/, camp: /^camp_/, pantai: /^pantai2?_/, sarangan: /^sarangan2?_/, warung: /^warung_/, kafe: /^kafe_bg$/ };
@@ -791,7 +791,7 @@ function spritePin() {
   next();
 }
 let bgWait = 0; // layar tetap gelap ("Memuat...") sampai latar lokasi baru siap, maksimal 4 detik
-function bgBusy() { return bgWait < 4 && Object.values(BG_BMP).includes('loading'); }
+function bgBusy() { if (typeof bgLazyBlock === 'function' && bgLazyBlock()) { bgWant(scene); return true; } return bgWait < 4 && Object.values(BG_BMP).includes('loading'); }
 function bgPrep(sc) {
   if (!Object.keys(BG_ORIG).length) for (const k in IMG) if (IMG[k] && IMG[k].src && IMG[k].src.includes('/assets/bg/')) BG_ORIG[k] = IMG[k];
   const want = new Set([...bgKeys(scene), ...bgKeys(sc)]);
@@ -8851,7 +8851,7 @@ function frame(ts) {
     if (!fadeTo && !menuOpen && !nap) cookUpdate(dt);
     if (BOARD && !fadeTo) boardUpdate(dt);
     if (EAT && !fadeTo) eatUpdate(dt);
-    if (!fadeTo && !nap) {
+    if (!fadeTo && !nap && !bgLazyBlock()) {
       if (scene === 'dermaga') dermagaUpdate(dt);
       else if (scene === 'hub') hubUpdate(dt);
       else if (inResto()) warungUpdate(dt);
@@ -8882,7 +8882,8 @@ function frame(ts) {
       ujangUpdate(dt);
     }
     ctx.setTransform(RES, 0, 0, RES, 0, 0); ctx.clearRect(0, 0, W, H);
-    if (scene === 'dermaga') dermagaDraw();
+    if (bgLazyBlock()) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); if (!fade) fade = 1; }
+    else if (scene === 'dermaga') dermagaDraw();
     else if (scene === 'hub') hubDraw();
     else if (inResto()) warungDraw();
     else if (scene === 'perahu') fishing.draw();
@@ -8916,7 +8917,7 @@ function frame(ts) {
     if (fadeTo) { fade += dt * 3; if (fade >= 1) { fade = 1; const cb = fadeCb; enterScene(fadeTo); fadeTo = null; if (cb) cb(); } }
     else if (fade > 0) { if (bgBusy()) { bgWait += dt; } else fade = Math.max(0, fade - dt * 3); }
     if (fade > 0) { ctx.fillStyle = `rgba(0,0,0,${fade})`; ctx.fillRect(0, 0, W, H);
-      if (fade >= 1 && bgWait > 0.15) { ctx.fillStyle = '#fff'; ctx.font = '600 22px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Memuat' + '.'.repeat(1 + Math.floor(now * 3) % 3), W / 2, H / 2); ctx.textAlign = 'left'; } }
+      if (fade >= 1 && bgWait > 0.15) { ctx.fillStyle = '#fff'; ctx.font = '600 22px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText((bgNeed(scene).length ? 'Memuat area' : 'Memuat') + '.'.repeat(1 + Math.floor(now * 3) % 3), W / 2, H / 2); ctx.textAlign = 'left'; } }
     if (!fade) bgWait = 0;
     if (photoReq) photoTake(); drawPhotoFlash(dt);
     if (Math.floor(now * 4) !== Math.floor((now - dt) * 4)) updateHUD();
@@ -8995,6 +8996,32 @@ function start(g) {
 // ---------------------------------------------------------------- boot
 // semua gambar dipakai dalam format .webp (jauh lebih ringan untuk HP). Kalau file .webp belum ada — misalnya gambar baru
 // ditaruh sebagai .png — otomatis dicoba versi .png-nya.
+// ---------- v445: MUAT LATAR PER AREA (lazy load) ----------
+// Dulu semua ±840 gambar (±63 MB, separuhnya latar) diunduh saat halaman dibuka. Sekarang latar (assets/bg) hanya diunduh untuk area
+// yang dipakai: area simpanan terakhir dulu, sisanya diunduh di belakang setelah game siap. Masuk area yang latarnya belum ada → layar
+// tetap gelap "Memuat area…" sampai siap. Selama belum ada, IMG[k] = kanvas 1×1 (PH_IMG) supaya kode gambar tidak error.
+const BG_LAZY = {}, BG_CORE = new Set(['dalam', 'boat']), PH_IMG = document.createElement('canvas'); PH_IMG.width = PH_IMG.height = 1; PH_IMG.ph = 1;
+for (const k of Object.keys(toLoad)) if (String(toLoad[k]).includes('assets/bg/') && !BG_CORE.has(k)) { BG_LAZY[k] = toLoad[k]; delete toLoad[k]; IMG[k] = PH_IMG; }
+const BG_LAZY_ALL = Object.keys(BG_LAZY);
+const PANO3 = 'pano_(siang|sore|malam)';
+function bgNeedRe(sc) { const R = {
+    hub: /^hub_/, dermaga: /^dermaga/, situ: /^situ_/, camp: new RegExp(`^(camp_|${PANO3})`), pantai: /^(pantai2?_|pano_pantai_)/, sarangan: /^sarangan2?_/,
+    warung: /^warung_/, kafe: /^kafe_bg$/, penyetan: /^(kawi_rm|warung_fg)/, rooftop: /^rooftop_/, hutan: new RegExp(`^(hutan_|${PANO3})`), puncak: /^puncak_/,
+    bedul: new RegExp(`^(bedul|${PANO3})`), kayak: /^(lorong_|bedul)/, lembur: /^lembur_/, lebak: /^lebak_/, susur: /^susur_/, selam: /^selam_bg$/,
+    kawi: /^kawi_(siang|sore|malam)$/, sigura: /^sigura_/, rumah: /^rumah_dalam$/, kawung: /^kawung_/, klinik: /^klinik_dalam$/, kos: /^kos_(kamar|lebar)$/,
+    tokopancing: /^toko_dalam$/, galatama: /^galatama_/, akbar: /^akbar_/ };
+  if (sc === 'perahu') return fishing.loc === 'galatama' ? /^pano_gala_/ : fishing.loc === 'akbar' ? /^pano_akbar_/ : fishing.loc === 'pantai' ? /^pano_pantai_/ : fishing.loc === 'sarangan' ? /^pano_sar_/ : fishing.loc === 'leuwi' ? /^pano_leuwi_/ : fishing.loc === 'bakau' ? /^lorong_/ : fishing.loc === 'situ' ? new RegExp(`^${PANO3}`) : new RegExp(`^(perahu|${PANO3})`);
+  return R[sc] || null; }
+const bgNeed = sc => { const re = bgNeedRe(sc); return re ? Object.keys(BG_LAZY).filter(k => re.test(k)) : []; };
+let lazyQ = [], lazyRun = 0, lazyAll = false; const LAZY_MAX = 4;
+function lazyPump() { while (lazyRun < LAZY_MAX && lazyQ.length) { const k = lazyQ.shift(); if (!BG_LAZY[k] || BG_LAZY[k] === 1) continue; const url = BG_LAZY[k]; BG_LAZY[k] = 1; lazyRun++;
+    const im = new Image(); let tried = false;
+    const fin = ok => { lazyRun--; delete BG_LAZY[k]; if (ok) { IMG[k] = im; if (Object.keys(BG_ORIG).length) BG_ORIG[k] = im; const re = bgNeedRe(scene); if (re && re.test(k) && G) bgPrep(scene); } else console.warn('Gagal memuat latar', url); lazyPump(); };
+    im.onload = () => fin(true); im.onerror = () => { if (!tried && url.includes('.webp')) { tried = true; im.src = url.replace('.webp', '.png'); return; } fin(false); }; im.src = url; } }
+function bgWant(sc) { const ks = bgNeed(sc).filter(k => BG_LAZY[k] !== 1); if (!ks.length) return; lazyQ = [...ks, ...lazyQ.filter(k => !ks.includes(k))]; lazyPump(); }
+function lazyRest() { if (lazyAll) return; lazyAll = true; for (const k of BG_LAZY_ALL) if (BG_LAZY[k] && BG_LAZY[k] !== 1 && !lazyQ.includes(k)) lazyQ.push(k); lazyPump(); }
+const bgLazyBlock = () => scene !== 'title' && bgWait < 30 && bgNeed(scene).length > 0;
+setTimeout(() => { try { const g = load(); if (g && g.scene) { const m = { warung: 'hub', kafe: 'pantai', penyetan: 'kawi', rooftop: 'kawi', puncak: 'hutan', kayak: 'bedul', selam: 'susur' }; bgWant(m[g.scene] || g.scene); } else bgWant('dermaga'); } catch (e) { bgWant('dermaga'); } }, 0);
 function pngFallback(im) { if (!im.src.includes('.webp') || im.dataset.png) return false; im.dataset.png = 1; im.src = im.src.replace('.webp', '.png'); return true; }
 // gambar opsional (boleh belum ada): perluasan peta pantai ke kanan
 const OPTIONAL_IMG = { lvup_badge: 'assets/ui/lvup_badge.webp', pantai2_siang: 'assets/bg/pantai2_siang.webp', pantai2_sore: 'assets/bg/pantai2_sore.webp', pantai2_malam: 'assets/bg/pantai2_malam.webp' };
@@ -9019,7 +9046,7 @@ toLoad.jam_istirahat = 'assets/ui/jam_istirahat.webp'; // v443 jam layar istirah
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
   if (loadDone) return; loadDone = true;
-  fishHD(); buildTintedFish(); buildDishIcons(); warmCaches(); spritePin(); loadOptional();
+  fishHD(); buildTintedFish(); buildDishIcons(); warmCaches(); spritePin(); loadOptional(); setTimeout(lazyRest, 800); // v445: latar area lain menyusul di belakang
   $('loading').textContent = loadFail.length ? `⚠️ ${loadFail.length} gambar gagal dimuat, game tetap bisa dimainkan` : '';
   titleButtons();
   document.body.classList.remove('title-wait'); if (titlePend) { const k = titlePend; titlePend = null; setTimeout(() => $(k === 'new' ? 'btn-new' : 'btn-continue').click(), 50); }
@@ -12321,7 +12348,7 @@ const BOATS = {
 const boatCache = {};
 function boatSprite(sc, j, i) { // kanvas potongan kapal j (lapisan waktu i), dibuat sekali
   const id = sc + j + '_' + i; if (boatCache[id]) return boatCache[id];
-  const S = BOATS[sc], b = S.b[j], im = IMG[S.k[i]]; if (!im || !im.width) return null;
+  const S = BOATS[sc], b = S.b[j], im = IMG[S.k[i]]; if (!im || !im.width || im.ph) return null;
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let n = 0; n < b.p.length; n += 2) { x0 = Math.min(x0, b.p[n]); x1 = Math.max(x1, b.p[n]); y0 = Math.min(y0, b.p[n + 1]); y1 = Math.max(y1, b.p[n + 1]); }
   x0 = Math.max(0, Math.floor(x0 - 5)); y0 = Math.max(0, Math.floor(y0 - 5)); x1 = Math.min(im.width, Math.ceil(x1 + 5)); y1 = Math.min(im.height, Math.ceil(y1 + 5));
   const c = document.createElement('canvas'); c.width = x1 - x0; c.height = y1 - y0; const g = c.getContext('2d');
@@ -13179,7 +13206,9 @@ const ENGKOS_TIPS = ['Lamun aya gelembung leutik dina leutak, éta belut keur ng
   'Bubu pasang sore, angkat isuk-isuk pisan. Telat saeutik, belutna geus kabur deui.', 'Nyuluh mah ulah lumpat! Belut ngarasa geter cai. Léngkah laun, senter ka handap, jepit!',
   'Usum hujan mah belut loba pisan. Usum halodo leutakna teuas, belutna nyumput jero, tapi gedé-gedé.', 'Kungsi Mamang nyuluh, nu kajepit téh oray sawah. Orayna ambek, Mamang lumpat ka saung, hahaha!',
   'Kodok sawah gé laku, Jang. Warung pecel kodok di kota sok meuli ka Mamang.', 'Awas oray weling, Jang! Belang hideung-bodas, kaluarna peuting. Lamun katémbong dina senter, mundur laun-laun, ulah dijepit!', 'Oray sawah mah teu matak nanaon, tapi weling mah kudu ka rumah sakit, dibéré antibisa.', 'Belut babon mah bisa sakilo leuwih. Langka, tapi aya. Mamang kungsi meunang hiji, gedéna siga oray!'];
-function engkosHere() { const m = G.minute % 1440; return m >= 6 * 60 && m < 18 * 60 ? 'day' : m >= 19 * 60 && m < 23 * 60 && rainLevel() < 0.6 ? 'night' : null; }
+// v445: Mang Engkos tidak 24 jam lagi: pagi 06:30–11:00, sore 14:00–17:30 (siang pulang makan & tidur siang), malam nyuluh 19:30–22:00 kecuali malam Jumat (pengajian) & hujan deras
+function engkosHere() { const m = G.minute % 1440, d = dow(G.day); return (m >= 6.5 * 60 && m < 11 * 60) || (m >= 14 * 60 && m < 17.5 * 60) ? 'day' : m >= 19.5 * 60 && m < 22 * 60 && d !== 4 && rainLevel() < 0.6 ? 'night' : null; }
+function engkosAway() { const m = G.minute % 1440; return m >= 11 * 60 && m < 14 * 60 ? 'Mang Engkos pulang makan & tidur siang. Balik lagi jam 14:00.' : m >= 17.5 * 60 && m < 19.5 * 60 ? 'Mang Engkos pulang mandi & magrib. Malam (19:30) biasanya nyuluh di petak kanan.' : m >= 22 * 60 || m < 6.5 * 60 ? 'Mang Engkos sudah tidur. Besok pagi jam 06:30 ke sawah lagi.' : dow(G.day) === 4 ? 'Malam Jumat Mang Engkos ikut pengajian, tidak nyuluh.' : 'Hujan deras, Mang Engkos tidak nyuluh malam ini.'; }
 function engkosTalk() { const L = lkS(); L.talk++; const tip = ENGKOS_TIPS[(G.day + L.talk) % ENGKOS_TIPS.length];
   openMenu('🐍 Mang Engkos (pemburu belut)', body => {
     body.append(el('div', { class: 'row' }, el('div', { style: `width:80px;height:80px;flex:none;border-radius:50%;background:url(assets/npc/lb_engkos_potret.webp) -${(L.talk % 2) * 80}px 0/240px 80px no-repeat` }), el('div', { class: 'grow', html: `<i>"${tip}"</i>` })));
@@ -13396,6 +13425,7 @@ function lebakUpdate(dt) {
   const near = (x, y, r = 52) => dist(P.x, P.y, x * SS, y * SS) < r;
   if (brInteract()) return; // berang-berang dekat
   const eg = engkosHere(); if (eg) { const [ex, ey] = LK_ENGKOS[eg]; if (near(ex, ey, 64)) { hint('<kbd>E</kbd> 🐍 Ngobrol dengan <b>Mang Engkos</b> · cara cari belut, alat, jual belut & kodok'); if (hit('e')) engkosTalk(); return; } }
+  else if (near(LK_ENGKOS.day[0], LK_ENGKOS.day[1], 64)) { hint('🧑‍🌾 ' + engkosAway()); return; }
   if (lkNyuluhOn()) { const n = lkNyuluhNear(); if (n && n.o.k === 'ular' && n.d < 110) { const lit = n.d < 90; hint(lit ? (n.o.warn > 0 ? '⚠️ <b>ULARNYA SIAP MEMATUK! MUNDUR!</b>' : `⚠️ Ada <b>ular</b> di depan${n.o.ven ? ' — belang hitam-putih… <b>weling (berbisa)!</b> Mundur pelan-pelan!' : ' — coklat polos, ular sawah. (<kbd>E</kbd> jepit & lepas)'}`) : null); if (lit && hit('e')) lkJepit(n.o); return; }
     if (n && n.d < 56) { hint(`<kbd>E</kbd> 🔦 Jepit ${n.o.k === 'kodok' ? '🐸 kodok' : '🐍 belut'}! ${P.moving ? '(berhenti dulu biar lebih kena)' : ''}`); if (hit('e')) lkJepit(n.o); return; } }
   for (const [bx, by] of LK_BUBU) { const i = LK_BUBU.findIndex(p => p[0] === bx); if (near(bx, by, 56)) { const T = lkTrapAt(i); hint(T ? '<kbd>E</kbd> 🪤 Angkat bubu belut' : '<kbd>E</kbd> 🪤 Pasang bubu belut di parit'); if (hit('e')) lkBubuGo(i); return; } }
