@@ -8990,7 +8990,7 @@ toLoad.fx_aksi = 'assets/extra/fx_aksi.webp'; toLoad.papan_buka = 'assets/extra/
 toLoad.kawi_rm = 'assets/bg/kawi_rm.webp'; toLoad.bambi_masak = 'assets/kawi/bambi_masak.webp'; // PENYETAN
 // SAWAH LEBAK (blok di bawah, didaftarkan sebelum loop muat)
 for (const t of ['siang', 'sore', 'malam']) toLoad['lebak_' + t] = `assets/bg/lebak_${t}.webp`;
-Object.assign(toLoad, { lb_engkos: 'assets/npc/lb_engkos.webp', kuntul: 'assets/npc/kuntul.webp', kodok: 'assets/npc/kodok.webp', b_belut: 'assets/bambi_hd/belut.webp', b_belut2: 'assets/bambi_hd/belut2.webp', lb_lubang: 'assets/extra/lubang_belut.webp', lb_bubu: 'assets/extra/bubu_parit.webp', lb_ember: 'assets/extra/ember_belut.webp', papan_lebak: 'assets/extra/papan_lebak.webp',
+Object.assign(toLoad, { lb_engkos: 'assets/npc/lb_engkos.webp', kuntul: 'assets/npc/kuntul.webp', kodok: 'assets/npc/kodok.webp', b_belut: 'assets/bambi_hd/belut.webp', b_belut2: 'assets/bambi_hd/belut2.webp', lb_lubang: 'assets/extra/lubang_belut.webp', lb_bubu: 'assets/extra/bubu_parit.webp', lb_ember: 'assets/extra/ember_belut.webp', br_berang: 'assets/npc/berang.webp', papan_lebak: 'assets/extra/papan_lebak.webp',
   cp_bubu_belut: 'assets/camp/bubu_belut.webp', cp_belut_kremes: 'assets/camp/belut_kremes.webp', cp_sate_belut: 'assets/camp/sate_belut.webp', cp_swike: 'assets/camp/swike.webp', ular: 'assets/npc/ular.webp', bd_rajabelut: 'assets/badge/rajabelut.webp' });
 // KEBON KAWUNG & KLINIK (blok di bawah, didaftarkan sebelum loop muat)
 for (const t of ['siang', 'sore', 'malam']) toLoad['kawung_' + t] = `assets/bg/kawung_${t}.webp`;
@@ -13023,19 +13023,76 @@ function lkPlayerDraw() { const sc = lkScale(P.y), ix = P.x / SS, iy = P.y / SS,
   if (LK.grab) { const g = LK.grab, bw = 60 * sc, x = P.x - bw / 2, y = P.y - 110 * sc; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x - 2, y - 2, bw + 4, 10); ctx.fillStyle = g.grip > 66 ? '#7be07b' : g.grip > 33 ? '#ffd76a' : '#ff7a6a'; ctx.fillRect(x, y, bw * clamp(g.grip, 0, 100) / 100, 6);
     label(g.dir < 0 ? '◀◀' : '▶▶', P.x + g.dir * 44 * sc, P.y - 70 * sc, 18, '#ffe28a'); label('genggam', P.x, y - 6, 9, '#fff'); }
   lkEmberDraw(sc); }
+// ---------- HEWAN LIAR SAWAH LEBAK (v437): berang-berang pencuri belut & ular sawah pemburu kodok ----------
+//  Berang-berang (sero/berang-berang cakar kecil) datang sesekali: REBUTAN belut yang sedang diincar Bambi (riak lumpur siang / belut nyuluh malam)
+//  atau NYOLONG belut dari ember Bambi saat lengah. Usir dengan mendekat sambil lari / tekan E. Yang kabur membawa belut bisa menjatuhkannya kalau dikejar.
+//  Ular sawah (tidak berbisa) memburu kodok di pematang; malam hari ular juga menyambar kodok target nyuluh.
+const BR = { on: false, cd: 25, x: 0, y: 0, st: '', t: 0, dir: 1, tgt: null, eel: null, seen: 0 }, BR_CW = 192, BR_CH = 160; // frame: 0-1 jalan, 2 berdiri waspada, 3 makan belut, 4 lari bawa belut, 5 menyelam
+const brIx = () => P.x / SS, brIy = () => P.y / SS;
+function brSpawn() { const L = lkS(), m = G.minute % 1440, night = m >= 17 * 60 || m < 5 * 60, day = m >= 7 * 60 && m < 17 * 60;
+  const riak = day ? LK.ob.filter(o => !o.hide && !o.snake) : [], ny = lkNyuluhOn() ? LK.t.filter(o => o.k === 'belut') : [];
+  let st = null; if ((L.emb || 0) > 0 && Math.random() < 0.45) st = 'nyolong'; else if (riak.length || ny.length) st = 'rebut'; if (!st) return;
+  const left = Math.random() < 0.5, cam = lkCam / SS; BR.on = true; BR.st = st; BR.t = 0; BR.eel = null; BR.x = left ? cam - 70 : cam + W / SS + 70; BR.y = Math.random() < 0.5 ? 596 : 742; BR.dir = left ? 1 : -1;
+  BR.tgt = st === 'rebut' ? (riak.length ? riak : ny).reduce((a, o) => Math.abs(o.x - BR.x) < Math.abs(a.x - BR.x) ? o : a) : null;
+  if (!BR.seen) { BR.seen = 1; setTimeout(() => toast('🦦 Ada <b>berang-berang</b> liar di sawah! Hobinya nyolong belut. Usir dengan <b>lari ke arahnya</b> atau tekan <kbd>E</kbd> di dekatnya.', 4800), 600); } }
+function brGo(tx, ty, sp, dt) { const dx = tx - BR.x, dy = ty - BR.y, d = Math.hypot(dx, dy); if (d < 1) return 0; const k = Math.min(1, sp * dt / d); BR.x += dx * k; BR.y += dy * k; BR.dir = dx >= 0 ? 1 : -1; return d; }
+function brUpdate(dt) { const L = lkS(); if (!BR.on) { BR.cd -= dt; if (BR.cd <= 0) { BR.cd = 45 + Math.random() * 50; brSpawn(); } return; } BR.t += dt;
+  const px = brIx(), py = brIy(), dp = Math.hypot(BR.x - px, (BR.y - py) * 1.3), chase = P.moving && dp < 120 && keys['shift'];
+  if (chase && !['kabur', 'selam'].includes(BR.st)) { BR.st = 'kabur'; BR.t = 0; sfx('splash'); if (!BR.eel) toast('🦦 Berang-berangnya kaget lalu kabur. Belutmu aman!', 2400); }
+  const exitX = BR.x < lkCam / SS + W / SS / 2 ? lkCam / SS - 120 : lkCam / SS + W / SS + 120, off = () => { BR.on = false; BR.st = ''; BR.eel = null; };
+  if (BR.st === 'rebut') { const o = BR.tgt, alive = o && (LK.ob.includes(o) || LK.t.includes(o)) && !(LK.grab && LK.grab.o === o); if (!alive) { BR.st = 'pergi'; return; }
+    if (BR.t < 1.2 && dp < 220) return; // berdiri waspada sebentar
+    if (brGo(o.x, o.y, 75, dt) < 18) { if (LK.ob.includes(o)) { LK.ob = LK.ob.filter(q => q !== o); L.obN = (L.obN || 0) + 1; } else LK.t = LK.t.filter(q => q !== o); BR.st = 'makan'; BR.t = 0; sfx('splash');
+      if (Math.hypot(BR.x - px, BR.y - py) < 600) toast('🦦 Yah! <b>Berang-berang menyambar belut duluan</b>, lalu memakannya dengan lahap. Lain kali lebih cepat!', 3400); } return; }
+  if (BR.st === 'nyolong') { if ((L.emb || 0) <= 0) { BR.st = 'pergi'; return; } const ex = px + (P.dir === 'left' ? 26 : -26), ey = py;
+    const busy = LK.grab || LK.urek || P.pose || !P.moving; if (!busy && dp < 160) { BR.st = 'pergi'; return; } // Bambi waspada & bergerak → urung
+    if (brGo(ex, ey, 62, dt) < 16) { const i = [...G.cooler.keys()].reverse().find(j => G.cooler[j].type === 'belut' && G.cooler[j].d === G.day && G.cooler[j].kg < 0.9);
+      if (i == null) { BR.st = 'pergi'; return; } BR.eel = G.cooler.splice(i, 1)[0]; L.emb = Math.max(0, L.emb - 1); BR.st = 'bawa'; BR.t = 0; updateHUD(); sfx('splash');
+      toast(`🦦 <b>Belutmu dicolong berang-berang</b> dari ember! Kejar & tekan <kbd>E</kbd> — kalau dekat, belutnya bisa jatuh.`, 3600); } return; }
+  if (BR.st === 'bawa') { brGo(exitX, BR.y, dp < 140 ? 150 : 110, dt); if (Math.abs(BR.x - exitX) < 10) { off(); toast('🦦 Berang-berang menghilang di semak membawa belutmu. Awasi ember!', 2600); } return; }
+  if (BR.st === 'makan') { if (BR.t > 3.2) BR.st = 'pergi'; return; }
+  if (BR.st === 'kabur') { const mud = lkInMud(BR.x, BR.y); if (mud && BR.t > 0.4) { BR.st = 'selam'; BR.t = 0; amb.fx.push({ kind: 'splash', x: BR.x * SS, y: BR.y * SS, t: 0, s: 0.6, a: 1 }); return; } brGo(exitX, BR.y, 170, dt); if (Math.abs(BR.x - exitX) < 10) off(); return; }
+  if (BR.st === 'selam') { if (BR.t > 0.8) off(); return; }
+  if (BR.st === 'pergi') { brGo(exitX, BR.y, 80, dt); if (Math.abs(BR.x - exitX) < 10) off(); } }
+function brInteract() { if (!BR.on || ['selam'].includes(BR.st)) return false; const d = Math.hypot(BR.x - brIx(), (BR.y - brIy()) * 1.3); if (d > 90) return false;
+  hint(BR.st === 'bawa' ? '<kbd>E</kbd> 🦦 <b>Rebut lagi belutmu!</b>' : '<kbd>E</kbd> 🦦 Usir berang-berang (hus! hus!)'); if (!hit('e')) return true;
+  if (BR.st === 'bawa' && BR.eel && d < 70 && Math.random() < 0.65) { G.cooler.push(BR.eel); lkS().emb = (lkS().emb || 0) + 1; BR.eel = null; updateHUD(); toast('🦦 Hus! Berang-berang kaget dan <b>menjatuhkan belutnya</b>. Belut kembali ke ember!', 3000); santaiAdd(3); }
+  else if (BR.st === 'bawa') toast('🦦 Meleset! Berang-berangnya gesit sekali…', 2000);
+  BR.st = 'kabur'; BR.t = 0; sfx('splash'); return true; }
+function brDraw(items) { if (!BR.on || !IMG.br_berang) return; const x = BR.x * SS, y = BR.y * SS, w = 84 * lkScale(y), h = w * BR_CH / BR_CW, mv = ['rebut', 'nyolong', 'pergi'].includes(BR.st);
+  let f = mv ? Math.floor(now * 8) % 2 : 0; if (BR.st === 'rebut' && BR.t < 1.2) f = 2; if (BR.st === 'makan') f = 3; if (BR.st === 'bawa') f = 4; if (BR.st === 'kabur') f = BR.eel ? 4 : Math.floor(now * 12) % 2; if (BR.st === 'selam') f = 5; if (BR.st === 'pergi' && !mv) f = 0;
+  items.push({ y, d: () => { if (BR.st !== 'selam') shadow(x, y, w * 0.3); ctx.save(); const cf = charFilter(); if (cf) ctx.filter = cf; if (lkNyuluhOn()) ctx.globalAlpha = 0.85; ctx.translate(x, y); if (BR.dir < 0) ctx.scale(-1, 1); ctx.drawImage(IMG.br_berang, f * BR_CW, 0, BR_CW, BR_CH, -w / 2, -h, w, h); ctx.restore();
+    if (BR.st === 'makan' && now % 0.6 < 0.3) label('nyam', x, y - h - 4, 10, '#ffe9b8'); } }); }
+// --- ular sawah memburu kodok ---
+const SN = { on: false, cd: 30, x: 0, y: 0, frog: null, t: 0, dir: 1, st: '' };
+function snUpdate(dt) { const m = G.minute % 1440; if (!SN.on) { SN.cd -= dt; if (SN.cd > 0) return; SN.cd = 50 + Math.random() * 50; if (m < 6 * 60 || m >= 19 * 60 || isRaining()) return;
+    const cam = lkCam / SS, fr = LK.kd.filter(k => !(k.gone > 0) && k.hop <= 0 && k.x > cam + 80 && k.x < cam + W / SS - 80); if (!fr.length) return;
+    const k = fr[Math.floor(Math.random() * fr.length)], side = Math.random() < 0.5 ? -1 : 1; Object.assign(SN, { on: true, frog: k, x: k.x + side * 170, y: k.y + 4, t: 0, dir: -side, st: 'buru' }); return; }
+  SN.t += dt; const k = SN.frog, px = brIx(), py = brIy(), dp = Math.hypot(SN.x - px, (SN.y - py) * 1.3);
+  if (dp < 110 && SN.st !== 'pergi') { SN.st = 'pergi'; } // Bambi mendekat → ular mundur ke rumput
+  if (SN.st === 'buru') { const d = k.x - SN.x; SN.dir = d >= 0 ? 1 : -1; SN.x += SN.dir * 42 * dt;
+    if (Math.abs(d) < 90 && k.hop <= 0 && !k.froze) { if (Math.random() < 0.35) k.froze = 1; else { k.hop = 0.45; k.vx = (k.x > SN.x ? 1 : -1) * 260; } } // kodok kabur atau malah kaget diam
+    if (Math.abs(d) < 22 && k.hop <= 0) { SN.st = 'patuk'; SN.t = 0; } if (SN.t > 12) SN.st = 'pergi'; return; }
+  if (SN.st === 'patuk') { if (SN.t > 0.5 && !(k.gone > 0)) { k.gone = 70; k.froze = 0; sfx('splash'); if (dp < 500 && !SN.told) { SN.told = 1; toast('🐍 Ular sawah menyambar <b>kodok</b> di pematang! Rantai makanan di sawah… hiii.', 3000); santaiAdd(1); } } if (SN.t > 1.4) SN.st = 'pergi'; return; }
+  if (SN.st === 'pergi') { SN.y += 30 * dt; SN.x += SN.dir * 20 * dt; SN.a = (SN.a || 1) - dt * 0.8; if (SN.a <= 0) { SN.on = false; SN.a = 1; if (k) k.froze = 0; } } }
+function snDraw(items) { if (!SN.on) return; const x = SN.x * SS, y = SN.y * SS, len = 160 * SS * lkScale(y), fr = SN.st === 'patuk' ? 2 : Math.floor(now * 4) % 2;
+  items.push({ y, d: () => ulDraw(ctx, 1, fr, x, y, len, SN.dir > 0, SN.st === 'pergi' ? Math.max(0, SN.a || 1) : 1) }); }
+function snNightUpdate(dt) { if (!lkNyuluhOn()) return; for (const o of LK.t) { if (o.k !== 'ular') continue; let b = null, bd = 260; for (const q of LK.t) if (q.k === 'kodok') { const d = Math.hypot(q.x - o.x, q.y - o.y); if (d < bd) { bd = d; b = q; } }
+    if (!b) continue; o.dir = b.x > o.x ? 1 : -1; o.x += o.dir * 34 * dt; o.y += (b.y - o.y) * Math.min(1, dt); if (bd < 18) { LK.t = LK.t.filter(q => q !== b); if (Math.hypot(o.x - brIx(), o.y - brIy()) < 400) toast('🐍 Di cahaya senter, ular menyambar kodok! Kodok itu musuh bebuyutan ular.', 2600); } } }
 // ---------- update & gambar ----------
 function lebakUpdate(dt) {
   ambientUpdate(dt, 'lebak'); windUpdate(dt, 'leaf');
   if (P.pose) { P.pose.t -= dt; if (P.pose.t <= 0 && !menuOpen) P.pose = null; }
   if (menuOpen) return;
   if (lkNyuluhOk() && lkS().senter && lkS().japit && lkS().lampDay !== G.day && lkLamp()) toast('🔦 Senter menyala. <b>Nyuluh dimulai!</b> Jalan pelan, cari belut & kodok di tepi petak.', 3600);
-  if (lkGrabUpdate(dt) || lkUrekUpdate(dt)) { advanceTime(dt * 1.2); lkLifeUpdate(dt); lkObUpdate(dt); return; }
+  if (lkGrabUpdate(dt) || lkUrekUpdate(dt)) { advanceTime(dt * 1.2); lkLifeUpdate(dt); lkObUpdate(dt); brUpdate(dt); return; }
   if (LK.snap <= 0 && !P.pose) walkUpdate(dt, (keys['shift'] ? 170 : 150) * (lkInMud(P.x / SS, P.y / SS) ? 0.5 : 1), lkStand, lkScale);
-  advanceTime(dt * 1.2); lkNyuluhUpdate(dt); lkLifeUpdate(dt); lkObUpdate(dt);
+  advanceTime(dt * 1.2); lkNyuluhUpdate(dt); lkLifeUpdate(dt); lkObUpdate(dt); brUpdate(dt); snUpdate(dt); snNightUpdate(dt);
   const ix = P.x / SS, L = lkS(), pg = lkPage(ix);
   if (L.page !== pg) { L.page = pg; const Q = LK_PAGE[pg]; toast(`<b>${Q[1]}</b> — ${Q[2]}`, 3400); }
   if (ix < 40) { hint('<kbd>E</kbd> / terus ke kiri ← kembali ke <b>Lembur Saguling</b>'); if (hit('e') || ix < 22) goto('lembur', () => { advanceTime(10); P.x = LK_ENTRY[0] * SS; P.y = (LK_ENTRY[1] - 30) * SS; P.dir = 'up'; lbCam = clamp(P.x - W / 2, 0, lbWW() - W); }); return; }
   const near = (x, y, r = 52) => dist(P.x, P.y, x * SS, y * SS) < r;
+  if (brInteract()) return; // berang-berang dekat
   const eg = engkosHere(); if (eg) { const [ex, ey] = LK_ENGKOS[eg]; if (near(ex, ey, 64)) { hint('<kbd>E</kbd> 🐍 Ngobrol dengan <b>Mang Engkos</b> · cara cari belut, alat, jual belut & kodok'); if (hit('e')) engkosTalk(); return; } }
   if (lkNyuluhOn()) { const n = lkNyuluhNear(); if (n && n.o.k === 'ular' && n.d < 110) { const lit = n.d < 90; hint(lit ? (n.o.warn > 0 ? '⚠️ <b>ULARNYA SIAP MEMATUK! MUNDUR!</b>' : `⚠️ Ada <b>ular</b> di depan${n.o.ven ? ' — belang hitam-putih… <b>weling (berbisa)!</b> Mundur pelan-pelan!' : ' — coklat polos, ular sawah. (<kbd>E</kbd> jepit & lepas)'}`) : null); if (lit && hit('e')) lkJepit(n.o); return; }
     if (n && n.d < 56) { hint(`<kbd>E</kbd> 🔦 Jepit ${n.o.k === 'kodok' ? '🐸 kodok' : '🐍 belut'}! ${P.moving ? '(berhenti dulu biar lebih kena)' : ''}`); if (hit('e')) lkJepit(n.o); return; } }
@@ -13052,14 +13109,14 @@ function lebakUpdate(dt) {
 // suasana: kuntul di lumpur (terbang kalau didekati), kodok di pematang (loncat menjauh)
 function lkLifeUpdate(dt) { if (!LK.kdInit) { LK.kdInit = 1; LK.kd = Array.from({ length: 6 }, (_, i) => ({ x: 150 + i * 370 + Math.random() * 120, y: i % 2 ? 598 : 738, hop: 0, vx: 0, ph: Math.random() * 6 })); LK.birds = LK_KUNTUL.map(([x, y], i) => ({ x, y, ph: i * 1.7, fly: 0, cd: 0 })); }
   const px = P.x / SS, py = P.y / SS;
-  for (const k of LK.kd) { if (k.hop > 0) { k.hop -= dt; k.x = clamp(k.x + k.vx * dt, 30, LK_W - 30); } else if (Math.hypot(k.x - px, (k.y - py) * 1.5) < 90) { k.hop = 0.45; k.vx = (k.x > px ? 1 : -1) * 260; } }
+  for (const k of LK.kd) { if (k.gone > 0) { k.gone -= dt; if (k.gone <= 0) { k.x = 150 + Math.random() * (LK_W - 300); k.froze = 0; } continue; } if (k.froze) continue; if (k.hop > 0) { k.hop -= dt; k.x = clamp(k.x + k.vx * dt, 30, LK_W - 30); } else if (Math.hypot(k.x - px, (k.y - py) * 1.5) < 90) { k.hop = 0.45; k.vx = (k.x > px ? 1 : -1) * 260; } }
   for (const b of LK.birds) { if (b.fly > 0) { b.fly += dt; if (b.fly > 6) { b.fly = 0; b.cd = 25; } } else if (b.cd > 0) b.cd -= dt; else if (Math.hypot(b.x - px, (b.y - py)) < 160) { b.fly = 0.01; b.dir = b.x > px ? 1 : -1; } }
 }
 function lkLifeDraw(items) { const t = tod(), cf = charFilter(), dayL = t.malam < 0.55 && !isRaining();
   if (dayL && IMG.kuntul) for (const b of LK.birds) { if (b.cd > 0) continue; let x = b.x * SS, y = b.y * SS, f; const z = 60 * campObjScale(y);
     if (b.fly > 0) { x += b.dir * b.fly * 220 * SS; y -= b.fly * 120 * SS; f = 2 + (Math.floor(b.fly * 6) % 2); } else f = Math.floor((now + b.ph) * 0.8) % 5 < 2 ? 1 : 0;
     items.push({ y: b.y * SS - (b.fly > 0 ? 400 : 0), d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.translate(x, y); if ((b.fly > 0 ? b.dir : Math.sin(b.ph) > 0 ? 1 : -1) < 0) ctx.scale(-1, 1); ctx.drawImage(IMG.kuntul, f * 128, 0, 128, 128, -z / 2, -z, z, z); ctx.restore(); } }); }
-  if (IMG.kodok) for (const k of LK.kd) { const x = k.x * SS, y = k.y * SS, z = 26 * campObjScale(y), croak = t.malam > 0.4 && Math.sin(now * 2 + k.ph) > 0.6, f = k.hop > 0 ? 3 : croak ? 1 : (Math.floor(now * 0.5 + k.ph) % 4 === 0 ? 2 : 0), yo = k.hop > 0 ? -Math.sin((0.45 - k.hop) / 0.45 * Math.PI) * 18 : 0;
+  if (IMG.kodok) for (const k of LK.kd) { if (k.gone > 0) continue; const x = k.x * SS, y = k.y * SS, z = 26 * campObjScale(y), croak = t.malam > 0.4 && Math.sin(now * 2 + k.ph) > 0.6, f = k.hop > 0 ? 3 : croak ? 1 : (Math.floor(now * 0.5 + k.ph) % 4 === 0 ? 2 : 0), yo = k.hop > 0 ? -Math.sin((0.45 - k.hop) / 0.45 * Math.PI) * 18 : 0;
     items.push({ y, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.translate(x, y + yo); if (k.vx < 0) ctx.scale(-1, 1); ctx.drawImage(IMG.kodok, f * 96, 0, 96, 72, -z * 0.67, -z, z * 1.33, z); ctx.restore(); } }); }
 }
 function lkDrawPadi(v0, v1) { if (!IMG.sw_padi) return; for (const [x, y] of LK_PADI) { if (x < v0 || x > v1) continue; const h = 22 + (y - 380) * 0.04, w = h * 0.75; swDraw('sw_padi', 'lembur', swFrame(x) * 96, 0, 96, 128, x * SS - w / 2, y * SS - h, w, h, 'padi'); } }
@@ -13071,7 +13128,7 @@ function lebakDraw() {
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   const items = [], cf = charFilter(), m = G.minute % 1440, L = lkS();
   drawPlants(items, 'lebak', lkCam / SS - 300, (lkCam + W) / SS + 300);
-  lkObDraw(items); lkHoleDraw(items); lkBubuDraw(items); // v436: riak belut, lubang pematang, bubu di parit
+  lkObDraw(items); lkHoleDraw(items); lkBubuDraw(items); brDraw(items); snDraw(items); // v436: riak belut, lubang pematang, bubu di parit
   // target nyuluh: belut di air dangkal (terlihat di cahaya senter), kodok
   if (lkNyuluhOn()) for (const o of LK.t) { const x = o.x * SS, y = o.y * SS; items.push({ y: y - 5, d: () => { const lit = Math.max(0, 1 - Math.hypot(x - (P.x + (P.dir === 'left' ? -60 : 60)), (y - P.y) * 1.4) / 200);
     if (o.k === 'belut' && IMG.f_belut) { const im = IMG.f_belut, ww = 70 * SS * 1.2; ctx.save(); ctx.globalAlpha = 0.25 + lit * 0.75; ctx.translate(x + Math.sin(now * 2 + o.ph) * 4, y); ctx.rotate(Math.sin(now * 3 + o.ph) * 0.15); ctx.drawImage(im, -ww / 2, -ww * 0.22, ww, ww * 0.45); ctx.restore(); }
