@@ -910,7 +910,7 @@ function bgPrep(sc) {
 function enterScene(sc) {
   chill.on = false; chill.k = 0; chill.idle = 0; document.body.classList.remove('cinema');
   if (G) { const v = statOf().visit = statOf().visit || []; const pl = sc === 'perahu' ? 'f_' + fishing.loc : sc; if (!v.includes(pl)) v.push(pl); }
-  scene = sc; G.scene = sc === 'perahu' ? (fishing.loc === 'situ' ? 'situ' : fishing.loc === 'pantai' ? 'pantai' : fishing.loc === 'sarangan' ? 'sarangan' : fishing.loc === 'leuwi' ? 'hutan' : fishing.loc === 'bakau' ? 'bedul' : fishing.loc === 'galatama' ? 'galatama' : fishing.loc === 'akbar' ? 'akbar' : 'dermaga') : sc === 'kayak' ? 'bedul' : sc === 'selam' ? 'susur' : sc; ambientReset();
+  scene = sc; G.scene = sc === 'perahu' ? (fishing.loc === 'situ' ? 'situ' : fishing.loc === 'pantai' ? 'pantai' : fishing.loc === 'sarangan' ? 'sarangan' : fishing.loc === 'leuwi' ? 'hutan' : fishing.loc === 'bakau' ? 'bedul' : fishing.loc === 'galatama' ? 'galatama' : fishing.loc === 'akbar' ? 'akbar' : fishing.loc === 'laut' ? 'sendangbiru' : 'dermaga') : sc === 'kayak' ? 'bedul' : sc === 'selam' ? 'susur' : sc; ambientReset();
   CAMP_PT = CAMP_SITES[sc === 'pantai' ? 'pantai' : sc === 'hutan' ? 'hutan' : sc === 'bedul' ? 'bedul' : 'camp'];
   if (sc === 'warung' || sc === 'kafe' || sc === 'penyetan') setVenue(sc === 'kafe' ? 'kafe' : sc === 'penyetan' ? 'kawi' : 'warung');
   if (sc !== 'penyetan') PG = null;
@@ -9976,10 +9976,10 @@ function ltRumponMenu(R) { openMenu(`🎣 ${R.n}`, body => {
     button('🖐️ Pancing ulur (tangan)', 'green', () => { closeMenu(); mgStart('ulur', R); }),
     button('🎣 Joran biasa', '', () => { closeMenu(); const bl = catchBlock('laut'); if (bl) return toast(bl, 3000); if (G.cooler.length >= coolerMax()) return toast('🧊 Cooler penuh.', 2400); fishing.loc = 'laut'; fishing.sbR = R; goto('perahu'); }),
     button('Tutup', 'orange', closeMenu))); }); }
-function ltAutoReturn(msg) { const d = Math.hypot(LT.x - LT_HARBOR[0], LT.y - LT_HARBOR[1]); LT.mg = null; LT.tonda = false; fadeBlink && fadeBlink(); advanceTime(Math.round(20 + d / 40)); toast(msg, 4500); ltDock(true); }
-function ltDock(auto) { const T = LT.trip || { fish: [] }; let cut = 0; if (T.pay === 'bagi') { const v = T.fish.reduce((a, f) => a + fishPrice(f), 0); cut = Math.min(G.money, Math.round(v * 0.3 / 500) * 500); G.money -= cut; }
+function ltAutoReturn(msg) { if (LT.returning) return; LT.returning = 1; const d = Math.hypot(LT.x - LT_HARBOR[0], LT.y - LT_HARBOR[1]); LT.mg = null; LT.tonda = false; advanceTime(Math.round(20 + d / 40)); toast(msg, 4500); ltDock(true); }
+function ltDock(auto) { if (LT.docking) return; LT.docking = 1; const T = LT.trip || { fish: [] }; let cut = 0; if (T.pay === 'bagi') { const v = T.fish.reduce((a, f) => a + fishPrice(f), 0); cut = Math.min(G.money, Math.round(v * 0.3 / 500) * 500); G.money -= cut; }
   const n = T.fish.length; LT.trip = null; LT.tonda = false; sfx('bell', 0.5);
-  goto('sendangbiru', () => { P.x = (SB_PT.darsono[0] + 70) * SS; P.y = (SB_PT.darsono[1] + 30) * SS; P.dir = 'left'; updateHUD();
+  goto('sendangbiru', () => { LT.docking = 0; LT.returning = 0; P.x = (SB_PT.darsono[0] + 70) * SS; P.y = (SB_PT.darsono[1] + 30) * SS; P.dir = 'left'; updateHUD();
     toast(`⚓ Sandar di Sendang Biru. ${n ? `Hasil melaut: <b>${n} ikan</b>.` : 'Hari ini laut sepi, tidak apa-apa.'}${cut ? ` Bagi hasil ke Pak Darsono: ${rp(cut)}.` : ''}${n && lelangOn() ? ' Ikan besar bisa dilelang di TPI (Bu Tini)!' : ''}`, 5000); save(); }); }
 // ---- gambar peta laut
 let ltCoastC = null;
@@ -10041,12 +10041,49 @@ function ltPanel() { const x = 14, y = 318, w = 250, h = 118; ctx.save(); ctx.fi
   label(`🚤 ${Math.round(LT.v * 0.14)} knot${keys['shift'] ? ' · gas penuh' : ''}`, x + 92, y + 46, 12, '#fff', 'left');
   label('⛽', x + 92, y + 70, 12, '#fff', 'left'); ctx.fillStyle = '#3a2a14'; ctx.fillRect(x + 112, y + 63, 120, 10); ctx.fillStyle = LT.fuel < 20 ? '#e74c3c' : '#f1c40f'; ctx.fillRect(x + 112, y + 63, 120 * LT.fuel / 100, 10);
   label(LT.tonda ? (LT.strike > 0 ? '🔔 SAMBARAN! Pelankan!' : '🎣 Tonda terpasang') : '🎣 Tonda: tekan T', x + 92, y + 96, 11, LT.strike > 0 ? '#ffe14a' : '#cfe8ff', 'left'); }
-function ltMini() { const w = 170, h = Math.round(w * LT_H / LT_W), x = W - w - 14, y = H - h - 60, k = w / LT_W; ctx.save(); ctx.fillStyle = 'rgba(28,18,8,.85)'; ctx.strokeStyle = '#d8b26a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x - 6, y - 6, w + 12, h + 12, 8); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#1f5fa8'; ctx.fillRect(x, y, w, h); ctx.fillStyle = '#3f8a3a'; ctx.beginPath(); ctx.moveTo(x, y); LT_COAST.forEach((c, i) => ctx.lineTo(x + i * 16 * k, y + c * k)); ctx.lineTo(x + w, y); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(x + (LT_SEMPU.x + 550) * k, y + (LT_SEMPU.y + 430) * k, 470 * k, 360 * k, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = '#ffd54a'; for (const R of LT_RUMPON) ctx.fillRect(x + R.x * k - 2, y + R.y * k - 2, 5, 5); ctx.fillStyle = '#ff8a3a'; for (const K of LT_KARANG) ctx.fillRect(x + K.x * k - 2, y + K.y * k - 2, 4, 4);
-  ctx.fillStyle = '#fff'; for (const F of LT.flocks || []) { ctx.beginPath(); ctx.arc(x + F.x * k, y + F.y * k, 2, 0, 7); ctx.fill(); }
-  ctx.fillStyle = '#e74c3c'; ctx.translate(x + LT.x * k, y + LT.y * k); ctx.rotate(LT.ang); ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(4, 4); ctx.lineTo(-4, 4); ctx.fill(); ctx.restore(); }
+let ltMiniC = null;
+function ltMiniBase(w, h) { // peta mini = gambar laut asli diperkecil (dibuat sekali)
+  const pe = IMG.laut_pesisir, ti = IMG.laut_tile, se = IMG.sb_sempu; if (!pe || pe.ph || !ti || ti.ph || !se) return null;
+  if (ltMiniC && ltMiniC.w === w) return ltMiniC.c;
+  const c = document.createElement('canvas'), q = 2; c.width = w * q; c.height = h * q; const g = c.getContext('2d'), k = c.width / LT_W;
+  g.imageSmoothingEnabled = true; g.save(); g.scale(k, k); g.fillStyle = g.createPattern(ti, 'repeat'); g.fillRect(0, 0, LT_W, LT_H);
+  const gr = g.createLinearGradient(0, 900, 0, LT_H); gr.addColorStop(0, 'rgba(2,14,48,0)'); gr.addColorStop(1, 'rgba(2,14,48,.5)'); g.fillStyle = gr; g.fillRect(0, 900, LT_W, LT_H - 900);
+  const cc = ltCoast(); if (cc) g.drawImage(cc, 0, 0); g.drawImage(se, LT_SEMPU.x, LT_SEMPU.y);
+  g.restore();
+  // garis kedalaman putus-putus + kisi peta laut
+  g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1; g.setLineDash([3, 4]); for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, c.height * (0.42 + i * 0.14)); for (let x = 0; x <= c.width; x += 12) g.lineTo(x, c.height * (0.42 + i * 0.14) + Math.sin(x * 0.03 + i) * 5); g.stroke(); }
+  g.setLineDash([]); g.strokeStyle = 'rgba(255,240,200,.08)'; for (let x = 0; x < c.width; x += c.width / 6) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, c.height); g.stroke(); } for (let y = 0; y < c.height; y += c.height / 7) { g.beginPath(); g.moveTo(0, y); g.lineTo(c.width, y); g.stroke(); }
+  const vg = g.createRadialGradient(c.width / 2, c.height / 2, c.width * 0.35, c.width / 2, c.height / 2, c.width * 0.85); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(20,10,0,.35)'); g.fillStyle = vg; g.fillRect(0, 0, c.width, c.height);
+  ltMiniC = { w, c }; return c; }
+function ltMini() { const w = 200, h = Math.round(w * LT_H / LT_W), x = W - w - 18, y = H - h - 58, k = w / LT_W;
+  ctx.save(); ctx.fillStyle = 'rgba(28,18,8,.85)'; ctx.strokeStyle = '#d8b26a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x - 10, y - 30, w + 20, h + 40, 8); ctx.fill(); ctx.stroke(); ctx.restore();
+  label('Peta Laut Sendang Biru', x + w / 2, y - 12, 11, '#ffe9b8');
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 4); ctx.clip();
+  const base = ltMiniBase(w, h); if (base) ctx.drawImage(base, x, y, w, h); else { ctx.fillStyle = '#1f5fa8'; ctx.fillRect(x, y, w, h); }
+  { const t = tod(); if (t.malam > 0) { ctx.fillStyle = `rgba(6,12,40,${t.malam * 0.35})`; ctx.fillRect(x, y, w, h); } }
+  // area pandang kamera
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; ctx.setLineDash([3, 2]); ctx.strokeRect(x + LT.camX * k, y + LT.camY * k, W / SS * k, H / SS * k); ctx.setLineDash([]);
+  // pelabuhan (jangkar)
+  { const hx = x + LT_HARBOR[0] * k, hy = y + LT_HARBOR[1] * k; ctx.fillStyle = '#fff3c4'; ctx.strokeStyle = '#3b2a1a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(hx, hy, 5, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#3b2a1a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(hx, hy - 3); ctx.lineTo(hx, hy + 3); ctx.moveTo(hx - 3, hy + 1); ctx.quadraticCurveTo(hx, hy + 5, hx + 3, hy + 1); ctx.stroke(); }
+  // rumpon & pelampung karang: sprite asli kecil, berdenyut
+  const pul = 1 + Math.sin(now * 3) * 0.08;
+  for (const R of LT_RUMPON) { const im = IMG.sb_rumpon_atas, rx = x + R.x * k, ry = y + R.y * k; ctx.fillStyle = R.far ? 'rgba(255,90,60,.28)' : 'rgba(255,220,90,.25)'; ctx.beginPath(); ctx.arc(rx, ry, 9 * pul, 0, 7); ctx.fill(); if (im) ctx.drawImage(im, rx - 7, ry - 9, 14, 18); }
+  for (const K of LT_KARANG) { const im = IMG.sb_pelampung_atas, kx = x + K.x * k, ky = y + K.y * k; if (im) ctx.drawImage(im, kx - 4, ky - 8, 8, 16); }
+  // kawanan camar
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; for (const F of LT.flocks || []) { const fx = x + F.x * k, fy = y + F.y * k; for (let i = 0; i < 3; i++) { const ox = (i - 1) * 5, oy = Math.abs(i - 1) * 2 + Math.sin(now * 6 + i) * 1; ctx.beginPath(); ctx.moveTo(fx + ox - 3, fy + oy - 1); ctx.lineTo(fx + ox, fy + oy + 1); ctx.lineTo(fx + ox + 3, fy + oy - 1); ctx.stroke(); } }
+  // kapal nelayan lain
+  for (const A of LT.ai || []) { const pts = ltPath(A.i), seg = A.u * (pts.length - 1), si = Math.min(pts.length - 2, Math.floor(seg)), qq = seg - si, a = pts[si], b = pts[si + 1]; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(x + (a[0] + (b[0] - a[0]) * qq) * k - 1.5, y + (a[1] + (b[1] - a[1]) * qq) * k - 1.5, 3, 3); }
+  // kapal Bambi: sprite asli kecil + jejak
+  { const bx = x + LT.x * k, by = y + LT.y * k, im = IMG.sb_kapal_atas; ctx.fillStyle = 'rgba(255,230,80,.35)'; ctx.beginPath(); ctx.arc(bx, by, 9 + Math.sin(now * 4) * 2, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(LT.ang); if (im) ctx.drawImage(im, -5, -14, 10, 28); else { ctx.fillStyle = '#e74c3c'; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(4, 4); ctx.lineTo(-4, 4); ctx.fill(); } ctx.restore(); }
+  ctx.restore();
+  // mawar angin kecil
+  { const cx = x + w - 16, cy = y + h - 18; ctx.save(); ctx.fillStyle = 'rgba(255,240,200,.85)'; ctx.strokeStyle = '#3b2a1a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, cy - 12); ctx.lineTo(cx + 3, cy); ctx.lineTo(cx, cy + 12); ctx.lineTo(cx - 3, cy); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx - 12, cy); ctx.lineTo(cx, cy - 3); ctx.lineTo(cx + 12, cy); ctx.lineTo(cx, cy + 3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.moveTo(cx, cy - 12); ctx.lineTo(cx + 3, cy); ctx.lineTo(cx - 3, cy); ctx.fill(); ctx.restore(); label('U', cx, cy - 15, 9, '#ffe9b8'); }
+  label('Sempu', x + (LT_SEMPU.x + 550) * k, y + (LT_SEMPU.y + 430) * k + 4, 10, 'rgba(255,255,230,.9)');
+  // keterangan
+  { const ly = y + h + 2; ctx.save(); ctx.font = '9px sans-serif'; ctx.restore(); }
+}
 // =====================================================================
 //  MANCING LAUT: pancing ulur, tonda, jigging (layar samping sendiri)
 // =====================================================================
@@ -13581,7 +13618,7 @@ function stSkip() { // lewati waktu sambil duduk di bangku peron
     body.append(el('div', { class: 'sub', html: `Sekarang ${clock(m)} · ${H.nm} ke ${ST[H.to].kota} berangkat ${clock(H.dep)}` }));
     body.append(el('div', { class: 'big-actions' }, ...opts.map(([t, min], i) => button(t, i ? 'blue' : 'green', () => { closeMenu(); fadeBlink(() => { advanceTime(min); santaiAdd(Math.min(20, min / 6)); toast(`⏩ ${clock(G.minute)} · ${min >= 60 ? 'Bambi melamun memandangi rel, orang lalu-lalang.' : 'Sebentar saja.'}`, 2600); }); }))));
   }); }
-function fadeBlink(cb) { const d = el('div', { style: 'position:absolute;inset:0;background:#000;opacity:0;transition:opacity .35s;z-index:55;pointer-events:none' }); $('wrap').append(d); requestAnimationFrame(() => d.style.opacity = 1); setTimeout(() => { cb(); d.style.opacity = 0; setTimeout(() => d.remove(), 400); }, 420); }
+function fadeBlink(cb = () => {}) { const d = el('div', { style: 'position:absolute;inset:0;background:#000;opacity:0;transition:opacity .35s;z-index:55;pointer-events:none' }); $('wrap').append(d); requestAnimationFrame(() => d.style.opacity = 1); setTimeout(() => { try { cb(); } catch (e) { console.error(e); } d.style.opacity = 0; setTimeout(() => d.remove(), 400); }, 420); }
 STL.bd.dp.cs = [752, 476]; STL.ml.dp.cs = [1290, 515]; STL.bw.dp.cs = [1176, 620]; // petugas Customer Service di halaman depan, dekat loket
 for (const k of ['bd', 'ml', 'bw']) STL[k].dp.blk.push(['e', STL[k].dp.cs[0], STL[k].dp.cs[1], 18, 9]);
 let stCsT = 0; // petugas CS sedang menjelaskan (frame tangan menunjuk)
