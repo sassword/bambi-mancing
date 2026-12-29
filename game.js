@@ -3390,6 +3390,7 @@ function menuCampShop() {
         button('+1', '', () => { G.money -= pr; C.items[k] = (C.items[k] || 0) + 1; }, G.money < pr), button(`+3 (${rp(pr * 3)})`, 'green', () => { G.money -= pr * 3; C.items[k] = (C.items[k] || 0) + 3; }, G.money < pr * 3)));
     snackShop(body);
     gearShop(body);
+    iceShopRow(body); // v440
     body.append(el('h3', {}, '⛺ Tenda'));
     for (const [k, [nm, pr, lux]] of Object.entries(TENTS)) {
       const own = C.owned.includes(k);
@@ -3420,6 +3421,7 @@ function menuTent() {
     if (isRaining()) ex.push(button('☔ Masuk tenda, dengar hujan', 'green', rainTent));
     if (hasGear('teleskop')) ex.push(button('🔭 Lihat bintang', 'green', () => { closeMenu(); setTimeout(starGame, 60); }, !starOk()));
     if (hasGear('hammock')) ex.push(button('🌴 Rebahan di hammock (1 jam)', '', () => { const S = santaiState(); if (S.hammock !== G.day) { S.hammock = G.day; santaiAdd(25, '🌴 Berayun pelan di hammock…'); } C.slot = C.slot || {}; C.slot.santai = 'hammock'; closeMenu(); camp.hamT = now + 3.2; setTimeout(() => startNap(G.minute + 60), 3000); }, !(G.minute >= 10 * 60 && G.minute < 17 * 60)));
+    if (iceS().own) ex.push(button(`🧊 Ice box (${iceS().n.length}/${ICE_CAP})`, '', () => { closeMenu(); setTimeout(iceMenu, 40); }));
     if ((C.gear || []).length > 1) ex.push(button('🎒 Atur perlengkapan', '', () => { closeMenu(); setTimeout(gearArrange, 40); }));
     if (ex.length) { body.append(el('h3', {}, '🏕️ Santai di kemah')); body.append(el('div', { class: 'big-actions' }, ...ex)); }
     if (hasGear('teleskop') && !starOk()) body.append(el('div', { class: 'sub' }, `🔭 Teleskop: malam cerah 19:30–04:30. Rasi malam ini: ${rasiTonight().name}.`));
@@ -3441,7 +3443,7 @@ function campSleep() {
   toast(w.late && !w.alarm ? `🌤️ Hari ${G.day}, bangun di tenda. Matahari sudah tinggi…` : `🌄 Hari ${G.day} — bangun subuh di tenda. Udara segar, ikan lagi rajin!${lux ? ' · 💡 +1 Ilham (tidur nyenyak)' : ''}`, 4500);
   if (leak) setTimeout(() => toast('💧 <b>Tenda bocor semalam!</b> Hujan musim ngijih merembes, kantong tidur basah. ⚡ hanya 70. Pasang <b>Flysheet</b> (pos jaga/kios) supaya aman.', 6000), 2600);
   else if (rainNight) setTimeout(() => { santaiAdd(30); toast(`☔ Semalam hujan deras, tapi ${lux ? 'tenda mewahmu' : 'flysheet'} menahan semuanya. Tidur nyenyak diiringi suara hujan 😌`, 5000); }, 2600);
-  const site = C.tent.site || 'camp';
+  const site = C.tent.site || 'camp'; G.bedAt = site;
   goto(site, () => { const s = CAMP_SITES[site].spots.find(s => s.id === C.tent.spot); P.x = s.x * SS + 40; P.y = s.y * SS + 12; P.dir = 'down'; camp.wakeT = 2.6; });
 }
 function menuCampCook() {
@@ -6822,7 +6824,7 @@ setInterval(() => { try { if (!G || scene === 'title' || menuOpen || phone.open 
 function sleep() { const w = bedWake(6 * 60, 100);
   G.day++; G.minute = w.m; G.servedToday = false; resto.S = null; rollDay(); G.energy = w.e; bedAfter(w);
   toast(`☀️ Hari ${G.day} dimulai. Ayo mancing!`, 3000); setTimeout(() => todayInfo().forEach((m, i) => setTimeout(() => toast(m, 5000), i * 700)), 600);
-  goto('dermaga', () => { P.x = 300; P.y = 650; P.dir = 'right'; });
+  G.bedAt = 'dermaga'; goto('dermaga', () => { P.x = 300; P.y = 650; P.dir = 'right'; });
 }
 
 // =====================================================================
@@ -8853,6 +8855,7 @@ function frame(ts) {
       else if (scene === 'lebak') lebakUpdate(dt);
       else if (scene === 'kawung') kawungUpdate(dt);
       else if (scene === 'klinik') klinikUpdate(dt);
+      else if (scene === 'kos') kosUpdate(dt);
       else if (scene === 'tokopancing') tokoUpdate(dt);
       else if (scene === 'susur') susurUpdate(dt);
       else if (scene === 'selam') selamUpdate(dt);
@@ -8882,6 +8885,7 @@ function frame(ts) {
     else if (scene === 'lebak') lebakDraw();
     else if (scene === 'kawung') kawungDraw();
     else if (scene === 'klinik') klinikDraw();
+    else if (scene === 'kos') kosDraw();
     else if (scene === 'tokopancing') tokoDraw();
     else if (scene === 'susur') susurDraw();
     else if (scene === 'selam') selamDraw();
@@ -8947,6 +8951,7 @@ function start(g) {
   else if (G.scene === 'lebak') { scene = 'lebak'; P.x = 90 * SS; P.y = 665 * SS; }
   else if (G.scene === 'kawung') { scene = 'kawung'; P.x = 120 * SS; P.y = 655 * SS; }
   else if (G.scene === 'klinik') { scene = 'klinik'; P.x = 843 * SS; P.y = 720 * SS; }
+  else if (G.scene === 'kos') { scene = 'kos'; P.x = 440 * SS; P.y = 540 * SS; }
   else if (G.scene === 'tokopancing') { scene = 'tokopancing'; P.x = 843 * SS; P.y = 720 * SS; }
   else if (G.scene === 'sarangan') { scene = 'sarangan'; P.x = SAR_HALTE[0] * SS + 40; P.y = SAR_HALTE[1] * SS; }
   else if (G.scene === 'hutan' || G.scene === 'puncak') { scene = 'hutan'; CAMP_PT = CAMP_SITES.hutan; P.x = 650 * SS; P.y = 820 * SS; }
@@ -8995,6 +9000,8 @@ Object.assign(toLoad, { lb_engkos: 'assets/npc/lb_engkos.webp', kuntul: 'assets/
 // KEBON KAWUNG & KLINIK (blok di bawah, didaftarkan sebelum loop muat)
 for (const t of ['siang', 'sore', 'malam']) toLoad['kawung_' + t] = `assets/bg/kawung_${t}.webp`;
 Object.assign(toLoad, { toko_dalam: 'assets/bg/toko_dalam.webp', klinik_dalam: 'assets/bg/klinik_dalam.webp', kl_nisa: 'assets/npc/kl_nisa.webp', kl_hendri: 'assets/npc/kl_hendri.webp', kl_ahong: 'assets/npc/kl_ahong.webp?a2', papan_kawung: 'assets/extra/papan_kawung.webp', gerobak_kupat: 'assets/extra/gerobak_kupat.webp?g2', bangku_kayu: 'assets/extra/bangku_kayu.webp', bambi_kupat: 'assets/bambi_hd/makan_kupat.webp' });
+Object.assign(toLoad, { kos_icebox: 'assets/kos/icebox.webp', kos_kamar: 'assets/bg/kos_kamar.webp', kos_lebar: 'assets/bg/kos_lebar.webp', kos_gerbang_siang: 'assets/kos/gerbang_siang.webp', kos_gerbang_sore: 'assets/kos/gerbang_sore.webp', kos_gerbang_malam: 'assets/kos/gerbang_malam.webp', kos_ooh: 'assets/npc/kos_ooh.webp', kos_yogi: 'assets/npc/kos_yogi.webp', kos_rini: 'assets/npc/kos_rini.webp' }); // v440 kos
+for (const n of ['kasur2', 'kulkas1', 'kulkas2', 'freezer', 'rak', 'meja', 'kompor', 'akuarium', 'ac', 'kipas']) { toLoad['kos_p_' + n] = 'assets/kos/p_' + n + '.webp'; toLoad['kos_pl_' + n] = 'assets/kos/pl_' + n + '.webp'; } // v441 perabot di kamar
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
   if (loadDone) return; loadDone = true;
@@ -9167,7 +9174,7 @@ function endingPanels(kind) {
     { id: 'end_resign3', bg: 'dermaga', text: `— TAMAT: "${tier[0]}" — (permainan berlanjut)` }];
 }
 // ---- pesan di HP (cerita kecil dari kota)
-const CONTACTS = { ibu: { name: 'Ibu', ic: '👩' }, rani: { name: 'Rani (rekan kantor)', ic: '👩‍💼' }, hendra: { name: 'Pak Hendra (Atasan)', ic: '👔' }, dadang: { name: 'Mang Dadang (Warung)', ic: '👨‍🍳' }, odo: { name: 'Abah Odo (Saung)', ic: '🧑‍🌾' }, dimas: { name: 'Kang Dimas', ic: '📷' } };
+const CONTACTS = { ooh: { name: 'Bu Haji Ooh (ibu kos)', ic: '🧕' }, ibu: { name: 'Ibu', ic: '👩' }, rani: { name: 'Rani (rekan kantor)', ic: '👩‍💼' }, hendra: { name: 'Pak Hendra (Atasan)', ic: '👔' }, dadang: { name: 'Mang Dadang (Warung)', ic: '👨‍🍳' }, odo: { name: 'Abah Odo (Saung)', ic: '🧑‍🌾' }, dimas: { name: 'Kang Dimas', ic: '📷' } };
 const MSGS = [
   { id: 'ibu1', from: 'ibu', when: () => true, text: 'Le, wis tekan Saguling? Ojo lali maem yo. Salam buat Mang Ujang, sama Budhe juga.' },
   { id: 'rani1', from: 'rani', when: () => G.day >= G.cuti.start + 1, text: 'Bam! Kantor sepi tanpa kamu wkwk. Kirim foto ikan dong 🐟' },
@@ -9922,7 +9929,7 @@ function homeSleep() { const w = bedWake(6 * 60, 100);
   G.buff = G.buff || {}; G.buff.segar = Math.max(G.buff.segar || 0, G.day); setTimeout(() => gainXp(10, 'tidur di rumah'), 1200);
   const L = G.love || {};
   toast(`☀️ Hari ${G.day} — bangun di rumah sendiri.${L.wed ? ` ${FRIENDS[L.id].name}: <i>"Pagi! Sarapan sudah siap di meja."</i>` : ''}`, 4500); setTimeout(() => todayInfo().forEach((m, i) => setTimeout(() => toast(m, 5000), i * 700)), 900);
-  goto('rumah', () => { P.x = 1295 * SS; P.y = 545 * SS; P.dir = 'down'; });
+  G.bedAt = 'rumah'; goto('rumah', () => { P.x = 1295 * SS; P.y = 545 * SS; P.dir = 'down'; });
 }
 function rmMeja() {
   const H = homeState(), L = G.love || {}, m = G.minute;
@@ -10114,7 +10121,7 @@ function exitList() { const R0 = 0, L0 = Math.PI, D0 = Math.PI / 2, U0 = -Math.P
     case 'lembur': A.push([(LB_W - 70) * SS, 665 * SS, R0, lbCam, 0], [LK_ENTRY[0] * SS, 735 * SS, D0, lbCam, 0]); break;
     case 'lebak': A.push([70 * SS, 665 * SS, L0, lkCam, 0]); break;
     case 'kawung': A.push([60 * SS, 655 * SS, L0, kkCam, 0]); break;
-    case 'klinik': case 'tokopancing': A.push([843 * SS, 775 * SS, D0, 0, 0]); break;
+    case 'klinik': case 'tokopancing': case 'kos': A.push([843 * SS, 775 * SS, D0, 0, 0]); break;
     case 'galatama': case 'akbar': A.push([72 * SS, 845 * SS, L0, 0, 0]); break;
     case 'pantai': if (PANTAI_EXT()) A.push([2440 * SS, 600 * SS, R0, pantaiCam, 0]); break;
     case 'susur': A.push([72 * SS, 635 * SS, L0, ssCam, 0]); break;
@@ -12583,6 +12590,7 @@ function kawungUpdate(dt) {
   walkUpdate(dt, 170, kkStand, kkScale); advanceTime(dt * 1.2);
   const ix = P.x / SS, near = (p, r = 70) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
   if (ix < 40) { hint('<kbd>E</kbd> / terus ← kembali ke <b>Stasiun Bandung</b>'); if (hit('e') || ix < 22) { stS().at = 'bd'; stS().area = 'depan'; goto('stasiun', () => { P.x = 1600 * SS; P.y = 700 * SS; P.dir = 'left'; }); } return; }
+  if (kosKawungUpdate()) return;
   if (near(KK_BENCH, 60)) { hint('<kbd>E</kbd> 🪑 Duduk di bangku kayu'); if (hit('e')) kkSitDown(false); return; }
   if (near(KK_PT.kupat, 70)) { hint(kupatOpen() ? '<kbd>E</kbd> ' + jH('kupat') + 'Makan <b>Kupat Tahu Mang Oman</b>' : jH('kupat') + 'Kupat tahu sudah habis (jualan 06:00–15:00)'); if (kupatOpen() && hit('e')) kkKupat(); return; }
   if (near(KK_PT.klinik, 60)) { hint('<kbd>E</kbd> 🏥 Masuk <b>Klinik Sehat Waluya</b> (24 jam)'); if (hit('e')) goto('klinik', () => { P.x = 843 * SS; P.y = 730 * SS; P.dir = 'up'; }); return; }
@@ -12627,6 +12635,7 @@ function kawungDraw() {
       ctx.globalAlpha = 0.18 * t.malam; g = ctx.createRadialGradient(x, 650 * SS, 4, x, 650 * SS, 120); g.addColorStop(0, 'rgba(255,230,170,1)'); g.addColorStop(1, 'rgba(255,230,170,0)'); ctx.fillStyle = g; ctx.fillRect(x - 120, 650 * SS - 60, 240, 120); }
     ctx.restore(); }
   const items = [], cf = charFilter();
+  kosKawungDraw(items, cf); // v440 gerbang kos + Bu Haji Ooh + teman kos
   for (const c of KK.cars) kwVehicle(c, items, cf, kkCam);
   for (const p of KK.peds) { const ws = WALKSHEET[p.look]; if (!ws || !IMG[ws[0]]) continue; const x = p.x * SS, y = p.y * SS; if (x < kkCam - 60 || x > kkCam + W + 60) continue;
     const tall = 112 * kkScale(y) * 0.9, kk = tall / 184, row = p.dir > 0 ? 2 : 1, fr = Math.floor(now * 6 + p.ph) % 4;
@@ -12689,6 +12698,207 @@ function klinikDraw() {
   items.push({ y: P.y, d: () => drawPlayer(klScale(P.y)) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
 }
+// =====================================================================
+//  KOS "PONDOK KAWUNG" (v440) — markas Bambi di Bandung, lantai atas ruko Kebon Kawung (usulan USULAN_KOS.md)
+//  Sewa bulanan (28 hari) ke Bu Haji Ooh, perabot bisa dibeli/di-upgrade (kulkas & freezer = simpan ikan tanpa basi),
+//  tidur di kos = titik simpan pagi (G.bedAt). Ice box kemah (tenda) = simpanan kecil untuk yang belum ngekos.
+// =====================================================================
+Object.assign(BG_SETS, { kos: /^kos_(kamar|lebar)$/ });
+Object.assign(LOCNAME, { kos: 'Kos Pondok Kawung' }); Object.assign(PLACE_NAME, { kos: 'Kos Pondok Kawung' }); LOC_NEW.kos = 'kota';
+const KOS_RENT = [0, 150000, 250000], KOS_MONTH = 28, KOS_GRACE = 7;
+const kosS = () => (G.kos = G.kos || { own: 0, tier: 1, items: { kasur: 1 }, fr: [], fz: [] });
+const kosOwn = () => !!kosS().own;
+const KOS_GATE = { x: 1711, y: 384, w: 193, h: 258 }, KOS_DOOR = [1808, 648], KOS_OOH = [1868, 652];
+// barang kos: [kunci, tingkat, nama, harga, ikon (assets/kos), keterangan]
+const KOS_ITEM = [
+  ['kasur', 2, 'Kasur Pegas', 120000, 'kasur2', 'Tidur di kos: ⚡ 100 + bangun segar (dulu kasur busa ⚡ 90)'],
+  ['kulkas', 1, 'Kulkas Mini', 180000, 'kulkas1', 'Simpan 12 ikan, tidak basi selama di kulkas'],
+  ['kulkas', 2, 'Kulkas 2 Pintu', 350000, 'kulkas2', 'Simpan 30 ikan, tidak basi'],
+  ['freezer', 1, 'Freezer', 300000, 'freezer', 'Simpan 40 ikan (pas untuk ikan langka/legenda yang menunggu harga bagus)'],
+  ['rak', 1, 'Rak Joran', 60000, 'rak', 'Pajang joran & alat pancing · lihat sebentar = santai +5 (1×/hari)'],
+  ['kompor', 1, 'Kompor Gas + Rice Cooker', 140000, 'kompor', 'Masak di kos 1×/hari, pakai ikan terkecil · ⚡ +25'],
+  ['kipas', 1, 'Kipas Angin', 80000, 'kipas', 'Musim kemarau tidak gerah (tanpa kipas ⚡ −10 saat bangun)'],
+  ['kipas', 2, 'AC', 400000, 'ac', 'Tidur sejuk sepanjang tahun · bangun segar'],
+  ['laptop', 1, 'Meja Kerja + Laptop', 250000, 'meja', 'Kerja sambilan: tulis artikel mancing, 2 jam = Rp 30.000 (1×/hari, 08–20)'],
+  ['akuarium', 1, 'Akuarium', 200000, 'akuarium', 'Pelihara 3 ikan kecil dari tangkapan · santai harian'],
+];
+const kosLv = k => (kosS().items || {})[k] || 0;
+const kosFrCap = () => [0, 12, 30][kosLv('kulkas')], kosFzCap = () => kosLv('freezer') ? 40 : 0;
+// posisi perabot di kamar [x tengah, y kaki, lebar] (koordinat peta 1672×941)
+// v441: perabot digambar langsung di dalam gambar kamar (edit bermasker), dipasang sebagai tempelan [x, y, lebar, tinggi] piksel peta; pl_ = versi Kamar Lebar
+const KOS_POS = {kasur2: [38, 262, 561, 279], kulkas1: [855, 179, 131, 194], kulkas2: [844, 152, 147, 237], freezer: [1001, 271, 245, 127], rak: [1475, 225, 181, 273], meja: [1167, 381, 275, 211], kompor: [1230, 547, 261, 181], akuarium: [136, 528, 256, 216], ac: [370, 54, 209, 85], kipas: [622, 263, 91, 169]}, KOS_POSL = {kasur2: [38, 262, 561, 281], kulkas1: [889, 192, 96, 193], kulkas2: [877, 152, 113, 237], freezer: [1001, 271, 245, 128], rak: [1475, 225, 190, 260], meja: [1159, 381, 283, 211], kompor: [1219, 547, 272, 202], akuarium: [136, 528, 256, 216], ac: [370, 51, 212, 115], kipas: [615, 262, 98, 178]};
+const KOS_BLK = [[90, 300, 560, 480], [612, 150, 855, 380], [845, 230, 985, 380], [1018, 300, 1225, 395], [1470, 330, 1640, 480], [1240, 640, 1470, 728], [1180, 455, 1420, 565], [160, 610, 365, 725], [630, 380, 690, 435]];
+const kosStand = (x, y) => { const ix = x / SS, iy = y / SS; if (iy > 745 && ix > 730 && ix < 950 && iy < 800) return true; if (iy < 360 || iy > 745) return false;
+  const lx = 200 - (iy - 330) * 0.9, rx = 1515 + (iy - 330) * 0.42; if (ix < Math.max(30, lx) || ix > Math.min(1640, rx)) return false;
+  const on = { kasur2: 1, kulkas: kosLv('kulkas'), freezer: kosLv('freezer'), rak: kosLv('rak'), kompor: kosLv('kompor'), meja: kosLv('laptop'), akuarium: kosLv('akuarium'), kipas: kosLv('kipas') === 1 };
+  const B = [[40, 300, 600, 538, 1], [612, 150, 855, 380, 1], [850, 300, 990, 386, on.kulkas], [1005, 330, 1245, 396, on.freezer], [1480, 380, 1650, 495, on.rak], [1235, 655, 1490, 728, on.kompor], [1170, 480, 1440, 655, on.meja], [145, 640, 390, 742, on.akuarium], [630, 400, 710, 432, on.kipas]];
+  return !B.some(b => b[4] && ix > b[0] && ix < b[2] && iy > b[1] && iy < b[3]); };
+const KOS_PT = { kasur: [430, 560], kulkas: [912, 420], freezer: [1120, 430], rak: [1500, 520], kompor: [1190, 700], meja: [1120, 540], akuarium: [262, 625], lemari: [735, 410], jendela: [1080, 400], pintu: [843, 760] };
+function kosEnter() { const K = kosS();
+  if (!K.own) return kosOohMenu();
+  if (K.locked) return toast('🔒 Kamar dikunci Bu Haji Ooh karena sewa telat. Lunasi dulu ke Bu Haji di depan kos (barangmu aman).', 4200);
+  goto('kos', () => { P.x = 843 * SS; P.y = 720 * SS; P.dir = 'up'; }); }
+function kosRentTick() { const K = G.kos; if (!K || !K.own || !G || scene === 'title') return; const rent = KOS_RENT[K.tier || 1];
+  if (K.due - G.day === 3 && K.remind !== K.due) { K.remind = K.due; G.replyQ = G.replyQ || []; G.replyQ.push({ from: 'ooh', text: `Kasep, sewa kos ${rp(rent)} jatuh tempo 3 hari lagi (hari ke-${K.due}) nya. Hatur nuhun 🙏`, at: absMin() + 5 }); }
+  if (G.day < K.due) return;
+  if (G.money >= rent) { G.money -= rent; K.due += KOS_MONTH; const was = K.late; K.late = 0; K.locked = false; updateHUD(); save();
+    toast(`🏠 Sewa kos ${rp(rent)} dibayar otomatis ke Bu Haji Ooh${was ? ' — kamar dibuka lagi' : ''}. Lunas sampai hari ke-${K.due}.`, 4200); return; }
+  if (!K.late) { K.late = G.day; toast(`🏠 Uang kurang untuk sewa kos (${rp(rent)}). Bu Haji Ooh memberi tenggang ${KOS_GRACE} hari. Dibayar otomatis begitu uang cukup.`, 5200); save(); return; }
+  if (!K.locked && G.day - K.late >= KOS_GRACE) { K.locked = true; toast('🔒 Tenggang sewa habis. Bu Haji Ooh mengunci kamar kos sampai sewa dilunasi. Barang & ikan di kulkas tetap aman.', 5600); save(); if (scene === 'kos') goto('kawung', () => { P.x = KOS_DOOR[0] * SS; P.y = 662 * SS; P.dir = 'down'; }); } }
+setInterval(() => { try { kosRentTick(); } catch (e) {} }, 2500);
+const kosFace = (k, fr) => `<span style="display:inline-block;width:56px;height:92px;background:url(assets/npc/${k}.webp) ${-fr * 56}px 0/224px 92px;vertical-align:middle;margin-right:8px;image-rendering:pixelated"></span>`;
+const OOH_SAY = ['Kos di dieu mah tenang, Kasep. Kareta lewat ge jadi lagu sare.', 'Ulah hilap tuang, nya. Bujang mah sok poho dahar.', 'Jumaah Ibu ngagoréng bala-bala, sok ka dieu.', 'Anak kos Ibu mah bageur-bageur. Aya Kang Yogi ti ITB, aya Teh Rini perawat klinik.', 'Kulkasna tong pinuh teuing ku lauk, nya. Hehe.'];
+function kosOohMenu() { const K = kosS(), rent = KOS_RENT[K.tier || 1], fri = dow(G.day) === 5;
+  openMenu('🧕 Bu Haji Ooh · Kos Pondok Kawung', body => {
+    body.append(el('div', { html: `${kosFace('kos_ooh', fri && K.gor !== G.day ? 3 : 2)}<i>"${K.own ? OOH_SAY[(G.day + (K.talk || 0)) % OOH_SAY.length] : 'Wilujeng sumping! Milarian kamar kos, Kasep? Kamarna di luhur, jandéla ningali rél karéta. Beresih, aman, deukeut stasiun.'}"</i>` }));
+    const acts = [];
+    if (!K.own) { body.append(el('div', { class: 'sub', html: `🏠 <b>Kamar Biasa</b> · ${rp(KOS_RENT[1])} per bulan (28 hari), bayar di muka. Isi: kasur busa & lemari.<br>Untung ngekos: <b>tidur & bangun di dekat Stasiun Bandung</b>, pasang <b>kulkas & freezer</b> (simpan ikan tanpa basi), perabot bisa di-upgrade. Sewa dibayar otomatis tiap bulan; telat = tenggang ${KOS_GRACE} hari, lalu kamar dikunci (barang aman).` }));
+      acts.push(button(`🔑 Sewa kamar (${rp(KOS_RENT[1])})`, 'green', () => { if (G.money < KOS_RENT[1]) return toast('💸 Uangnya belum cukup untuk sewa sebulan.', 2600);
+        G.money -= KOS_RENT[1]; Object.assign(K, { own: 1, tier: K.tier || 1, due: G.day + KOS_MONTH, late: 0, locked: false, since: K.since || G.day }); updateHUD(); save(); closeMenu(); sfx('sparkle');
+        toast('🔑 Bu Haji Ooh menyerahkan kunci kamar! Masuk lewat pintu kos. Sewa berikutnya hari ke-' + K.due + '.', 5000); })); }
+    else {
+      body.append(el('div', { class: 'sub', html: `🏠 ${K.tier === 2 ? 'Kamar Lebar' : 'Kamar Biasa'} · sewa ${rp(rent)}/bulan · ${K.late ? `<b style="color:#e74c3c">telat sejak hari ke-${K.late}${K.locked ? ' (kamar dikunci)' : ` · tenggang sampai hari ke-${K.late + KOS_GRACE}`}</b>` : `lunas sampai hari ke-${K.due}`}` }));
+      if (K.late) acts.push(button(`💰 Lunasi sewa (${rp(rent)})`, 'green', () => { if (G.money < rent) return toast('💸 Uangnya masih kurang.', 2200); closeMenu(); kosRentTick(); }));
+      if (fri && K.gor !== G.day) acts.push(button('🍤 Ambil gorengan Jumat (gratis)', 'orange', () => { K.gor = G.day; energyAdd(10); santaiAdd(4); closeMenu(); toast('🍤 Bu Haji Ooh membagikan bala-bala & gehu panas. ⚡ +10. "Mangga, Kasep, bari haneut!"', 3600); save(); }));
+      if (K.tier !== 2) acts.push(button(`🏡 Pindah ke Kamar Lebar (sewa ${rp(KOS_RENT[2])}/bulan)`, 'blue', () => { closeMenu(); openMenu('🏡 Kamar Lebar', b2 => { b2.append(el('div', { class: 'sub', html: `Kamar paling depan: kamar mandi dalam, jendela besar ke rél, rak dinding. Semua perabot pindah. Bonus: tidur di Kamar Lebar = santai +10. Sewa jadi <b>${rp(KOS_RENT[2])}</b> per bulan mulai tagihan berikutnya; pindah sekarang bayar selisih ${rp(KOS_RENT[2] - KOS_RENT[1])}.` }));
+        b2.append(el('div', { class: 'big-actions' }, button(`Pindah (${rp(KOS_RENT[2] - KOS_RENT[1])})`, 'green', () => { const c = KOS_RENT[2] - KOS_RENT[1]; if (G.money < c) return toast('💸 Uangnya kurang.', 2000); G.money -= c; K.tier = 2; updateHUD(); save(); closeMenu(); sfx('sparkle'); toast('🏡 Pindah ke Kamar Lebar! Perabot dipindah Kang Yogi & Teh Rini.', 3600); }), button('Nanti', 'orange', closeMenu))); }); }));
+      acts.push(button('🛋️ Beli / upgrade perabot', 'green', () => { closeMenu(); setTimeout(kosShop, 40); }));
+      acts.push(button('💬 Ngobrol', '', () => { K.talk = (K.talk || 0) + 1; closeMenu(); toast(`🧕 <b>Bu Haji Ooh:</b> ${OOH_SAY[(G.day + K.talk) % OOH_SAY.length]}`, 4600); }));
+      acts.push(button('📦 Berhenti ngekos', '', () => { closeMenu(); openMenu('📦 Berhenti ngekos?', b2 => { b2.append(el('div', { class: 'sub', html: 'Kamar dikembalikan ke Bu Haji. Perabot & ikan di kulkas/freezer <b>dititip di gudang Bu Haji</b>, kembali utuh kalau nanti ngekos lagi. Sewa yang sudah dibayar tidak kembali.' }));
+        b2.append(el('div', { class: 'big-actions' }, button('Ya, berhenti', 'orange', () => { K.own = 0; K.late = 0; K.locked = false; if (G.bedAt === 'kos') G.bedAt = null; save(); closeMenu(); toast('📦 Kamar kos dikembalikan. Barangmu aman di gudang Bu Haji Ooh.', 3600); if (scene === 'kos') goto('kawung', () => { P.x = KOS_DOOR[0] * SS; P.y = 662 * SS; }); }), button('Batal', 'green', closeMenu))); }); }));
+    }
+    body.append(el('div', { class: 'big-actions' }, ...acts));
+  }); }
+function kosShop() { const K = kosS(); K.items = K.items || { kasur: 1 };
+  openMenu('🛋️ Perabot Kos (diantar toko perabot Kebon Kawung)', body => {
+    body.append(el('div', { class: 'sub', html: 'Dibeli sekali, langsung dipasang di kamar. Barang bertingkat: tingkat berikutnya menggantikan yang lama.' }));
+    for (const [k, lv, nm, pr, ic, d] of KOS_ITEM) { const cur = kosLv(k), own = cur >= lv, need = cur < lv - 1 && !(k === 'kasur');
+      body.append(el('div', { class: 'row' }, el('img', { src: `assets/kos/${ic}.webp`, style: 'width:56px;height:56px;object-fit:contain' }), el('div', { class: 'grow', html: `<b>${nm}</b> ${own ? '✅' : ''}<div class="sub">${d}</div>` }),
+        own ? el('b', {}, 'Dimiliki') : button(need ? 'Butuh tingkat sebelumnya' : `Beli ${rp(pr)}`, 'orange', () => { G.money -= pr; K.items[k] = lv; updateHUD(); save(); sfx('sparkle'); closeMenu(); toast(`🛋️ ${nm} dipasang di kamar kos!`, 3000); setTimeout(kosShop, 300); }, need || G.money < pr))); }
+  }); }
+// --- kulkas & freezer: ikan tidak menua selama disimpan ---
+function kosStore(kind) { const K = kosS(), list = kind === 'fz' ? (K.fz = K.fz || []) : (K.fr = K.fr || []), cap = kind === 'fz' ? kosFzCap() : kosFrCap(), title = kind === 'fz' ? '🧊 Freezer' : '🧊 Kulkas';
+  openMenu(`${title} (${list.length}/${cap})`, body => {
+    body.append(el('div', { class: 'sub', html: `Ikan di ${kind === 'fz' ? 'freezer' : 'kulkas'} <b>tidak basi</b>: umurnya berhenti selama disimpan. Cooler: ${G.cooler.length}/${coolerMax()}.` }));
+    body.append(el('div', { class: 'big-actions' },
+      button('⬇️ Simpan semua dari cooler', 'green', () => { let n = 0; while (G.cooler.length && list.length < cap) { const f = G.cooler.pop(); list.push({ f, at: G.day }); n++; } updateHUD(); save(); closeMenu(); toast(n ? `🧊 ${n} ikan disimpan.` : '🧊 Tidak ada yang bisa disimpan.', 2400); setTimeout(() => kosStore(kind), 200); }, !G.cooler.length || list.length >= cap),
+      button('⬆️ Ambil semua ke cooler', 'blue', () => { let n = 0; while (list.length && G.cooler.length < coolerMax()) { const e = list.pop(); if (e.f.d != null) e.f.d += G.day - e.at; G.cooler.push(e.f); n++; } updateHUD(); save(); closeMenu(); toast(n ? `🧊 ${n} ikan diambil ke cooler.` : '🧊 Cooler penuh.', 2400); setTimeout(() => kosStore(kind), 200); }, !list.length || G.cooler.length >= coolerMax())));
+    const g = {}; list.forEach((e, i) => { (g[e.f.type] = g[e.f.type] || []).push(i); });
+    for (const [t, ix] of Object.entries(g)) { const F = FISH[t]; if (!F) continue; const kg = Math.max(...ix.map(i => list[i].f.kg));
+      body.append(el('div', { class: 'row' }, el('img', { src: `assets/fish/${t}.webp`, style: 'width:56px;height:36px;object-fit:contain' }), el('div', { class: 'grow', html: `<b>${F.name}</b> ×${ix.length}<div class="sub">${F.rar} · terbesar ${kg} kg</div>` }),
+        button('Ambil 1', '', () => { if (G.cooler.length >= coolerMax()) return toast('🧊 Cooler penuh.', 1800); const e = list.splice(ix[ix.length - 1], 1)[0]; if (e.f.d != null) e.f.d += G.day - e.at; G.cooler.push(e.f); updateHUD(); save(); closeMenu(); setTimeout(() => kosStore(kind), 120); }))); }
+    if (!list.length) body.append(el('div', { class: 'sub' }, 'Masih kosong.'));
+  }); }
+function kosSleep() { const K = kosS(), hot = musim() === 'halodo' && !kosLv('kipas'), w = bedWake(6 * 60, (kosLv('kasur') >= 2 ? 100 : 90) - (hot ? 10 : 0));
+  G.day++; G.minute = w.m; G.servedToday = false; resto.S = null; rollDay(); G.energy = w.e; bedAfter(w); G.bedAt = 'kos';
+  G.buff = G.buff || {}; if (kosLv('kasur') >= 2 || kosLv('kipas') >= 2) G.buff.segar = Math.max(G.buff.segar || 0, G.day); if (K.tier === 2) setTimeout(() => santaiAdd(10, '🏡 Kamar lebar'), 1500);
+  toast(`☀️ Hari ${G.day} — bangun di kos Pondok Kawung. Kereta pagi lewat di balik jendela.${hot ? ' 🥵 Semalam gerah (kemarau), beli kipas angin supaya nyenyak.' : ''}`, 4800); setTimeout(() => todayInfo().forEach((m, i) => setTimeout(() => toast(m, 5000), i * 700)), 900);
+  goto('kos', () => { P.x = 440 * SS; P.y = 520 * SS; P.dir = 'down'; }); setTimeout(save, 1500); }
+function kosBed() { const night = G.minute >= 19 * 60 || G.minute < 4 * 60;
+  openMenu(`🛏️ ${kosLv('kasur') >= 2 ? 'Kasur Pegas' : 'Kasur Busa'}`, body => {
+    body.append(el('div', { class: 'sub', html: `Tidur di kos → bangun <b>06:00</b> di sini (⚡ ${kosLv('kasur') >= 2 ? 100 : 90}${kosLv('kasur') >= 2 || kosLv('kipas') >= 2 ? ' + segar' : ''}). Tempat tidur terakhir = tempat Bambi bangun besok.` }));
+    const b = [button('💤 Istirahat sebentar', '', () => { closeMenu(); setTimeout(menuNap, 40); })];
+    if (night) b.unshift(button('🌙 Tidur sampai pagi', 'green', () => { closeMenu(); kosSleep(); })); else body.append(el('div', { class: 'sub' }, 'Tidur malam bisa mulai jam 19:00.'));
+    b.push(button('Tutup', 'orange', closeMenu)); body.append(el('div', { class: 'big-actions' }, ...b)); }); }
+function kosCook() { const K = kosS(); if (K.cook === G.day) return toast('🍳 Sudah masak hari ini.', 2000);
+  const fi = G.cooler.length ? G.cooler.reduce((b, f, i) => f.kg < G.cooler[b].kg ? i : b, 0) : -1;
+  openMenu('🍳 Kompor Kos', body => { body.append(el('div', { class: 'sub', html: fi >= 0 ? `Nasi dari rice cooker + 1 ikan terkecil (<b>${FISH[G.cooler[fi].type].name}</b> ${G.cooler[fi].kg} kg) digoreng. ⚡ +25.` : 'Cooler kosong: nasi, telur & kerupuk saja. ⚡ +15.' }));
+    body.append(el('div', { class: 'big-actions' }, button('🍳 Masak', 'green', () => { closeMenu(); K.cook = G.day; if (fi >= 0) G.cooler.splice(fi, 1); advanceTime(40); sfx('sizzle'); const e = fi >= 0 ? 25 : 15; mealAdd(e); santaiAdd(5); updateHUD(); save(); toast(`🍳 Masak sendiri di kos. Wangi gorengan sampai ke lorong… ⚡ +${e}`, 3200); }), button('Nanti', 'orange', closeMenu))); }); }
+function kosWork() { const K = kosS(), m = G.minute % 1440;
+  if (K.kerja === G.day) return toast('💻 Artikel hari ini sudah dikirim. Besok lagi.', 2200);
+  if (m < 8 * 60 || m >= 20 * 60) return toast('💻 Kerja sambilan 08:00–20:00 saja, biar tidurnya cukup.', 2400);
+  openMenu('💻 Kerja Sambilan', body => { body.append(el('div', { class: 'sub', html: 'Menulis artikel mancing untuk majalah daring "Kail & Kemah": 2 jam, ⚡ −8, dapat <b>Rp 30.000</b>. Topiknya dari pengalaman Bambi sendiri.' }));
+    body.append(el('div', { class: 'big-actions' }, button('✍️ Tulis artikel (2 jam)', 'green', () => { closeMenu(); K.kerja = G.day; advanceTime(120); energyAdd(-8); G.money += 30000; statAdd('earn', 30000); updateHUD(); save();
+      const top = ['"Lima Umpan Andalan di Saguling"', '"Ngurek Belut ala Mang Engkos"', '"Kemah Hemat di Hutan Pinus"', '"Mancing Malam: Lele & Sidat"', '"Galatama untuk Pemula"'][G.day % 5]; toast(`💻 Artikel ${top} terkirim. Honor Rp 30.000 masuk!`, 3800); }), button('Nanti', 'orange', closeMenu))); }); }
+function kosAqua() { const K = kosS(); K.aq = K.aq || [];
+  openMenu(`🐠 Akuarium (${K.aq.length}/3)`, body => {
+    body.append(el('div', { class: 'sub', html: 'Pelihara sampai 3 ikan kecil (Umum, ≤ 0,5 kg) dari cooler. Menonton akuarium = santai +6 (1×/hari).' }));
+    if (K.aq.length) body.append(el('div', { html: K.aq.map(t => `${icoH(`assets/fish/${t}.webp`)} ${FISH[t] ? FISH[t].name : t}`).join(' · ') }));
+    const can = G.cooler.map((f, i) => [f, i]).filter(([f]) => FISH[f.type] && FISH[f.type].rar === 'Umum' && f.kg <= 0.5);
+    const acts = [button('👀 Menonton akuarium', 'green', () => { closeMenu(); if (K.aqDay === G.day) return toast('🐠 Ikan-ikannya berenang pelan… tenang sekali.', 2200); K.aqDay = G.day; santaiAdd(6 + K.aq.length * 2, '🐠 Menonton akuarium'); advanceTime(15); })];
+    if (K.aq.length < 3 && can.length) acts.push(button(`➕ Masukkan ${FISH[can[0][0].type].name} (${can[0][0].kg} kg)`, 'blue', () => { G.cooler.splice(can[0][1], 1); K.aq.push(can[0][0].type); updateHUD(); save(); closeMenu(); toast('🐠 Ikan dilepas ke akuarium. Selamat datang di rumah baru!', 2600); }));
+    if (K.aq.length) acts.push(button('➖ Keluarkan 1 ikan', '', () => { K.aq.pop(); save(); closeMenu(); toast('🐠 Ikan dikeluarkan (dilepas ke parit belakang kos).', 2400); }));
+    body.append(el('div', { class: 'big-actions' }, ...acts)); }); }
+function kosRak() { const K = kosS(); const t = ROD_TIER[G.upg.rod] || ROD_TIER[0];
+  if (K.rakDay !== G.day) { K.rakDay = G.day; santaiAdd(5, '🎣 Memandangi rak joran'); }
+  toast(`🎣 Rak joran: ${t} terpajang rapi, ${Object.values(G.alat || {}).filter(v => v).length} alat pancing dari Kail Juara, dan ${(G.trophies || []).length} piala di atasnya.`, 4200); }
+function kosUpdate(dt) {
+  if (menuOpen) return;
+  walkUpdate(dt, 150, kosStand, klScale); advanceTime(dt * 1.2);
+  const near = (p, r = 95) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
+  if (P.y / SS > 760) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke Kebon Kawung'); if (hit('e') || P.y / SS > 790) goto('kawung', () => { P.x = KOS_DOOR[0] * SS; P.y = 662 * SS; P.dir = 'down'; kkCam = clamp(P.x - W / 2, 0, kkWW() - W); }); return; }
+  if (near(KOS_PT.kasur, 120)) { hint('<kbd>E</kbd> 🛏️ Tidur / istirahat'); if (hit('e')) kosBed(); return; }
+  if (kosLv('kulkas') && near(KOS_PT.kulkas, 90)) { hint(`<kbd>E</kbd> 🧊 Kulkas (${(kosS().fr || []).length}/${kosFrCap()})`); if (hit('e')) kosStore('fr'); return; }
+  if (kosLv('freezer') && near(KOS_PT.freezer, 100)) { hint(`<kbd>E</kbd> 🧊 Freezer (${(kosS().fz || []).length}/${kosFzCap()})`); if (hit('e')) kosStore('fz'); return; }
+  if (kosLv('kompor') && near(KOS_PT.kompor, 100)) { hint('<kbd>E</kbd> 🍳 Masak di kompor'); if (hit('e')) kosCook(); return; }
+  if (kosLv('laptop') && near(KOS_PT.meja, 100)) { hint('<kbd>E</kbd> 💻 Kerja sambilan di laptop'); if (hit('e')) kosWork(); return; }
+  if (kosLv('akuarium') && near(KOS_PT.akuarium, 100)) { hint('<kbd>E</kbd> 🐠 Akuarium'); if (hit('e')) kosAqua(); return; }
+  if (kosLv('rak') && near(KOS_PT.rak, 90)) { hint('<kbd>E</kbd> 🎣 Lihat rak joran'); if (hit('e')) kosRak(); return; }
+  if (near(KOS_PT.lemari, 80)) { hint('<kbd>E</kbd> 🚪 Lemari'); if (hit('e')) toast('🚪 Lemari baju. Kaos mancing, jaket, dan satu kemeja kantor yang makin jarang dipakai.', 3000); return; }
+  if (near(KOS_PT.jendela, 110)) { hint('🚆 Dari jendela kelihatan rél dan kereta yang lewat.'); return; }
+  hint(null);
+}
+function kosDraw() { const K = kosS(), t = tod(), bg = IMG[K.tier === 2 ? 'kos_lebar' : 'kos_kamar'] || IMG.kos_kamar; if (bg) ctx.drawImage(bg, 0, 0, W, H);
+  if (t.malam > 0 || t.sore > 0) { ctx.save(); ctx.fillStyle = `rgba(20,24,60,${0.36 * t.malam + 0.1 * t.sore * (1 - t.malam)})`; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
+    for (const [lx, ly, r] of [[836, 330, 320], [1130, 120, 140]]) { ctx.globalAlpha = 0.3 * Math.max(t.malam, t.sore * 0.4); const g = ctx.createRadialGradient(lx * SS, ly * SS, 2, lx * SS, ly * SS, r * SS); g.addColorStop(0, 'rgba(255,205,130,1)'); g.addColorStop(1, 'rgba(255,205,130,0)'); ctx.fillStyle = g; ctx.fillRect((lx - r) * SS, (ly - r) * SS, r * 2 * SS, r * 2 * SS); }
+    ctx.restore(); }
+  const lb = K.tier === 2, PS = lb ? KOS_POSL : KOS_POS;
+  const items = [], spr = (n, cust) => { const I = IMG[(lb ? 'kos_pl_' : 'kos_p_') + n], p = PS[n]; if (!I || !p) return; const x = p[0] * SS, y = p[1] * SS, w = p[2] * SS, h = p[3] * SS;
+    items.push({ y: cust != null ? cust * SS : y + h, d: () => { ctx.drawImage(I, x, y, w, h); if (n === 'kipas') { ctx.save(); ctx.globalAlpha = 0.25; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; const cx = x + w / 2, cy = y + h * 0.28; ctx.beginPath(); ctx.arc(cx, cy, w * 0.3, now * 18, now * 18 + 1.4); ctx.stroke(); ctx.restore(); } } }); };
+  if (kosLv('kasur') >= 2) spr('kasur2', 300);
+  if (kosLv('kulkas')) spr(kosLv('kulkas') >= 2 ? 'kulkas2' : 'kulkas1');
+  if (kosLv('freezer')) spr('freezer'); if (kosLv('rak')) spr('rak'); if (kosLv('kompor')) spr('kompor'); if (kosLv('laptop')) spr('meja'); if (kosLv('akuarium')) spr('akuarium');
+  if (kosLv('kipas') === 1) spr('kipas'); if (kosLv('kipas') >= 2) spr('ac', 0);
+  if (K.cook === G.day && IMG.fx_asap && now % 30 < 8) { const f = Math.floor(now * 6) % 4; items.push({ y: 999 * SS, d: () => { ctx.save(); ctx.globalAlpha = 0.4; ctx.drawImage(IMG.fx_asap, f * 128, 0, 128, 128, 1320 * SS, 560 * SS - Math.sin(now) * 3, 34, 34); ctx.restore(); } }); }
+  for (const [k, n] of [['kulkas', 'kulkas'], ['freezer', 'freezer'], ['kompor', 'kompor'], ['laptop', 'meja'], ['akuarium', 'akuarium'], ['rak', 'rak']]) if (kosLv(k)) { const q = PS[n === 'kulkas' ? (kosLv('kulkas') >= 2 ? 'kulkas2' : 'kulkas1') : n]; if (q) actMark((q[0] + q[2] / 2) * SS, (q[1] - 14) * SS, (q[1] + q[3]) * SS, items); }
+  actMark(KOS_PT.kasur[0] * SS, (KOS_PT.kasur[1] - 170) * SS, KOS_PT.kasur[1] * SS, items);
+  items.push({ y: P.y, d: () => drawPlayer(klScale(P.y)) });
+  items.sort((a, b) => a.y - b.y).forEach(i => i.d());
+}
+// --- di Kebon Kawung: gerbang kos, Bu Haji Ooh, teman kos ---
+const oohOn = () => { const m = G.minute % 1440; return m >= 6 * 60 && m < 20 * 60; };
+const kosMate = () => { const m = G.minute % 1440, d = dow(G.day); return { yogi: (m >= 6.5 * 60 && m < 8.5 * 60) || (m >= 17 * 60 && m < 20 * 60 && d !== 3), rini: (m >= 6 * 60 && m < 7.5 * 60) || (m >= 19 * 60 && m < 21 * 60) }; };
+const YOGI_SAY = ['Kang Bambi! Minggu ini aku ikut galatama di Kolam Barokah, doain dapet babon ya.', 'Tugas kuliah numpuk, Kang. Ngeliat Akang mancing jadi pengen healing juga.', 'Umpan adonan Kang Ade itu rahasianya pakai essens, katanya. Aku belum berhasil niru.', 'Kalau Akang pulang malam, gerbang kos dikunci jam 11 ya. Tapi Bu Haji suka lupa, hehe.', 'Akang pernah ke Sawah Lebak? Temen sekelasku dari sana, katanya belut emas itu beneran ada!'];
+const RINI_SAY = ['Kang Bambi, Suster Nisa titip salam. Katanya jangan begadang lagi, hehe.', 'Saya sif malam minggu ini. Kalau ada apa-apa, mampir ke klinik aja ya.', 'Kupat tahu Mang Oman paling enak pagi-pagi, kuahnya masih panas.', 'Jangan simpan ikan di cooler kelamaan ya, Kang. Kulkas kos kan ada.', 'Kalau digigit ular, jangan disedot! Langsung ke klinik.'];
+function kosMateTalk(id) { const K = kosS(), k = id + 'T'; K[k] = (K[k] || 0) + 1; const L = id === 'yogi' ? YOGI_SAY : RINI_SAY;
+  openMenu(id === 'yogi' ? '🎒 Kang Yogi (teman kos)' : '🩺 Teh Rini (teman kos)', body => { body.append(el('div', { html: `${kosFace('kos_' + id, 2)}<i>"${L[(G.day + K[k]) % L.length]}"</i>` }));
+    const acts = [];
+    const gk = id + 'G'; if (K[gk] !== G.day && K[k] % 3 === 0) acts.push(button(id === 'yogi' ? '☕ Terima kopi sachet dari Yogi' : '💊 Terima vitamin dari Teh Rini', 'green', () => { K[gk] = G.day; energyAdd(id === 'yogi' ? 6 : 8); santaiAdd(4); if (id === 'yogi') melek(); closeMenu(); toast(id === 'yogi' ? '☕ "Buat Akang, biar melek!" ⚡ +6' : '💊 "Jaga kesehatan ya, Kang." ⚡ +8', 2800); save(); }));
+    acts.push(button('Tutup', 'orange', closeMenu)); body.append(el('div', { class: 'big-actions' }, ...acts)); }); }
+function kosKawungUpdate() { // dipanggil di kawungUpdate sebelum interaksi lain; true = sudah menangani
+  const near = (p, r = 70) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS, M = kosMate();
+  if (M.yogi && near([1732, 660], 55)) { hint('<kbd>E</kbd> 💬 <b>Kang Yogi</b> (teman kos)'); if (hit('e')) kosMateTalk('yogi'); return true; }
+  if (M.rini && near([1668, 652], 55)) { hint('<kbd>E</kbd> 💬 <b>Teh Rini</b> (teman kos)'); if (hit('e')) kosMateTalk('rini'); return true; }
+  if (oohOn() && near(KOS_OOH, 55)) { hint(`<kbd>E</kbd> 🧕 <b>Bu Haji Ooh</b> · ${kosOwn() ? 'sewa, perabot, gorengan Jumat' : 'sewa kamar kos'}`); if (hit('e')) kosOohMenu(); return true; }
+  if (near(KOS_DOOR, 55)) { const K = kosS(); hint(K.own ? (K.locked ? '🔒 Kamar kos dikunci (sewa telat) · temui Bu Haji Ooh' : '<kbd>E</kbd> 🏠 Masuk <b>kamar kos</b>') : oohOn() ? '🏠 <b>Kos Pondok Kawung</b> · ada kamar kosong! Tanya Bu Haji Ooh di depan.' : '🏠 Kos Pondok Kawung · Bu Haji Ooh sudah istirahat (06:00–20:00)'); if (K.own && !K.locked && hit('e')) kosEnter(); return true; }
+  return false; }
+function kosKawungDraw(items, cf) { const t = tod(), I0 = IMG.kos_gerbang_siang;
+  if (I0) { const G0 = KOS_GATE, x = G0.x * SS, y = G0.y * SS, w = G0.w * SS, h = G0.h * SS; // tempelan latar: digambar langsung (bukan item kedalaman)
+    ctx.drawImage(I0, x, y, w, h); if (t.sore > 0 && IMG.kos_gerbang_sore) { ctx.save(); ctx.globalAlpha = t.sore; ctx.drawImage(IMG.kos_gerbang_sore, x, y, w, h); ctx.restore(); } if (t.malam > 0 && IMG.kos_gerbang_malam) { ctx.save(); ctx.globalAlpha = t.malam; ctx.drawImage(IMG.kos_gerbang_malam, x, y, w, h); ctx.restore(); }
+    if (t.malam > 0.3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 * t.malam; const lx = 1806 * SS, ly = 520 * SS, g = ctx.createRadialGradient(lx, ly, 2, lx, ly, 60); g.addColorStop(0, 'rgba(255,225,160,1)'); g.addColorStop(1, 'rgba(255,225,160,0)'); ctx.fillStyle = g; ctx.fillRect(lx - 60, ly - 60, 120, 120); ctx.restore(); } }
+  const tall = y => 93.3 * kkScale(y * SS) / SS / 0.88, nearP = (p, r = 130) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS, blink = o => (now + o) % 4 < 0.15 ? 1 : 0, M = kosMate();
+  if (oohOn()) kwNpc('kos_ooh', ...KOS_OOH, tall(KOS_OOH[1]), dow(G.day) === 5 && kosOwn() && kosS().gor !== G.day ? 3 : nearP(KOS_OOH) ? (now % 4 < 1.4 ? 2 : 0) : blink(0.7), false, cf, items, 'Bu Haji Ooh', nearP(KOS_OOH));
+  if (M.yogi) kwNpc('kos_yogi', 1732, 660, tall(660), nearP([1732, 660]) ? 2 : (now % 7 < 3 ? 3 : blink(1.1)), true, cf, items, 'Kang Yogi', nearP([1732, 660]));
+  if (M.rini) kwNpc('kos_rini', 1668, 652, tall(652), nearP([1668, 652]) ? 2 : (now % 8 < 3 ? 3 : blink(2.3)), false, cf, items, 'Teh Rini', nearP([1668, 652]));
+  actMark(KOS_DOOR[0] * SS, (KOS_DOOR[1] - 130) * SS, KOS_DOOR[1] * SS, items); }
+// --- ice box kemah (untuk yang belum ngekos): di tenda, 8 ekor, awet selama es masih ada (ganti es tiap 2 hari) ---
+const ICE_CAP = 8, ICE_PRICE = 90000, ICE_ES = 3000;
+const iceS = () => { const C = campState(); return (C.ice = C.ice || { own: 0, n: [], es: 0 }); };
+const iceUntil = I => (I.es || 0) + 2;
+function iceMenu() { const I = iceS(), fresh = G.day <= iceUntil(I);
+  openMenu(`🧊 Ice Box (${I.n.length}/${ICE_CAP})`, body => {
+    body.append(el('div', { html: `<img src="assets/kos/icebox.webp" style="width:64px;float:left;margin-right:8px">Ice box di samping tenda. ${fresh ? `Es masih dingin sampai <b>hari ke-${iceUntil(I)}</b>: ikan tidak menua (maks. 3 hari).` : '<b style="color:#e67e22">Esnya sudah cair!</b> Ikan di dalam menua seperti di cooler. Ganti es Rp 3.000.'}<div class="sub">Mau simpanan lebih besar & awet? Ngekos di Kebon Kawung, pasang kulkas & freezer.</div>` }));
+    const take = e => { if (e.f.d != null) e.f.d += Math.max(0, Math.min(3, Math.min(G.day, iceUntil(I)) - e.at)); return e.f; };
+    body.append(el('div', { class: 'big-actions' },
+      button('⬇️ Simpan dari cooler', 'green', () => { let n = 0; while (G.cooler.length && I.n.length < ICE_CAP) { I.n.push({ f: G.cooler.pop(), at: G.day }); n++; } updateHUD(); save(); closeMenu(); toast(`🧊 ${n} ikan masuk ice box.`, 2200); }, !G.cooler.length || I.n.length >= ICE_CAP),
+      button('⬆️ Ambil semua ke cooler', 'blue', () => { let n = 0; while (I.n.length && G.cooler.length < coolerMax()) { G.cooler.push(take(I.n.pop())); n++; } updateHUD(); save(); closeMenu(); toast(n ? `🧊 ${n} ikan diambil.` : '🧊 Cooler penuh.', 2200); }, !I.n.length || G.cooler.length >= coolerMax()),
+      button(`🧊 Ganti es (${rp(ICE_ES)})`, '', () => { if (G.money < ICE_ES) return toast('💸 Uangnya kurang.', 1800); G.money -= ICE_ES; I.es = G.day; updateHUD(); save(); closeMenu(); toast('🧊 Es batu baru dimasukkan. Dingin lagi!', 2200); }, fresh && I.es === G.day)));
+    if (I.n.length) body.append(el('div', { class: 'sub', html: I.n.map(e => `${icoH(`assets/fish/${e.f.type}.webp`)}${FISH[e.f.type] ? FISH[e.f.type].name : e.f.type} ${e.f.kg} kg`).join(' · ') }));
+  }); }
+function iceShopRow(body) { const I = iceS();
+  body.append(el('div', { class: 'row' }, el('img', { src: 'assets/kos/icebox.webp', style: 'width:56px;height:56px;object-fit:contain' }), el('div', { class: 'grow', html: `<b>Ice Box Kemah</b> ${I.own ? '✅' : ''}<div class="sub">${rp(ICE_PRICE)} · simpan ${ICE_CAP} ikan di tenda, awet selama es ada (ganti es ${rp(ICE_ES)} tiap 2 hari). Buka dari menu Tenda.</div>` }),
+    I.own ? el('b', {}, 'Dimiliki') : button(`Beli ${rp(ICE_PRICE)}`, 'orange', () => { G.money -= ICE_PRICE; I.own = 1; I.es = G.day; updateHUD(); save(); toast('🧊 Ice box dibeli! Buka lewat menu Tenda › Ice box.', 3200); }, G.money < ICE_PRICE))); }
+const BED_NAME = { kos: '🏠 Kos Pondok Kawung (Bandung)', rumah: '🏡 Rumah Sigura-gura (Malang)', dermaga: '🛖 Saung Dermaga Saguling', camp: '⛺ Tenda · Area Camping Situ', hutan: '⛺ Tenda · Hutan Pinus', pantai: '⛺ Tenda · Pantai Ciletuh', bedul: '⛺ Tenda · Bedul, Alas Purwo' };
 // ---------- Dalam Toko Pancing Kail Juara (v434): ruangan bisa dimasuki, Koh Ahong di balik etalase ----------
 const TP_BLK = [[600, 190, 1100, 378], [160, 430, 618, 625], [60, 270, 185, 610], [1460, 150, 1620, 415], [1535, 335, 1650, 495], [140, 0, 310, 305], [300, 120, 480, 280], [1210, 150, 1460, 300]];
 const tpStand = (x, y) => { const ix = x / SS, iy = y / SS; if (iy > 745 && ix > 720 && ix < 967 && iy < 800) return true; if (ix < 70 || ix > 1610 || iy < 380 || iy > 745) return false; return !TP_BLK.some(b => ix > b[0] && ix < b[2] && iy > b[1] && iy < b[3]); };
@@ -13247,6 +13457,7 @@ function bmStatus(B) {
   B.append(el('div', { class: 'bm-card', html: `<div class="bm-face" style="background-image:url(assets/bambi_hd/bambi_potret.webp?v=3);width:96px;height:96px"></div><div style="flex:1"><div style="font-size:22px;font-weight:700">Bambi <span class="sub" style="font-size:14px">· arek Malang, cuti besar dari kantor</span></div>
     <div>🎣 <b>Level ${l}</b> · <i>${lvTitle()}</i> <span class="sub">${G.xp || 0}${l < LV_MAX ? ' / ' + b : ''} XP</span></div><div class="bar"><i style="width:${pct}%"></i></div>
     <div class="sub" style="margin-top:6px">📅 Hari ke-${G.day} (${HARI[dow(G.day)]}) · ${clock(G.minute)} · ${musimOf(G.day).ic} ${musimOf(G.day).name}${G.cuti && !G.cuti.end ? ' · sisa cuti ' + Math.max(0, cutiLeft()) + ' hari' : ''}</div>
+    <div class="sub">🛏️ Terakhir tidur: ${BED_NAME[G.bedAt] || '-'}${G.kos && G.kos.own ? ` · 🏠 Kos lunas s.d. hari ke-${G.kos.due}${G.kos.late ? ' (telat!)' : ''}` : ''}</div>
     <div class="sub">📍 ${PLACE_NAME[G.scene] || G.scene} · 💰 ${rp(G.money)} · ⚡ ${Math.round(G.energy ?? 100)}/100 · ⭐ Warung bintang ${G.stars || 1} · Mode ${DIFF[diffId()].nm}</div></div>` }));
   const st = [['🐟 Ikan ditangkap', S.any || 0], ['✨ Ikan langka', S.rare || 0], ['📖 Jenis ikan', FISHN().filter(k => (G.dex || {})[k]).length + ' / ' + FISHN().length], ['😋 Pelanggan puas', S.serve || 0], ['🍳 Masakan dibuat', S.cook || 0],
     ['💰 Total penghasilan', rp(S.earn || 0)], ['⛺ Malam berkemah', S.camp || 0], ['🧭 Tempat dikunjungi', (S.visit || []).length], ['🤿 Menyelam', S.selam || 0], ['🏅 Pencapaian', Object.keys(G.badges || {}).length + ' / ' + BADGES.length],
@@ -13590,7 +13801,7 @@ function saveCard(g, title, act) { const M = musimOf(g.day), D = DIFF[g.diff] ||
   return `<div class="sv-card"><div class="sv-face"></div><div class="sv-info"><div class="sv-t">${title}</div>
     <div class="sv-l"><b>Bambi</b> · ⭐ Lv ${g.lv || 1} · ${D.nm}</div>
     <div class="sv-l">📅 Hari ${g.day} · ${M.ic} ${M.name} · 🕒 ${clock(g.minute)}</div>
-    <div class="sv-l">📍 ${saveLoc(g) || '-'}</div><div class="sv-l sv-m">💰 ${rp(g.money || 0)}</div>
+    <div class="sv-l">📍 ${saveLoc(g) || '-'}</div>${g.bedAt && typeof BED_NAME !== 'undefined' && BED_NAME[g.bedAt] ? `<div class="sv-l">🛏️ ${BED_NAME[g.bedAt].replace(/^\S+ /, '')}</div>` : ''}<div class="sv-l sv-m">💰 ${rp(g.money || 0)}</div>
     ${g.savedAt ? `<div class="sv-w">disimpan ${saveWhen(g.savedAt)}</div>` : ''}</div><div class="sv-b">${act}</div></div>`; }
 function titleSlots() {
   const box = document.createElement('div'); box.id = 'slot-pick'; const auto = load();
