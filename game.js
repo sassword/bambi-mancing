@@ -346,7 +346,7 @@ const LOCKS = [
   { id: 'sarangan', ic: '🏔️', name: 'Telaga Sarangan, Magetan', lv: 12, route: 'pasar_sarangan', giver: '🏆 Panitia Festival Telaga Sarangan',
     story: '"Festival & lomba mancing Telaga Sarangan di kaki Gunung Lawu! Peserta wajib pernah menaklukkan ikan besar. Buktikan dulu, baru boleh daftar."', goal: 'big', n: 3, goalTxt: 'Tangkap 3 ikan seberat 2 kg ke atas' },
 ];
-const lockOf = route => LOCKS.find(L => L.route === route);
+const lockOf = route => LOCKS.find(L => L.route === route) || (typeof BUS_RUTE !== 'undefined' && BUS_RUTE[route] && BUS_RUTE[route].lock ? LOCKS.find(L => L.id === BUS_RUTE[route].lock) : undefined); // rute tambahan (antar-lokasi) memakai kunci lokasi tujuannya
 /* HADIAH TIAP LEVEL: pasif (dihitung dari G.lv) + hadiah sekali (give) */
 const LV_PERKS = {
   2: { t: '🪱 Umpan racikan Mang Ujang: ikan langka 10% lebih sering' },
@@ -2358,7 +2358,7 @@ const PANTAI_ZONES = [
   [[760, 575], [960, 599], [1067, 737], [1580, 741], [1580, 857], [1207, 861], [1147, 837], [1053, 803], [933, 690], [827, 662], [747, 650]], // jalan ke halte & parkir
   [[80, 600], [400, 592], [693, 637], [827, 663], [800, 730], [720, 757], [667, 810], [627, 877], [440, 877], [240, 883], [80, 850], [40, 757]], // padang camping
 ];
-const PANTAI_BLOCKS = [[395, 470, 545, 545], [590, 470, 720, 552], [905, 430, 1065, 527], [725, 520, 830, 577], [1085, 440, 1190, 560], [380, 686, 448, 726], [420, 638, 498, 666], [530, 646, 600, 676], [515, 702, 595, 738],
+const PANTAI_BLOCKS = [[966, 650, 992, 705], [395, 470, 545, 545], // [966..] = batang kelapa dekat jalur halte (tipis, jalur diagonal tetap terbuka) [590, 470, 720, 552], [905, 430, 1065, 527], [725, 520, 830, 577], [1085, 440, 1190, 560], [380, 686, 448, 726], [420, 638, 498, 666], [530, 646, 600, 676], [515, 702, 595, 738],
   [45, 548, 318, 608], [312, 522, 402, 588], [398, 560, 505, 628], [505, 588, 705, 648], [590, 845, 720, 941], [0, 875, 175, 941]]; // perahu, peti, rak ikan, kayu duduk · pagar tali + batu + semak antara pantai & camping (masuk lewat jalan setapak kanan) · batu bawah
 // ---- peta pantai lebar (kamera mengikuti Bambi) — aktif kalau gambar perluasan pantai2_* ada
 const PANTAI_EXT = () => !!(IMG.pantai2_siang && IMG.pantai2_sore && IMG.pantai2_malam);
@@ -5297,7 +5297,7 @@ function saranganUpdate(dt) {
   walkUpdate(dt, 170, sarStand, sarScale);
   advanceTime(dt * 1.2);
   if (sarNear(SAR_PIER, 70)) { hint('<kbd>E</kbd> Naik perahu → <b>mancing di Telaga Sarangan</b>'); if (hit('e')) { fishing.loc = 'sarangan'; goto('perahu'); } return; }
-  if (sarNear(SAR_HALTE, 75)) { const nx = busNext('sarangan'); hint(`<kbd>E</kbd> Halte — bus antarkota pulang ke pasar${nx ? ' · berikutnya ' + clock(nx.t) : ' · bus hari ini sudah habis (ada travel)'}`); if (hit('e')) menuBus('sarangan'); return; }
+  if (sarNear(SAR_HALTE, 75)) { const nx = busNext('sarangan'); hint(`<kbd>E</kbd> Halte — bus ke Pasar & Malang${nx ? ' · berikutnya ' + clock(nx.t) : ' · bus hari ini sudah habis (ada travel)'}`); if (hit('e')) menuBus('sarangan'); return; }
   if (sarNear(SAR_SATE, 90)) { hint('<kbd>E</kbd> 🍢 Warung Sate Kelinci Bu Sarmi — makan & jual ikan'); if (hit('e')) menuSateSar(); return; }
   if (sarNear(SAR_TOKO, 70)) { if (!pasarOpen()) { hint('🌙 Toko Oleh-oleh Sarangan — <b>tutup</b> (buka 05:00–18:00)'); return; } hint('<kbd>E</kbd> 🎁 Toko Oleh-oleh Sarangan'); if (hit('e')) menuTokoSar(); return; }
   if (sarNear(SAR_KUDA, 90)) { hint('<kbd>E</kbd> 🐴 Naik kuda keliling telaga'); if (hit('e')) menuKudaSar(); return; }
@@ -5451,7 +5451,7 @@ const BUS_RUTE = {
 };
 BUS_RUTE.pasar_sarangan = { title: '🚌 Halte Pasar — Bus Antarkota ke Sarangan', ke: 'sarangan', dest: 'sarangan', tujuan: 'Telaga Sarangan, Magetan (Lokasi 6)', desc: 'bus antarkota ke kaki Gunung Lawu, turun di halte tepi telaga', trip: 120, fare: 45000,
   jam: ['05:00', '07:00', '09:00', '11:00', '13:00'], libur: ['15:00'] };
-BUS_RUTE.sarangan = { title: '🚌 Halte Telaga Sarangan — Bus Pulang', ke: 'pasar_sarangan', dest: 'hub', tujuan: 'Pasar & Warung (Lokasi 3)', desc: 'bus antarkota, turun di depan halte pasar', trip: 120, fare: 45000,
+BUS_RUTE.sarangan = { title: '🚌 Halte Telaga Sarangan — Jadwal Bus', ke: 'pasar_sarangan', dest: 'hub', tujuan: 'Pasar & Warung (Lokasi 3)', desc: 'bus antarkota, turun di depan halte pasar', trip: 120, fare: 45000,
   jam: ['08:00', '11:00', '14:00', '16:00', '18:00'], libur: ['20:00'] };
 const TRAVEL_SAR = 90000; // travel/shuttle pulang kapan saja (lebih mahal)
 const BUS_KE = { situ: '🏕️ Situ Datar Buana', pantai: '🏖️ Pantai Ciletuh', sarangan: '🏔️ Telaga Sarangan', hub: '🏪 Pasar', pasar: '🏪 Pasar', pasar_pantai: '🏪 Pasar', pasar_sarangan: '🏪 Pasar' }; // nama tujuan di tombol bus (supaya tidak salah naik)
@@ -5481,7 +5481,7 @@ LOCKS.push({ id: 'bedul', ic: '🐊', name: 'Hutan Bakau Bedul, Alas Purwo', lv:
   story: '"Bambi! Temanku Pak Slamet, ranger di Alas Purwo, butuh bantuan memantau udang & kepiting di hutan bakau. Tapi hati-hati, di sana ada buaya muara. Buktikan dulu kamu pemancing yang sabar: tangkap 15 ikan."', goal: 'catch', n: 15, goalTxt: 'Tangkap 15 ikan (di mana saja)' });
 BUS_RUTE.pasar_bedul = { title: '🚌 Halte Pasar — Bus Antarkota ke Banyuwangi', ke: 'bedul', dest: 'bedul', tujuan: 'Dermaga Bedul, TN Alas Purwo (Lokasi 7)', desc: 'bus malam-pagi antarkota ke ujung timur Jawa, turun di gerbang hutan bakau Bedul', trip: 150, fare: 55000,
   jam: ['05:00', '08:00', '11:00'], libur: ['13:00'] };
-BUS_RUTE.bedul = { title: '🚌 Halte Bedul — Bus Pulang', ke: 'pasar_bedul', dest: 'hub', tujuan: 'Pasar & Warung (Lokasi 3)', desc: 'bus antarkota, turun di depan halte pasar', trip: 150, fare: 55000,
+BUS_RUTE.bedul = { title: '🚌 Halte Bedul — Jadwal Bus', ke: 'pasar_bedul', dest: 'hub', tujuan: 'Pasar & Warung (Lokasi 3)', desc: 'bus antarkota, turun di depan halte pasar', trip: 150, fare: 55000,
   jam: ['09:00', '12:00', '15:00', '17:00'], libur: ['19:00'] };
 BUS_KE.bedul = '🐊 Alas Purwo'; BUS_KE.pasar_bedul = '🏪 Pasar'; ROUTES_FROM.pasar.push('pasar_bedul'); ROUTES_FROM.bedul = ['bedul'];
 const bakau = () => (G.bakau = G.bakau || { bubu: 0, traps: [], kent: false, kuraN: 0, kuraDay: -1, tukikN: 0, tukikDay: -1, crocSafe: 0, crocLost: 0, ancoDay: -1, ancoN: 0 });
@@ -5493,8 +5493,8 @@ CAMP_SITES.bedul = { fire: [1717, 511], fireBase: [1717, 485], seatB: [1640, 462
     { id: 'C', x: 2222, y: 412, big: { cx: 2222, cy: 420, rx: 190, ry: 62 } }, { id: 'D', x: 1300, y: 632, big: { cx: 1300, cy: 640, rx: 215, ry: 80 } },
     { id: 'E', x: 2132, y: 634, big: { cx: 2132, cy: 642, rx: 205, ry: 66 } }] }; // 5 kavling besar mengelilingi api unggun di tengah
 const BEDUL_WW = 2523; let bedulCam = 0; // lebar peta gabungan (gambar kiri 1672 + sambungan 851)
-const BEDUL_ZONE = [[150, 372], [240, 352], [470, 412], [585, 338], [690, 336], [705, 392], [760, 432], [830, 382], [905, 332], [980, 304], [1240, 322], [1420, 322], [1530, 262], [1920, 262], [2000, 322],
-  [2420, 340], [2450, 420], [2440, 520], [2400, 722], [1900, 735], [1530, 740], [1240, 745], [1200, 800], [1192, 941], [990, 941], [1022, 820], [1060, 722], [900, 692], [858, 642], [790, 652], [462, 518], [150, 432]];
+const BEDUL_ZONE = [[150, 372], [240, 352], [470, 404], [548, 432], [622, 457], [688, 484], [715, 470], [740, 440], [760, 432], [830, 382], // tepi atas dermaga utama (celah air antara dua jalur dermaga tidak bisa diinjak, v402) [905, 332], [980, 304], [1240, 322], [1420, 322], [1530, 262], [1920, 262], [2000, 322],
+  [2420, 340], [2450, 420], [2440, 520], [2400, 722], [1900, 735], [1530, 740], [1240, 745], [1200, 800], [1192, 941], [990, 941], [1022, 820], [1060, 722], [900, 692], [858, 642], [790, 652], [462, 518], [150, 402]]; // ujung kiri: kayak kuning tidak bisa diinjak
 const BEDUL_OBST = [[1717, 497, 80, 38], [1640, 442, 42, 14], [1798, 444, 42, 14], [1587, 512, 16, 34], [1843, 512, 16, 34], [1717, 572, 50, 14]];
 const bedulStand = (x, y) => { const ix = x / SS, iy = y / SS; return !campBlk(x, y) && inPoly(ix, iy, BEDUL_ZONE) && !BEDUL_OBST.some(([cx, cy, rx, ry]) => Math.hypot((ix - cx) / rx, (iy - cy) / ry) < 1); };
 const BEDUL_WOOD = [[960, 520], [1460, 470], [1560, 600], [1900, 520], [2000, 380], [2350, 540], [1500, 330], [1050, 560]];
@@ -5596,7 +5596,7 @@ function bedulUpdate(dt) {
   advanceTime(dt * 1.2);
   if (pasCheck('bedul')) return;
   const px = P.x / SS, py = P.y / SS, near = (pt, r) => Math.hypot(px - pt[0], py - pt[1]) < r;
-  if (py > 875) { hint('<kbd>E</kbd> 🚌 Jalan ke halte → <b>bus pulang ke Pasar</b>'); if (hit('e')) menuBus('bedul'); return; }
+  if (py > 875) { hint('<kbd>E</kbd> 🚌 Jalan ke halte → <b>bus ke Pasar & Malang</b>'); if (hit('e')) menuBus('bedul'); return; }
   if (slametHere() && near(BEDUL_PT.slamet, 62)) { hint(`<kbd>E</kbd> Ngobrol sama <b>Pak Slamet</b>${tukikOk() ? ' · 🐢 ada pelepasan tukik sore ini!' : ''}`); if (hit('e')) slametTalk(); return; }
   if (near(BEDUL_PT.kayak, 70)) { hint(kayakOpen() ? '<kbd>E</kbd> 🛶 Naik kayak → <b>susur hutan bakau</b>' : '🛶 Kayak tidak disewakan malam hari (buaya sedang aktif) · buka 05:00'); if (hit('e') && kayakOpen()) menuKayak(); return; }
   if (ancoOk() && near(BEDUL_PT.anco, 60)) { hint('<kbd>E</kbd> 🏮 Pasang anco (jaring angkat) di bawah lentera'); if (hit('e')) ancoGo(); return; }
@@ -5983,7 +5983,7 @@ const BUS_PO = {
   sugeng:    { n: 'Sugeng Rawuh', img: 'assets/bus/sugeng.webp', tag: 'bus antarkota Jawa Timur, bermotif parang & Gunung Lawu', say: ['Sarangan, Sarangan! Monggo, Mas, mlebet!', 'Lungguh sing anteng nggih, Mas. Dalane munggah!'], dalan: '#8a9b5c' },
   gandroeng: { n: 'Gandroeng Asri', img: 'assets/bus/gandroeng.webp', tag: 'bus malam Banyuwangi, berhias penari Gandrung', say: ['Banyuwangi, Alas Purwo! Ayo, Mas, sik longgar!', 'Sesuk esuk wis tekan Blambangan, Mas. Turu sik ae!'], dalan: '#5c8a4e' },
 };
-function poOf(rk) { const d = BUS_RUTE[rk].dest, k = BUS_RUTE[rk].ke; const x = [rk, d, k].join(' '); return BUS_PO[/pantai/.test(x) ? 'doaema' : /sarangan/.test(x) ? 'sugeng' : /bedul/.test(x) ? 'gandroeng' : /kawi/.test(x) ? 'sugeng' : 'baraya']; }
+function poOf(rk) { if (BUS_RUTE[rk].po) return BUS_PO[BUS_RUTE[rk].po]; const d = BUS_RUTE[rk].dest, k = BUS_RUTE[rk].ke; const x = [rk, d, k].join(' '); return BUS_PO[/pantai/.test(x) ? 'doaema' : /sarangan/.test(x) ? 'sugeng' : /bedul/.test(x) ? 'gandroeng' : /kawi/.test(x) ? 'sugeng' : 'baraya']; }
 // ---- bus datang dulu ke halte (semua tempat): bus masuk, berhenti, Bambi naik, bus berangkat, lalu animasi perjalanan
 let BOARD = null;
 const BOARD_ROAD = { sarangan: { gy: 706, dir: 1 }, pantai: { gy: 630, dir: -1, door: 560 }, bedul: { gy: 760, dir: 1 } }; // jalan tempat bus berhenti (layar) & arah datang
@@ -6073,7 +6073,7 @@ function busRideGo(from, dep) {
   else if (BUS_RUTE[from].dest === 'kawi') goto('kawi', () => { advanceTime(wait + rTrip(from)); P.x = 280 * SS; P.y = 700 * SS; P.dir = 'right'; kwCam = 0; const first = !G.kawiOk; G.kawiOk = true;
     toast(first ? `🏠 Sampai di <b>Jalan Kawi, Malang</b> jam ${clock(G.minute)}! Udara Malang sejuk, kabel listrik semrawut, aroma pecel dari ujung jalan… kampung halaman. <b>Ibu</b> menunggu di depan Pecel Mbok Kawi →` : `🏠 Sampai di <b>Jalan Kawi, Malang</b> jam ${clock(G.minute)}.`, first ? 7000 : 3200); });
   else if (BUS_RUTE[from].dest === 'hub') goto('hub', () => { advanceTime(wait + rTrip(from)); P.x = 1392 * HS; P.y = 470 * HS; P.dir = 'left'; toast(`🏪 Sampai di <b>Pasar</b> jam ${clock(G.minute)}.`, 3000); });
-  else if (from === 'pasar') goto('camp', () => { advanceTime(wait + BUS_TRIP); cbusArrive(); P.x = CP('halte').x - 30; P.y = CP('halte').y; P.dir = 'left'; toast(`🏕️ Sampai di <b>Situ Datar Buana</b> jam ${clock(G.minute)}! Area camping di sini · danau lewat gerbang ⬆`, 4000); });
+  else if (from === 'pasar' || BUS_RUTE[from].dest === 'situ') goto('camp', () => { advanceTime(wait + BUS_TRIP); cbusArrive(); P.x = CP('halte').x - 30; P.y = CP('halte').y; P.dir = 'left'; toast(`🏕️ Sampai di <b>Situ Datar Buana</b> jam ${clock(G.minute)}! Area camping di sini · danau lewat gerbang ⬆`, 4000); });
   else goto('hub', () => { advanceTime(wait + BUS_TRIP); P.x = 1392 * HS; P.y = 470 * HS; P.dir = 'left'; toast(`🏪 Sampai di <b>Pasar</b> jam ${clock(G.minute)}.`, 3000); }); // turun di depan halte (bukan di dalam bangunannya)
 }
 // =====================================================================
@@ -6096,14 +6096,32 @@ LOCKS.push({ id: 'kawi', ic: '🏠', name: 'Jalan Kawi, Malang (kampung halaman)
   story: '"Le, ada ruko kosong di Jalan Kawi dijual, pas sebelah Pecel Mbok Kawi langganan kita. Kamu kan sekarang sudah jago masak ikan… Ibu pengin kamu punya rumah makan sendiri. Kumpulkan dulu pengalaman jualan ya, Le."', goal: 'serve', n: 30, goalTxt: 'Layani 30 pelanggan puas (bekal buka rumah makan sendiri)' });
 BUS_RUTE.pasar_kawi = { title: '🚌 Halte Pasar — Bus Antarkota ke Malang', ke: 'kawi', dest: 'kawi', tujuan: 'Jalan Kawi, Malang (Lokasi 8)', desc: 'bus antarkota ke kampung halaman Bambi, turun di halte Jalan Kawi', trip: 140, fare: 50000,
   jam: ['05:30', '08:00', '10:30', '13:00'], libur: ['15:30'] };
-BUS_RUTE.kawi = { title: '🚌 Halte Jalan Kawi — Bus ke Saguling', ke: 'pasar_kawi', dest: 'hub', tujuan: 'Pasar & Warung (Lokasi 3)', desc: 'bus antarkota, turun di depan halte pasar', trip: 140, fare: 50000,
+BUS_RUTE.kawi = { title: '🚌 Terminal Jalan Kawi, Malang — Jadwal Bus Jawa Timur', ke: 'pasar_kawi', dest: 'hub', tujuan: 'Pasar & Warung (Lokasi 3)', desc: 'bus antarkota, turun di depan halte pasar', trip: 140, fare: 50000,
   jam: ['07:00', '10:00', '13:00', '16:00'], libur: ['18:30'] };
 BUS_KE.kawi = '🏠 Malang'; BUS_KE.pasar_kawi = '🏪 Pasar'; ROUTES_FROM.pasar.push('pasar_kawi'); ROUTES_FROM.kawi = ['kawi'];
+// ---- DUA TERMINAL (29 Des 2026): Pasar = pusat Jawa Barat, Jalan Kawi Malang = pusat Jawa Timur, + rute pendek Situ ⇄ Ciletuh.
+// lock = kunci lokasi tujuan (rute disembunyikan kalau belum terbuka); po = PO tertentu.
+Object.assign(BUS_RUTE, {
+  kawi_sarangan: { title: '', ke: 'sar_kawi', dest: 'sarangan', lock: 'sarangan', tujuan: 'Telaga Sarangan, Magetan (Lokasi 6)', desc: 'bus Jawa Timur lewat Batu & Kediri, naik ke kaki Gunung Lawu', trip: 100, fare: 30000,
+    jam: ['06:30', '09:30', '12:30', '15:30'], libur: ['17:30'] },
+  sar_kawi: { title: '', ke: 'kawi_sarangan', dest: 'kawi', lock: 'kawi', tujuan: 'Jalan Kawi, Malang (Lokasi 8)', desc: 'bus Jawa Timur turun gunung ke Malang, turun di terminal Jalan Kawi', trip: 100, fare: 30000,
+    jam: ['07:30', '10:30', '13:30', '16:30'], libur: ['18:30'] },
+  kawi_bedul: { title: '', ke: 'bedul_kawi', dest: 'bedul', lock: 'bedul', tujuan: 'Dermaga Bedul, TN Alas Purwo (Lokasi 7)', desc: 'bus ke ujung timur Jawa lewat Lumajang & Jember', trip: 120, fare: 40000,
+    jam: ['06:00', '09:00', '12:00'], libur: ['14:00'] },
+  bedul_kawi: { title: '', ke: 'kawi_bedul', dest: 'kawi', lock: 'kawi', tujuan: 'Jalan Kawi, Malang (Lokasi 8)', desc: 'bus ke barat lewat Jember & Lumajang, turun di terminal Jalan Kawi', trip: 120, fare: 40000,
+    jam: ['08:30', '11:30', '14:30', '17:00'], libur: ['19:00'] },
+  situ_pantai: { title: '', ke: 'pantai_situ', dest: 'pantai', lock: 'pantai', po: 'baraya', tujuan: 'Pantai Palangpang, Geopark Ciletuh (Lokasi 5)', desc: 'minibus BARAYA jalur pintas lewat perkebunan teh, tanpa mampir Pasar', trip: 30, fare: 12000,
+    jam: ['07:15', '10:15', '13:15', '16:15'], libur: ['17:45'] },
+  pantai_situ: { title: '', ke: 'situ_pantai', dest: 'situ', lock: 'situ', po: 'baraya', tujuan: 'Situ Datar Buana & Area Camping (Lokasi 4)', desc: 'minibus BARAYA jalur pintas, turun di halte Area Camping', trip: 30, fare: 12000,
+    jam: ['08:45', '11:45', '14:45', '17:15'], libur: ['19:15'] },
+});
+ROUTES_FROM.kawi.push('kawi_sarangan', 'kawi_bedul'); ROUTES_FROM.sarangan.push('sar_kawi'); ROUTES_FROM.bedul.push('bedul_kawi');
+ROUTES_FROM.situ.push('situ_pantai'); ROUTES_FROM.pantai.push('pantai_situ');
 BOARD_ROAD.kawi = { gy: 768 * SS, dir: 1 }; // lajur atas = lajur kiri arah ke kanan (lalu lintas kiri), tidak menginjak marka tengah (y 783)
 
 const KW_W = 3529, KW_K = 941 / 1024; let kwCam = 0;
 const kwWW = () => KW_W * SS, kwScale = y => campObjScale(y) * 0.66;
-const kwStand = (x, y) => { const ix = x / SS, iy = y / SS; return ix > 16 && ix < KW_W - 16 && iy > 668 && iy < 775; };
+const kwStand = (x, y) => { const ix = x / SS, iy = y / SS; return ix > 16 && ix < KW_W - 16 && iy > 636 && iy < 722; }; // trotoar saja (dulu sampai lajur kendaraan y 775)
 const KW_RUKO = { x: 2305 * KW_K, y: 150 * KW_K, w: 380 * KW_K, h: 600 * KW_K, cx: 2495 * KW_K, fy: 705 };
 const KW_SHOP = { kopi: [865, 684], pecel: [1605, 684], bakso: [2870, 690] };
 const KW_NPC = { harto: [2120, 692], tejo: [2500, 694], ibu: [1745, 690] };
@@ -6259,7 +6277,7 @@ function kawiUpdate(dt) {
   walkUpdate(dt, 170, kwStand, kwScale);
   advanceTime(dt * 1.2);
   const ix = P.x / SS, day = G.minute >= 7 * 60 && G.minute < 18 * 60, near = (p, r = 58) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r;
-  if (ix < 250) { hint('<kbd>E</kbd> 🚌 Halte Jalan Kawi → <b>bus ke Saguling</b> · 🚐 <b>angkot ke Sigura-gura</b>'); if (hit('e')) menuBus('kawi'); return; }
+  if (ix < 250) { hint('<kbd>E</kbd> 🚌 Terminal Jalan Kawi → <b>bus ke Saguling, Sarangan, Alas Purwo</b> · 🚆 kereta malam · 🚐 angkot'); if (hit('e')) menuBus('kawi'); return; }
   if (Math.abs(ix - KW_SHOWROOM.cx) < 110 && P.y / SS < 740) { const by = G.minute >= 8 * 60 && G.minute < 17 * 60; hint(by ? '<kbd>E</kbd> 🚗 <b>KAWI MOTOR</b> · ngobrol dengan Mas Bayu' : '🚗 KAWI MOTOR sudah tutup (buka 08:00–17:00)'); if (by && hit('e')) bayuTalk(); return; }
   if (pasCheck('kawi')) return;
   if (day && near(KW_NPC.ibu, 62)) { hint(`<kbd>E</kbd> 💬 Ngobrol dengan <b>Ibu</b>${K.st === 4 && kwDone() ? ' · 🎉 peresmian!' : ''}`); if (hit('e')) kwIbuTalk(); return; }
@@ -6347,9 +6365,9 @@ function menuBus(from) {
     body.append(el('div', { class: 'sub', html: `Sekarang jam <b>${clock(G.minute)}</b>${isLibur() ? ' · 🎉 akhir pekan: ada bus tambahan' : ''}` }));
     for (const rk of routes) {
       const r = BUS_RUTE[rk], fare = rFare(rk);
-      if (routes.length > 1) body.append(el('h3', {}, (r.dest === 'pantai' ? '🏖️ ' : r.dest === 'sarangan' ? '🏔️ ' : r.dest === 'bedul' ? '🐊 ' : '🏕️ ') + r.tujuan));
+      if (routes.length > 1) body.append(el('h3', {}, ({ pantai: '🏖️ ', sarangan: '🏔️ ', bedul: '🐊 ', kawi: '🏠 ', hub: '🏪 ' }[r.dest || (/^Pasar/.test(r.tujuan) ? 'hub' : 'situ')] || '🏕️ ') + r.tujuan));
       const L = lockOf(rk);
-      if (L && !isUnlocked(L.id)) { body.append(lockCard(L)); continue; }
+      if (L && !isUnlocked(L.id)) { if (!r.lock) body.append(lockCard(L)); else body.lastChild && body.lastChild.remove(); continue; }
       if (routes.length > 1) { const po = poOf(rk); body.append(el('div', { style: 'display:flex;align-items:center;gap:10px' }, el('img', { src: po.img, style: 'height:44px;max-width:130px;object-fit:contain' }), el('div', { class: 'sub', html: `<b>PO ${po.n}</b><br>${po.tag}` }))); }
       body.append(el('div', { html: `Tujuan: <b>${r.tujuan}</b> — ${r.desc}.<br><span class="sub">Ongkos ${rp(fare)} · perjalanan ${rTrip(rk)} menit</span>` }));
       body.append(busTable(rk));
@@ -9441,7 +9459,7 @@ Object.assign(SPK, { en: { name: 'Bu Endah', face: 'assets/npc/sg_endah_potret.w
 PETA_INFO.push(['sigura', '🏡 Jalan Sigura-gura (Malang)', 'Naik angkot dari ujung kanan Jalan Kawi (Rp 5.000, 15 menit, 05:00–21:00). Nasi Uduk Bu Lumi, Sego Contong, gapura RW 08, dan rumah klasik no. 21 yang dijual.']);
 const SG_W = 3529; let sgCam = 0;
 const sgWW = () => SG_W * SS, sgScale = y => kwScale(y);
-const sgStand = (x, y) => { const ix = x / SS, iy = y / SS; return ix > 16 && ix < SG_W - 16 && iy > 632 && iy < 735; };
+const sgStand = (x, y) => { const ix = x / SS, iy = y / SS; return ix > 16 && ix < SG_W - 16 && iy > 632 && iy < 722; }; // trotoar saja
 const SG_RUMAH = { x: 1449, y: 473, w: 662, h: 142, cx: 1777 };
 const SG_NPC = { endah: [1640, 668], darto: [3110, 660], lumi: [470, 662] };
 const SG_SHOP = { uduk: [470, 662], contong: [745, 662], rujak: [170, 662], kelontong: [3430, 664] };
