@@ -585,6 +585,7 @@ const EMO_CAT = {
   alat: '🔨🪜🧰🪤🕸️🧺🔧🛠️⚙️✂️🔪🪣🧽🎒🧢🔭🎚️🧪🧴👒🔋🧭🧵🪡', teman: '🤝👋🙏👥🤲👍💁🧕👨‍🍳🧑‍🌾👨‍🌾👩‍🍳👩‍💼👮🧓👵🧔👦👧👩👤🙂😊😄😆😂😌😎😅🫡👀🤩🥲🥹✋🖐️👉👆',
   energi: '⚡💪', pesta: '🎉🎆🎭🎪🥁🪁🎬🎥🎠🎵🎶🎊', kunci: '🔒🔓', naik: '⬆️🎓📈🔝', angin: '💨🚶🥾🏃', jam: '⏰⌛⏳⏱️🕒⏩🕐🕰️⏭️⏹️🔁🔄',
   tiket: '🪪🎫💺', oke: '✅✔️🟢', kepiting: '🦀', foto: '📷📸🖼️', kopi: '☕', pelampung: '🛟🤿⚓',
+  keranjang: '🧺', ombak: '🌊', perahu: '🛶⛵🚤', tenda: '⛺🏕️', joran: '🎣🪝', kentongan: '🥁', // v461: kategori belakangan menimpa yang di atas
 };
 const EMO_FILE = { '🎒': 'assets/ui/hud_tas.webp', '📱': 'assets/ui/hud_phone.webp', '📖': 'assets/ui/hud_book.webp', '📅': 'assets/ui/hud_day.webp', '⏰': 'assets/ui/hud_time.webp' }; // emoji yang sudah punya ikon HUD
 const EMO_MAP = {}; (() => { const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('id', { granularity: 'grapheme' }) : null;
@@ -6207,9 +6208,9 @@ function kayakDraw() {
         label('jarak', bx - 2, by + 11, 10, '#cfe', 'right'); label('tegang', bx - 2, by + 35, 10, '#cfe', 'right'); } } }
   ctx.restore();
   // info panel
-  { const z = kyZone(), B = bakau(), left = Math.floor(19 * 60 - G.minute), py0 = H - 190; roundRect(14, py0, 300, 78, 10, 'rgba(15,30,25,.72)', 'rgba(216,178,106,.7)');
-    label(`${KY_ZN[z]}`, 26, py0 + 24, 15, '#ffe9b8', 'left'); label(`🧺 Keranjang ${KY.basket.length}/${KY_CAP} · 🌊 ${pasang() ? 'pasang' : 'surut'}${B.kent ? ' · 🥁 K' : ''}`, 26, py0 + 45, 12, '#e6f5ec', 'left');
-    label(`⏳ kayak kembali sebelum 19:00 (${Math.max(0, Math.floor(left / 60))} j ${Math.max(0, left % 60)} m)`, 26, py0 + 64, 11, left < 90 ? '#ffb38a' : '#cfe', 'left');
+  { const z = kyZone(), B = bakau(), left = Math.floor(19 * 60 - G.minute), py0 = 128, px0 = W - 340; roundRect(px0 - 12, py0, 320, 78, 10, 'rgba(15,30,25,.72)', 'rgba(216,178,106,.7)');
+    label(`${KY_ZN[z]}`, px0, py0 + 24, 15, '#ffe9b8', 'left'); label(`🧺 Keranjang ${KY.basket.length}/${KY_CAP} · 🌊 ${pasang() ? 'pasang' : 'surut'}${B.kent ? ' · 🥁 K' : ''}`, px0, py0 + 45, 12, '#e6f5ec', 'left');
+    label(`⏳ kayak kembali sebelum 19:00 (${Math.max(0, Math.floor(left / 60))} j ${Math.max(0, left % 60)} m)`, px0, py0 + 64, 11, left < 90 ? '#ffb38a' : '#cfe', 'left');
     // peta mini sungai
     const mx = W - 330, my = 74; roundRect(mx - 10, my - 12, 320, 40, 8, 'rgba(15,30,25,.72)', 'rgba(216,178,106,.7)');
     ctx.fillStyle = '#2f6b55'; ctx.fillRect(mx, my + 6, 300, 6); [['#6fbf8f', 0], ['#3f8f6a', 1 / 3], ['#1f5a45', 2 / 3]].forEach(([c, u]) => { ctx.fillStyle = c; ctx.fillRect(mx + u * 300, my + 6, 100, 6); });
@@ -12979,7 +12980,7 @@ function stBoard() { stSit = null; toast(`👮 <b>Kondektur:</b> “Tiket ${ST_C
 // berjalan sendiri ke pintu kendaraan (stGo), masuk, lalu animasi perjalanan stHop. Tepi bawah halaman juga membuka menu counter.
 const STC = {
   bd: { c: [432, 494], v: 'stv_travel', vx: 1200, vy: 872, vl: 300, dir: 1, dd: 0.06, call: 'Pasar, Pasar! Travel ke Saguling!' },
-  ml: { c: [965, 542], v: 'stv_angkot', vx: 1500, vy: 816, vl: 285, dir: -1, dd: -0.32, call: 'Kawi, Kawi! Angkot ke Jalan Kawi, Rek!' },
+  ml: { c: [1195, 748], v: 'stv_angkot', vx: 1500, vy: 816, vl: 285, dir: -1, dd: -0.32, call: 'Kawi, Kawi! Angkot ke Jalan Kawi, Rek!' },
   bw: { c: [332, 614], v: 'stv_shuttle', vx: 905, vy: 708, vl: 470, dir: 1, dd: 0.36, call: 'Bedul, Bedul! Shuttle ke Alas Purwo!' } };
 for (const k in STC) { const c = STC[k].c; STL[k].dp.blk.push(['r', c[0] - 112, c[1] - 60, c[0] + 112, c[1] + 4]); } // v459 lapak menempel tembok (meja + tenda)
 function stcOn(at) { const m = G.minute % 1440; return at === 'bd' ? true : at === 'ml' ? m >= 300 && m < 1260 : (m >= 300 && m <= 1020) || m >= 1410 || m < 60; } // kendaraan sedang menunggu penumpang
