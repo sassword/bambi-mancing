@@ -8990,7 +8990,7 @@ toLoad.fx_aksi = 'assets/extra/fx_aksi.webp'; toLoad.papan_buka = 'assets/extra/
 toLoad.kawi_rm = 'assets/bg/kawi_rm.webp'; toLoad.bambi_masak = 'assets/kawi/bambi_masak.webp'; // PENYETAN
 // SAWAH LEBAK (blok di bawah, didaftarkan sebelum loop muat)
 for (const t of ['siang', 'sore', 'malam']) toLoad['lebak_' + t] = `assets/bg/lebak_${t}.webp`;
-Object.assign(toLoad, { lb_engkos: 'assets/npc/lb_engkos.webp', kuntul: 'assets/npc/kuntul.webp', kodok: 'assets/npc/kodok.webp', b_belut: 'assets/bambi_hd/belut.webp', papan_lebak: 'assets/extra/papan_lebak.webp',
+Object.assign(toLoad, { lb_engkos: 'assets/npc/lb_engkos.webp', kuntul: 'assets/npc/kuntul.webp', kodok: 'assets/npc/kodok.webp', b_belut: 'assets/bambi_hd/belut.webp', b_belut2: 'assets/bambi_hd/belut2.webp', lb_lubang: 'assets/extra/lubang_belut.webp', lb_bubu: 'assets/extra/bubu_parit.webp', lb_ember: 'assets/extra/ember_belut.webp', papan_lebak: 'assets/extra/papan_lebak.webp',
   cp_bubu_belut: 'assets/camp/bubu_belut.webp', cp_belut_kremes: 'assets/camp/belut_kremes.webp', cp_sate_belut: 'assets/camp/sate_belut.webp', cp_swike: 'assets/camp/swike.webp', ular: 'assets/npc/ular.webp', bd_rajabelut: 'assets/badge/rajabelut.webp' });
 // KEBON KAWUNG & KLINIK (blok di bawah, didaftarkan sebelum loop muat)
 for (const t of ['siang', 'sore', 'malam']) toLoad['kawung_' + t] = `assets/bg/kawung_${t}.webp`;
@@ -12802,7 +12802,8 @@ PLACE_NAME.lebak = 'Sawah Lebak'; FLOC_NAME.lebak = 'Sawah Lebak';
 SPR.belut = { w: 160, h: 257, n: 4, ax: 80, k: 2.7128 }; // 0 merogoh lumpur, 1 angkat belut, 2 berdiri bawa senter, 3 menjepit
 const LK_W = 2352; let lkCam = 0;
 const lkWW = () => LK_W * SS, lkScale = y => campScale(y) * 0.95;
-const lkStand = (x, y) => { const ix = x / SS, iy = y / SS; return ix > 14 && ix < LK_W - 14 && iy > 606 && iy < 728; };
+const lkStand = (x, y) => { const ix = x / SS, iy = y / SS; if (ix < 14 || ix > LK_W - 14) return false; if (iy > 606 && iy < 728) return true; // jalan; v436: pematang tepi & petak lumpur juga bisa dimasuki
+  if ((iy >= 585 && iy <= 606 && ix < 1600) || (iy >= 728 && iy <= 762 && ix < 1580)) return true; return lkInMud(ix, iy); };
 const LK_PAGE = [[0, '🟫 Sawah Baru Dibajak', 'Lumpur basah mengilap. Gelembung kecil di lumpur = ada belut di bawahnya!'], [1180, '💧 Sawah Berair & Parit', 'Petak berair dan parit irigasi. Tempat pasang bubu, dan malam hari tempat nyuluh.']];
 const lkPage = ix => ix >= 1180 ? 1 : 0;
 const LK_ENTRY = [2620, 752]; // titik masuk di jalan sawah Lembur (tepi bawah)
@@ -12813,10 +12814,8 @@ const LK_HOLE = [[1260, 600], [1420, 598], [1600, 600], [1780, 598], [1960, 600]
 const LK_BUBU = [[1640, 752], [1800, 756], [1960, 752], [2120, 756], [2280, 752]]; // parit di bawah jalan
 const LK_ENGKOS = { day: [380, 616], night: [1520, 724] };
 function lkS() { G.lebak = G.lebak || { day: 0, done: [], urek: {}, traps: [], bubu: 0, senter: 0, japit: 0, batt: 0, lampDay: 0, kodok: 0, cg: 0, ways: {}, talk: 0, tip: 0, nyN: 0, nyDay: 0 }; const L = G.lebak;
-  if (L.day !== G.day) { L.day = G.day; L.done = []; L.urek = {}; L.page = -1; } return L; }
+  if (L.day !== G.day) { L.day = G.day; L.done = []; L.urek = {}; L.page = -1; L.obN = 0; L.urekDone = []; L.holeFill = []; L.emb = 0; } return L; }
 const lkWet = () => musim() === 'ngijih' ? 1.4 : musim() === 'pancaroba' ? 1 : 0.55;
-function lkMudSpots() { const L = lkS(), n = musim() === 'ngijih' ? 7 : musim() === 'pancaroba' ? 5 : 3;
-  return LK_MUD.map((p, i) => ({ i, x: p[0], y: p[1], r: hash01(G.day * 3.7 + i * 1.3) })).sort((a, b) => a.r - b.r).slice(0, n).filter(s => !L.done.includes('m' + s.i)); }
 const lkUrekWin = () => { const m = G.minute % 1440; return m >= 330 && m < 570 ? 'pagi' : m >= 900 && m < 1110 ? 'sore' : null; };
 function lkHoles() { return LK_HOLE.map((p, i) => ({ i, x: p[0], y: p[1], r: hash01(G.day * 5.1 + i * 2.3) })).sort((a, b) => a.r - b.r).slice(0, 2); }
 const lkNight = () => { const m = G.minute % 1440; return m >= 19 * 60 && m < 23 * 60; };
@@ -12833,93 +12832,24 @@ function lkGain(type, kg) { // tangkapan darat (belut/gabus) langsung ke cooler,
   gainXp((FISH_XP[F.rar] || 6) + (isNew ? 50 : 0), isNew ? 'jenis baru!' : F.name); questProgress('catch');
   if (isNew) gainIlham(1, `tangkapan baru: ${F.name}`);
   locRecord(f, 'lebak'); recordCheck(f, prevMax, 'lebak'); if (type === 'belut' || type === 'belut_emas') statAdd('belut', 1);
+  if (scene === 'lebak') lkS().emb = (lkS().emb || 0) + 1; // ember di samping Bambi (v436)
   pickGot(`assets/fish/${type}.webp`, 1, '🐍'); updateHUD(); return f;
 }
 const lkBabon = () => Math.random() < (musim() === 'halodo' ? 0.09 : 0.04);
 function lkGotToast(f, how) { if (!f) return; const big = f.type === 'belut' && f.kg >= 0.9; toast(`${icoH(`assets/fish/${f.type}.webp`)} <b>${big ? '🔥 BELUT BABON! ' : ''}${FISH[f.type].name}</b> ${f.kg} kg${how ? ` · ${how}` : ''}`, big ? 4200 : 2600); if (big) jingle('level'); else sfx('catch'); }
 function lkWay(k) { const L = lkS(); if (!L.ways[k]) { L.ways[k] = G.day; if (Object.keys(L.ways).length === 4) setTimeout(() => { G.money += 30000; gainXp(80, 'semua cara cari belut'); toast('🏅 <b>Ahli Belut Kampung</b> — sudah mencoba ngobok, ngurek, bubu & nyuluh! +Rp 30.000', 5000); updateHUD(); }, 1500); } }
-// ---------- 1) NGOBOK LUMPUR: mini-game "licin!" (tekan saat belut diam) ----------
-function lkObok(s) { const L = lkS(), snake = Math.random() < (musim() === 'ngijih' ? 0.12 : 0.08), big = !snake && lkBabon(); L.done.push('m' + s.i); energyAdd(-2); lkWay('obok');
-  P.pose = { k: 'belut', f: 0, t: 0 }; let raf = 0, t0 = performance.now(), miss = 0, over = false, still = false, nextT = 0.6 + Math.random() * 0.6, stillT = 0, x = 300, flash = 0;
-  const lives = big ? 4 : 3, win = big ? 0.28 : 0.42, DUR = snake ? 6 : 10;
-  openMenu('🤲 Ngobok Lumpur — licin!', body => {
-    body.append(el('div', { class: 'sub', html: `Tangan Bambi sudah di dalam lumpur… Belut menggeliat ke kiri-kanan. Tekan <kbd>Spasi</kbd> / <kbd>E</kbd> / ketuk <b>tepat saat belut DIAM</b> (lingkaran kuning). Salah ${lives}× = lolos.<br>⚠️ Kalau yang menggeliat ternyata <b>ular belang hitam-putih</b>, JANGAN ditekan — tunggu sampai pergi!` }));
-    const cv = el('canvas', { width: 600, height: 340, style: 'width:100%;max-width:540px;height:auto;aspect-ratio:600/340;display:block;margin:8px auto;border-radius:10px;cursor:pointer;touch-action:none' }), info = el('div', { class: 'sub', style: 'text-align:center' }, ' '); body.append(cv, info);
-    const x2 = cv.getContext('2d');
-    const grab = () => { if (over) return; if (snake) { over = true; cancelAnimationFrame(raf); window.removeEventListener('keydown', key, true); closeMenu(); return lkBite(true, 'Yang digenggam ternyata ular weling di dalam lumpur! Ularnya menggigit tangan Bambi.'); } if (still) { over = true; finish(true); } else { miss++; flash = 0.35; sfx('click'); if (miss >= lives) { over = true; finish(false); } } };
-    cv.onpointerdown = grab;
-    const key = e => { if (!document.body.contains(cv)) return; if (e.key === ' ' || e.key.toLowerCase() === 'e') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) grab(); } }; window.addEventListener('keydown', key, true);
-    const loop = () => { if (!document.body.contains(cv)) { window.removeEventListener('keydown', key, true); return; } const t = (performance.now() - t0) / 1000;
-      if (!still && t > nextT) { still = true; stillT = t; } if (still && t - stillT > win) { still = false; nextT = t + 0.5 + Math.random() * 0.8; }
-      if (t > DUR && !over) { over = true; return finish(false); }
-      if (!still) x = 300 + Math.sin(t * 7.3) * 120 + Math.sin(t * 13.1) * 40;
-      x2.clearRect(0, 0, 600, 340); if (MS_LUMPUR.complete && MS_LUMPUR.naturalWidth) x2.drawImage(MS_LUMPUR, 0, 0, 600, 400, 0, 0, 600, 340); else { x2.fillStyle = '#6b4b2a'; x2.fillRect(0, 0, 600, 340); }
-      x2.fillStyle = 'rgba(60,38,18,.35)'; x2.fillRect(0, 0, 600, 340);
-      if (snake) { ulDraw(x2, 0, Math.floor(t * 4) % 2, x, 230, 300, Math.cos(t * 7.3) < 0); } else { const im = IMG.f_belut; if (im) { const w = big ? 330 : 250, h = w * im.height / im.width, wig = still ? 0 : Math.sin(t * 18) * 0.12; x2.save(); x2.translate(x, 190); x2.rotate(wig); if (Math.cos(t * 7.3) < 0) x2.scale(-1, 1); x2.drawImage(im, -w / 2, -h / 2, w, h); x2.restore(); } }
-      if (still && !snake) { x2.strokeStyle = '#ffe28a'; x2.lineWidth = 5; x2.beginPath(); x2.ellipse(x, 190, 150, 60, 0, 0, 7); x2.stroke(); x2.font = 'bold 26px sans-serif'; x2.fillStyle = '#ffe28a'; x2.textAlign = 'center'; x2.fillText('DIAM! SEKARANG!', 300, 60); }
-      if (flash > 0) { flash -= 1 / 60; x2.fillStyle = `rgba(255,255,255,${flash})`; x2.fillRect(0, 0, 600, 340); x2.font = 'bold 24px sans-serif'; x2.fillStyle = '#fff'; x2.textAlign = 'center'; x2.fillText('Licin! Lepas…', 300, 300); }
-      info.textContent = `🤲 Kesempatan: ${'❤'.repeat(lives - miss)}${big ? ' · 😮 rasanya besar sekali!' : ''}${snake ? ' · 😨 kok belangnya hitam-putih…?' : ''} · sisa ${Math.max(0, DUR - t).toFixed(0)} dtk`;
-      raf = requestAnimationFrame(loop); };
-    const finish = ok => { cancelAnimationFrame(raf); window.removeEventListener('keydown', key, true); body.innerHTML = '';
-      if (ok) { const f = lkGain('belut', lkKg(big)); P.pose = { k: 'belut', f: 1, t: 1.4 }; santaiAdd(3, '🤲 Lumpur dingin, belut licin… seru!');
-        body.append(el('div', { html: `<b>Dapat!</b> ${f ? `${FISH.belut.name} ${f.kg} kg${f.kg >= 0.9 ? ' — <b>BELUT BABON!</b> 🔥' : ''}` : '(cooler penuh, dilepas)'}` })); if (f) lkGotToast(f, 'ngobok'); }
-      else if (snake) { P.pose = null; gainXp(20, 'waspada ular'); body.append(el('div', { html: '😮‍💨 Fiuh… yang menggeliat tadi <b>ular weling</b>! Bambi menahan diri dan menarik tangan pelan-pelan. Ularnya pergi. <b>Waspada itu penting!</b> (+20 XP)' })); }
-      else { P.pose = null; body.append(el('div', { html: '💨 Belutnya meleset dari genggaman dan menyelam ke lumpur. Coba gelembung lain!' })); }
-      body.append(el('div', { class: 'big-actions' }, button('Lanjut', 'green', closeMenu))); save(); };
-    raf = requestAnimationFrame(loop);
-  });
-}
-// ---------- 2) NGUREK: kail kawat di lubang pematang (6 lubang, ketuk belut yang nongol) ----------
-function lkUrek(h) { const L = lkS(), w = lkUrekWin(); L.urek[w] = 1; energyAdd(-3); lkWay('urek');
-  const DUR = 18, HOLES = [[0.217, 0.259], [0.498, 0.259], [0.779, 0.258], [0.217, 0.622], [0.499, 0.622], [0.779, 0.621]]; let raf = 0, t0 = 0, n = 0, eel = null, nextT = 1, over = false, splash = [], stuck = 0;
-  openMenu('🪝 Ngurek Belut di Pematang', body => {
-    body.append(el('div', { class: 'sub', html: `Kail kawat sudah masuk lubang. Belut nongol sebentar — <b>klik/ketuk</b> lubangnya (atau <kbd>1</kbd>–<kbd>6</kbd>) untuk menyentak kail. Salah sentak = kail nyangkut sebentar. ${DUR} detik.` }));
-    const cv = el('canvas', { width: 600, height: 400, style: 'width:100%;max-width:540px;height:auto;aspect-ratio:600/400;display:block;margin:8px auto;border-radius:10px;cursor:pointer;touch-action:none' }), info = el('div', { class: 'sub', style: 'text-align:center' }, ' '); body.append(cv, info);
-    const x2 = cv.getContext('2d');
-    const grab = i => { if (over) return; const t = (performance.now() - t0) / 1000; if (t < stuck) return; if (eel && eel.i === i && t - eel.t0 > 0.1) { n++; splash.push({ i, t }); eel = null; nextT = t + 0.6 + Math.random() * 0.9; sfx('splash'); } else { sfx('click'); splash.push({ i, t, miss: 1 }); stuck = t + 0.7; } };
-    cv.onpointerdown = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; let bi = -1, bd = 1; HOLES.forEach(([hx, hy], i) => { const d = Math.hypot(hx - x, (hy - y) * 0.66); if (d < bd) { bd = d; bi = i; } }); if (bd < 0.16) grab(bi); };
-    const key = e => { if (!document.body.contains(cv)) return; const k = +e.key; if (k >= 1 && k <= 6) { e.preventDefault(); e.stopPropagation(); grab(k - 1); } }; window.addEventListener('keydown', key, true);
-    const loop = () => { if (!document.body.contains(cv)) { window.removeEventListener('keydown', key, true); return; } const t = (performance.now() - t0) / 1000;
-      if (!eel && t > nextT) eel = { i: Math.floor(Math.random() * 6), t0: t, life: 0.75 + Math.random() * 0.35 };
-      if (eel && t - eel.t0 > eel.life) { eel = null; nextT = t + 0.4 + Math.random() * 0.7; }
-      x2.clearRect(0, 0, 600, 400); if (MS_LUMPUR.complete && MS_LUMPUR.naturalWidth) x2.drawImage(MS_LUMPUR, 0, 0, 600, 400); else { x2.fillStyle = '#6b4b2a'; x2.fillRect(0, 0, 600, 400); }
-      if (eel && IMG.ms_belut) { const I = IMG.ms_belut, fw = I.width / 3, a = (t - eel.t0) / eel.life, f = a < 0.25 ? 0 : a < 0.6 ? 1 : 2, [hx, hy] = HOLES[eel.i], w = 120, hh = w * I.height / fw; x2.drawImage(I, f * fw, 0, fw, I.height, hx * 600 - w * HOLE_AX[f][0], hy * 400 - hh * HOLE_AX[f][1], w, hh); }
-      splash = splash.filter(s => t - s.t < 0.4); for (const s of splash) { const [hx, hy] = HOLES[s.i], r = 18 + (t - s.t) * 90; x2.strokeStyle = s.miss ? 'rgba(255,255,255,.4)' : 'rgba(255,226,138,.9)'; x2.lineWidth = 3; x2.beginPath(); x2.ellipse(hx * 600, hy * 400, r, r * 0.45, 0, 0, 7); x2.stroke(); }
-      x2.font = 'bold 16px sans-serif'; x2.fillStyle = '#fff'; x2.textAlign = 'center'; HOLES.forEach(([hx, hy], i) => x2.fillText(String(i + 1), hx * 600, hy * 400 + 46));
-      info.textContent = `🪝 Kena: ${n} · sisa ${Math.max(0, DUR - t).toFixed(0)} dtk${t < stuck ? ' · kail nyangkut!' : ''}`;
-      if (t >= DUR) return finish(); raf = requestAnimationFrame(loop); };
-    const finish = () => { over = true; cancelAnimationFrame(raf); window.removeEventListener('keydown', key, true); body.innerHTML = '';
-      const got = Math.min(5, Math.ceil(n / 2 * lkWet())), fs = []; for (let i = 0; i < got; i++) { const f = lkGain('belut', lkKg(i === 0 && lkBabon())); if (f) fs.push(f); }
-      body.append(el('div', { html: got ? `🪝 Kena ${n} sentakan · <b>${fs.length} belut</b> masuk cooler: ${fs.map(f => f.kg + ' kg').join(', ')}${fs.some(f => f.kg >= 0.9) ? ' · 🔥 ada BELUT BABON!' : ''}` : '😅 Belutnya cerdik, tidak ada yang kena. Coba lagi lain waktu.' }));
-      if (fs.length) { sfx('catch'); santaiAdd(4, '🪝 Ngurek pelan-pelan di pematang…'); }
-      body.append(el('div', { class: 'big-actions' }, button('Lanjut', 'green', closeMenu))); save(); };
-    t0 = performance.now(); raf = requestAnimationFrame(loop);
-  });
-}
+// ---------- 1) NGOBOK & 2) NGUREK: dimainkan langsung di peta (lihat blok BELUT INTERAKTIF di bawah) ----------
 // ---------- 3) BUBU BELUT di parit: pasang 15:00–21:00, ambil besok mulai 04:30 ----------
 const LK_LOOT = () => { const r = Math.random(), wet = musim() === 'ngijih'; if (r < 0.08) return 'ular'; if (r < 0.2) return 'gabus'; if (r < 0.3) return 'keong'; return 'belut'; };
 function lkTrapAt(i) { return lkS().traps.find(t => t.i === i); }
-function lkBubuInteract(i) { const L = lkS(), T = lkTrapAt(i), m = G.minute % 1440;
-  if (T) { if (T.day >= G.day || (T.day === G.day - 1 && m < 270)) return toast('🪤 Bubu baru dipasang. Biarkan semalaman, ambil besok mulai subuh (04:30).', 3000);
-    L.traps = L.traps.filter(t => t !== T); lkWay('bubu'); energyAdd(-1); const early = m < 7 * 60, n = Math.max(1, Math.round((1 + Math.random() * 2) * lkWet() * (early ? 1.3 : 1))), out = [];
-    for (let k = 0; k < n; k++) { const it = LK_LOOT();
-      if (it === 'ular') { const ven = Math.random() < 0.35; if (ven && !L.japit && Math.random() < 0.5) { save(); return lkBite(true, 'Ada ular weling meringkuk di dalam bubu. Bambi merogoh tanpa japitan… dan tangannya digigit!'); }
-        out.push(ven ? '🐍 <b>ular weling!</b> (dikeluarkan hati-hati' + (L.japit ? ' pakai japitan)' : ', untung selamat… beli japitan!)') : '🐍 <b>ular sawah</b> (dilepas pelan-pelan, hiii!)'); santaiAdd(2, '🐍 Ada ular di bubu… dilepas lagi ke parit.'); }
-      else if (it === 'keong') { const C = campState(); C.items.keong = (C.items.keong || 0) + 2; out.push('🐌 2 keong sawah'); }
-      else { const f = lkGain(it === 'gabus' ? 'gabus' : 'belut', it === 'belut' ? lkKg(lkBabon()) : null); if (f) out.push(`${FISH[f.type].name} ${f.kg} kg`); } }
-    sfx('catch'); toast(`🪤 <b>Isi bubu${early ? ' (subuh, lebih banyak!)' : ''}:</b> ${out.join(' · ')}<div class="sub">Bubunya dibawa pulang lagi, bisa dipasang ulang sore nanti.</div>`, 5200); save(); return; }
-  if (!L.bubu) return toast('🪤 Belum punya bubu belut. Beli di <b>Mang Engkos</b> (Rp 15.000).', 3000);
-  if (L.traps.length >= L.bubu) return toast(`🪤 Semua bubu (${L.bubu}) sudah terpasang.`, 2600);
-  if (m < 15 * 60 || m >= 21 * 60) return toast('🪤 Bubu dipasang <b>sore (15:00–21:00)</b> supaya terendam semalaman. Belut keluar cari makan malam-malam.', 3400);
-  L.traps.push({ i, day: G.day }); energyAdd(-1); sfx('splash'); toast(`🪤 Bubu dipasang di parit (${L.traps.length}/${L.bubu}). Ambil besok pagi — makin subuh makin banyak isinya.`, 3400); save(); }
 // ---------- 4) NYULUH malam: senter + japitan, dekati pelan lalu jepit (E) ----------
 const LK = { t: [], spawnT: 0, snap: 0, kd: [], kdInit: 0, birds: [] };
 function lkLamp() { const L = lkS(); if (!L.senter || !L.japit) return false; if (L.lampDay === G.day) return true;
   if (L.batt > 0) { L.batt--; L.lampDay = G.day; return true; } if ((G.mm || {}).baterai > 0) { G.mm.baterai--; L.batt = 2; L.lampDay = G.day; toast('🔋 Baterai senter diganti (dari SerbaMart). Cukup 3 malam.', 2800); return true; } return false; }
 function lkNyuluhOn() { return scene === 'lebak' && lkNyuluhOk() && lkS().senter && lkS().japit && lkS().lampDay === G.day; }
 function lkSpawn(dt) { const L = lkS(); if (L.nyDay !== G.day) { L.nyDay = G.day; L.nyN = 0; } LK.spawnT -= dt; const nb = LK.t.filter(o => o.k === 'belut').length, nk = LK.t.filter(o => o.k === 'kodok').length;
-  if (LK.spawnT > 0) return; LK.spawnT = 2.5 + Math.random() * 3;
-  const cap = Math.round(9 * lkWet()), nu = LK.t.filter(o => o.k === 'ular').length; let k = nk < 2 && Math.random() < 0.35 ? 'kodok' : nb < 3 && L.nyN < cap ? 'belut' : null;
+  if (LK.spawnT > 0) return; LK.spawnT = 1.6 + Math.random() * 2; // malam = waktu terbaik
+  const cap = Math.max(7, Math.round(13 * lkWet())), nu = LK.t.filter(o => o.k === 'ular').length; let k = nk < 2 && Math.random() < 0.3 ? 'kodok' : nb < 4 && L.nyN < cap ? 'belut' : null;
   if (nu < 1 && Math.random() < 0.16 * lkWet()) k = 'ular'; if (!k) return;
   const ix = clamp((lkCam + Math.random() * W) / SS, 60, LK_W - 60), top = Math.random() < 0.5; LK.t.push({ k, x: ix, y: top ? 590 + Math.random() * 10 : 740 + Math.random() * 12, ph: Math.random() * 6, life: 25 + Math.random() * 15, flee: 0, ven: k === 'ular' && Math.random() < 0.6, warn: 0, dir: Math.random() < 0.5 ? -1 : 1 }); }
 function lkNyuluhUpdate(dt) { if (!lkNyuluhOn()) { LK.t = []; return; } lkSpawn(dt); const px = P.x / SS, py = P.y / SS, run = keys['shift'] && P.moving;
@@ -12931,6 +12861,7 @@ function lkNyuluhUpdate(dt) { if (!lkNyuluhOn()) { LK.t = []; return; } lkSpawn(
 function lkNyuluhNear() { const px = P.x / SS, py = P.y / SS; return LK.t.filter(o => !o.flee).map(o => ({ o, d: Math.hypot(o.x - px, (o.y - py) * 1.2) })).sort((a, b) => a.d - b.d)[0]; }
 function lkJepit(o) { const L = lkS(); if (o.k === 'ular') { if (o.ven) return lkBite(true, 'Bambi nekat menjepit ular weling… ularnya berbalik dan menggigit tangan!'); LK.t = LK.t.filter(q => q !== o); if (Math.random() < 0.4) return lkBite(false); santaiAdd(4, '🐍 Ular sawah dijepit lalu dilepas ke parit.'); return toast('🐍 Ular sawah (tidak berbisa) berhasil dijepit, lalu dilepas jauh-jauh ke parit. Deg-degan!', 3000); }
   LK.snap = 0.5; energyAdd(-1); LK.t = LK.t.filter(q => q !== o); const ok = Math.random() < (o.k === 'kodok' ? 0.75 : 0.85) * (P.moving ? 0.7 : 1); lkWay('nyuluh');
+  LK.snapOk = ok; if (ok) LK.snap = 0.9;
   if (!ok) { sfx('splash'); amb.fx.push({ kind: 'splash', x: o.x * SS, y: o.y * SS, t: 0, s: 0.4, a: 0.8 }); return toast(o.k === 'kodok' ? '🐸 Kodoknya loncat duluan!' : '💨 Japitan meleset, belutnya menyelam.', 2000); }
   if (o.k === 'kodok') { L.kodok++; sfx('pop'); pickGot('assets/camp/kodok.webp', 1, '🐸'); toast(`${icoH('assets/camp/kodok.webp')} +1 <b>Kodok Sawah</b> (punya ${L.kodok}) · jual ke Mang Engkos`, 2400); statAdd('kodok', 1); }
   else { L.nyN++; lkGotToast(lkGain('belut', lkKg(lkBabon())), 'nyuluh'); }
@@ -12967,8 +12898,8 @@ function engkosHere() { const m = G.minute % 1440; return m >= 6 * 60 && m < 18 
 function engkosTalk() { const L = lkS(); L.talk++; const tip = ENGKOS_TIPS[(G.day + L.talk) % ENGKOS_TIPS.length];
   openMenu('🐍 Mang Engkos (pemburu belut)', body => {
     body.append(el('div', { class: 'row' }, el('div', { style: `width:80px;height:80px;flex:none;border-radius:50%;background:url(assets/npc/lb_engkos_potret.webp) -${(L.talk % 2) * 80}px 0/240px 80px no-repeat` }), el('div', { class: 'grow', html: `<i>"${tip}"</i>` })));
-    const ways = [['obok', '🤲 Ngobok lumpur', '07:00–17:00 · sawah baru dibajak (halaman kiri). Cari <b>gelembung</b> di tepi lumpur, E, lalu tekan saat belut <b>diam</b>.'],
-      ['urek', '🪝 Ngurek', '05:30–09:30 & 15:00–18:30 · <b>lubang di pematang</b> (2 lubang aktif tiap hari, 1× pagi + 1× sore). Ketuk belut yang nongol.'],
+    const ways = [['obok', '🤲 Ngobok lumpur', '07:00–17:00 · <b>turun ke petak lumpur</b> (halaman kiri). Kejar <b>riak & gelembung</b> yang bergerak, E untuk merogoh, lalu ikuti arah geliat belut (← →) sampai genggaman penuh. Lepas = belut kabur ke lubang pematang. Riak berkelok cepat & belang terang = <b>ular</b>!'],
+      ['urek', '🪝 Ngurek', '05:30–18:30 (pagi & sore paling cepat nyanggut) · <b>lubang di pematang</b>. Lubang yang kepala belutnya mengintip = berisi. Getar kecil jangan disentak, sentak (E) saat <b>ditarik kuat</b>. Ada desis & kepala belang = ular, mundur!'],
       ['bubu', '🪤 Bubu belut', `Pasang <b>sore 15:00–21:00</b> di parit (halaman kanan), ambil <b>besok subuh</b>. Punya ${L.bubu}/3 bubu.`],
       ['nyuluh', '🔦 Nyuluh malam', `19:00–23:00, tidak hujan deras · butuh senter + japitan. Dekati belut/kodok <b>pelan (jangan lari)</b>, E untuk menjepit. ⚠️ Awas <b>ular weling</b> (belang hitam-putih, berbisa): mundur, jangan dijepit!`]];
     body.append(el('div', { class: 'sub', html: '<b>Cara cari belut</b> (✅ = sudah dicoba):' }));
@@ -12986,14 +12917,121 @@ function engkosTalk() { const L = lkS(); L.talk++; const tip = ENGKOS_TIPS[(G.da
       button('Hatur nuhun, Mang!', '', closeMenu)));
   });
 }
+// ---------- BELUT INTERAKTIF (v436): semua cara cari belut dimainkan langsung di peta ----------
+//  Ngobok: turun ke lumpur (jalan pelan, kaki terbenam), kejar riak & gelembung belut, E = rogoh, lalu ikuti arah geliat (← →) sampai genggaman penuh.
+//  Belut yang lolos kabur masuk lubang pematang terdekat → lubang itu berisi (bisa diurek). Ngurek: lubang terlihat, kepala belut/ular kadang mengintip.
+//  Bubu: terlihat di parit (patok + bendera), pasang & angkat beranimasi, isi keluar satu per satu ke ember. Nyuluh: pose belut terjepit + ember di samping Bambi.
+SPR.belut2 = { w: 220, h: 257, n: 6, ax: 110, k: 2.7128 }; // 0 jongkok ngurek, 1 tarik urek dapat belut, 2 tenggelamkan bubu, 3 angkat bubu basah, 4 jepit belut (senter), 5 genggam belut licin di lumpur
+const LK_MUDZ = [[[20, 425], [880, 412], [1380, 452], [1600, 585], [20, 585]], [[20, 762], [1580, 762], [1580, 915], [20, 915]]]; // petak lumpur yang bisa dimasuki (koordinat gambar)
+const lkInMud = (ix, iy) => LK_MUDZ.some(p => inPoly(ix, iy, p));
+const LK_HOLE_AX = 0.62; // titik lubang di sprite (dari atas)
+LK.ob = []; LK.obDay = 0;
+function lkObSpawn() { const L = lkS(); if (LK.obDay === G.day) return; LK.obDay = G.day; LK.ob = [];
+  const n = (musim() === 'ngijih' ? 3 : musim() === 'pancaroba' ? 2 : 1) - (L.obN || 0); // v436: siang jarang, belut aktif malam
+  for (let i = 0; i < Math.max(0, n); i++) { const z = i % 2, P0 = LK_MUDZ[z]; let x, y, k = 0; do { x = 40 + Math.random() * 1500; y = z ? 780 + Math.random() * 120 : 440 + Math.random() * 130; } while (!inPoly(x, y, P0) && ++k < 30);
+    const snake = Math.random() < (musim() === 'ngijih' ? 0.14 : 0.1); LK.ob.push({ x, y, z, a: Math.random() * 6, v: 18, turn: 0, hide: 0, ph: Math.random() * 6, snake, ven: snake && Math.random() < 0.6, big: !snake && lkBabon() }); } }
+function lkObUpdate(dt) { const m = G.minute % 1440; if (m < 7 * 60 || m >= 17 * 60) return; lkObSpawn();
+  for (const o of LK.ob) { if (LK.grab && LK.grab.o === o) continue; o.turn -= dt; if (o.turn <= 0) { o.turn = 1.5 + Math.random() * 2.5; o.a += (Math.random() - 0.5) * 2.2; if (Math.random() < 0.15) o.hide = 1.5 + Math.random() * 1.5; }
+    if (o.hide > 0) o.hide -= dt; const sp = (o.snake ? 34 : o.big ? 14 : 20) * (o.hide > 0 ? 1.8 : 1), nx = o.x + Math.cos(o.a) * sp * dt, ny = o.y + Math.sin(o.a) * sp * 0.5 * dt;
+    if (inPoly(nx, ny, LK_MUDZ[o.z]) && nx > 30) { o.x = nx; o.y = ny; } else o.a += Math.PI * (0.6 + Math.random() * 0.8);
+    const d = Math.hypot(o.x - P.x / SS, (o.y - P.y / SS) * 1.4); if (keys['shift'] && P.moving && d < 120 && !o.hide) { o.hide = 2.5; o.a = Math.atan2(o.y - P.y / SS, o.x - P.x / SS); } } } // lari di lumpur = belut kabur menyelam
+function lkObNear() { let b = null, bd = 1e9; for (const o of LK.ob) { if (o.hide > 0) continue; const d = Math.hypot(o.x * SS - P.x, (o.y * SS - P.y) * 1.3); if (d < bd) { bd = d; b = o; } } return b && bd < 40 * SS ? b : null; }
+function lkGrabStart(o) { const L = lkS(); if (o.snake) { LK.ob = LK.ob.filter(q => q !== o); L.obN = (L.obN || 0) + 1; P.pose = { k: 'belut2', f: 5, t: 0.6 }; return setTimeout(() => o.ven ? lkBite(true, 'Yang dirogoh di lumpur ternyata <b>ular weling</b>! Riaknya tadi berkelok belang hitam-putih…') : lkBite(false), 350); }
+  energyAdd(-2); lkWay('obok'); LK.grab = { o, grip: 45, dir: Math.random() < 0.5 ? -1 : 1, dirT: 0.8, t: 0 }; P.dir = o.x * SS < P.x ? 'left' : 'right'; sfx('splash'); amb.fx.push({ kind: 'splash', x: o.x * SS, y: o.y * SS, t: 0, s: 0.5, a: 0.9 }); }
+function lkGrabUpdate(dt) { const g = LK.grab; if (!g) return false; const o = g.o; g.t += dt; g.dirT -= dt;
+  if (g.dirT <= 0) { g.dir = -g.dir; g.dirT = (o.big ? 0.45 : 0.6) + Math.random() * (o.big ? 0.4 : 0.6); }
+  const L_ = down('a', 'arrowleft'), R_ = down('d', 'arrowright'), want = g.dir < 0 ? L_ : R_, wrong = g.dir < 0 ? R_ : L_;
+  g.grip += (want && !wrong ? (o.big ? 42 : 55) : wrong ? -70 : -26) * dt; if (Math.random() < dt * 6) amb.fx.push({ kind: 'splash', x: P.x + (P.dir === 'left' ? -18 : 18), y: P.y, t: 0, s: 0.25, a: 0.7 });
+  hint(`🤲 Belut menggeliat ${g.dir < 0 ? '<b>← ke kiri</b>' : '<b>ke kanan →</b>'}! Ikuti arahnya dengan <kbd>${g.dir < 0 ? '←' : '→'}</kbd> sampai genggaman penuh`);
+  if (g.grip >= 100) { const L = lkS(); LK.grab = null; LK.ob = LK.ob.filter(q => q !== o); L.obN = (L.obN || 0) + 1; P.pose = { k: 'belut', f: 1, t: 1.4 }; santaiAdd(3, '🤲 Lumpur dingin, belut licin… seru!'); lkGotToast(lkGain('belut', lkKg(o.big)), 'ngobok'); save(); }
+  else if (g.grip <= 0) { LK.grab = null; LK.ob = LK.ob.filter(q => q !== o); const L = lkS(); L.obN = (L.obN || 0) + 1;
+    let hi = 0, hd = 1e9; LK_HOLE.forEach(([hx, hy], i) => { const d = Math.hypot(hx - o.x, hy - o.y); if (d < hd) { hd = d; hi = i; } });
+    LK.dart = { x: o.x, y: o.y, tx: LK_HOLE[hi][0], ty: LK_HOLE[hi][1], t: 0, dur: clamp(hd / 420, 0.5, 1.6), hi }; L.holeFill = (L.holeFill || []); if (!L.holeFill.includes(hi)) L.holeFill.push(hi);
+    sfx('splash'); toast('💨 Licin! Belutnya meluncur kabur… <b>masuk ke lubang pematang</b>. Lubang itu bisa diurek!', 3400); }
+  return true; }
+// ----- lubang pematang & ngurek -----
+function lkHoleKind(i) { const L = lkS(); if ((L.urekDone || []).includes(i)) return 'done'; if (lkHoles().some(h => h.i === i) || (L.holeFill || []).includes(i)) return 'belut'; return hash01(G.day * 7.3 + i * 4.1) < 0.22 ? 'ular' : 'kosong'; }
+const lkUrekOk = () => { const m = G.minute % 1440; return m >= 330 && m < 1110; };
+function lkUrekStart(i) { const L = lkS(), kind = lkHoleKind(i), fast = lkUrekWin() ? 0.6 : 1; energyAdd(-2); lkWay('urek');
+  LK.urek = { i, kind, t: 0, tug: (1.5 + Math.random() * 2.5) * fast, tugs: 0, miss: 0, nib: 0.8 + Math.random() * 1.2, shake: 0, win: 0 }; P.x = (LK_HOLE[i][0] - 16) * SS; P.y = (LK_HOLE[i][1] + 12) * SS; P.dir = 'right'; }
+function lkUrekEnd(msg, ms = 2600) { const L = lkS(), U = LK.urek; L.urekDone = L.urekDone || []; if (!L.urekDone.includes(U.i)) L.urekDone.push(U.i); LK.urek = null; if (msg) toast(msg, ms); save(); }
+function lkUrekUpdate(dt) { const U = LK.urek; if (!U) return false; U.t += dt; U.shake = Math.max(0, U.shake - dt);
+  if (down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) { LK.urek = null; hint(null); return false; } // bergerak = batal (lubang belum terpakai)
+  const press = hit('e');
+  if (U.kind === 'kosong') { hint('🪝 Kail kawat masuk lubang… menunggu…'); if (U.t > 4.5) lkUrekEnd('🕳️ Lubangnya <b>kosong</b>. Cari lubang yang kepala belutnya pernah mengintip!'); return true; }
+  if (U.kind === 'ular') { if (U.t > 1.2) { U.shake = 0.2; hint('⚠️ <b>Ssshhh…</b> ada desis dari lubang & kepala belang mengintip. <b>Itu ular!</b> Bergerak untuk mundur, jangan ditarik!'); } else hint('🪝 Kail kawat masuk lubang…');
+    if (press && U.t > 0.4) { const ven = hash01(G.day + U.i) < 0.4; LK.urek = null; P.pose = { k: 'belut2', f: 1, t: 0.5 }; return setTimeout(() => ven ? lkBite(true, 'Yang tertarik dari lubang ternyata <b>ular weling</b>!') : lkBite(false), 300), true; }
+    if (U.t > 7) lkUrekEnd('🐍 Ularnya masuk lebih dalam. Untung tidak ditarik! (+15 XP)'), gainXp(15, 'waspada ular'); return true; }
+  if (U.win > 0) { U.win -= dt; hint('❗ <b>Talinya ditarik! Sentak sekarang!</b> <kbd>E</kbd>'); if (press) { const big = U.i % 3 === 0 && lkBabon(); P.pose = { k: 'belut2', f: 1, t: 1.4 }; santaiAdd(4, '🪝 Ngurek pelan-pelan di pematang…'); const f = lkGain('belut', lkKg(big)); lkGotToast(f, 'ngurek'); return lkUrekEnd(null), true; }
+    if (U.win <= 0) { U.tugs++; U.tug = U.t + 1.2 + Math.random() * 2; if (U.tugs >= 3) lkUrekEnd('💨 Belutnya cerdik, kailnya dilepas lalu masuk lebih dalam.'); } return true; }
+  if (press) { U.miss++; U.shake = 0.25; sfx('click'); if (U.miss >= 2) return lkUrekEnd('😅 Terlalu cepat disentak, belutnya kaget dan bersembunyi.'), true; hint('😬 Kecepetan! Tunggu tali ditarik kuat…'); return true; }
+  if (U.t > U.nib) { U.nib = U.t + 1 + Math.random() * 1.5; U.shake = 0.15; } // getaran kecil = belut mencicipi, jangan disentak dulu
+  if (U.t > U.tug) { U.win = 0.75; U.shake = 0.75; sfx('bite'); }
+  hint('🪝 Kail kawat di lubang… getar kecil = belut mencicipi. Sentak (<kbd>E</kbd>) saat <b>ditarik kuat</b>.'); return true; }
+// ----- bubu beranimasi -----
+function lkBubuGo(i) { const L = lkS(), T = lkTrapAt(i), m = G.minute % 1440;
+  if (T) { if (T.day >= G.day || (T.day === G.day - 1 && m < 270)) return toast('🪤 Bubu baru dipasang. Biarkan semalaman, ambil besok mulai subuh (04:30).', 3000);
+    P.dir = 'down'; P.pose = { k: 'belut2', f: 3, t: 1.4 }; LK.drip = 1.4; sfx('splash'); setTimeout(() => lkBubuOpen(i), 1300); return; }
+  if (!L.bubu) return toast('🪤 Belum punya bubu belut. Beli di <b>Mang Engkos</b> (Rp 15.000).', 3000);
+  if (L.traps.length >= L.bubu) return toast(`🪤 Semua bubu (${L.bubu}) sudah terpasang.`, 2600);
+  if (m < 15 * 60 || m >= 21 * 60) return toast('🪤 Bubu dipasang <b>sore (15:00–21:00)</b> supaya terendam semalaman. Belut keluar cari makan malam-malam.', 3400);
+  P.dir = 'down'; P.pose = { k: 'belut2', f: 2, t: 1.5 }; sfx('splash'); amb.fx.push({ kind: 'splash', x: LK_BUBU[i][0] * SS, y: LK_BUBU[i][1] * SS, t: 0, s: 0.7, a: 1 });
+  setTimeout(() => { L.traps.push({ i, day: G.day }); energyAdd(-1); toast(`🪤 Patok ditancap, bubu ditenggelamkan di parit (${L.traps.length}/${L.bubu}). Ambil besok pagi — makin subuh makin banyak isinya.`, 3400); save(); }, 1400); }
+function lkBubuOpen(i) { const L = lkS(), T = lkTrapAt(i); if (!T) return; const m = G.minute % 1440; L.traps = L.traps.filter(t => t !== T); lkWay('bubu'); energyAdd(-1);
+  const early = m < 7 * 60, n = Math.max(1, Math.round((1 + Math.random() * 2) * lkWet() * (early ? 1.3 : 1))), loot = Array.from({ length: n }, LK_LOOT);
+  toast(`🪤 Bubu diangkat${early ? ' (subuh, biasanya lebih banyak!)' : ''}… tutupnya dibuka, isinya dituang ke ember:`, 2600);
+  const next = k => { if (k >= loot.length) { setTimeout(() => toast('🪤 Bubunya dibawa lagi, bisa dipasang ulang sore nanti.', 2400), 500); return save(); } const it = loot[k];
+    if (it === 'ular') { const ven = Math.random() < 0.35;
+      if (L.japit) { toast(`🐍 Ada ${ven ? '<b>ular weling</b>' : 'ular sawah'} di bubu! Dijepit hati-hati pakai japitan, dilepas jauh ke parit.`, 3000); santaiAdd(2); return setTimeout(() => next(k + 1), 1100); }
+      return openMenu('🐍 Ada ular di dalam bubu!', body => { body.append(el('div', { html: `Ada yang meringkuk di dalam bubu… belangnya ${ven ? '<b>hitam-putih</b>' : 'coklat polos'}. Tidak bawa japitan.` }),
+        el('div', { class: 'big-actions' }, button('🖐️ Rogoh pakai tangan', 'orange', () => { closeMenu(); if (ven || Math.random() < 0.4) return lkBite(ven, ven ? 'Bambi merogoh bubu… ularnya <b>weling</b>, tangannya digigit!' : null); toast('🐍 Ular sawah berhasil dikeluarkan dan dilepas. Fiuh!', 2600); setTimeout(() => next(k + 1), 900); }),
+          button('🌊 Kibaskan bubu ke parit (aman)', 'green', () => { closeMenu(); toast('🌊 Bubu dikibaskan ke parit: ularnya keluar dan berenang pergi. Sebagian isi ikut tumpah.', 3000); santaiAdd(2); gainXp(10, 'waspada ular'); setTimeout(() => next(k + 2), 1000); }))); }); }
+    if (it === 'keong') { const C = campState(); C.items.keong = (C.items.keong || 0) + 2; pickGot('assets/camp/keong.webp', 2, '🐌'); toast('🐌 +2 keong sawah', 1800); }
+    else { const f = lkGain(it === 'gabus' ? 'gabus' : 'belut', it === 'belut' ? lkKg(lkBabon()) : null); if (f) lkGotToast(f, 'bubu'); }
+    setTimeout(() => next(k + 1), 900); };
+  setTimeout(() => next(0), 700); }
+// ----- gambar: riak belut, lubang, bubu, ember, kaki terbenam -----
+function lkObDraw(items) { const m = G.minute % 1440; if (m < 7 * 60 || m >= 17 * 60) return;
+  for (const o of LK.ob) { if (o.hide > 0 || (LK.grab && LK.grab.o === o)) continue; const x = o.x * SS, y = o.y * SS, ca = Math.cos(o.a), sa = Math.sin(o.a) * 0.5, len = (o.big ? 62 : 46) * SS;
+    items.push({ y: y - 30, d: () => { ctx.fillStyle = 'rgba(45,28,12,.35)'; ctx.beginPath(); ctx.ellipse(x - ca * len * 0.45, y - sa * len * 0.45, len * 0.7, len * 0.22, 0, 0, 7); ctx.fill(); ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = (o.big ? 10 : 8) * SS; // jejak geliat di bawah lumpur
+      for (let s = 0; s < 2; s++) { ctx.strokeStyle = s ? (o.snake ? 'rgba(240,240,230,.8)' : 'rgba(150,115,70,.8)') : 'rgba(22,12,4,.85)'; if (s) { ctx.lineWidth *= 0.4; if (o.snake) ctx.setLineDash([4 * SS, 4 * SS]); } ctx.beginPath();
+        for (let j = 0; j <= 10; j++) { const p = j / 10, w = Math.sin(p * 9 - now * (o.snake ? 12 : 7) + o.ph) * (o.snake ? 10 : 6) * SS; ctx.lineTo(x - ca * len * p - sa * w * 2, y - sa * len * p + ca * w * 0.6); } ctx.stroke(); }
+      ctx.restore(); if (!o.snake) for (let j = 0; j < (o.big ? 4 : 3); j++) { const p = (now * 0.8 + j * 0.33 + o.ph) % 1, r = (3 + p * 6) * (o.big ? 1.4 : 1); ctx.fillStyle = `rgba(255,250,235,${0.25 * (1 - p)})`; ctx.strokeStyle = `rgba(255,250,235,${0.95 * (1 - p)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + (j - 1) * 10, y - 4 - p * 9, r, 0, 7); ctx.fill(); ctx.stroke(); } } }); }
+  const D = LK.dart; if (D) { D.t += 1 / 60; const p = Math.min(1, D.t / D.dur), x = (D.x + (D.tx - D.x) * p) * SS, y = (D.y + (D.ty - D.y) * p) * SS; if (p >= 1) LK.dart = null; else if (IMG.f_belut) items.push({ y, d: () => { const im = IMG.f_belut, ww = 46 * SS; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(D.ty - D.y, D.tx - D.x) + Math.sin(now * 30) * 0.2); ctx.drawImage(im, -ww / 2, -ww * 0.2, ww, ww * 0.4); ctx.restore(); } }); } }
+function lkHoleDraw(items) { const I = IMG.lb_lubang; if (!I) return; const cf = charFilter(), day = (G.minute % 1440) >= 330 && (G.minute % 1440) < 1110;
+  LK_HOLE.forEach(([hx, hy], i) => { const k = lkHoleKind(i), x = hx * SS, y = hy * SS, z = 44 * SS, U = LK.urek && LK.urek.i === i, ph = (now * 0.5 + i * 0.37) % 1;
+    let f = 0; if (day && !U && k === 'belut' && ph > 0.7) f = ph > 0.85 ? 2 : 1; if (day && k === 'ular' && (U ? LK.urek.t > 1.2 : ph > 0.8)) f = 3;
+    items.push({ y: y - 14 * SS, d: () => { ctx.save(); if (cf) ctx.filter = cf; let ox = 0; if (U && LK.urek.shake > 0) ox = Math.sin(now * 60) * 2; ctx.drawImage(I, f * 128, 0, 128, 128, x - z / 2 + ox, y - z * LK_HOLE_AX, z, z); ctx.restore();
+      if (U && LK.urek.win > 0) label('❗', x, y - 46 * SS, 22, '#ffe28a'); } });
+    if (day && k !== 'done' && !LK.urek && dist(P.x, P.y, x, y) < 90 * SS) actMark(x, y - 40 * SS, y, items); }); }
+function lkBubuDraw(items) { const L = lkS(), m = G.minute % 1440, I = IMG.lb_bubu, cf = charFilter();
+  LK_BUBU.forEach(([bx, by], i) => { const T = lkTrapAt(i), x = bx * SS, y = (by + 30) * SS; // di air parit
+    if (T && I) items.push({ y: y - 40 * SS, d: () => { const z = 88 * SS; ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, (Math.floor(now * 1.2 + i) % 2) * 160, 0, 160, 160, x - z / 2, y - z * 0.78 + Math.sin(now * 1.5 + i) * 0.8, z, z); ctx.restore(); } });
+    if (T ? (T.day < G.day && !(T.day === G.day - 1 && m < 270)) : (L.bubu > L.traps.length && m >= 15 * 60 && m < 21 * 60)) actMark(x, y - 60 * SS, y, items); }); }
+function lkEmberDraw(sc) { const I = IMG.lb_ember, L = lkS(); if (!I) return; const n = L.emb || 0, z = 30 * sc, x = P.x + (P.dir === 'left' ? 26 : -26) * sc, y = P.y; ctx.save(); const cf = charFilter(); if (cf) ctx.filter = cf; ctx.drawImage(I, (n > 0 ? 1 : 0) * 96, 0, 96, 96, x - z / 2, y - z, z, z); ctx.restore(); if (n > 0) label('×' + n, x, y - z - 4, 10, '#ffe9b8'); }
+function lkPlayerDraw() { const sc = lkScale(P.y), ix = P.x / SS, iy = P.y / SS, mud = lkInMud(ix, iy), flip = P.dir === 'left';
+  const body = () => { if (LK.grab) drawChar('belut2', 5, P.x + Math.sin(now * 25) * 1.5, P.y, sc, LK.grab.o.x * SS < P.x);
+    else if (LK.urek) drawChar('belut2', 0, P.x, P.y + 4 * sc, sc, false);
+    else if (P.pose) drawChar(P.pose.k, P.pose.f, P.x, P.y, sc, flip);
+    else if (lkNyuluhOn() && (LK.snap > 0 || !P.moving)) drawChar(LK.snap > 0 ? (LK.snapOk ? 'belut2' : 'belut') : 'belut', LK.snap > 0 ? (LK.snapOk ? 4 : 3) : 2, P.x, P.y, sc, flip);
+    else drawPlayer(sc); };
+  if (mud && !LK.urek) { const d = 13 * sc; ctx.save(); ctx.beginPath(); ctx.rect(P.x - 400, P.y - 800, 800, 800); ctx.clip(); ctx.translate(0, d); body(); ctx.restore(); // kaki terbenam lumpur
+    ctx.fillStyle = 'rgba(60,38,18,.7)'; ctx.beginPath(); ctx.ellipse(P.x, P.y, 18 * sc, 5 * sc, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(200,220,230,.35)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(P.x, P.y, (20 + Math.sin(now * 3) * 2) * sc, 6 * sc, 0, 0, 7); ctx.stroke();
+    if (P.moving && Math.random() < 0.12) amb.fx.push({ kind: 'splash', x: P.x, y: P.y, t: 0, s: 0.25, a: 0.6 }); }
+  else body();
+  if (LK.drip > 0) { LK.drip -= 1 / 60; for (let j = 0; j < 4; j++) { const p = (now * 2 + j * 0.25) % 1; ctx.fillStyle = `rgba(190,225,255,${0.8 * (1 - p)})`; ctx.fillRect(P.x + (flip ? -1 : 1) * 22 * sc + (j - 1.5) * 4 * sc, P.y - 70 * sc + p * 60 * sc, 2, 4); } }
+  if (LK.grab) { const g = LK.grab, bw = 60 * sc, x = P.x - bw / 2, y = P.y - 110 * sc; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x - 2, y - 2, bw + 4, 10); ctx.fillStyle = g.grip > 66 ? '#7be07b' : g.grip > 33 ? '#ffd76a' : '#ff7a6a'; ctx.fillRect(x, y, bw * clamp(g.grip, 0, 100) / 100, 6);
+    label(g.dir < 0 ? '◀◀' : '▶▶', P.x + g.dir * 44 * sc, P.y - 70 * sc, 18, '#ffe28a'); label('genggam', P.x, y - 6, 9, '#fff'); }
+  lkEmberDraw(sc); }
 // ---------- update & gambar ----------
 function lebakUpdate(dt) {
   ambientUpdate(dt, 'lebak'); windUpdate(dt, 'leaf');
   if (P.pose) { P.pose.t -= dt; if (P.pose.t <= 0 && !menuOpen) P.pose = null; }
   if (menuOpen) return;
   if (lkNyuluhOk() && lkS().senter && lkS().japit && lkS().lampDay !== G.day && lkLamp()) toast('🔦 Senter menyala. <b>Nyuluh dimulai!</b> Jalan pelan, cari belut & kodok di tepi petak.', 3600);
-  if (LK.snap <= 0 && !P.pose) walkUpdate(dt, keys['shift'] ? 170 : 150, lkStand, lkScale);
-  advanceTime(dt * 1.2); lkNyuluhUpdate(dt); lkLifeUpdate(dt);
+  if (lkGrabUpdate(dt) || lkUrekUpdate(dt)) { advanceTime(dt * 1.2); lkLifeUpdate(dt); lkObUpdate(dt); return; }
+  if (LK.snap <= 0 && !P.pose) walkUpdate(dt, (keys['shift'] ? 170 : 150) * (lkInMud(P.x / SS, P.y / SS) ? 0.5 : 1), lkStand, lkScale);
+  advanceTime(dt * 1.2); lkNyuluhUpdate(dt); lkLifeUpdate(dt); lkObUpdate(dt);
   const ix = P.x / SS, L = lkS(), pg = lkPage(ix);
   if (L.page !== pg) { L.page = pg; const Q = LK_PAGE[pg]; toast(`<b>${Q[1]}</b> — ${Q[2]}`, 3400); }
   if (ix < 40) { hint('<kbd>E</kbd> / terus ke kiri ← kembali ke <b>Lembur Saguling</b>'); if (hit('e') || ix < 22) goto('lembur', () => { advanceTime(10); P.x = LK_ENTRY[0] * SS; P.y = (LK_ENTRY[1] - 30) * SS; P.dir = 'up'; lbCam = clamp(P.x - W / 2, 0, lbWW() - W); }); return; }
@@ -13001,10 +13039,13 @@ function lebakUpdate(dt) {
   const eg = engkosHere(); if (eg) { const [ex, ey] = LK_ENGKOS[eg]; if (near(ex, ey, 64)) { hint('<kbd>E</kbd> 🐍 Ngobrol dengan <b>Mang Engkos</b> · cara cari belut, alat, jual belut & kodok'); if (hit('e')) engkosTalk(); return; } }
   if (lkNyuluhOn()) { const n = lkNyuluhNear(); if (n && n.o.k === 'ular' && n.d < 110) { const lit = n.d < 90; hint(lit ? (n.o.warn > 0 ? '⚠️ <b>ULARNYA SIAP MEMATUK! MUNDUR!</b>' : `⚠️ Ada <b>ular</b> di depan${n.o.ven ? ' — belang hitam-putih… <b>weling (berbisa)!</b> Mundur pelan-pelan!' : ' — coklat polos, ular sawah. (<kbd>E</kbd> jepit & lepas)'}`) : null); if (lit && hit('e')) lkJepit(n.o); return; }
     if (n && n.d < 56) { hint(`<kbd>E</kbd> 🔦 Jepit ${n.o.k === 'kodok' ? '🐸 kodok' : '🐍 belut'}! ${P.moving ? '(berhenti dulu biar lebih kena)' : ''}`); if (hit('e')) lkJepit(n.o); return; } }
-  for (const [bx, by] of LK_BUBU) { const i = LK_BUBU.findIndex(p => p[0] === bx); if (near(bx, by, 56)) { const T = lkTrapAt(i); hint(T ? '<kbd>E</kbd> 🪤 Angkat bubu belut' : '<kbd>E</kbd> 🪤 Pasang bubu belut di parit'); if (hit('e')) lkBubuInteract(i); return; } }
+  for (const [bx, by] of LK_BUBU) { const i = LK_BUBU.findIndex(p => p[0] === bx); if (near(bx, by, 56)) { const T = lkTrapAt(i); hint(T ? '<kbd>E</kbd> 🪤 Angkat bubu belut' : '<kbd>E</kbd> 🪤 Pasang bubu belut di parit'); if (hit('e')) lkBubuGo(i); return; } }
   const m = G.minute % 1440;
-  if (m >= 7 * 60 && m < 17 * 60) for (const s of lkMudSpots()) if (near(s.x, s.y)) { hint('<kbd>E</kbd> 🤲 Ngobok lumpur — ada gelembung belut!'); if (hit('e')) lkObok(s); return; }
-  const w = lkUrekWin(); if (w && !L.urek[w]) for (const h of lkHoles()) if (near(h.x, h.y)) { hint(`<kbd>E</kbd> 🪝 Ngurek di lubang pematang (${w})`); if (hit('e')) lkUrek(h); return; }
+  if (lkUrekOk()) for (let i = 0; i < LK_HOLE.length; i++) { const [hx, hy] = LK_HOLE[i]; if (near(hx, hy + 14, 46) && lkHoleKind(i) !== 'done') { hint(`<kbd>E</kbd> 🪝 Ngurek lubang ini${lkUrekWin() ? ' (jam lapar, cepat nyanggut!)' : ''}`); if (hit('e')) lkUrekStart(i); return; } }
+  const inMud = lkInMud(ix, P.y / SS);
+  if (m >= 7 * 60 && m < 17 * 60 && inMud) { const o = lkObNear(); if (o) { hint(o.snake ? '⚠️ Riaknya berkelok cepat, ada belang terang… <b>bisa jadi ular!</b> (<kbd>E</kbd> rogoh)' : `<kbd>E</kbd> 🤲 Rogoh! ${o.big ? 'Riaknya besar sekali…' : 'Ada gelembung belut di sini.'}`); if (hit('e')) lkGrabStart(o); return; }
+    hint('🤲 Di lumpur: cari <b>riak & gelembung</b> yang bergerak, dekati pelan-pelan (jangan lari).'); return; }
+  if (inMud && (m < 7 * 60 || m >= 17 * 60)) { hint('🌙 Lumpurnya sepi. Ngobok enaknya siang (07:00–17:00).'); return; }
   if (!lkNyuluhOn() && lkNight() && (!L.senter || !L.japit) && now % 12 < 0.05) toast('🔦 Malam begini enaknya nyuluh belut. Beli senter & japitan di Mang Engkos.', 3000);
   hint(null);
 }
@@ -13030,13 +13071,7 @@ function lebakDraw() {
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   const items = [], cf = charFilter(), m = G.minute % 1440, L = lkS();
   drawPlants(items, 'lebak', lkCam / SS - 300, (lkCam + W) / SS + 300);
-  // gelembung lumpur (ngobok) & lubang pematang (ngurek)
-  if (m >= 7 * 60 && m < 17 * 60) for (const s of lkMudSpots()) { const x = s.x * SS, y = s.y * SS; items.push({ y: y - 20, d: () => { ctx.fillStyle = 'rgba(45,28,12,.55)'; ctx.beginPath(); ctx.ellipse(x, y, 22, 8, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(160,200,220,.35)'; ctx.beginPath(); ctx.ellipse(x - 4, y - 1, 12, 4, 0, 0, 7); ctx.fill();
-    for (let j = 0; j < 4; j++) { const p = (now * 0.9 + j * 0.27 + s.i * 0.1) % 1, r = 2.5 + p * 4.5; ctx.fillStyle = `rgba(255,250,235,${0.25 * (1 - p)})`; ctx.strokeStyle = `rgba(255,250,235,${0.95 * (1 - p)})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x + (j - 1.5) * 8, y - 2 - p * 5, r, 0, 7); ctx.fill(); ctx.stroke(); } drawKilau(x + 14, y - 14, s.i); } }); actMark(x, y - 60 * SS, y, items); }
-  const w = lkUrekWin(); if (w && !L.urek[w]) for (const h of lkHoles()) { const x = h.x * SS, y = h.y * SS; items.push({ y: y - 20, d: () => { ctx.fillStyle = 'rgba(30,18,8,.85)'; ctx.beginPath(); ctx.ellipse(x, y, 7 * SS * 1.3, 3.5 * SS * 1.3, 0, 0, 7); ctx.fill(); if (Math.sin(now * 2 + h.i) > 0.7 && IMG.f_belut) { const im = IMG.f_belut, ww = 26 * SS; ctx.save(); ctx.translate(x, y - 3); ctx.rotate(-1.2); ctx.drawImage(im, 0, 0, im.width * 0.3, im.height, -ww / 2, -ww * 0.18, ww, ww * 0.36); ctx.restore(); } } }); actMark(x, y - 60 * SS, y, items); }
-  // bubu di parit
-  LK_BUBU.forEach(([bx, by], i) => { const T = lkTrapAt(i), x = bx * SS, y = by * SS; if (T && IMG.cp_bubu_belut) items.push({ y: y - 10, d: () => { const z = 40 * SS * 1.3; ctx.save(); if (cf) ctx.filter = cf; ctx.translate(x, y + Math.sin(now * 1.5 + i) * 1.2); ctx.rotate(-0.4); ctx.drawImage(IMG.cp_bubu_belut, -z / 2, -z / 2, z, z); ctx.restore(); ctx.fillStyle = 'rgba(200,240,255,.35)'; ctx.beginPath(); ctx.ellipse(x, y + 8, z * 0.5, z * 0.12, 0, 0, 7); ctx.fill(); } });
-    if (T ? (T.day < G.day && !(T.day === G.day - 1 && m < 270)) : (L.bubu > L.traps.length && m >= 15 * 60 && m < 21 * 60)) actMark(x, y - 60 * SS, y, items); });
+  lkObDraw(items); lkHoleDraw(items); lkBubuDraw(items); // v436: riak belut, lubang pematang, bubu di parit
   // target nyuluh: belut di air dangkal (terlihat di cahaya senter), kodok
   if (lkNyuluhOn()) for (const o of LK.t) { const x = o.x * SS, y = o.y * SS; items.push({ y: y - 5, d: () => { const lit = Math.max(0, 1 - Math.hypot(x - (P.x + (P.dir === 'left' ? -60 : 60)), (y - P.y) * 1.4) / 200);
     if (o.k === 'belut' && IMG.f_belut) { const im = IMG.f_belut, ww = 70 * SS * 1.2; ctx.save(); ctx.globalAlpha = 0.25 + lit * 0.75; ctx.translate(x + Math.sin(now * 2 + o.ph) * 4, y); ctx.rotate(Math.sin(now * 3 + o.ph) * 0.15); ctx.drawImage(im, -ww / 2, -ww * 0.22, ww, ww * 0.45); ctx.restore(); }
@@ -13050,10 +13085,7 @@ function lebakDraw() {
       if (nr) label('Mang Engkos', x, y - tall - 8, 11, '#ffe9b8'); else if (now % 11 < 3) speech(x, y - tall - 14, eg === 'night' ? ['Laun-laun, Jang…', 'Tuh, aya belut!', 'Kodok na loba!'][Math.floor(now / 11) % 3] : ['Belutna keur loba!', 'Sok rogoh leutakna!', 'Hayu ngurek, Jang!'][Math.floor(now / 11) % 3]); } });
     actMark(x, y - tall - 26, y, items); }
   lkLifeDraw(items);
-  items.push({ y: P.y, d: () => { const sc = lkScale(P.y);
-    if (P.pose) drawChar('belut', P.pose.f, P.x, P.y, sc, P.dir === 'left');
-    else if (lkNyuluhOn() && (LK.snap > 0 || !P.moving)) drawChar('belut', LK.snap > 0 ? 3 : 2, P.x, P.y, sc, P.dir === 'left');
-    else drawPlayer(sc); } });
+  items.push({ y: P.y, d: lkPlayerDraw });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   ctx.restore();
   // malam: gelap + kerucut cahaya senter saat nyuluh
