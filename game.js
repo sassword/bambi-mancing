@@ -1408,7 +1408,10 @@ function drawHubWater() {
 
 // ---------------------------------------------------------------- waktu: siang -> sore -> malam
 function tod() {
-  const m = G.minute, sore = clamp((m - 16 * 60) / 60, 0, 1), malam = clamp((m - 18 * 60) / 60, 0, 1);
+  const m = G.minute;
+  if (m < 6.5 * 60) { // v462 subuh: sebelum 05:00 masih malam, 05:00–05:45 malam memudar ke jingga fajar (lapisan sore), 05:45–06:30 jingga memudar ke siang
+    const malam = clamp((5.75 * 60 - m) / 45, 0, 1), sore = clamp((6.5 * 60 - m) / 45, 0, 1); return { sore, malam }; }
+  const sore = clamp((m - 16 * 60) / 60, 0, 1), malam = clamp((m - 18 * 60) / 60, 0, 1);
   return { sore, malam };
 }
 // permukaan danau beriak: tiap baris air digambar ulang dgn geser kiri-kanan (makin dekat makin besar)
@@ -4946,7 +4949,20 @@ function swDraw(key, sc, sx, sy, sw, sh, dx, dy, dw, dh, pi) { const t = tod(), 
   ctx.globalAlpha = 1; }
 function drawPlants(items, sc, v0 = -1e9, v1 = 1e9) { const L = PLANTS[sc]; if (!L) return;
   L.forEach(([k, ix, iy, hh], pi) => { const im = IMG['sw_' + k]; if (!im || ix < v0 || ix > v1) return; const [cw, ch] = SW_DIM[k], h = hh * SS, w = h * cw / ch, x = ix * SS, y = iy * SS;
-    items.push({ y, d: () => swDraw('sw_' + k, sc, swFrame(ix) * cw, 0, cw, ch, x - w / 2, y - h, w, h, pi) }); }); }
+    items.push({ y, d: () => swBend('sw_' + k, sc, cw, ch, x - w / 2, y - h, w, h, pi, (SW_AMP[k] || 2) * SS, ix) }); }); }
+// v463: tanaman bergoyang halus — frame 0 dipotong irisan mendatar, makin ke atas makin bergeser (pangkal diam), gelombang sinus + hembusan
+// (dulu 4 frame AI diganti-ganti 4,5 fps: patah-patah & bentuk pohon berubah-ubah). Lapisan siang/sore/malam digambar per lapisan (bukan per irisan) supaya tidak ada garis terang.
+const SW_AMP = { kelapa: 6, pisang: 4, bambu: 6, semak: 1.6, pandan: 2.2, pinus: 3.2, pakis: 2, bakau: 2.2, nipah: 3 };
+function swBend(key, sc, cw, ch, dx, dy, dw, dh, pi, A, seed) { const im = IMG[key]; if (!im) return; const t = tod(), N = 9, wind = isRaining() ? 1.7 : 1;
+  const ph = now * 1.25 + seed * 0.011, sway = (Math.sin(ph) * 0.75 + Math.sin(ph * 2.3 + 1.1) * 0.18 + Math.sin(now * 0.37 + seed) * 0.35) * A * wind;
+  const off = i => sway * Math.pow(1 - (i + 0.5) / N, 1.8);
+  const pass = (img, a) => { if (!img) return; ctx.globalAlpha = a; for (let i = 0; i < N; i++) { const sy0 = ch * i / N, sh0 = ch / N, y0 = dy + dh * i / N;
+    ctx.drawImage(img, 0, sy0, cw, sh0 + (i < N - 1 ? 0.6 : 0), dx + off(i), y0, dw, dh / N + (i < N - 1 ? 0.6 * dh / ch : 0)); } };
+  if (!PLANT_TINT[sc]) { const cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; pass(im, 1); ctx.restore(); ctx.globalAlpha = 1; return; }
+  pass(im, 1);
+  if (t.sore > 0 && t.malam < 1) pass(swTint(key, sc, 'sore', pi), t.sore);
+  if (t.malam > 0) pass(swTint(key, sc, 'malam', pi), t.malam);
+  ctx.globalAlpha = 1; }
 function swFrame(x) { return [0, 1, 2, 3, 2, 1][Math.floor(now * 4.5 - x * 0.006 + 600) % 6]; }
 function lbDrawPadi(v0, v1) { const im = IMG.sw_padi; if (!im) return;
   for (const [x, y] of LB_PADI) { if (x < v0 || x > v1) continue; const h = (y < 420 ? 20 : y < 600 ? 27 : 40) , w = h * 0.75, f = swFrame(x);
