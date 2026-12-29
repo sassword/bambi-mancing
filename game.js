@@ -1781,7 +1781,7 @@ const HUB_RECTS = [ // area jalan, koordinat gambar asli
   [1268, 150, 1412, 905], // jalan raya: boleh menyeberang di mana saja
   [1405, 150, 1588, 905], // trotoar halte
 ];
-const HUB_BLOCK = [[1425, 285, 1570, 548], [1440, 150, 1600, 280], [1440, 665, 1600, 905], [1474, 600, 1595, 668]]; // v424: kios SerbaMart menggantikan tong sampah // bangunan halte, pohon & semak di sisi trotoar, tong sampah (tidak bisa ditembus)
+const HUB_BLOCK = [[1425, 285, 1570, 548], [1440, 150, 1600, 280], [1440, 665, 1600, 905], [1510, 615, 1570, 668]]; // bangunan halte, pohon & semak di sisi trotoar, tong sampah (tidak bisa ditembus)
 const hubStand = (x, y) => { const ix = x / HS, iy = y / HS;
   return HUB_RECTS.some(r => ix > r[0] && ix < r[2] && iy > r[1] && iy < r[3]) && !HUB_BLOCK.some(r => ix > r[0] && ix < r[2] && iy > r[1] && iy < r[3]); };
 const HUB_SPOTS = {
@@ -1796,7 +1796,6 @@ function hubUpdate(dt) {
   if (menuOpen) return;
   walkUpdate(dt, 150, hubStand);
   advanceTime(dt * 1.2);
-  if (smKiosInteract()) return;
   if (P.x / HS < 40) { goto('dermaga', () => { advanceTime(10); P.x = 1205; P.y = 650; P.dir = 'left'; }); return; }
   if (ujangCheck(Math.min(...Object.values(HUB_SPOTS).map(s => dist(P.x, P.y, s.x, s.y))))) return;
   let near = null;
@@ -1981,12 +1980,10 @@ function hubDraw() {
       for (let i = 0, n = 14; i < n; i++) { const u = (i + 0.5) / n, x = x0 + (x1 - x0) * u, y = yy + Math.sin(u * Math.PI) * 13, sw = Math.sin(now * 3 + i) * 2;
         ctx.fillStyle = cols[i % 5]; ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.lineTo(x + 9, y); ctx.lineTo(x + sw, y + 18); ctx.fill(); } }
   }
-  if (P.y > SM_KIOS.hub.y * HS) smKiosDraw();
   drawBus();
   drawPedestrians('hub');
   if (ujang.here && ujang.here.y <= P.y) drawUjang();
   drawCatBack(); drawPlayer(HUB_K); drawCatFront();
-  if (P.y <= SM_KIOS.hub.y * HS) smKiosDraw();
   if (ujang.here && ujang.here.y > P.y) drawUjang();
   drawWind();
   drawRain();
@@ -4879,9 +4876,9 @@ Object.assign(MEAL_SAY, { rebung: ['Rebungnya empuk, kuahnya gurih…', 'Rasa ma
 // =====================================================================
 SPR.ngemil = { w: 160, h: 257, n: 4, ax: 80, k: 2.7128 }; toLoad.b_ngemil = 'assets/bambi_hd/ngemil.webp';
 const SNACK = { // id: [nama, harga, ikon (assets/camp), energi]
-  micup: ['Mi Cup', 6000, 'mm_mie', 18], lemper: ['Lemper', 4000, 'mm_lemper', 14], arem: ['Arem-arem', 4000, 'mm_arem', 14], roti: ['Roti Sobek', 8000, 'mm_roti', 15], risol: ['Risol', 3000, 'mm_risol', 8],
-  kopisachet: ['Kopi Sachet', 3000, 'mm_kopi', 6], tehbotol: ['Teh Botol', 4000, 'mm_teh', 5], airmineral: ['Air Mineral', 4000, 'mm_air', 5], susu: ['Susu Kotak', 5000, 'mm_susu', 8], eskrim: ['Es Krim', 7000, 'mm_eskrim', 6], // v424 SerbaMart
-  kelapa: ['Kelapa Muda', 0, 'ss_kelapa', 22], durian: ['Durian (musim hujan)', 0, 'lb_durian', 30], mangga: ['Mangga Arumanis (kemarau)', 0, 'lb_mangga', 20], kopiceri: ['Kopi Hutan Sangrai (pancaroba)', 0, 'kopiceri', 15], pisang: ['Pisang Goreng', 3000, 'pisang_goreng', 25], balabala: ['Bala-bala', 2000, 'bala_bala', 18], teh: ['Teh Manis Hangat', 2000, 'teh_manis', 12], madu: ['Madu Hutan', 0, 'madu_toples', 35],
+  micup: ['Mi Cup', 6000, 'mm_mie', 12], lemper: ['Lemper', 4000, 'mm_lemper', 10], arem: ['Arem-arem', 4000, 'mm_arem', 10], roti: ['Roti Sobek', 8000, 'mm_roti', 10], risol: ['Risol', 3000, 'mm_risol', 6],
+  kopisachet: ['Kopi Sachet', 3000, 'mm_kopi', 4], tehbotol: ['Teh Botol', 4000, 'mm_teh', 4], airmineral: ['Air Mineral', 4000, 'mm_air', 3], susu: ['Susu Kotak', 5000, 'mm_susu', 6], eskrim: ['Es Krim', 7000, 'mm_eskrim', 4], // v424 SerbaMart
+  kelapa: ['Kelapa Muda', 0, 'ss_kelapa', 12], durian: ['Durian (musim hujan)', 0, 'lb_durian', 12], mangga: ['Mangga Arumanis (kemarau)', 0, 'lb_mangga', 10], kopiceri: ['Kopi Hutan Sangrai (pancaroba)', 0, 'kopiceri', 8], pisang: ['Pisang Goreng', 3000, 'pisang_goreng', 12], balabala: ['Bala-bala', 2000, 'bala_bala', 10], teh: ['Teh Manis Hangat', 2000, 'teh_manis', 8], madu: ['Madu Hutan', 0, 'madu_toples', 12],
 };
 const energy = () => (G.energy === undefined ? (G.energy = 100) : G.energy);
 const energyK = () => (energy() <= 0 ? 0.7 : energy() < 25 ? 0.85 : 1) * (G.buff && G.buff.ngantuk === G.day && G.minute % 1440 < 12 * 60 ? 0.9 : 1); // v424: ngantuk setelah tidur larut
@@ -4904,12 +4901,12 @@ function popEnergy(n) { enPops.push({ t: 0, n }); }
 const SM_HOT = ['micup', 'kopisachet']; // perlu air panas
 const SM_ITEMS = ['micup', 'lemper', 'arem', 'roti', 'risol', 'kopisachet', 'tehbotol', 'airmineral', 'susu', 'eskrim'];
 const SM_GOODS = { baterai: ['Baterai Senter', 10000, 'mm_baterai', 'Untuk senter malam (nyuluh belut nanti)'], plastik: ['Kantong Sampah', 2000, 'mm_plastik', 'Dipakai otomatis saat bongkar tenda kalau masih ada sampah'] };
-const SM_PLACE = { hub: { nm: 'Pasar Saguling', who: 'rina', open: [6, 22] }, camp: { nm: 'Halte Situ', who: 'rina', open: [6, 22] }, kawi: { nm: 'Jalan Kawi', who: 'dodik', open: [0, 24] } };
+const SM_PLACE = { camp: { nm: 'Halte Situ', who: 'rina', open: [6, 22] }, kawi: { nm: 'Jalan Kawi', who: 'dodik', open: [0, 24] } };
 const SM_WHO = { rina: { nm: 'Mbak Rina', say: ['Wilujeng sumping di SerbaMart, A! Aya promo roti peuting.', 'Mi cup-na tiasa diseduh di dieu, cai panasna aya.', 'Bade kemah deui? Ulah hilap kantong sampah nya.', 'Es krimna nembe sumping, tiis pisan!'] },
   dodik: { nm: 'Mas Dodik', say: ['Monggo Mas, SerbaMart buka 24 jam!', 'Roti diskon jam sewengi, lumayan Mas.', 'Mi cup iso diseduh langsung nang kene.', 'Wis maem durung, Mas? Lemper isih anget.'] } };
 for (const k of ['rina', 'dodik']) toLoad['sm_' + k] = `assets/npc/sm_${k}.webp`;
 toLoad.sm_kios = 'assets/extra/serbamart_kios.webp'; for (const t of ['siang', 'sore', 'malam']) toLoad['sm_kw_' + t] = `assets/kawi/serbamart_${t}.webp`;
-const SM_KIOS = { hub: { x: 1530, y: 672, w: 128, pt: [1440, 640] }, camp: { x: 1310, y: 508, w: 200, pt: [1235, 540], nx: 1188, ny: 522 } }; // hub = koordinat gambar 1670 (HS), camp = koordinat peta (SS)
+const SM_KIOS = { camp: { x: 1310, y: 508, w: 200, pt: [1235, 540], nx: 1188, ny: 522 } }; // hub = koordinat gambar 1670 (HS), camp = koordinat peta (SS)
 const SM_KAWI = { x: 488, y: 418, w: 254, h: 220, pt: [615, 690], nx: 700, ny: 668 };
 function hotWater() { const cs = ['camp', 'hutan', 'pantai', 'bedul'].includes(scene); return scene === 'rumah' || scene === 'penyetan' || (cs && (hasGear('ceret') || hasGear('kompor') || campFireLit())); }
 function smOpen(pl) { const O = SM_PLACE[pl].open, h = (G.minute % 1440) / 60; return h >= O[0] && h < O[1]; }
@@ -4948,7 +4945,7 @@ function smKiosDraw(items) { const K = SM_KIOS[scene]; if (!K || !IMG.sm_kios) r
   if (IMG.sm_rina && smOpen('camp')) { const nx = K.nx * SS, ny = K.ny * SS, tall = 110 * campScale(ny), kk = tall / 184, near = dist(P.x, P.y, nx, ny) < 110, fr = near ? (now % 3 < 1.2 ? 2 : 0) : (now % 15 > 11 && now % 15 < 13 ? 3 : now % 4 < 0.15 ? 1 : 0);
     items.push({ y: ny, d: () => { shadow(nx, ny, tall * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG.sm_rina, fr * 112, 0, 112, 184, nx - 56 * kk, ny - 184 * kk, 112 * kk, 184 * kk); ctx.restore(); actMark(nx, ny - tall - 10, ny); if (near) label('Mbak Rina', nx, ny - tall - 24, 11, '#ffe9b8'); } }); } }
 function smKiosNear() { const K = SM_KIOS[scene]; if (!K) return false; const s = scene === 'hub' ? HS : SS; return dist(P.x, P.y, K.pt[0] * s, K.pt[1] * s) < 62; }
-function smKiosInteract() { const pl = scene === 'hub' ? 'hub' : 'camp'; if (!SM_KIOS[scene] || !smKiosNear()) return false;
+function smKiosInteract() { const pl = 'camp'; if (!SM_KIOS[scene] || !smKiosNear()) return false;
   hint(smOpen(pl) ? '<kbd>E</kbd> 🏪 <b>SerbaMart</b> · mi cup, lemper, roti, minuman' : '🏪 SerbaMart tutup (buka 06:00–22:00)'); if (hit('e')) menuSerba(pl); return true; }
 function smKawiDraw(t) { if (!IMG.sm_kw_siang) return; const R = SM_KAWI; ctx.drawImage(IMG.sm_kw_siang, R.x * SS, R.y * SS, R.w * SS, R.h * SS);
   if (t.sore > 0 && t.malam < 1 && IMG.sm_kw_sore) { ctx.globalAlpha = t.sore; ctx.drawImage(IMG.sm_kw_sore, R.x * SS, R.y * SS, R.w * SS, R.h * SS); }
@@ -8808,7 +8805,7 @@ function frame(ts) {
     else if (hit('i') && !menuOpen) menuTas();
     else if (hit('n') && !menuOpen && !nap) menuNap();
     else if (hit('c') && !menuOpen && !nap && !fadeTo) photoReq = true;
-    else if (hit('g') && !menuOpen && !nap && !fadeTo && !EAT && scene !== 'perahu' && scene !== 'title') menuSnack();
+    else if (hit('g') && !menuOpen && !nap && !fadeTo && !EAT && scene !== 'title' && (scene !== 'perahu' || fishing.state === 'idle')) menuSnack(); // v425: ngemil juga di atas perahu (saat tidak sedang memancing)
     if (nap) napUpdate(dt);
     rainUpdate(dt); musicUpdate();
     if (Math.floor(now * 4) !== Math.floor((now - dt) * 4)) { tutCheck(); tipsTick(); drawGuide(); storyTick(); mitraTick(); }
@@ -10675,7 +10672,7 @@ Object.assign(MEAL_SAY, {
   kecap: ['Manis kecapnya karamel, gosong tipis di pinggir. Mantap, rek!', 'Ini sih harus jadi menu andalan.'],
   kopisusu: ['Kopi pahit, gula aren legit. Pas sekali.', 'Sisanya masuk termos, buat nanti di perahu.'],
 });
-Object.assign(SNACK, { termos: ['Minuman Termos', 0, 'termos', 15], bekal: ['Bekal Ikan Bakar', 0, 'ikan_kecap', 30] });
+Object.assign(SNACK, { termos: ['Minuman Termos', 0, 'termos', 8], bekal: ['Bekal Ikan Bakar', 0, 'ikan_kecap', 25] });
 const GEAR_INFO = { // resep yang dibuka & kelebihan khas tiap alat masak
   kompor: { rec: ['mie', 'telur'], perk: 'Masak kapan saja (tidak perlu menunggu api unggun). Mi & telur: Kenyang 💪, ⚡ besar.' },
   pemanggang: { rec: ['sate', 'kecap'], perk: 'Bakar 2 tusuk sekaligus: ikan bakar/sate/kecap memberi <b>1 Bekal Ikan Bakar</b> (⚡+30, makan di mana saja pakai G). Masakan bakar susah gosong.' },
