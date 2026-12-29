@@ -8981,7 +8981,7 @@ Object.assign(toLoad, { lb_engkos: 'assets/npc/lb_engkos.webp', kuntul: 'assets/
   cp_bubu_belut: 'assets/camp/bubu_belut.webp', cp_belut_kremes: 'assets/camp/belut_kremes.webp', cp_sate_belut: 'assets/camp/sate_belut.webp', cp_swike: 'assets/camp/swike.webp', ular: 'assets/npc/ular.webp', bd_rajabelut: 'assets/badge/rajabelut.webp' });
 // KEBON KAWUNG & KLINIK (blok di bawah, didaftarkan sebelum loop muat)
 for (const t of ['siang', 'sore', 'malam']) toLoad['kawung_' + t] = `assets/bg/kawung_${t}.webp`;
-Object.assign(toLoad, { klinik_dalam: 'assets/bg/klinik_dalam.webp', kl_nisa: 'assets/npc/kl_nisa.webp', kl_hendri: 'assets/npc/kl_hendri.webp', kl_ahong: 'assets/npc/kl_ahong.webp', papan_kawung: 'assets/extra/papan_kawung.webp' });
+Object.assign(toLoad, { klinik_dalam: 'assets/bg/klinik_dalam.webp', kl_nisa: 'assets/npc/kl_nisa.webp', kl_hendri: 'assets/npc/kl_hendri.webp', kl_ahong: 'assets/npc/kl_ahong.webp', papan_kawung: 'assets/extra/papan_kawung.webp', gerobak_kupat: 'assets/extra/gerobak_kupat.webp' });
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
   if (loadDone) return; loadDone = true;
@@ -12539,9 +12539,9 @@ Object.assign(LOCNAME, { kawung: 'Kebon Kawung · pertokoan Stasiun Bandung', kl
 Object.assign(PLACE_NAME, { kawung: 'Kebon Kawung', klinik: 'Klinik' });
 const KK_W = 2352; let kkCam = 0;
 const kkWW = () => KK_W * SS, kkScale = y => kwScale(y);
-const KK_BLK = [[860, 612, 1030, 662], [220, 630, 252, 662], [1253, 630, 1285, 662], [1904, 630, 1936, 662], [1998, 612, 2178, 650]];
+const KK_BLK = [[225, 612, 460, 650], [860, 612, 1030, 662], [220, 630, 252, 662], [1253, 630, 1285, 662], [1904, 630, 1936, 662], [1998, 612, 2178, 650]];
 const kkStand = (x, y) => { const ix = x / SS, iy = y / SS; if (ix < 14 || ix > KK_W - 14 || iy < 628 || iy > 680) return false; return !KK_BLK.some(b => ix > b[0] && ix < b[2] && iy > b[1] && iy < b[3]); };
-const KK_PT = { klinik: [505, 636], toko: [820, 636], kopi: [1130, 640], travel: [2085, 660], ahong: [905, 640] };
+const KK_PT = { kupat: [345, 660], klinik: [505, 636], toko: [820, 636], kopi: [1130, 640], travel: [2085, 660], ahong: [905, 640] };
 const KK = { cars: [], carT: 1, peds: [] }, KK_OPT = { where: 'pasar', lanes: [760, 860, 925], pedY: 652 };
 const KK_GLOW = [[430, 470, 580, 625], [650, 455, 960, 625], [990, 440, 1240, 625], [1390, 470, 1480, 625], [1560, 470, 1690, 625]];
 const tkAlat = () => (G.alat = G.alat || { kail: 0, leader: 0, pel: 0, topi: 0, rompi: 0, kursi: 0 });
@@ -12549,6 +12549,7 @@ const tkTen = () => [1, 0.93, 0.86][tkAlat().leader || 0];
 const tkBite = () => [0, 0.2, 0.35][tkAlat().kail || 0];
 const tkApproach = () => { const p = tkAlat().pel || 0; return p === 0 ? 1 : p === 1 ? 1.1 : (tod().malam > 0.5 ? 1.25 : 1.1); };
 const tokoOpen = () => { const m = G.minute % 1440; return m >= 8 * 60 && m < 20 * 60; };
+const kupatOpen = () => { const m = G.minute % 1440; return m >= 6 * 60 && m < 15 * 60; };
 const kopiOpen = () => { const m = G.minute % 1440; return m >= 6 * 60 && m < 22 * 60; };
 function kkGo() { goto('kawung', () => { advanceTime(3); P.x = 70 * SS; P.y = 655 * SS; P.dir = 'right'; kkCam = 0;
   if (!(G.kk || {}).seen) { G.kk = { ...(G.kk || {}), seen: 1 }; setTimeout(() => toast('🏪 <b>Kebon Kawung</b> — pertokoan depan Stasiun Bandung: 🏥 Klinik Sehat Waluya (24 jam), 🎣 Toko Pancing Kail Juara, ☕ kopi & roti bakar, 🚐 travel ke Pasar.', 6000), 700); } }); }
@@ -12559,6 +12560,7 @@ function kawungUpdate(dt) {
   walkUpdate(dt, 170, kkStand, kkScale); advanceTime(dt * 1.2);
   const ix = P.x / SS, near = (p, r = 70) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
   if (ix < 40) { hint('<kbd>E</kbd> / terus ← kembali ke <b>Stasiun Bandung</b>'); if (hit('e') || ix < 22) { stS().at = 'bd'; stS().area = 'depan'; goto('stasiun', () => { P.x = 1600 * SS; P.y = 700 * SS; P.dir = 'left'; }); } return; }
+  if (near(KK_PT.kupat, 70)) { hint(kupatOpen() ? '<kbd>E</kbd> 🍢 Makan <b>Kupat Tahu Mang Oman</b>' : '🍢 Kupat tahu sudah habis (jualan 06:00–15:00)'); if (kupatOpen() && hit('e')) kkKupat(); return; }
   if (near(KK_PT.klinik, 60)) { hint('<kbd>E</kbd> 🏥 Masuk <b>Klinik Sehat Waluya</b> (24 jam)'); if (hit('e')) goto('klinik', () => { P.x = 843 * SS; P.y = 730 * SS; P.dir = 'up'; }); return; }
   if (near(KK_PT.toko, 60)) { hint(tokoOpen() ? '<kbd>E</kbd> 🎣 Masuk <b>Toko Pancing Kail Juara</b>' : '🎣 Kail Juara sudah tutup (buka 08:00–20:00)'); if (tokoOpen() && hit('e')) tkShop(); return; }
   if (near(KK_PT.kopi, 70)) { hint(kopiOpen() ? '<kbd>E</kbd> ☕ Kopi & Roti Bakar' : '☕ Warung kopi tutup (06:00–22:00)'); if (kopiOpen() && hit('e')) kkKopi(); return; }
@@ -12570,6 +12572,17 @@ function kkTravel() { openMenu('🚐 Pangkalan Travel Kebon Kawung', body => {
   body.append(el('div', { class: 'big-actions' }, button('🚐 Travel ke Pasar & Warung (Rp 10.000, 45 menit)', 'orange', () => { closeMenu(); stHop('hub', 0, 10000, 45, '🚐 Travel melaju ke arah Saguling…', 'travel'); }),
     button('🚶 Jalan ke Stasiun Bandung', 'blue', () => { closeMenu(); stS().at = 'bd'; stS().area = 'depan'; goto('stasiun', () => { P.x = 1600 * SS; P.y = 700 * SS; P.dir = 'left'; }); })));
 }); }
+function kkKupat() { const K = (G.kk = G.kk || {});
+  openMenu('🍢 Kupat Tahu Mang Oman', body => {
+    body.append(el('img', { src: 'assets/extra/gerobak_kupat.webp', style: 'height:120px;display:block;margin:0 auto' }),
+      el('div', { html: '<b>Mang Oman:</b> <i>"Mangga, A! Kupat tahu khas Bandung: kupat, tahu goréng, toge, kuah kacang diulek dadakan, ditabur kerupuk. Lada atawa henteu?"</i>' }));
+    if (K.kupat === G.day) { body.append(el('div', { class: 'dlg-req', html: '😋 Sudah makan kupat tahu hari ini. "Énjing deui, A!"' })); return; }
+    const eat = (lada) => { if (G.money < 15000) return toast('💸 Uangnya kurang Rp 15.000.', 2200);
+      G.money -= 15000; K.kupat = G.day; energyAdd(mealAdd(22)); santaiAdd(lada ? 8 : 5); G.buff = G.buff || {}; G.buff.kenyang = G.day; sfx('coin'); updateHUD(); closeMenu();
+      toast(`🍢 Kupat tahu ${lada ? 'pedas, sambal 3 sendok! 🥵' : 'tidak pedas,'} kuah kacangnya gurih manis, kerupuknya kriuk. ⚡ +22 · kenyang`, 4200); };
+    body.append(el('div', { class: 'big-actions' }, button('🍢 Kupat tahu, lada! (Rp 15.000) · ⚡ +22', 'green', () => eat(true)), button('🍢 Kupat tahu, teu lada (Rp 15.000) · ⚡ +22', 'blue', () => eat(false))));
+    body.append(el('div', { class: 'sub', html: 'Makanan olahan: dihitung makan tepat waktu & bikin kenyang (energi lebih awet).' }));
+  }); }
 function kkKopi() { const K = (G.kk = G.kk || {});
   openMenu('☕ Kopi & Roti Bakar Kebon Kawung', body => {
     body.append(el('div', { class: 'sub', html: '<i>"Mangga, A! Kopi tubruk sareng roti bakar keju-coklat, haneut kénéh."</i>' }));
@@ -12593,6 +12606,11 @@ function kawungDraw() {
   for (const p of KK.peds) { const ws = WALKSHEET[p.look]; if (!ws || !IMG[ws[0]]) continue; const x = p.x * SS, y = p.y * SS; if (x < kkCam - 60 || x > kkCam + W + 60) continue;
     const tall = 112 * kkScale(y) * 0.9, kk = tall / 184, row = p.dir > 0 ? 2 : 1, fr = Math.floor(now * 6 + p.ph) % 4;
     items.push({ y, d: () => { shadow(x, y, tall * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG[ws[0]], (row * 4 + fr) * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk, 112 * kk, 184 * kk); ctx.restore(); } }); }
+  if (IMG.gerobak_kupat) { const G0 = IMG.gerobak_kupat, h = 215 * kkScale(640 * SS) * SS, w = h * G0.width / G0.height, x = 345 * SS, y = 640 * SS, open = kupatOpen();
+    items.push({ y, d: () => { shadow(x + w * 0.05, y, w * 0.42); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(G0, x - w / 2, y - h + (open ? Math.abs(Math.sin(now * 5)) * 0.6 : 0), w, h); ctx.restore();
+      if (open && IMG.fx_asap) { ctx.save(); ctx.globalAlpha = 0.5; const f = Math.floor(now * 6) % 4; ctx.drawImage(IMG.fx_asap, f * 128, 0, 128, 128, x + w * 0.27, y - h * 0.62 - Math.sin(now) * 2, 26, 26); ctx.restore(); }
+      if (open && dist(P.x, P.y, x, y) > 160 && now % 15 < 3) speech(x - w * 0.25, y - h - 6, ['Kupat tahu, kupat tahuuu!', 'Haneut kénéh, A!', 'Lada atawa henteu?'][Math.floor(now / 15) % 3]); } });
+    if (open) actMark(x, y - h - 18, y + 20 * SS, items); }
   if (tokoOpen()) { const a = KK_PT.ahong, nr = dist(P.x, P.y, a[0] * SS, a[1] * SS) < 120 * SS; kwNpc('kl_ahong', a[0], a[1], 116, nr ? (now % 3 < 1.4 ? 2 : 3) : ((now + 1.3) % 4 < 0.15 ? 1 : 0), false, cf, items, 'Koh Ahong', nr);
     if (!nr && now % 13 < 3) items.push({ y: a[1] * SS, d: () => speech(a[0] * SS, (a[1] - 120) * SS, ['Mari, mancing hari ini?', 'Kail baru datang!', 'Mau lihat joran Pro?'][Math.floor(now / 13) % 3]) }); }
   actMark(KK_PT.klinik[0] * SS, (KK_PT.klinik[1] - 120) * SS, KK_PT.klinik[1] * SS, items);
