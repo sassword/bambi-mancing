@@ -552,9 +552,23 @@ const hit = (...ks) => ks.some(k => pressed[k]);
 const $ = id => document.getElementById(id);
 function toast(msg, ms = 2200) {
   const d = document.createElement('div'); d.className = 'toast-item'; d.innerHTML = msg;
-  $('toast').appendChild(d); setTimeout(() => d.remove(), ms);
-  while ($('toast').children.length > 4) $('toast').firstChild.remove();
+  $('toast').appendChild(d); setTimeout(() => d.remove(), Math.min(ms, 6500)); // v457: maks 6,5 dtk di layar, isi lengkap ada di Riwayat
+  while ($('toast').children.length > 3) $('toast').firstChild.remove();
+  notifLog(msg);
 }
+// ===== RIWAYAT NOTIFIKASI (v457): semua toast disimpan di G.notif (60 terakhir), dibuka dari lonceng HUD (#hud-bell) =====
+function notifLog(msg) { if (!G || !G.day || !msg) return; const L = G.notif || (G.notif = []), m = Math.floor(G.minute) % 1440, last = L[L.length - 1];
+  if (last && last.h === msg && last.d === G.day && Math.abs(last.m - m) < 30) return;
+  L.push({ d: G.day, m, h: msg }); if (L.length > 60) L.splice(0, L.length - 60); G.notifNew = Math.min(99, (G.notifNew || 0) + 1); notifBadge(); }
+function notifBadge() { const b = $('hud-bell'); if (!b) return; const n = (G && G.notifNew) || 0; b.dataset.n = n > 9 ? '9+' : n; b.classList.toggle('unread', n > 0); }
+function notifOpen() { if (!G) return; G.notifNew = 0; notifBadge();
+  openMenu('Riwayat Notifikasi', body => { const L = (G.notif || []).slice().reverse();
+    if (!L.length) { body.appendChild(el('div', { class: 'nf-empty' }, 'Belum ada notifikasi.')); return; }
+    let day = null; const box = el('div', { class: 'nf-list' });
+    for (const n of L) { if (n.d !== day) { day = n.d; box.appendChild(el('div', { class: 'nf-day' }, n.d === G.day ? `Hari ${n.d} · hari ini` : `Hari ${n.d}`)); }
+      const r = el('div', { class: 'nf-row' }, el('span', { class: 'nf-t' }, clock(n.m))); const t = el('span', { class: 'nf-m' }); t.innerHTML = n.h; r.appendChild(t); box.appendChild(r); }
+    body.appendChild(box);
+    body.appendChild(el('button', { class: 'btn', onclick: () => { G.notif = []; menuRefresh && menuRefresh(); } }, 'Hapus semua')); }); }
 // =====================================================================
 //  IKON PIXEL ART PENGGANTI EMOJI (v456, permintaan pemilik: jangan emoji HP/WA di notifikasi, petunjuk, menu)
 //  Semua teks DOM di dalam game diawasi EMO_OBS: emoji → <img class="ti"> dari assets/ui/ti/<kategori>.webp (64 px, OpenAI,
@@ -14277,6 +14291,7 @@ function phoneShow(id, arg) {
 $('ph-back').onclick = phoneBack; $('ph-home').onclick = () => { phone.stack = []; phoneShow('home'); }; $('ph-close').onclick = phoneClose;
 $('phone').onclick = e => { if (e.target.id === 'phone') phoneClose(); };
 $('hud-phone').onclick = e => { e.stopPropagation(); if (!menuOpen) phoneOpen(); };
+$('hud-bell') && ($('hud-bell').onclick = e => { e.stopPropagation(); if (!menuOpen) notifOpen(); }); setInterval(notifBadge, 2000);
 $('hud-book') && ($('hud-book').onclick = e => { e.stopPropagation(); if (!menuOpen) bmOpen(); });
 // layar judul: muat dari slot
 // v422: layar pilih simpanan ala Stardew Valley — kartu per simpanan (potret, hari, musim, lokasi, uang, kapan disimpan)
