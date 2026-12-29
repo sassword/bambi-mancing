@@ -5044,33 +5044,34 @@ const SM_PLACE = { camp: { nm: 'Halte Situ', who: 'rina', open: [6, 22] }, kawi:
 const SM_WHO = { rina: { nm: 'Mbak Rina', say: ['Wilujeng sumping di SerbaMart, A! Aya promo roti peuting.', 'Mi cup-na tiasa diseduh di dieu, cai panasna aya.', 'Bade kemah deui? Ulah hilap kantong sampah nya.', 'Es krimna nembe sumping, tiis pisan!'] },
   dodik: { nm: 'Mas Dodik', say: ['Monggo Mas, SerbaMart buka 24 jam!', 'Roti diskon jam sewengi, lumayan Mas.', 'Mi cup iso diseduh langsung nang kene.', 'Wis maem durung, Mas? Lemper isih anget.'] } };
 for (const k of ['rina', 'dodik']) toLoad['sm_' + k] = `assets/npc/sm_${k}.webp`;
-for (const t of ['siang', 'sore', 'malam']) toLoad['sm_situ_' + t] = `assets/extra/serbamart_situ_${t}.webp`; // v452: kios digambar di dalam latar Situ (edit bermasker, hasil_ai/serbamart_situ/) for (const t of ['siang', 'sore', 'malam']) toLoad['sm_kw_' + t] = `assets/kawi/serbamart_${t}.webp`;
+for (const t of ['siang', 'sore', 'malam']) toLoad['sm_situ_' + t] = `assets/extra/serbamart_situ_${t}.webp`; // v452: kios digambar di dalam latar Situ (edit bermasker, hasil_ai/serbamart_situ/)
+for (const t of ['siang', 'sore', 'malam']) toLoad['sm_kw_' + t] = `assets/kawi/serbamart_${t}.webp`; // v470: baris ini dulu tertelan komentar → tampak depan SerbaMart Kawi tidak pernah dimuat
 const SM_KIOS = { camp: { x: 1310, y: 508, w: 200, pt: [1235, 540], nx: 1188, ny: 522 } }; // hub = koordinat gambar 1670 (HS), camp = koordinat peta (SS)
 const SM_KAWI = { x: 488, y: 418, w: 254, h: 220, pt: [615, 690], nx: 700, ny: 668 };
 function hotWater() { const cs = ['camp', 'hutan', 'pantai', 'bedul'].includes(scene); return scene === 'rumah' || scene === 'penyetan' || (cs && (hasGear('ceret') || hasGear('kompor') || campFireLit())); }
 function smOpen(pl) { const O = SM_PLACE[pl].open, h = (G.minute % 1440) / 60; return h >= O[0] && h < O[1]; }
-function smPrice(k) { const pr = SNACK[k][1], h = (G.minute % 1440) / 60; return k === 'roti' && h >= 20 ? Math.round(pr * 0.7 / 500) * 500 : pr; }
+function smPrice(k) { const pr = SNACK[k][1], h = (G.minute % 1440) / 60; let p = k === 'roti' && h >= 20 ? pr * 0.7 : pr; if (typeof smPromo === 'function' && k === smPromo()) p *= 0.8; return Math.round(p / 500) * 500; } // v470: promo harian −20%
 function smFx(k) { const h = (G.minute % 1440) / 60; let b = 0;
   if (k === 'kopisachet') melek();
   if ((k === 'tehbotol' || k === 'airmineral') && musim() === 'halodo') b += 5;
   if (k === 'eskrim' && h >= 11 && h < 15 && !isRaining()) santaiAdd(8, '🍦 Es krim di siang terik, segar!');
   if (k === 'micup') { G.buff = G.buff || {}; G.buff.kenyang = Math.max(G.buff.kenyang || 0, G.day); }
   return b; }
-function menuSerba(pl) { const P0 = SM_PLACE[pl], W0 = SM_WHO[P0.who], S = (G.snack = G.snack || {}), M = (G.mm = G.mm || {});
+function menuSerba(pl, cat) { const P0 = SM_PLACE[pl], W0 = SM_WHO[P0.who], S = (G.snack = G.snack || {}), M = (G.mm = G.mm || {});
   if (!smOpen(pl)) return toast(`🏪 SerbaMart ${P0.nm} sudah tutup. Buka ${P0.open[0]}:00–${P0.open[1]}:00.`, 3000);
-  openMenu(`🏪 SerbaMart · ${P0.nm}`, body => {
+  openMenu(`🏪 SerbaMart · ${P0.nm}${cat ? ' · ' + { makan: 'Rak makanan', minum: 'Kulkas minuman', butuh: 'Rak kebutuhan' }[cat] : ''}`, body => {
     body.append(el('div', { class: 'row', style: 'align-items:center' }, el('div', { style: `flex:none;width:64px;height:64px;border-radius:8px;border:2px solid #6b3d14;background:url(assets/npc/sm_${P0.who}_potret.webp) 0 0/300% 100%` }),
-      el('div', { class: 'grow', html: `<b>${W0.nm}</b> (kasir): “${W0.say[(G.day + Math.floor(G.minute / 120)) % W0.say.length]}”<div class="sub">⚡ Energi ${Math.round(energy())}/100 · 💰 ${rp(G.money)}${(G.minute % 1440) >= 1200 ? ' · 🌙 <b>Roti diskon 30%</b>' : ''}</div>` })));
-    body.append(el('h3', {}, '🍙 Makanan & minuman praktis'));
-    for (const k of SM_ITEMS) { const [nm, , im, en] = SNACK[k], pr = smPrice(k);
+      el('div', { class: 'grow', html: `<b>${W0.nm}</b> (kasir): “${W0.say[(G.day + Math.floor(G.minute / 120)) % W0.say.length]}”<div class="sub">⚡ Energi ${Math.round(energy())}/100 · 💰 ${rp(G.money)}${(G.minute % 1440) >= 1200 ? ' · 🌙 <b>Roti diskon 30%</b>' : ''} · 🏷️ Promo hari ini: <b>${SNACK[smPromo()][0]} −20%</b></div>` })));
+    if (cat !== 'butuh') body.append(el('h3', {}, cat === 'minum' ? '🧊 Minuman dingin' : cat === 'makan' ? '🍙 Makanan' : '🍙 Makanan & minuman praktis'));
+    for (const k of cat === 'butuh' ? [] : SM_ITEMS.filter(k => !cat || (cat === 'minum') === SM_DRINK.includes(k))) { const [nm, , im, en] = SNACK[k], pr = smPrice(k);
       const r = el('div', { class: 'row' }, el('img', { src: `assets/camp/${im}.webp` }), el('div', { class: 'grow', html: `<b>${nm}</b> — ${rp(pr)}${pr < SNACK[k][1] ? ' <s style="opacity:.5">' + rp(SNACK[k][1]) + '</s>' : ''} · ⚡+${en}${SM_HOT.includes(k) ? ' · ♨️ perlu air panas' : ''}<div class="sub">Punya: <b>${S[k] || 0}</b></div>` }),
         button('+1', '', () => { G.money -= pr; S[k] = (S[k] || 0) + 1; sfx('coin'); updateHUD(); menuRefresh(); }, G.money < pr));
       if (SM_HOT.includes(k)) r.append(button('♨️ Seduh & makan', 'orange', () => { G.money -= pr; S[k] = (S[k] || 0) + 1; updateHUD(); closeMenu(); snackEat(k); }, G.money < pr || energy() >= 100));
       body.append(r); }
-    { const pr = 9000; body.append(el('div', { class: 'row' }, el('img', { src: 'assets/camp/mm_mie.webp' }), el('div', { class: 'grow', html: `<b>🎁 Paket Hemat: Mi Cup + Teh Botol</b> — ${rp(pr)} <s style="opacity:.5">${rp(10000)}</s>` }),
+    if (!cat || cat === 'makan') { const pr = 9000; body.append(el('div', { class: 'row' }, el('img', { src: 'assets/camp/mm_mie.webp' }), el('div', { class: 'grow', html: `<b>🎁 Paket Hemat: Mi Cup + Teh Botol</b> — ${rp(pr)} <s style="opacity:.5">${rp(10000)}</s>` }),
       button('Beli paket', 'green', () => { G.money -= pr; S.micup = (S.micup || 0) + 1; S.tehbotol = (S.tehbotol || 0) + 1; sfx('coin'); updateHUD(); menuRefresh(); }, G.money < pr))); }
-    body.append(el('h3', {}, '🔦 Perlengkapan'));
-    for (const k in SM_GOODS) { const [nm, pr, im, d] = SM_GOODS[k];
+    if (!cat || cat === 'butuh') body.append(el('h3', {}, '🔦 Perlengkapan'));
+    for (const k in (!cat || cat === 'butuh' ? SM_GOODS : {})) { const [nm, pr, im, d] = SM_GOODS[k];
       body.append(el('div', { class: 'row' }, el('img', { src: `assets/camp/${im}.webp` }), el('div', { class: 'grow', html: `<b>${nm}</b> — ${rp(pr)}<div class="sub">${d} · punya <b>${M[k] || 0}</b></div>` }),
         button('+1', '', () => { G.money -= pr; M[k] = (M[k] || 0) + 1; sfx('coin'); updateHUD(); menuRefresh(); }, G.money < pr))); }
     body.append(el('div', { class: 'sub', html: '🎒 Makanan masuk tas camilan: makan kapan saja dengan tombol <kbd>G</kbd>. Makan di jam makan (sarapan 06–09, siang 11–14, malam 17–20) dapat bonus ⚡ +20%.' }));
@@ -6745,7 +6746,7 @@ function kawiUpdate(dt) {
   if (K.st >= 1 && K.st < 5 && G.minute >= 7 * 60 && G.minute < 17 * 60 && near(KW_NPC.tejo, 62)) { hint('<kbd>E</kbd> 💬 Ngobrol dengan <b>Mas Tejo</b> (mandor)'); if (hit('e')) kwTejoTalk(); return; }
   if (K.st >= 5 && kwAnnex().st && Math.abs(ix - KW_ANNEX.cx) < 105 && P.y / SS < 735) { const A = kwAnnex(); hint(A.st === 2 ? `<kbd>E</kbd> 🏠 Masuk <b>${kwRmName()}</b> (ruko sebelah)` : `🔨 Ruko sebelah sedang dibangun · sisa ${Math.max(0, A.t + ANNEX_DAYS - G.day)} hari`); if (A.st === 2 && hit('e')) kwRmEnter(); return; }
   if (Math.abs(ix - KW_RUKO.cx) < 120 && P.y / SS < 735) { hint(`<kbd>E</kbd> 🏠 ${K.st === 0 ? 'Lihat ruko kosong (DIJUAL)' : K.st >= 5 ? 'Rumah Makan Bambi' : 'Periksa pembangunan rumah makan'}`); if (hit('e')) menuKawi(); return; }
-  if (near(SM_KAWI.pt, 75) || near([SM_KAWI.nx, SM_KAWI.ny], 60)) { hint('<kbd>E</kbd> 🏪 <b>SerbaMart 24 jam</b> · mi cup, lemper, roti, minuman · Mas Dodik'); if (hit('e')) menuSerba('kawi'); return; }
+  if (near(SM_KAWI.pt, 75) || near([SM_KAWI.nx, SM_KAWI.ny], 60)) { hint('<kbd>E</kbd> 🏪 Masuk <b>SerbaMart 24 jam</b>'); if (hit('e')) mmEnter(); return; }
   for (const k in KW_SHOP) if (near(KW_SHOP[k], 70) && (k !== 'kopi' || G.minute >= 7 * 60) && G.minute < 22 * 60) { hint(`<kbd>E</kbd> 🍽️ Jajan di <b>${{ kopi: 'Kopi Pojok', pecel: 'Pecel Mbok Kawi', bakso: 'Bakso Gendhut' }[k]}</b>`); if (hit('e')) kwEat(k); return; }
   hint(null);
 }
@@ -6787,7 +6788,7 @@ function kawiDraw() {
   if (K.st === 0 && day) kwNpc('kw_harto', ...KW_NPC.harto, 126, nearP(KW_NPC.harto) ? (now % 3 < 1.4 ? 2 : 0) : blink(1.3), false, cf, items, 'Pak Harto', nearP(KW_NPC.harto));
   if (K.st >= 1 && K.st < 5 && G.minute >= 7 * 60 && G.minute < 17 * 60) kwNpc('kw_tejo', ...KW_NPC.tejo, 126, nearP(KW_NPC.tejo) ? (now % 3 < 1.4 ? 2 : 3) : blink(2.1), false, cf, items, 'Mas Tejo', nearP(KW_NPC.tejo));
   if (K.st >= 5) annexDraw(t, cf, items);
-  { const nb = dist(P.x, P.y, SM_KAWI.nx * SS, SM_KAWI.ny * SS) < 110; kwNpc('sm_dodik', SM_KAWI.nx, SM_KAWI.ny, 122, nb ? (now % 3 < 1.4 ? 2 : 0) : now % 15 > 11 && now % 15 < 13 ? 3 : (now + 0.4) % 4 < 0.15 ? 1 : 0, false, cf, items, 'Mas Dodik', nb); }
+  // v470: Mas Dodik kini di dalam SerbaMart (scene minimarket)
   if (kwWork()) { // dua tukang: memalu & mengangkut semen bergantian
     kwNpc('kw_tukang', 2170, 712, 120, Math.floor(now * 3.2) % 2, false, cf, items);
     const ph = (now * 0.12) % 1, walk = ph < 0.5, px = walk ? 2300 + Math.sin(ph * 2 * Math.PI) * 60 : 2380; kwNpc('kw_tukang', px, 718, 120, walk ? 2 : 3, walk && Math.cos(ph * 2 * Math.PI) < 0, cf, items);
@@ -9363,6 +9364,7 @@ function frame(ts) {
       else if (scene === 'kos') kosUpdate(dt);
       else if (scene === 'tokopancing') tokoUpdate(dt);
       else if (scene === 'showroom') showroomUpdate(dt);
+      else if (scene === 'minimarket') mmUpdate(dt);
       else if (scene === 'susur') susurUpdate(dt);
       else if (scene === 'selam') selamUpdate(dt);
       else if (scene === 'kawi') kawiUpdate(dt);
@@ -9396,6 +9398,7 @@ function frame(ts) {
     else if (scene === 'kos') kosDraw();
     else if (scene === 'tokopancing') tokoDraw();
     else if (scene === 'showroom') showroomDraw();
+    else if (scene === 'minimarket') mmDraw();
     else if (scene === 'susur') susurDraw();
     else if (scene === 'selam') selamDraw();
     else if (scene === 'kawi') kawiDraw();
@@ -9463,6 +9466,7 @@ function start(g) {
   else if (G.scene === 'kos') { scene = 'kos'; P.x = 440 * SS; P.y = 540 * SS; }
   else if (G.scene === 'tokopancing') { scene = 'tokopancing'; P.x = 843 * SS; P.y = 720 * SS; }
   else if (G.scene === 'showroom') { scene = 'showroom'; P.x = 843 * SS; P.y = 720 * SS; }
+  else if (G.scene === 'minimarket') { scene = 'minimarket'; P.x = 843 * SS; P.y = 720 * SS; }
   else if (G.scene === 'sarangan') { scene = 'sarangan'; P.x = SAR_HALTE[0] * SS + 40; P.y = SAR_HALTE[1] * SS; }
   else if (G.scene === 'hutan' || G.scene === 'puncak') { scene = 'hutan'; CAMP_PT = CAMP_SITES.hutan; P.x = 650 * SS; P.y = 820 * SS; }
   else if (G.scene === 'bedul' || G.scene === 'kayak') { scene = 'bedul'; CAMP_PT = CAMP_SITES.bedul; P.x = 1080 * SS; P.y = 790 * SS; }
@@ -9516,7 +9520,7 @@ function bgNeedRe(sc) { const R = {
     warung: /^warung_/, kafe: /^kafe_bg$/, penyetan: /^(kawi_rm|warung_fg)/, rooftop: /^rooftop_/, hutan: new RegExp(`^(hutan_|${PANO3})`), puncak: /^puncak_/,
     bedul: new RegExp(`^(bedul|${PANO3})`), kayak: /^(lorong_|bedul)/, lembur: /^lembur_/, lebak: /^lebak_/, susur: /^susur_/, selam: /^selam_bg$/,
     kawi: /^kawi_(siang|sore|malam)$/, sigura: /^sigura_/, rumah: /^rumah_dalam$/, kawung: /^kawung_/, klinik: /^klinik_dalam$/, kos: /^kos_(kamar|lebar)$/,
-    tokopancing: /^toko_dalam$/, showroom: /^showroom_dalam$/, galatama: /^galatama_/, akbar: /^akbar_/ };
+    tokopancing: /^toko_dalam$/, showroom: /^showroom_dalam$/, minimarket: /^minimarket_dalam$/, galatama: /^galatama_/, akbar: /^akbar_/ };
   if (sc === 'perahu') return fishing.loc === 'galatama' ? /^pano_gala_/ : fishing.loc === 'akbar' ? /^pano_akbar_/ : fishing.loc === 'pantai' ? /^pano_pantai_/ : fishing.loc === 'sarangan' ? /^pano_sar_/ : fishing.loc === 'leuwi' ? /^pano_leuwi_/ : fishing.loc === 'bakau' ? /^lorong_/ : fishing.loc === 'situ' ? new RegExp(`^${PANO3}`) : new RegExp(`^(perahu|${PANO3})`);
   return R[sc] || null; }
 const bgNeed = sc => { const re = bgNeedRe(sc), sk = sc === 'perahu' ? 'perahu:' + fishing.loc : sc; return Object.keys(BG_LAZY).filter(k => SPR_OF[k] ? SPR_OF[k].includes(sk) : re && re.test(k)); };
@@ -9558,7 +9562,7 @@ function dustDraw(scale) { if (!DUST.length) return; ctx.save(); const cf = char
   for (const d of DUST) { d.t += 1 / 60; const k = d.t / 0.45, r = (3 + k * 7) * scale; ctx.globalAlpha = 0.45 * (1 - k); ctx.fillStyle = d.c; ctx.beginPath(); ctx.ellipse(d.x + d.vx * k * 14 * scale, d.y - k * 5 * scale, r, r * 0.6, 0, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore(); for (let i = DUST.length - 1; i >= 0; i--) if (DUST[i].t > 0.45) DUST.splice(i, 1); }
 // v468 showroom KAWI MOTOR (blok di bawah, setelah loop muat)
-Object.assign(toLoad, { showroom_dalam: 'assets/bg/showroom_dalam.webp', sr_suvbox: 'assets/kawi/sr_suvbox.webp', sr_mpv: 'assets/kawi/sr_mpv.webp', sr_jimny: 'assets/kawi/sr_jimny.webp' });
+Object.assign(toLoad, { minimarket_dalam: 'assets/bg/minimarket_dalam.webp', showroom_dalam: 'assets/bg/showroom_dalam.webp', sr_suvbox: 'assets/kawi/sr_suvbox.webp', sr_mpv: 'assets/kawi/sr_mpv.webp', sr_jimny: 'assets/kawi/sr_jimny.webp' });
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
@@ -10672,14 +10676,14 @@ OPTIONAL_IMG.fx_panah = 'assets/extra/fx_panah.webp';
 function exitList() { const R0 = 0, L0 = Math.PI, D0 = Math.PI / 2, U0 = -Math.PI / 2, A = [];
   switch (scene) {
     case 'dermaga': A.push([1205, 652, R0, 0, 0], [72, 655, L0, 0, 0]); break;
-    case 'hub': A.push([72 * HS, 392 * HS, L0, 0, 0], [1575 * SS, 812 * SS, R0, 0, 0]); break;
+    case 'hub': A.push([72 * HS, 392 * HS, L0, 0, 0]); break; // v470: panah kanan dihapus (tidak ada jalan, menunjuk ke laut)
     case 'camp': A.push([950 * SS, 1560 * SS, D0, 0, campCamY]); break;
     case 'hutan': A.push([HUTAN_EXIT.camp[0] * SS, 890 * SS, D0, 0, 0], [HUTAN_EXIT.puncak[0] * SS, 150 * SS, U0, 0, 0]); break;
     case 'puncak': A.push([230 * SS, 895 * SS, D0, 0, 0]); break;
-    case 'lembur': A.push([(LB_W - 70) * SS, 665 * SS, R0, lbCam, 0], [LK_ENTRY[0] * SS, 735 * SS, D0, lbCam, 0]); break;
+    case 'lembur': A.push([(LB_W - 70) * SS, 665 * SS, R0, lbCam, 0], [(LK_ENTRY[0] - 78) * SS, 772 * SS, Math.PI * 0.75, lbCam, 0]); break; // v470: panah di pojok kiri bawah papan (dulu menutupi tulisan SAWAH LEBAK), serong kiri-bawah
     case 'lebak': A.push([70 * SS, 665 * SS, L0, lkCam, 0]); break;
     case 'kawung': A.push([60 * SS, 655 * SS, L0, kkCam, 0]); break;
-    case 'klinik': case 'tokopancing': case 'kos': case 'showroom': A.push([843 * SS, 775 * SS, D0, 0, 0]); break;
+    case 'klinik': case 'tokopancing': case 'kos': case 'showroom': case 'minimarket': A.push([843 * SS, 775 * SS, D0, 0, 0]); break;
     case 'galatama': case 'akbar': A.push([72 * SS, 845 * SS, L0, 0, 0]); break;
     case 'pantai': if (PANTAI_EXT()) A.push([2440 * SS, 600 * SS, R0, pantaiCam, 0]); break;
     case 'susur': A.push([72 * SS, 635 * SS, L0, ssCam, 0]); break;
@@ -13646,6 +13650,61 @@ const srStand = (x, y) => { const ix = x / SS, iy = y / SS; if (iy > 750 && ix >
 const srOpen = () => G.minute >= 8 * 60 && G.minute < 17 * 60;
 let srTalkT = 0;
 const SR_SAY = ['Monggo dilihat-lihat, Mas! Mobilnya boleh dipegang, asal jangan dibawa pulang dulu, hehe.', 'MPV itu favorit keluarga, Mas. Bisa ajak teman kemah sampai malam.', 'Yang 4x4 itu jagoan jalan tanah. Ke Bedul atau Situ jadi lebih cepat.', 'SUV kotak murah meriah, tapi jangan lupa servis ya, Mas. Kalau telat, suka ngambek.'];
+// ---------- SerbaMart Jalan Kawi bisa dimasuki (v470, USULAN_MINIMARKET_KAWI.md) ----------
+// latar assets/bg/minimarket_dalam.webp (OpenAI dengan acuan toko_dalam, bahan hasil_ai/minimarket/), koordinat peta 1672×941
+const MM_BLK = [[0, 0, 1672, 240], [20, 225, 495, 615], [650, 175, 855, 625], [1020, 175, 1245, 625], [1470, 200, 1672, 560], [0, 0, 30, 941], [1645, 0, 1672, 941]];
+const mmStand = (x, y) => { const ix = x / SS, iy = y / SS; if (iy > 745 && ix > 720 && ix < 965 && iy < 800) return true; if (ix < 30 || ix > 1640 || iy < 240 || iy > 745) return false; return !MM_BLK.some(b => ix > b[0] && ix < b[2] && iy > b[1] && iy < b[3]); };
+const MM_PT = { kasir: [380, 660], dodik: [430, 472], disp: [110, 650], makan: [480, 262], kulkas: [1130, 255], rak1: [940, 430], rak2: [570, 430], meja: [1440, 470] };
+const SM_DRINK = ['tehbotol', 'airmineral', 'susu', 'eskrim'];
+const SM_PROMO = ['micup', 'lemper', 'risol', 'tehbotol', 'susu', 'arem', 'eskrim'];
+const smPromo = () => SM_PROMO[G.day % SM_PROMO.length];
+let mmFridge = 0, mmTalkT = 0;
+function mmEnter() { if (!smOpen('kawi')) return; goto('minimarket', () => { P.x = 843 * SS; P.y = 735 * SS; P.dir = 'up'; mmTalkT = now + 2.5; sfx('bell'); setTimeout(() => sfx('bell'), 260);
+  toast(`🏪 <i>Ting-tong!</i> <b>Mas Dodik:</b> "Sugeng rawuh nang SerbaMart, Mas! Promo dino iki: <b>${SNACK[smPromo()][0]}</b> diskon 20%."`, 4200); }); }
+function mmUpdate(dt) {
+  mmFridge = Math.max(0, mmFridge - dt);
+  if (menuOpen) return;
+  walkUpdate(dt, 150, mmStand, klScale); advanceTime(dt * 1.2);
+  if (P.y / SS > 760) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke Jalan Kawi'); if (hit('e') || P.y / SS > 795) goto('kawi', () => { P.x = SM_KAWI.pt[0] * SS; P.y = SM_KAWI.pt[1] * SS; P.dir = 'down'; kwCam = clamp(P.x - W / 2, 0, kwWW() - W); }); return; }
+  const near = (p, r) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
+  if (near(MM_PT.disp, 95)) { hint('<kbd>E</kbd> ♨️ Dispenser air panas · minta Mas Dodik seduhkan mi cup / kopi'); if (hit('e')) mmSeduh(); return; }
+  if (near(MM_PT.kasir, 140)) { hint('<kbd>E</kbd> 🏪 Kasir <b>Mas Dodik</b> · belanja semua barang & promo hari ini'); if (hit('e')) { mmTalkT = now + 3; menuSerba('kawi'); } return; }
+  if (near(MM_PT.kulkas, 200)) { hint('<kbd>E</kbd> 🧊 Kulkas minuman · teh botol, air mineral, susu, es krim'); if (hit('e')) { mmFridge = 2.5; sfx('pop'); menuSerba('kawi', 'minum'); } return; }
+  if (near(MM_PT.makan, 170)) { hint('<kbd>E</kbd> 🍜 Rak makanan · mi cup, roti, lemper, arem-arem, risol'); if (hit('e')) menuSerba('kawi', 'makan'); return; }
+  if (near(MM_PT.rak1, 110) || near(MM_PT.rak2, 110)) { hint('<kbd>E</kbd> 🔦 Rak kebutuhan · baterai senter, kantong sampah'); if (hit('e')) menuSerba('kawi', 'butuh'); return; }
+  if (near(MM_PT.meja, 130)) { hint('<kbd>E</kbd> 🪟 Meja jendela · duduk ngopi sambil lihat jalan'); if (hit('e')) mmMeja(); return; }
+  hint(null);
+}
+function mmSeduh() { openMenu('♨️ Dispenser air panas', body => {
+  body.append(el('div', { class: 'sub', html: 'Mas Dodik: “Diseduh langsung, Mas? Iso maem nang meja jendela.”' }));
+  for (const k of SM_HOT) { const pr = smPrice(k), [nm, , im, en] = SNACK[k];
+    body.append(el('div', { class: 'row' }, el('img', { src: `assets/camp/${im}.webp` }), el('div', { class: 'grow', html: `<b>${nm}</b> — ${rp(pr)} · ⚡+${en}` }),
+      button('♨️ Seduh & makan', 'orange', () => { G.money -= pr; (G.snack = G.snack || {})[k] = (G.snack[k] || 0) + 1; updateHUD(); closeMenu(); snackEat(k); }, G.money < pr))); }
+  body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); }); }
+function mmMeja() { const pr = smPrice('kopisachet'); openMenu('🪟 Meja jendela', body => {
+  body.append(el('div', { class: 'sub', html: 'Duduk di bangku tinggi, lampu jalan Kawi di luar jendela.' }));
+  body.append(el('div', { class: 'big-actions' }, button(jIco('kopisachet', `Ngopi di sini (${rp(pr)})`), 'green', () => { G.money -= pr; updateHUD(); closeMenu(); melek(); energyAdd(SNACK.kopisachet[3] || 6); santaiAdd(4, 'ngopi di SerbaMart'); dineStart('kopisachet', '☕ Kopi sachet di meja jendela SerbaMart. Santai sebentar.', 6); }, G.money < pr), button('Tutup', 'orange', closeMenu))); }); }
+const mmShop = () => { const h = Math.floor(G.minute / 60), L = [17, 53, 54, 55, 21, 48, 19, 52], a = L[(G.day + h) % L.length], b = L[(G.day * 3 + h + 4) % L.length];
+  const out = [{ look: a, path: [[560, 300], [560, 690], [920, 690], [920, 300]], sp: 0.035, ph: 0 }]; if (h % 2 === 0) out.push({ look: b, path: [[1300, 300], [1300, 700], [1400, 700], [1400, 620]], sp: 0.03, ph: 0.5 }); return out; };
+function mmWalker(o) { const n = o.path.length, u = ((now * o.sp + o.ph) % 1) * n, i = Math.floor(u), f = u - i, a = o.path[i], b = o.path[(i + 1) % n]; const stop = f < 0.25; const q = stop ? 0 : (f - 0.25) / 0.75;
+  return { x: a[0] + (b[0] - a[0]) * q, y: a[1] + (b[1] - a[1]) * q, dir: stop ? 'u' : Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]) ? (b[0] > a[0] ? 'r' : 'l') : (b[1] > a[1] ? 'd' : 'u'), moving: !stop }; }
+function mmDraw() {
+  const t = tod(), I = IMG.minimarket_dalam; if (I) ctx.drawImage(I, 0, 0, W, H);
+  if (t.malam > 0) { ctx.save(); ctx.fillStyle = `rgba(20,30,60,${0.07 * t.malam})`; ctx.fillRect(0, 0, W, H); ctx.restore(); } // terang lampu neon, malam sedikit kebiruan
+  { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const a = 0.05 + 0.03 * Math.sin(now * 2.3) + (mmFridge > 0 ? 0.16 : 0); ctx.fillStyle = `rgba(150,210,255,${a})`; ctx.fillRect(751 * SS, 70 * SS, 762 * SS, 130 * SS); // kilau dingin kulkas, makin terang saat pintunya dibuka
+    if (mmFridge > 0) for (let i = 0; i < 6; i++) { const k = (now * 0.6 + i / 6) % 1; ctx.globalAlpha = 0.25 * (1 - k); ctx.fillStyle = '#e8f6ff'; ctx.beginPath(); ctx.arc((1060 + i * 30) * SS, (205 + k * 40) * SS, (8 + k * 14) * SS, 0, 7); ctx.fill(); } ctx.restore(); }
+  const items = [];
+  if (IMG.sm_dodik) { const nr = dist(P.x, P.y, MM_PT.kasir[0] * SS, MM_PT.kasir[1] * SS) < 200 * SS, fr = mmTalkT > now ? 2 : nr ? (now % 3 < 1.4 ? 2 : 0) : now % 15 > 11 && now % 15 < 13 ? 3 : (now + 0.4) % 4 < 0.15 ? 1 : 0;
+    const a = MM_PT.dodik, tall = 225 * SS, k = tall / 184, x = a[0] * SS, y = a[1] * SS; ctx.drawImage(IMG.sm_dodik, fr * 112, 0, 112, 184, x - 56 * k, y - 184 * k, 112 * k, 184 * k);
+    if (I) { const sx = I.width / 1672, sy = I.height / 941; ctx.drawImage(I, 20 * sx, 408 * sy, 480 * sx, 212 * sy, 20 * SS, 408 * SS, 480 * SS, 212 * SS); } // meja kasir di depan Mas Dodik (setengah badan di balik meja)
+    if (nr) label('Mas Dodik', x, y - 184 * k - 8, 13); }
+  actMark(MM_PT.kasir[0] * SS, 380 * SS, MM_PT.kasir[1] * SS, items); actMark(MM_PT.kulkas[0] * SS, 120 * SS, MM_PT.kulkas[1] * SS, items);
+  for (const o of mmShop()) { const ws = WALKSHEET[o.look]; if (!ws || !IMG[ws[0]]) continue; const w = mmWalker(o); items.push({ y: w.y * SS, d: () => { const kk = klScale(w.y * SS) * 0.55, row = { d: 0, l: 1, r: 2, u: 3 }[w.dir], f = w.moving ? Math.floor(now * 7) % 4 : 0;
+    shadow(w.x * SS, w.y * SS, 14); ctx.drawImage(IMG[ws[0]], (row * 4 + f) * 112, 0, 112, 184, w.x * SS - 56 * kk, w.y * SS - 184 * kk, 112 * kk, 184 * kk); } }); }
+  items.push({ y: P.y, d: () => drawPlayer(klScale(P.y)) });
+  items.sort((a, b) => a.y - b.y).forEach(i => i.d());
+}
+Object.assign(LOCNAME, { minimarket: 'SerbaMart Jalan Kawi' }); Object.assign(PLACE_NAME, { minimarket: 'SerbaMart' }); LOC_NEW.minimarket = 'kota';
 function showroomEnter() { goto('showroom', () => { P.x = 843 * SS; P.y = 735 * SS; P.dir = 'up'; srTalkT = now + 3; toast(`🚗 <b>Mas Bayu:</b> ${SR_SAY[G.day % SR_SAY.length]}`, 3600); }); }
 function srCarCard(k) { const C = carState(), [nm, pr, ds] = CAR_SHOP[k], own = C.type === k, sell = C.type ? Math.round(CAR_SHOP[C.type][1] * 0.6 / 1000) * 1000 : 0, cost = pr - sell;
   openMenu('🚗 ' + nm.replace(/^\S+\s/, ''), body => {
