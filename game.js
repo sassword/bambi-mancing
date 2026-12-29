@@ -4617,9 +4617,9 @@ function drawAsep(items) {
     shadow(w.x, w.y, 34 * k); ctx.save(); if (cf) ctx.filter = cf;
     if (w.mode === 'walk' && IMG.np_walk_keliling) { const row = { d: 0, l: 1, r: 2, u: 3 }[w.dir], f = Math.floor(now * 6) % 4; ctx.drawImage(IMG.np_walk_keliling, (row * 4 + f) * 130, 0, 130, 174, w.x - 65 * k, w.y - 172 * k, 130 * k, 174 * k); }
     else if (IMG.np_keliling_cart) { const im = IMG.np_keliling_cart, t = now % 7, f = asep.sellT > 0 ? 3 : t > 5.6 && t < 6.6 ? 2 : (now % 3.7) < 0.15 ? 1 : 0;
-      const q = k * 0.88; ctx.drawImage(im, f * 144, 0, 144, 172, w.x - 50 * q, w.y - 170 * q, 144 * q, 172 * q); }
+      const q = k * 0.63; ctx.drawImage(im, f * 144, 0, 144, 172, w.x - 50 * q, w.y - 170 * q, 144 * q, 172 * q); } // v469: setinggi Bambi (dulu ×0.88 kebesaran)
     ctx.restore();
-    if (dist(P.x, P.y, w.x, w.y) < 130 || !(w.mode === 'jual' && Math.floor(now * 1.5) % 6 === 0)) friendMark('asep', w.x, w.y - 172 * k + 8, 130, 'Kang Asep · Ikan Keliling');
+    if (dist(P.x, P.y, w.x, w.y) < 130 || !(w.mode === 'jual' && Math.floor(now * 1.5) % 6 === 0)) friendMark('asep', w.x, w.y - (w.mode === 'walk' ? 172 : 124) * k + 8, 130, 'Kang Asep · Ikan Keliling');
     else if (w.mode === 'jual' && Math.floor(now * 1.5) % 6 === 0) label('🔔 Ikaaan! Ikan segar!', w.x, w.y - 172 * k - 4, 11, '#ffe9b8');
   } });
 }
@@ -7257,6 +7257,7 @@ function pots() {
   const has = d => G.dishes[d] > 0 || (G.cookQ || []).some(o => o.dish === d) || cook.flies.some(f => f.dish === d);
   const keys = VD().filter(d => G.recipes[d]);
   const order = keys.filter(has).concat(keys.filter(d => !has(d))).slice(0, 5);
+  if (VENUE === 'warung' && typeof SIDES !== 'undefined' && !order.some(d => SIDES.includes(d) && has(d))) { const sd = SIDES.filter(d => G.recipes[d] && has(d)).sort((a, b) => G.dishes[b] - G.dishes[a])[0]; if (sd) order[order.length - 1] = sd; } // v469: selalu ada satu panci sayur/lalapan/sambal untuk pesanan paket
   return order.map((d, i) => ({ dish: d, x: POT_X0 + i * POT_STEP, y: POT_Y }));
 }
 const SEAT_FY = t => t.appY !== undefined ? t.appY : t.y - 60;
@@ -7268,7 +7269,7 @@ const DRINKS = {
   bandrek: { name: 'Bandrek', price: 7000, img: 'd_bandrek' }, cendol: { name: 'Es Cendol', price: 8000, img: 'd_cendol' },
   kelapa: { name: 'Es Kelapa Muda', price: 12000, img: 'd_kelapa', venue: 'kafe' }, jeruknipis: { name: 'Es Jeruk Nipis', price: 8000, img: 'd_jeruknipis', venue: 'kafe' },
 };
-Object.assign(DRINKS, { estehjw: { name: 'Es Teh Jumbo', price: 5000, img: 'd_esteh', venue: 'kawi' }, esjerukjw: { name: 'Es Jeruk Peras', price: 7000, img: 'd_esjeruk', venue: 'kawi' }, wedang: { name: 'Wedang Jahe', price: 6000, img: 'd_wedang', venue: 'kawi' } });
+Object.assign(DRINKS, { estehk: { name: 'Es Teh Manis', price: 5000, img: 'd_esteh', venue: 'kafe' }, estehjw: { name: 'Es Teh Jumbo', price: 5000, img: 'd_esteh', venue: 'kawi' }, esjerukjw: { name: 'Es Jeruk Peras', price: 7000, img: 'd_esjeruk', venue: 'kawi' }, wedang: { name: 'Wedang Jahe', price: 6000, img: 'd_wedang', venue: 'kawi' } });
 toLoad.w_d_wedang = toLoad.wh_d_wedang = 'assets/kawi/menu_wedang.webp';
 for (const k of ['d_kelapa', 'd_jeruknipis']) { toLoad['w_' + k] = `assets/kafe/${k}_kecil.webp`; toLoad['wh_' + k] = `assets/kafe/${k}.webp`; }
 const SEAT_N = 16;
@@ -7386,11 +7387,11 @@ function staffUpdate(dt, S) {
     if (T.type === 'food' || T.type === 'drink') {
       const c = T.c, alive = S.cust.includes(c) && ['menu', 'order', 'eat'].includes(c.state);
       if (T.stage === 'get') {
-        if (T.type === 'food') { if (!alive || c.gotFood || G.dishes[c.order] <= 0) { staffDrop(w); continue; } G.dishes[c.order]--; w.carry = { dish: c.order, price: (G.dishPrices[c.order] || []).shift() || DISH_BASE[c.order] }; }
+        if (T.type === 'food') { const fd = T.dish || c.order; if (!alive || needD(c) !== fd || G.dishes[fd] <= 0) { staffDrop(w); continue; } G.dishes[fd]--; w.carry = { dish: fd, price: (G.dishPrices[fd] || []).shift() || DISH_BASE[fd] }; }
         else { if (!alive || c.gotDrink) { staffDrop(w); continue; } const rt = (hasSk(s, 'andalan') ? 0.4 : hasSk(s, 'jago') ? 0.8 : 1.2) / (1 + s.st.masak * 0.08) / moodK(s); if (w.t < rt) { w.mixT = true; continue; } w.mixT = false; w.carry = { drink: c.drink }; }
         T.stage = 'go'; w.path = staffRoute(w, seatStand(c.seat)); sfx('step');
       } else { // sampai di meja
-        if (alive && T.type === 'food' && !c.gotFood && c.state === 'order') { c.gotFood = true; c.say = SAYINGS(c.order); c.price = w.carry.price; c.patAtServe = c.pat; c.state = 'eat'; c.t = 0; S.stServed++; w.n = (w.n || 0) + 1; sfx('strike'); w.carry = null; w.serveT = 0.6; w.dir = 'd'; }
+        if (alive && T.type === 'food' && c.state === 'order' && needD(c) === w.carry.dish) { serveDish(c, w.carry.dish, w.carry.price); S.stServed++; w.n = (w.n || 0) + 1; sfx('strike'); w.carry = null; w.serveT = 0.6; w.dir = 'd'; }
         else if (alive && T.type === 'drink' && !c.gotDrink) { c.gotDrink = true; c.drinkPrice = DRINKS[c.drink].price; c.pat = Math.min(c.patMax, c.pat + 12 + (hasSk(s, 'andalan') ? 8 : 0)); w.carry = null; w.n = (w.n || 0) + 1; }
         staffDrop(w);
       }
@@ -7405,9 +7406,9 @@ function staffPick(w, S) {
   const taken = new Set(S.staff.map(o => o.task && (o.task.c || o.task.seat)).filter(Boolean));
   const bambiHas = d => R.carry.some(p => p.dish === d);
   const mix = S.staff.some(o => o.s.role === 'minuman'), isMix = w.s.role === 'minuman';
-  const food = !isMix && S.cust.find(c => c.state === 'order' && !c.gotFood && !taken.has(c) && G.dishes[c.order] > 0 && !bambiHas(c.order) && potStand(c.order));
-  if (food) { const ps = potStand(food.order); if (ps) { w.task = { type: 'food', c: food, stage: 'get' }; w.path = staffRoute(w, ps); return; } }
-  const drink = (isMix || !mix) && S.cust.find(c => ['order', 'eat'].includes(c.state) && c.drink && !c.gotDrink && !taken.has(c) && !R.carry.some(p => p.drink === c.drink));
+  const food = !isMix && S.cust.find(c => c.state === 'order' && !c.bOnly && needD(c) && !taken.has(c) && G.dishes[needD(c)] > 0 && !bambiHas(needD(c)) && potStand(needD(c)));
+  if (food) { const fd = needD(food), ps = potStand(fd); if (ps) { w.task = { type: 'food', c: food, dish: fd, stage: 'get' }; w.path = staffRoute(w, ps); return; } }
+  const drink = (isMix || !mix) && S.cust.find(c => ['order', 'eat'].includes(c.state) && !c.bOnly && c.drink && !c.gotDrink && !taken.has(c) && !R.carry.some(p => p.drink === c.drink));
   if (drink) { w.task = { type: 'drink', c: drink, stage: 'get' }; w.path = staffRoute(w, { x: WR.drink.x, y: Math.max(WR.drink.y, WR.floorTop + 12) }); return; }
   if (isMix) { if (w.t > 2 && dist(w.x, w.y, WR.drink.x, Math.max(WR.drink.y, WR.floorTop + 12)) > 30) w.path = [{ x: WR.drink.x, y: Math.max(WR.drink.y, WR.floorTop + 12) }]; return; } // peracik menunggu di meja minuman
   const seat = [...S.dirty].find(st => !taken.has(st) && !S.cust.some(c => c.seat === st));
@@ -7477,7 +7478,7 @@ const resto = {
     toast(sh.ic + ' <b>' + sh.name + '</b> · ' + (VENUE === 'kawi' ? 'Penyetan Arek Bambi buka! Masak di <b>kompor kiri</b> (E), sendok dari panci, antar ke meja.' : VENUE === 'kafe' ? 'Saung Seafood buka! Turis berdatangan — sendok dari <b>panci</b>, antar ke meja dengan <b>E</b>.' : 'Warung buka! Sendok dari <b>panci</b> sesuai pesanan, antar ke meja dengan <b>E</b>.'), 4500);
   },
   get active() { return !!this.S && !this.S.done; },
-  demand(d) { return this.S.cust.filter(c => c.order === d && !c.gotFood && c.state !== 'out' && c.state !== 'gone').length; },
+  demand(d) { const S = this.S; return S.cust.filter(c => ((c.order === d && !c.gotFood) || (c.side === d && !c.gotSide)) && c.state !== 'out' && c.state !== 'gone').length + (S.kur && S.kur.dish === d ? S.kur.n - S.kur.got : 0); },
   avail(d) { return G.dishes[d] + R.carry.filter(p => p.dish === d).length - this.demand(d); },
   update(dt) {
     const S = this.S; if (!S || S.done || menuOpen) return;
@@ -7500,8 +7501,9 @@ const resto = {
       if (critic) S.criticCame = true;
       const pat = (42 + G.upg.decor * 10 + (vip ? 10 : 0) + staffPatBonus() + (mitraVenueLv(VENUE) >= 3 ? 6 : 0)) * dk('pat');
       S.cust.push({ vip, sp: !!spc, critic, seat, order, drink, x: WR.door.x, y: 718, state: 'in', t: 0, pat, patMax: pat, leg: 0,
-        look: uj ? 25 : VENUE === 'kafe' ? 30 + Math.floor(Math.random() * 6) : VENUE === 'kawi' ? (S.ibuWait ? 49 : S.guestWait && S.t > 8 ? S.guestWait[1] : KW_RM_LOOKS[Math.floor(Math.random() * KW_RM_LOOKS.length)]) : pickLook(), ibu: VENUE === 'kawi' && !!S.ibuWait, guest: VENUE === 'kawi' && !S.ibuWait && S.guestWait && S.t > 8 ? S.guestWait : null, ujang: uj, gotFood: false, gotDrink: false,
+        look: uj ? 25 : VENUE === 'kafe' ? restoLook(S, K_LOOKS) : VENUE === 'kawi' ? (S.ibuWait ? 49 : S.guestWait && S.t > 8 ? S.guestWait[1] : restoLook(S, KW_RM_LOOKS)) : restoLook(S, W_LOOKS), ibu: VENUE === 'kawi' && !!S.ibuWait, guest: VENUE === 'kawi' && !S.ibuWait && S.guestWait && S.t > 8 ? S.guestWait : null, ujang: uj, gotFood: false, gotDrink: false,
         path: seatPathIn(seat) });
+      restoSpawnX(S, S.cust[S.cust.length - 1], menu, uj);
       if (S.cust[S.cust.length - 1].guest) { toast(`⭐ Tamu istimewa: <b>${S.guestWait[0]}</b> datang makan!`, 3000); S.guestWait = null; } S.ibuWait = false;
     }
     for (const c of S.cust) {
@@ -7513,18 +7515,18 @@ const resto = {
           c.x = tgt.x; c.y = tgt.y; c.leg++;
           if (c.leg >= c.path.length) {
             c.path = null; c.t = 0;
-            if (c.state === 'in') c.state = 'menu';
+            if (c.state === 'in') { c.state = 'menu'; tehTawar(c, S); }
             else if (c.state === 'toPay') { c.state = 'paying'; this.pay(c); }
             else c.state = 'gone';
           }
         } else { c.x += dx / dd * sp; c.y += dy / dd * sp; c.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'l' : 'r') : (dy < 0 ? 'u' : 'd'); }
-      } else if (c.state === 'menu') { if (c.t > 1.6) { c.state = 'order'; c.t = 0; } }
+      } else if (c.state === 'menu') { if (c.t > (c.confused ? 9 : 1.6)) { c.state = 'order'; c.t = 0; c.confused = false; } }
       else if (c.state === 'order') { c.pat -= dt; if (c.pat <= 0) this.leave(c, false); }
       else if (c.state === 'eat') { if (c.t > 6.5) { c.state = 'happy'; c.t = 0; } }
       else if (c.state === 'happy') { if (c.t > 1.2) this.leave(c, true); }
       else if (c.state === 'paying') { if (c.t > 1.6) { c.state = 'out'; c.leg = 0; const ay = c.seat.back ? c.seat.t.aisle : c.y; c.path = [...(c.seat.back ? [{ x: c.x, y: ay }] : []), { x: WR.door.x, y: ay }, { x: WR.door.x, y: 722 }]; } }
     }
-    staffUpdate(dt, S);
+    staffUpdate(dt, S); restoTickX(dt, S);
     S.cust = S.cust.filter(c => c.state !== 'gone');
     for (const p of S.pops) p.t += dt; S.pops = S.pops.filter(p => p.t < 1.6);
     const anyAvail = VD().some(d => this.avail(d) > 0) || (G.cookQ || []).some(o => dishVenue(o.dish) === VENUE);
@@ -7551,7 +7553,7 @@ const resto = {
     const tip = Math.round(c.price * (0.12 + G.upg.decor * 0.06) * fast * comboK / 500) * 500 + (c.gotDrink ? 2000 : 0);
     if (fast >= 0.66) S.pops.push({ x: c.x, y: c.y - 128, text: '⚡ Cepat!', t: 0 }); if (S.combo >= 3) S.pops.push({ x: c.x, y: c.y - 150, text: `🔥 Combo ×${S.combo}`, t: 0 });
     const mult = (c.vip ? 1.8 : 1) * (1 + ((G.stars || 1) - 1) * 0.05) * (G.today && G.today.event === 'festival' ? 1.4 : 1) * (S.fest ? 1.2 : 1) * (this.v === 'kafe' ? 1.5 : 1) * (this.v === 'warung' && hperk('bandrek') ? 1.2 : 1); // turis pantai: tip lebih besar · bandrek Ceu Euis
-    const ml = mitraVenueLv(this.v), sh = S.shift || { price: 1, tip: 1 }, total = Math.round(((c.price + (c.drinkPrice || 0)) * (c.vip ? 1.8 : 1) * (this.v === 'kafe' ? 1.2 : 1) * sh.price * (ml >= 2 ? 1.05 : 1) + tip * mult * sh.tip * (ml >= 4 ? 1.15 : 1)) / 500) * 500;
+    const ml = mitraVenueLv(this.v), sh = S.shift || { price: 1, tip: 1 }, total = Math.round(((c.price + (c.drinkPrice || 0) + (c.sidePrice || 0) * 1.1) * (c.vip ? 1.8 : 1) * (this.v === 'kafe' ? 1.2 : 1) * sh.price * (ml >= 2 ? 1.05 : 1) + tip * mult * sh.tip * (ml >= 4 ? 1.15 : 1) * restoTipK(c, S)) / 500) * 500;
     G.money += total; S.income += total - Math.round(tip * mult * sh.tip); S.tips += Math.round(tip * mult * sh.tip); S.served++; if (this.v === 'kawi') kwRmServe(c); G.rep += c.vip ? 2 : 1; if (loveIs('rani') && Math.random() < 0.35) G.rep++; if (loveIs('dewi')) { const kb = Math.round(total * 0.05); G.money += kb; S.income += kb; }
     if (c.critic) { G.rep += 6; toast('📝 Pengulas makanan puas! Ulasan bagus → reputasi naik besar ⭐', 4000); }
     if (c.sp) spPay(c, S); else if (c.vip) toast('👑 Tamu VIP puas — bayar lebih!', 3000);
@@ -7571,10 +7573,11 @@ const resto = {
   interact() {
     const S = this.S;
     for (const c of this.nearCustomers()) {
-      const fi = R.carry.findIndex(p => p.dish === c.order);
-      if (!c.gotFood && c.state === 'order' && fi >= 0) {
-        const p = R.carry.splice(fi, 1)[0]; R.serveT = 0.7; R.dir = 'u'; c.gotFood = true; c.say = c.ujang ? ['Enak sekali, Nak! 👍', 'Ini juara!', 'Seperti masakan ibu dulu…'][Math.floor(Math.random() * 3)] : SAYINGS(c.order); c.price = p.price; c.patAtServe = c.pat; c.state = 'eat'; c.t = 0;
-        toast(`✅ ${DISH[c.order].name} diantar!`); sfx('strike'); return;
+      if (c.state === 'menu' && c.confused) { restoRecommend(c); return; }
+      const nd = needD(c), fi = nd ? R.carry.findIndex(p => p.dish === nd) : -1;
+      if (c.state === 'order' && fi >= 0) {
+        const p = R.carry.splice(fi, 1)[0]; R.serveT = 0.7; R.dir = 'u'; serveDish(c, nd, p.price);
+        toast(`✅ ${DISH[nd].name} diantar!${c.side && c.state === 'order' ? ' · tinggal ' + DISH[needD(c)].name : ''}`); sfx('strike'); return;
       }
       const di = c.drink && !c.gotDrink ? R.carry.findIndex(p => p.drink === c.drink) : -1;
       if (di >= 0) {
@@ -7582,11 +7585,12 @@ const resto = {
         toast(`🥤 ${DRINKS[c.drink].name} diantar!`); return;
       }
     }
+    if (kurirInteract(S)) return;
     if (this.clean()) return;
     const pot = potNear();
     if (pot) {
       const ci = R.carry.findIndex(p => p.dish === pot.dish);
-      if (ci >= 0 && !S.cust.some(c => c.order === pot.dish && !c.gotFood && c.state === 'order')) { // kembalikan ke panci
+      if (ci >= 0 && !S.cust.some(c => needD(c) === pot.dish && c.state === 'order') && !(S.kur && S.kur.dish === pot.dish)) { // kembalikan ke panci
         const p = R.carry.splice(ci, 1)[0]; G.dishes[p.dish]++; G.dishPrices[p.dish].unshift(p.price); return;
       }
       if (R.carry.length >= 2) { toast('Tangan penuh! (maks 2)'); return; }
@@ -7597,7 +7601,7 @@ const resto = {
     if (dist(R.x, R.y, WR.drink.x, WR.drink.y) < 70) {
       if (R.carry.length >= 2) { toast('Tangan penuh! (maks 2)'); return; }
       const want = S.cust.find(c => c.drink && !c.gotDrink && c.state !== 'out' && !R.carry.some(p => p.drink === c.drink));
-      R.carry.push({ drink: want ? want.drink : DV()[0] });
+      R.mix = { d: want ? want.drink : DV()[0], t: 0 }; R.dir = 'u'; sfx('pop'); // v469: animasi meracik (ambil gelas → es batu → tuang)
     }
   },
   end(soldOut) {
@@ -7611,7 +7615,8 @@ const resto = {
     const best = (S.staff || []).slice().sort((a, b) => (b.n || 0) - (a.n || 0))[0];
     for (const w of S.staff || []) w.s.mood = Math.max(0, Math.min(100, staffMood(w.s) - 8 + (w === best && (w.n || 0) > 0 ? 6 : 0)));
     for (const p of R.carry.filter(p => p.dish)) { G.dishes[p.dish]++; (G.dishPrices[p.dish] = G.dishPrices[p.dish] || []).unshift(p.price); }
-    R.carry = []; if (this.v === 'kawi') { const m0 = G.money; kwRmEnd(S); kwBook({ k: 'bambi', inc: S.income + S.tips + (S.allBonus || 0) + (G.money - m0), wage: S.wages, served: S.served }); } save();
+    R.carry = []; R.mix = null; if (this.v === 'kawi') { const m0 = G.money; kwRmEnd(S); kwBook({ k: 'bambi', inc: S.income + S.tips + (S.allBonus || 0) + (G.money - m0), wage: S.wages, served: S.served }); } save();
+    if (this.v !== 'kawi') S.kawiTxt = restoEndTxt(S);
     openMenu(`${sh.ic} ${sh.name} Selesai`, body => {
       body.append(el('div', { html: `<h3>${soldOut ? '🎉 Panci habis terjual!' : 'Rekap ' + sh.name}</h3>
         ${S.allBonus ? `<div style="background:#fff3c4;border:2px solid #d4ac0d;border-radius:6px;padding:6px 10px;margin:4px 0">🏆 <b>Semua terlayani!</b> Tidak ada yang kecewa → bonus <b>${rp(S.allBonus)}</b> & reputasi +3</div>` : S.lost ? `<div class="sub">⏰ ${S.lost} pelanggan pergi karena menunggu terlalu lama. Layani lebih cepat atau tambah pegawai!</div>` : ''}Pelanggan puas: <b>${S.served}</b> · ⚡ cepat <b>${S.fastN || 0}</b> · 🔥 combo terbaik <b>×${S.comboMax || 0}</b><br>Pelanggan kecewa: <b>${S.lost}</b><br>Meja dibersihkan: <b>${S.cleaned || 0}</b> 🧽<br>${S.staff && S.staff.length ? `Pegawai: ${S.staff.map(w => STAFF_ROLES[w.s.role].ic + ' ' + w.s.name).join(', ')} · mengantar <b>${S.stServed}</b>, bersih <b>${S.stClean}</b> · gaji <b>-${rp(S.wages)}</b><br>` : ''}
@@ -7623,6 +7628,109 @@ const resto = {
   },
 };
 
+// ---------- RUMAH MAKAN v469 (USULAN_RUMAH_MAKAN.md): wajah tanpa kembar, teh tawar, obrolan, paket, rekomendasi, tamu khusus Bambi, kurir bungkus, bantu masak, papan menu Saung, kucing & pengamen ----------
+const W_LOOKS = [17, 18, 19, 20, 21, 22, 23, 24, 52, 53, 54, 55, 56], K_LOOKS = [30, 31, 32, 33, 34, 35];
+function restoLook(S, pool) { const used = new Set(S.cust.filter(c => c.state !== 'gone').map(c => c.look)), fr = pool.filter(l => !used.has(l)), p = fr.length ? fr : pool; return p[Math.floor(Math.random() * p.length)]; }
+const SIDES = ['sayurasem', 'tumiskangkung', 'sayurlodeh', 'lalapan', 'sambal', 'tahutempe'].filter(d => DISH[d]);
+const needD = c => !c.gotFood ? c.order : c.side && !c.gotSide ? c.side : null;
+const helpQ = () => (G.cookQ || []).filter(o => dishVenue(o.dish) === VENUE);
+function serveDish(c, d, price) {
+  if (d === c.order && !c.gotFood) { c.gotFood = true; c.price = price; } else { c.gotSide = true; c.sidePrice = price; }
+  if (c.gotFood && (!c.side || c.gotSide)) { c.say = c.ujang ? ['Enak sekali, Nak! 👍', 'Ini juara!', 'Seperti masakan ibu dulu…'][Math.floor(Math.random() * 3)] : c.side ? ['Paketna lengkep, hatur nuhun!', 'Sangu, lauk, sayur… sampurna!', 'Ieu nu disebut makan nikmat!'][Math.floor(Math.random() * 3)] : SAYINGS(c.order); c.patAtServe = c.pat; c.state = 'eat'; c.t = 0; }
+}
+function restoSpawnX(S, c, menu, uj) {
+  if (uj || c.sp || c.ibu || c.guest || VENUE === 'kawi') return;
+  if (VENUE === 'warung' && !SIDES.includes(c.order) && Math.random() < 0.35) { const sd = menu.filter(d => SIDES.includes(d) && resto.avail(d) > 0); if (sd.length) c.side = sd[Math.floor(Math.random() * sd.length)]; }
+  if (Math.random() < 0.18) c.confused = true;
+  if ((S.staff || []).length && !c.vip && Math.random() < 0.14) c.bOnly = true;
+}
+function tehTawar(c, S) { if (VENUE === 'kawi') return; c.tawar = true; c.pat += 6; c.patMax += 6;
+  if (!S.tawarToast) { S.tawarToast = true; toast(VENUE === 'kafe' ? '🍵 Tamu yang duduk langsung disuguhi <b>teh tawar</b> gratis, jadi lebih sabar menunggu.' : '🍵 Ceu Euis menyuguhkan <b>teh tawar</b> gratis ke tiap tamu yang duduk. Mereka jadi lebih sabar.', 3600); } }
+function restoRecommend(c) {
+  const ds = pots().map(p => p.dish).filter(d => resto.avail(d) > 0 || d === c.order); if (!ds.length) return;
+  const main = ds.filter(d => !SIDES.includes(d)), best = (main.length ? main : ds).sort((a, b) => (G.dishes[b] - resto.demand(b)) - (G.dishes[a] - resto.demand(a)))[0];
+  c.order = best; c.state = 'order'; c.t = 0; c.confused = false; c.rec = true; c.pat += 10; c.patMax += 10; R.dir = 'u'; R.serveT = 0.5;
+  c.say = null; toast(`💡 "Coba <b>${DISH[best].name}</b>, lagi enak-enaknya!" · pelanggan setuju, tip lebih besar`, 2800); sfx('pop');
+}
+function restoTipK(c, S) { let k = 1; if (c.bOnly) { k *= 2; toast('🌟 Tamu itu senang dilayani Bambi langsung · tip ×2', 2600); } if (c.rec) k *= 1.15; if (S.amen && S.amen.on && S.amen.paid) k *= 1.1; return k; }
+const CHAT_W = ['Sambelna lada pisan, mantap!', 'Ngeunah euy, sapertos di bumi', 'Lalabna seger keneh', 'Nambih sangu, ah…', 'Wah, rame nya ayeuna', 'Ikanna seger, pasti beunang mancing', 'Teh tawarna haneut, raos', 'Isukan dahar di dieu deui ah'];
+const CHAT_K = ['Sunset-nya bagus banget!', 'Ikannya fresh, mantul!', 'Habis ini mau ke curug', 'Foto dulu sebelum makan!', 'Seafood paling enak se-Ciletuh', 'Angin pantainya adem ya', 'Bakarannya wangi banget', 'Besok snorkeling, yuk!'];
+function chatLine(S) { if ((S.combo || 0) >= 5 && Math.random() < 0.4) return VENUE === 'kafe' ? 'Pelayanannya cepat banget!' : 'Pelayananana gancang pisan!';
+  if (S.lost && Math.random() < 0.25) return VENUE === 'kafe' ? 'Tadi ada yang nunggu lama ya…' : 'Tadi aya nu ngantosan lami…';
+  const L = VENUE === 'kafe' ? CHAT_K : CHAT_W; return L[Math.floor(Math.random() * L.length)]; }
+function restoTickX(dt, S) {
+  if (VENUE === 'kawi') return;
+  for (const c of S.cust) if (c.chatT > 0) c.chatT -= dt;
+  S.chatT = (S.chatT ?? 5) - dt; if (S.chatT <= 0) { S.chatT = 6 + Math.random() * 5; const cs = S.cust.filter(c => c.state === 'eat' && c.t > 3 && !(c.chatT > 0)); if (cs.length) { const c = cs[Math.floor(Math.random() * cs.length)]; c.chat = chatLine(S); c.chatT = 3.2; } }
+  // kurir pesanan bungkus
+  if (S.kur) { const K = S.kur; K.pat -= dt; K.t += dt;
+    if (K.pat <= 0) { toast(`🛵 Kurir pergi, pesanan bungkus ${DISH[K.dish].name} batal…`, 2600); G.rep = Math.max(0, G.rep - 1); S.kur = null; S.kurT = 60; } }
+  else { S.kurT = (S.kurT ?? 22) - dt;
+    if (S.kurT <= 0 && S.t < S.len - 15) { S.kurT = 55 + Math.random() * 30; const ds = pots().map(p => p.dish).filter(d => resto.avail(d) >= 2);
+      if (ds.length) { S.kur = { dish: ds[Math.floor(Math.random() * ds.length)], n: 2, got: 0, pat: 65, patMax: 65, t: 0, prices: [], look: 53 }; toast(`🛵 Kurir ojol menunggu di pintu: bungkus <b>2× ${DISH[S.kur.dish].name}</b>`, 3200); sfx('bell'); } } }
+  // pengamen Saung saat Sunset Dinner
+  if (VENUE === 'kafe') { const A = S.amen = S.amen || { t: 0, on: false, next: 12 }; A.t += dt;
+    if (!A.on && S.shift.id === 'sunset' && A.t >= A.next && S.t < S.len - 10) { A.on = true; A.t = 0; A.paid = false; toast('🎸 Pengamen mampir menyanyi. Beri receh (E) supaya tamu makin senang.', 3200); }
+    else if (A.on && A.t > 40) { A.on = false; A.t = 0; A.next = 70 + Math.random() * 30; } }
+}
+const KUR_PT = () => ({ x: WR.door.x + 70, y: WR.door.y - 30 });
+const kurirNear = S => S && S.kur && dist(R.x, R.y, KUR_PT().x, KUR_PT().y) < 70;
+const kurirHint = S => { const K = S.kur; return R.carry.some(p => p.dish === K.dish) ? `<kbd>E</kbd> 🛵 Serahkan ${DISH[K.dish].name} ke kurir (${K.got}/${K.n})` : `🛵 Kurir menunggu bungkus <b>${K.n - K.got}× ${DISH[K.dish].name}</b>, ambil di panci`; };
+function kurirInteract(S) {
+  if (!kurirNear(S)) return false; const K = S.kur, i = R.carry.findIndex(p => p.dish === K.dish); if (i < 0) return false;
+  const p = R.carry.splice(i, 1)[0]; K.got++; K.prices.push(p.price); R.serveT = 0.5; sfx('pop');
+  if (K.got >= K.n) { const tot = Math.round((K.prices.reduce((a, b) => a + b, 0) * 1.1 + 3000) / 500) * 500; G.money += tot; S.income += tot; S.kurN = (S.kurN || 0) + 1; missionProgress('earn', null, tot); gainXp(10, 'pesanan bungkus');
+    S.pops.push({ x: KUR_PT().x, y: KUR_PT().y - 100, text: `+${rp(tot)}`, t: 0, coin: true }); toast(`🛵 Bungkus beres! Kurir bayar <b>${rp(tot)}</b> (+10% & ongkos kemas)`, 2800); sfx('coin'); S.kur = null; S.kurT = 50 + Math.random() * 30; }
+  return true;
+}
+// ---- kucing kampung di Warung (07–21) & pengamen Saung
+const KUCING = { x: 500, y: 664 }, AMEN_PT = { x: 812, y: 640 };
+toLoad.np_kucing_warung = 'assets/npc/kucing_warung.webp'; toLoad.np_pengamen = 'assets/npc/pengamen.webp';
+const kucingOn = () => VENUE === 'warung' && G.minute >= 7 * 60 && G.minute < 21 * 60;
+let kucingEat = 0;
+function restoExtraInteract() {
+  if (kucingOn() && dist(R.x, R.y, KUCING.x, KUCING.y) < 62) { const fed = G.kucingDay === G.day;
+    hint(fed ? '<kbd>E</kbd> 🐈 Elus si Oyen' : '<kbd>E</kbd> 🐈 Si Oyen minta ikan, <b>beri sisa ikan</b>');
+    if (hit('e')) { if (fed) { toast('🐈 <i>"Meooong…"</i> Si Oyen mendengkur senang.', 1800); sfx('pop'); } else { G.kucingDay = G.day; kucingEat = 6; santaiAdd(5, 'kucing warung'); toast('🐈 Si Oyen lahap makan sisa ikan · santai +5. Mang Dadang: <i>"Tah, si Oyen mah langganan pangsetiana!"</i>', 3600); sfx('coin'); } }
+    return true; }
+  const S = resto.S, A = resto.active && VENUE === 'kafe' && S.amen;
+  if (A && A.on && dist(R.x, R.y, AMEN_PT.x, AMEN_PT.y) < 70) { hint(A.paid ? '🎸 Pengamen menyanyi lagu "Ciletuh Nu Endah"…' : '<kbd>E</kbd> 🎸 Beri receh Rp 2.000 ke pengamen · tamu makin senang'); if (!A.paid && hit('e')) { if (G.money < 2000) toast('Uangnya kurang…'); else { G.money -= 2000; A.paid = true; santaiAdd(3, 'pengamen'); toast('🎸 "Hatur nuhun, A!" · lagunya makin semangat, tip tamu +10% selama ia menyanyi', 3000); sfx('coin'); } } return true; }
+  return false;
+}
+function restoExtraDraw(list) {
+  if (kucingOn() && IMG.np_kucing_warung) list.push({ y: KUCING.y, f: () => { kucingEat = Math.max(0, kucingEat - 1 / 60); const t = now % 9, near = dist(R.x, R.y, KUCING.x, KUCING.y) < 90;
+    const f = kucingEat > 0 ? 3 : near && G.kucingDay !== G.day ? (now % 1.6 < 0.8 ? 1 : 0) : t > 7.4 && t < 8 ? 1 : 0; shadow(KUCING.x, KUCING.y, 16);
+    ctx.drawImage(IMG.np_kucing_warung, f * 128, 0, 128, 96, KUCING.x - 32, KUCING.y - 46, 64, 48); } });
+  const S = resto.active && resto.S;
+  if (S && S.kur) { const K = S.kur, pt = KUR_PT(); list.push({ y: pt.y, f: () => { drawWalker({ look: K.look, x: pt.x, y: pt.y, dir: 'u', t: K.t, state: 'kurir' });
+    const bx = pt.x, by = pt.y - 150; bubble(bx, by, 86); ctx.drawImage(DISH_ICON[K.dish], bx - 40, by + 6, 52, 23); label(`×${K.n - K.got}`, bx + 28, by + 24, 13, '#5a3412');
+    ctx.fillStyle = '#4a3020'; ctx.fillRect(bx - 34, by + 34, 68, 5); ctx.fillStyle = K.pat / K.patMax < 0.25 ? '#e74c3c' : '#7fd35a'; ctx.fillRect(bx - 34, by + 34, 68 * Math.max(0, K.pat / K.patMax), 5); } }); }
+  if (S && VENUE === 'kafe' && S.amen && S.amen.on && IMG.np_pengamen) list.push({ y: AMEN_PT.y, f: () => { const A = S.amen, f = A.t > 37 ? 3 : 1 + Math.floor(now * 2.4) % 2, h = 92 * DSW(AMEN_PT.y);
+    shadow(AMEN_PT.x, AMEN_PT.y, 16); ctx.drawImage(IMG.np_pengamen, f * 112, 0, 112, 184, AMEN_PT.x - h * 56 / 184, AMEN_PT.y - h, h * 112 / 184, h);
+    if (Math.floor(now * 1.5) % 3 === 0) label('♪', AMEN_PT.x + 24 + Math.sin(now * 3) * 4, AMEN_PT.y - h - 4 - (now * 18) % 14, 15, '#ffe9b8'); } });
+}
+// ---- papan menu Saung: nama & harga hidangan di papan tulis
+const KAFE_BOARD = [858, 236, 90, 100];
+function kafeBoard() { const [x, y, w, h] = KAFE_BOARD; ctx.save(); ctx.globalAlpha = 0.9; roundRect(x, y, w, h, 6, '#1e2a24', '#6b4a2a'); ctx.restore();
+  label('Menu Laut', x + w / 2, y + 13, 10, '#fff8e6'); let yy = y + 28;
+  for (const { dish: d } of pots()) { ctx.drawImage(DISH_ICON[d], x + 4, yy - 6, 18, 9); label((DISH_SHORT[d] || DISH[d].name.replace('Ikan ', '')).slice(0, 12), x + 25, yy, 8, G.dishes[d] ? '#f5f0e0' : '#8f8f86', 'left'); label(rp(dishPrice(d)).replace('Rp ', '').replace('.000', 'rb'), x + w - 4, yy + 9, 7, '#ffd76a', 'right'); yy += 14; }
+}
+function restoEndTxt(S) { const t = [];
+  if (S.helpN) t.push(`🔥 Bambi bantu masak <b>${S.helpN}</b> porsi${S.helpPerf ? ` · ${S.helpPerf}× sempurna ✨` : ''}`);
+  if (S.kurN) t.push(`🛵 Pesanan bungkus kurir: <b>${S.kurN}</b>`);
+  return t.length ? t.join('<br>') + '<br>' : ''; }
+// ---- v469: meracik minuman ala restoran sibuk: gelas muncul, es batu jatuh, teh dituang naik, lalu dibawa
+const MIX_T = 0.95;
+const mixStep = p => p < 0.3 ? '🥤 Ambil gelas…' : p < 0.55 ? '🧊 Isi es batu…' : '🫖 Tuang… hampir siap!';
+let ES_ICO = null;
+function mixDraw(d, p, x, y) { const D = DRINKS[d]; if (!D) return; const im = IMG['wh_' + D.img] || IMG['w_' + D.img]; if (!im) return;
+  if (!ES_ICO) { ES_ICO = new Image(); ES_ICO.src = 'assets/ui/ti/es.webp'; }
+  bubble(x, y - 8, 70); const h = 44, w = h * im.width / im.height, gx = x - w / 2, gy = y + 4, pop = p < 0.3 ? 0.6 + p / 0.3 * 0.4 : 1;
+  ctx.save(); ctx.translate(x, gy + h); ctx.scale(pop, pop); ctx.globalAlpha = 0.35; ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore(); // gelas kosong (bayangan)
+  if (p >= 0.3 && ES_ICO.complete && p < 0.75) for (let i = 0; i < 3; i++) { const q = clamp((p - 0.3 - i * 0.06) / 0.2, 0, 1); if (q > 0) ctx.drawImage(ES_ICO, x - 14 + i * 9, gy - 14 + q * (h * 0.55), 12, 12); }
+  if (p >= 0.55) { const f = clamp((p - 0.55) / 0.42, 0, 1); ctx.save(); ctx.beginPath(); ctx.rect(gx - 4, gy + h * (1 - f), w + 8, h * f + 2); ctx.clip(); ctx.drawImage(im, gx, gy, w, h); ctx.restore();
+    if (f < 1) { ctx.save(); ctx.globalAlpha = 0.85; ctx.fillStyle = '#c8823a'; ctx.fillRect(x + w * 0.18, gy - 10, 3, h * (1 - f) + 10); ctx.restore(); } } // aliran teh dari teko
+}
 function warungUpdate(dt) {
   if (VENUE === 'kafe') natureSounds(dt, 'kafe'); // ombak, camar & genta bambu dari luar saung
   if (!standW(R.x, R.y)) { for (let r = 4, done = false; r <= 240 && !done; r += 4) for (let a = 0; a < 16; a++) { const x = R.x + Math.cos(a / 8 * Math.PI) * r, y = R.y + Math.sin(a / 8 * Math.PI) * r; if (standW(x, y)) { R.x = x; R.y = y; done = true; break; } } }
@@ -7631,6 +7739,7 @@ function warungUpdate(dt) {
   R.serveT = Math.max(0, (R.serveT || 0) - dt);
   if (menuOpen) return;
   if (PG) { pgUpdate(dt); return; }
+  if (R.mix) { R.mix.t += dt; R.moving = false; hint(mixStep(R.mix.t / MIX_T)); if (R.mix.t >= MIX_T) { R.carry.push({ drink: R.mix.d }); R.mix = null; sfx('bite'); } return; }
   if (!resto.active) advanceTime(dt * 1.2);
   let dx = 0, dy = 0;
   if (down('a', 'arrowleft')) dx -= 1; if (down('d', 'arrowright')) dx += 1;
@@ -7649,14 +7758,19 @@ function warungUpdate(dt) {
     }
     R.t += dt * 8;
   }
+  if (restoExtraInteract()) return;
   const pot = potNear();
   if (resto.active) {
     const S = resto.S;
     if (VENUE === 'kawi' && dist(R.x, R.y, STOVE.x, STOVE.y) < 72 && !R.carry.length) { const n = kwQ().length; hint(n ? `<kbd>E</kbd> 🍳 Masak penyetan (${n} porsi antre)` : '🍳 Antrean masak kosong — tambah porsi di papan menu'); if (hit('e') && n) pgStart(); return; }
     if (VENUE === 'kawi' && S.grp && S.grp.up && dist(R.x, R.y, STAIR.x, STAIR.y) < 75) { const g = S.grp; hint(`<kbd>E</kbd> 🪜 Antar ke lantai 2 · ${g.who} (${g.got.filter(Boolean).length}/${g.need.length}): ${g.need.filter((d, i) => !g.got[i]).map(d => DISH[d].name).join(', ')}`); if (hit('e')) grpDeliver(); return; }
+    if (VENUE !== 'kawi' && !LY.noChef && dist(R.x, R.y, STOVE.x, STOVE.y) < 72 && !R.carry.length) { const n = helpQ().length, tw = VENUE === 'kafe' ? 'panggangan' : 'hawu'; hint(n ? `<kbd>E</kbd> 🔥 Bantu masak di ${tw} (${n} porsi antre) · hasil bagus = porsi spesial ✨` : `🔥 ${tw[0].toUpperCase() + tw.slice(1)} · belum ada antrean masak (isi lewat papan menu)`); if (hit('e') && n) pgStart(); return; }
+    const cf = resto.nearCustomers().find(c => c.state === 'menu' && c.confused);
+    if (cf) { hint('<kbd>E</kbd> 💡 Pelanggan bingung pilih menu, <b>rekomendasikan</b> yang stoknya banyak'); if (hit('e')) resto.interact(); return; }
+    if (kurirNear(S)) { hint(kurirHint(S)); if (hit('e')) resto.interact(); return; }
     const c = resto.nearCustomers().find(c => c.state === 'order');
-    if (c) hint(R.carry.some(p => p.dish === c.order) || (c.drink && !c.gotDrink && R.carry.some(p => p.drink === c.drink))
-      ? '<kbd>E</kbd> Sajikan pesanan' : `Pesan <b>${DISH[c.order].name}</b>${c.drink && !c.gotDrink ? ' + ' + DRINKS[c.drink].name : ''} — ambil di panci${c.drink && !c.gotDrink ? ' / toples minuman' : ''}`);
+    if (c) { const nd = needD(c); hint(R.carry.some(p => p.dish === nd) || (c.drink && !c.gotDrink && R.carry.some(p => p.drink === c.drink))
+      ? '<kbd>E</kbd> Sajikan pesanan' : `${c.bOnly ? '🌟 Minta dilayani Bambi · ' : ''}Pesan <b>${nd ? DISH[nd].name : ''}</b>${c.side && !c.gotFood ? ' + ' + DISH[c.side].name + ' (paket)' : ''}${c.drink && !c.gotDrink ? ' + ' + DRINKS[c.drink].name : ''} — ambil di panci${c.drink && !c.gotDrink ? ' / toples minuman' : ''}`); }
     else if (resto.dirtyNear().length) hint(`<kbd>E</kbd> 🧽 Bersihkan meja (${resto.dirtyNear().length} piring kotor)`);
     else if (pot) hint(G.dishes[pot.dish] > 0 ? `<kbd>E</kbd> Sendok <b>${DISH[pot.dish].name}</b> (sisa ${G.dishes[pot.dish]})` : `Panci <b>${DISH[pot.dish].name}</b> kosong`);
     else if (dist(R.x, R.y, WR.drink.x, WR.drink.y) < 70) hint('<kbd>E</kbd> Ambil minuman');
@@ -7776,7 +7890,7 @@ function drawRoom() { // latar HD warung (1672x941) + cahaya hidup
   { const ml = mitraVenueLv(VENUE); if (ml) label(`🤝 Mitra Lv ${ml}${ml >= 5 ? ' · Pemasok Utama' : ''}`, LY.stars[0], LY.stars[1] + 17, 11, '#bfe6ff'); }
 }
 const cook = { t: 0, flies: [], sparks: [] };
-const cookLive = () => resto.active && inResto() && VENUE !== 'kawi' && (G.cookQ || []).some(o => dishVenue(o.dish) === VENUE);
+const cookLive = () => resto.active && inResto() && VENUE !== 'kawi' && !PG && (G.cookQ || []).some(o => dishVenue(o.dish) === VENUE);
 function cookUpdate(dt) { // porsi yang direncanakan baru dimasak saat shift dibuka
   const Q = G.cookQ || (G.cookQ = []);
   if (cookLive()) {
@@ -7889,7 +8003,7 @@ function drawKasir() {
   const S = resto.S;
   // Ceu Euis (kebaya + kerudung): 0 kipas-kipas, 1 ngitung duit / kembalian saat ada yang bayar
   const busy = resto.active && S && S.kasirT > 0;
-  if (LY.noKasir) return;                                   // Saung: bayar langsung di meja, menu sudah tergambar di papan
+  if (LY.noKasir) { if (VENUE === 'kafe') kafeBoard(); return; } // Saung: bayar langsung di meja; v469: nama & harga ditulis di papan
   drawWarungChar('euis', busy ? 1 : 0, 2, WR.kasir.x, WR.kasir.y + 4 + (busy ? 0 : Math.sin(now * 2) * 0.6), 77 * DS(WR.kasir.y)); if (!resto.active) friendMark('euis', WR.kasir.x, WR.kasir.y - 77 * DS(WR.kasir.y) + 6, 150); // setengah badan di balik meja kasir yang kini setinggi pinggang; kepala ≈ kepala Bambi
   { const bg = IMG[LY.bg], k = bg ? bg.width / W : 1; // meja kasir & mesin kas (dari latar) digambar ulang di depan Ceu Euis
     if (bg) for (const [x, y, w, h] of LY.kasirRects) ctx.drawImage(bg, x * k, y * k, w * k, h * k, x, y, w, h); }
@@ -8028,6 +8142,7 @@ function drawTableBody(t) { // pelanggan duduk (di bantal belakang) + lapisan de
       if (c.state === 'eat') wdraw('steam' + (1 + Math.floor(now * 3) % 2), x, cy - 28, 0.8, false, 0.7);
     }
     if (c.gotDrink && DRINKS[c.drink]) wdraw(DRINKS[c.drink].img, x + (x < cx ? -26 : 26), cy - 10, 0.42);
+    else if (c.tawar) wdraw('d_teh', x + (x < cx ? -26 : 26), cy - 10, 0.36);
   });
 }
 const SAYINGS = d => { const n = DISH[d].name; const L = [`${n} enak sekali!`, `${n}-nya enak!`, 'Mantap, Mas!', 'Sambalnya pedas 🔥', 'Terima kasih, Mas!', 'Enak banget!', 'Bumbunya pas sekali', 'Mau nambah ah…']; return L[Math.floor(Math.random() * L.length)]; };
@@ -8038,10 +8153,14 @@ function drawTableUI(t) { // gelembung pesanan selalu paling atas
     if (c.seat.back) { K = DS(c.seat.y + 40); x = c.seat.x; hy = c.seat.y + 4 - (c.seat.side ? SIDE_H * 0.8 : BACK_H) * K; by = hy - 58; }
     if (c.vip || c.critic) label(c.sp ? '⭐' : c.vip ? '👑' : '📝', cx0 + 26 * K, hy + 12, 16);
     if (c.state === 'eat' && c.say && c.t < 2.8) { speech(x, by + 46, c.say); continue; }
+    if ((c.state === 'eat' || c.state === 'happy') && c.chatT > 0) { speech(x, by + 46, c.chat); continue; }
+    if (c.bOnly && c.state !== 'happy') label('🌟', cx0 - 26 * K, hy + 12, 15);
+    if (c.state === 'menu' && c.confused) { bubble(x, by, 44); label('❓', x, by + 26, 20); continue; }
     if (c.state === 'menu') { bubble(x, by, 44); wdraw('ui_menu', x, by + 38, 0.7); }
     else if (c.state === 'order') {
-      const w = c.drink && !c.gotDrink ? 104 : 72; bubble(x, by, w);
-      ctx.drawImage(DISH_ICON[c.order], x - w / 2 + 5, by + 6, 60, 26);
+      const sd = c.side && !c.gotSide, w = (c.drink && !c.gotDrink ? 104 : 72) + (sd ? 64 : 0); bubble(x, by, w);
+      ctx.save(); if (c.gotFood) ctx.globalAlpha = 0.3; ctx.drawImage(DISH_ICON[c.order], x - w / 2 + 5, by + 6, 60, 26); ctx.restore();
+      if (sd) ctx.drawImage(DISH_ICON[c.side], x - w / 2 + 69, by + 6, 60, 26);
       if (c.drink && !c.gotDrink) wdraw(DRINKS[c.drink].img, x + w / 2 - 17, by + 37, 0.6);
       const r = c.pat / c.patMax, urgent = r < 0.25;
       if (urgent) { x += Math.sin(now * 40) * 1.6; label('⏰', x + w / 2 + 4, by + 8, 15); } // hampir pergi: gelembung bergetar
@@ -8091,15 +8210,18 @@ function warungDraw() {
   list.push({ y: CHEF.y, f: drawKitchen });
   if (resto.active) for (const c of resto.S.cust) if (['in', 'out', 'toPay', 'paying'].includes(c.state)) list.push({ y: c.y, f: () => drawWalker(c) });
   list.push({ y: R.y, f: drawBambiIn });
-  if (VENUE === 'kawi') lt2Draw(list);
+  if (VENUE === 'kawi') lt2Draw(list); else restoExtraDraw(list);
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   if (LY.fg && IMG[LY.fg]) ctx.drawImage(IMG[LY.fg], 0, 0, W, H); // pot tanaman depan menutupi meja/orang di belakangnya
   drawCookFx();
   TABLES.forEach(drawTableUI);
+  if (R.mix) mixDraw(R.mix.d, R.mix.t / MIX_T, WR.drink.x, WR.drink.y - 84);
+  if (resto.active && resto.S.staff) for (const w of resto.S.staff) if (w.mixT && w.task && w.task.c && w.task.c.drink) mixDraw(w.task.c.drink, (w.t % 1.1) / 1.1, w.x, w.y - 118);
   if (G.minute >= 18 * 60) { ctx.fillStyle = 'rgba(40,20,60,.12)'; ctx.fillRect(0, 0, W, H); }
   if (VENUE === 'kawi' && resto.active) for (const c of resto.S.cust) if (c.guest || c.ibu) label(c.ibu ? '👩 Ibu' : '⭐ ' + c.guest[0], c.x, c.y - 118, 11, '#ffe9b8');
   if (PG) pgDraw();
   if (VENUE === 'kawi' && !PG && kwQ().length) actMark(STOVE.x, STOVE.y - 150, STOVE.y);
+  else if (VENUE !== 'kawi' && resto.active && !PG && helpQ().length) actMark(STOVE.x, STOVE.y - 150, STOVE.y);
   if (resto.active) warungUI();
   else {
     const bob = Math.sin(now * 4) * 3;
@@ -9376,7 +9498,7 @@ function start(g) {
 // tetap gelap "Memuat area…" sampai siap. Selama belum ada, IMG[k] = kanvas 1×1 (PH_IMG) supaya kode gambar tidak error.
 const BG_LAZY = {}, BG_CORE = new Set(['dalam', 'boat']), PH_IMG = document.createElement('canvas'); PH_IMG.width = PH_IMG.height = 1; PH_IMG.ph = 1;
 // v448: sprite khusus area juga dimuat per area: [pola nama, scene yang butuh] ('perahu:bakau' = layar mancing di lokasi itu)
-const SPR_LAZY = [[/^(tr_|tw_walk)/, ['kafe', 'pantai']], [/^(kwr\d|kwa_|kwsr_|sm_kw_|kw_bunting)/, ['kawi']], [/^(kw_tangga|bambi_masak)$/, ['penyetan']],
+const SPR_LAZY = [[/^(tr_|tw_walk)/, ['kafe', 'pantai']], [/^(kwr\d|kwa_|kwsr_|sm_kw_|kw_bunting)/, ['kawi']], [/^kw_tangga$/, ['penyetan']], [/^bambi_masak$/, ['penyetan', 'warung', 'kafe']],
   [/^(rm_beli_|rm_renov_|sg_)/, ['sigura']], [/^fs_/, ['camp']], [/^ms_/, ['lembur']], [/^fd_/, ['dermaga']],
   [/^(uwsw_|selam_bambi$|penyu$|ubur$|ikan_belang$)/, ['selam']], [/^(ky_buaya|ky_kayak|ky_kura|kayak_samping|ky_selamat)$/, ['bedul', 'kayak', 'perahu:bakau']],
   [/^(sar_|kuda_|bambi_kuda$|speedboat$)/, ['sarangan']], [/^np_gl_pm/, ['galatama']], [/^np_ak_/, ['akbar']], [/^kl_(hendri|nisa)$/, ['klinik']], [/^kl_ahong$/, ['kawung', 'tokopancing']], [/^sr_(suvbox|mpv|jimny)$/, ['showroom']],
@@ -10640,7 +10762,7 @@ function kwRmEnter() { kwTemaApply(); goto('penyetan', () => { kwRmFix(); kwTema
 // ---- MINI-GAME MASAK: goreng (tahan) → ulek (kiri-kanan) → penyet (tepat waktu)
 let PG = null;
 const kwQ = () => (G.cookQ || []).filter(o => dishVenue(o.dish) === 'kawi');
-function pgStart() { const q = kwQ(); if (!q.length) { menuPapan(); return; } PG = { dish: q[0].dish, step: 0, t: 0, fill: 0, held: false, n: 0, last: null, score: 0, msg: '', msgT: 0, swing: 0, fr: 0, kind: DISH[q[0].dish].tema || 'penyet', seq: [0, 1, 2].sort(() => Math.random() - 0.5), bad: false }; sfx('pop'); }
+function pgStart() { const q = VENUE === 'kawi' ? kwQ() : helpQ(); if (!q.length) { menuPapan(); return; } PG = { dish: q[0].dish, step: 0, t: 0, fill: 0, held: false, n: 0, last: null, score: 0, msg: '', msgT: 0, swing: 0, fr: 0, kind: VENUE === 'kafe' ? 'sunda' : VENUE === 'warung' ? 'penyet' : DISH[q[0].dish].tema || 'penyet', seq: [0, 1, 2].sort(() => Math.random() - 0.5), bad: false }; sfx('pop'); }
 function pgNext(ok, msg) { PG.score += ok ? 1 : 0; PG.msg = msg; PG.msgT = 0.9; PG.step++; PG.t = 0; PG.n = 0; PG.last = null; PG.fill = 0; PG.held = false; if (ok) sfx('coin'); }
 function pgUpdate(dt) {
   if (PG.kind === 'soto') return sotoUpdate(dt);
@@ -10664,7 +10786,7 @@ function pgUpdate(dt) {
 function pgDone() {
   const sc = PG.score, q = sc >= 3 ? 1.2 : sc === 2 ? 1.05 : 0.95, nm = sc >= 3 ? 'SEMPURNA ✨' : sc === 2 ? 'Enak 😋' : 'Pas-pasan 🙂';
   let n = 0; for (let i = 0; i < G.cookQ.length && n < 3;) { const o = G.cookQ[i]; if (o.dish === PG.dish) { G.cookQ.splice(i, 1); cook.flies.push({ dish: o.dish, price: Math.round(o.price * q / 500) * 500, t: 0 }); n++; } else i++; }
-  if (sc >= 3) kwRm().perfect++; if (sc >= 3 && resto.S && resto.S.fest) resto.S.festPerf = (resto.S.festPerf || 0) + 1; toast(`🍳 ${n}× <b>${DISH[PG.dish].name}</b> matang · ${nm}${sc >= 3 ? ' · harga +20%' : sc === 2 ? ' · harga +5%' : ''}`, 2600);
+  if (sc >= 3 && VENUE === 'kawi') kwRm().perfect++; if (VENUE !== 'kawi' && resto.S) { resto.S.helpN = (resto.S.helpN || 0) + n; if (sc >= 3) resto.S.helpPerf = (resto.S.helpPerf || 0) + 1; } if (sc >= 3 && resto.S && resto.S.fest) resto.S.festPerf = (resto.S.festPerf || 0) + 1; toast(`🍳 ${n}× <b>${DISH[PG.dish].name}</b> matang · ${nm}${sc >= 3 ? ' · harga +20%' : sc === 2 ? ' · harga +5%' : ''}`, 2600);
   sfx(sc >= 3 ? 'levelup' : 'pop'); PG = null;
 }
 function pgDraw() { // panel mini-game di atas kompor
@@ -10673,7 +10795,7 @@ function pgDraw() { // panel mini-game di atas kompor
   if (PG.kind === 'padang') return padangDraw();
   if (PG.kind === 'bakso') return baksoDraw();
   const P0 = PG, x = 640, y = 112, w = 420; roundRect(x - w / 2, y, w, 128, 12, 'rgba(30,18,10,.88)', '#ffd76a');
-  const T = ['1. GORENG — tahan SPASI/E, lepas saat bar emas', '2. ULEK — tekan ← → bergantian cepat', '3. PENYET — tekan SPASI/E saat palu di tengah'];
+  const T = VENUE === 'warung' ? ['1. GORENG IKAN — tahan SPASI/E, lepas saat bar emas', '2. ULEK SAMBAL — tekan ← → bergantian cepat', '3. SAJIKAN DI COBEK — tekan SPASI/E saat ulekan di tengah'] : ['1. GORENG — tahan SPASI/E, lepas saat bar emas', '2. ULEK — tekan ← → bergantian cepat', '3. PENYET — tekan SPASI/E saat palu di tengah'];
   label(`🍳 ${DISH[P0.dish].name}`, x, y + 18, 14, '#ffe9b8'); label(P0.step < 3 ? T[P0.step] : (P0.score >= 3 ? '✨ Sempurna!' : 'Selesai!'), x, y + 40, 12, '#fff');
   const bx = x - 170, by = y + 60, bw = 340, bh = 18; roundRect(bx, by, bw, bh, 6, '#2a1a10', '#7a5a3a');
   if (P0.step === 0) { ctx.fillStyle = 'rgba(255,215,90,.35)'; ctx.fillRect(bx + bw * 0.6, by, bw * 0.24, bh);
