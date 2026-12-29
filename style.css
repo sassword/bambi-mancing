@@ -279,9 +279,55 @@ body.scene-mode #wrap::after { bottom: 0; }
 #hud-en .enbar { width: 54px; height: 10px; border-radius: 3px; background: #2a1708; border: 2px solid #f3c76b; box-shadow: inset 0 1px 0 rgba(0,0,0,.5); }
 #hud-lv i { width: 50px; height: 9px; border-radius: 3px; border: 2px solid #f3c76b; background: linear-gradient(90deg, #6fdc5a var(--p), #2a1708 var(--p)); }
 #hud-loc { font-size: 17px; }
-@media (max-width: 1100px) { #hud-left, #hud-right { font-size: 16px; gap: 8px; } #hud-loc { font-size: 14px; } #hud-cuti { font-size: 13px; }
-  #hud-day::before, #hud-time::before, #hud-en::before, #hud-money::before, #hud-cooler::before, #hud-tas::before, #hud-lv::before { width: 21px; height: 21px; } }
+/* v422: ukuran HUD ikut lebar layar (dulu bar kanan terpotong kalau uang & cooler angkanya panjang) */
+#hud { gap: 8px; }
+#hud-left, #hud-right { font-size: clamp(12px, 1.35vw, 20px); gap: clamp(5px, .75vw, 12px); }
+#hud-right { flex: none; } #hud-left { flex: 0 1 auto; min-width: 0; }
+#hud-loc { flex: 0 1 auto; min-width: 70px; overflow: hidden; text-overflow: ellipsis; font-size: clamp(11px, 1.1vw, 17px); }
+#hud-cuti { font-size: .72em; }
+#hud-day::before, #hud-time::before, #hud-en::before, #hud-money::before, #hud-cooler::before, #hud-tas::before, #hud-lv::before { width: 1.3em; height: 1.3em; }
+#hud-phone::before, #hud-book::before { width: 1.5em; height: 1.5em; } #hud-cuti::before { width: 1.45em; height: 1.45em; }
+#hud-en .enbar { width: 2.6em; } #hud-lv i { width: 2.4em; }
 /* v418: progres memuat di layar judul + tombol redup saat menunggu */
 #loading .ld-bar { display: inline-block; width: 120px; height: 9px; margin-left: 6px; vertical-align: middle; border: 2px solid #f3c76b; border-radius: 4px; background: #2a1708; overflow: hidden; }
 #loading .ld-bar i { display: block; height: 100%; background: #6fdc5a; transition: width .3s; }
 body.title-wait #btn-new, body.title-wait #btn-continue { opacity: .6; cursor: progress; }
+/* ===== v422: layar judul pixel art + pilih simpanan ala Stardew ===== */
+#title-panel { width: 440px; background: none; border: 16px solid transparent; border-radius: 0; padding: 4px 8px 2px;
+  border-image: url(assets/ui/hud_panel.webp) 22 fill / 16px / 0 stretch; box-shadow: none; filter: drop-shadow(0 6px 14px rgba(0,0,0,.55)); }
+#title-sub { font-size: 15px; color: #ffe7b0; text-shadow: 0 2px 0 #3a1d08; letter-spacing: .3px; }
+#title-buttons { flex-direction: column; align-items: stretch; gap: 8px; margin: 10px 6px 8px; }
+#title-buttons button { position: relative; font-size: 21px; padding: 8px 16px 9px; border-radius: 4px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.45);
+  background: linear-gradient(#3fbf6e, #27a359); border: 3px solid #12391f; border-bottom-width: 6px;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.18), 0 0 0 2px #e6b65c; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+#title-buttons button:hover { filter: brightness(1.1); transform: translateY(-1px); }
+#title-buttons button:active { transform: translateY(2px); border-bottom-width: 3px; }
+#title-buttons #btn-continue { background: linear-gradient(#ffb547, #e98a1f); border-color: #5a2d06; }
+#title-buttons #btn-new { background: linear-gradient(#3fbf6e, #27a359); border-color: #12391f; }
+#title-buttons #btn-slots { background: linear-gradient(#5d9be0, #3a74bd); border-color: #14305a; font-size: 18px; }
+#title-buttons small { font-size: 12.5px; font-weight: bold; opacity: .95; margin-top: 2px; }
+.tb-dev { font-size: 11px; background: #7a1f1f; padding: 1px 5px; border-radius: 3px; vertical-align: middle; }
+#controls summary { cursor: pointer; color: #ffe7b0; text-shadow: 0 2px 0 #3a1d08; }
+#slot-pick { position: absolute; inset: 0; background: rgba(5,12,24,.62); display: flex; align-items: center; justify-content: center; z-index: 20; }
+.sv-panel { width: min(640px, 94%); max-height: 92%; display: flex; flex-direction: column; border: 18px solid transparent;
+  border-image: url(assets/ui/hud_panel.webp) 22 fill / 18px / 0 stretch; filter: drop-shadow(0 8px 18px rgba(0,0,0,.6)); }
+.sv-head { text-align: center; font-size: 22px; font-weight: bold; color: #ffe7b0; text-shadow: 0 2px 0 #3a1d08; margin-bottom: 8px; }
+.sv-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 2px 4px; }
+.sv-card { display: flex; align-items: center; gap: 10px; background: #f6e3b4; border: 3px solid #6b3d14; border-radius: 4px;
+  box-shadow: inset 0 0 0 2px #fff3d2; padding: 7px 9px; color: #3a220c; }
+.sv-empty { opacity: .62; }
+.sv-face { flex: none; width: 66px; height: 66px; border: 3px solid #6b3d14; border-radius: 3px; background: #9fd3e8 url(assets/bambi_hd/bambi_potret.webp?v=3) 0 0 / 300% 100%; image-rendering: auto; }
+.sv-empty .sv-face { background: #d8c49a; filter: grayscale(1); }
+.sv-info { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.35; }
+.sv-t { font-weight: bold; font-size: 15.5px; color: #5a2d06; }
+.sv-tag { font-size: 11px; background: #e98a1f; color: #fff; padding: 1px 6px; border-radius: 3px; vertical-align: middle; }
+.sv-m { color: #1d6b34; font-weight: bold; } .sv-w { font-size: 11.5px; color: #7a5a34; font-style: italic; }
+.sv-b { display: flex; flex-direction: column; gap: 6px; }
+.sv-b button, .sv-x { font: bold 15px inherit; font-family: inherit; color: #fff; border-radius: 4px; cursor: pointer; padding: 6px 14px; text-shadow: 0 1px 0 rgba(0,0,0,.4); }
+.sv-go { background: linear-gradient(#3fbf6e, #27a359); border: 2px solid #12391f; border-bottom-width: 4px; }
+.sv-del { background: linear-gradient(#d9604f, #b23b2c); border: 2px solid #5a140c; border-bottom-width: 4px; font-size: 13px !important; padding: 4px 10px !important; }
+.sv-x { align-self: center; margin-top: 10px; background: linear-gradient(#a8743f, #7d5026); border: 2px solid #3a1d08; border-bottom-width: 4px; padding: 6px 26px; }
+.sv-b button:hover, .sv-x:hover { filter: brightness(1.1); }
+@media (max-height: 560px) { #title-panel { width: 360px; right: 14px; bottom: 10px; } #title-buttons button { font-size: 17px; padding: 5px 12px 6px; }
+  #title-buttons #btn-slots { font-size: 15px; } #title-sub { font-size: 13px; } #controls { display: none; }
+  .sv-face { width: 50px; height: 50px; } .sv-info { font-size: 12px; } .sv-t { font-size: 14px; } .sv-head { font-size: 18px; margin-bottom: 4px; } }

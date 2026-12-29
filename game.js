@@ -492,7 +492,7 @@ const SAVE_KEY = devOn() ? 'bambi_save_dev' : 'bambi_save'; // mode developer me
 let saveBakT = 0, saveWarn = false;
 function save() {
   if (!G || typeof G !== 'object' || !G.day) return; // jangan pernah menimpa simpanan dengan data kosong (mis. di layar judul)
-  const txt = JSON.stringify(G);
+  G.savedAt = Date.now(); const txt = JSON.stringify(G);
   for (let i = 0; i < 30; i++) {
     try { localStorage.setItem(SAVE_KEY, txt); if (Date.now() - saveBakT > 60000) { saveBakT = Date.now(); try { localStorage.setItem(SAVE_KEY + '_bak', txt); } catch (e) {} } return true; }
     catch (e) { let A; try { A = JSON.parse(localStorage.getItem('bambi_album')) || []; } catch (e2) { A = []; }
@@ -8873,9 +8873,7 @@ function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh 
   if (loadDone) return; loadDone = true;
   fishHD(); buildTintedFish(); buildDishIcons(); warmCaches(); spritePin(); loadOptional();
   $('loading').textContent = loadFail.length ? `⚠️ ${loadFail.length} gambar gagal dimuat, game tetap bisa dimainkan` : '';
-  if (load()) $('btn-continue').classList.remove('hidden');
-  if (devOn()) { $('btn-new').textContent = '🛠️ Main Baru (Developer)'; $('btn-continue').textContent = '🛠️ Lanjutkan (Developer)'; }
-  if ([1, 2, 3].some(i => readSlot(i))) $('btn-slots').classList.remove('hidden');
+  titleButtons();
   document.body.classList.remove('title-wait'); if (titlePend) { const k = titlePend; titlePend = null; setTimeout(() => $(k === 'new' ? 'btn-new' : 'btn-continue').click(), 50); }
 }
 const loadTick = () => { const pc = Math.floor(loaded / total * 100); $('loading').innerHTML = `${titlePend ? '⏳ Sebentar ya, game dibuka otomatis setelah selesai memuat · ' : ''}Memuat gambar ${pc}% <span class="ld-bar"><i style="width:${pc}%"></i></span>`; if (loaded >= total) loadFinish(); };
@@ -12805,14 +12803,34 @@ $('phone').onclick = e => { if (e.target.id === 'phone') phoneClose(); };
 $('hud-phone').onclick = e => { e.stopPropagation(); if (!menuOpen) phoneOpen(); };
 $('hud-book') && ($('hud-book').onclick = e => { e.stopPropagation(); if (!menuOpen) bmOpen(); });
 // layar judul: muat dari slot
+// v422: layar pilih simpanan ala Stardew Valley — kartu per simpanan (potret, hari, musim, lokasi, uang, kapan disimpan)
+function titleButtons() { const g = load(), dv = devOn() ? ' <span class="tb-dev">DEV</span>' : '';
+  $('btn-continue').classList.toggle('hidden', !g); $('btn-continue').querySelector('.tb-l').innerHTML = '▶ Lanjutkan' + dv;
+  $('cont-info').textContent = g ? `Hari ${g.day} · ${saveLoc(g)}` : '';
+  $('btn-new').querySelector('.tb-l').innerHTML = '✦ Main Baru' + dv;
+  $('btn-slots').classList.toggle('hidden', !(g || [1, 2, 3].some(i => readSlot(i)))); }
+function saveLoc(g) { return ((typeof LOCNAME !== 'undefined' && LOCNAME[g.scene]) || SCENE_NAME[g.scene] || '').replace(/^Lokasi \d+ · /, ''); }
+function saveWhen(t) { if (!t) return ''; const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === now.toDateString() ? `hari ini ${hm}` : `${d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })} ${hm}`; }
+function saveCard(g, title, act) { const M = musimOf(g.day), D = DIFF[g.diff] || DIFF.biasa;
+  return `<div class="sv-card"><div class="sv-face"></div><div class="sv-info"><div class="sv-t">${title}</div>
+    <div class="sv-l"><b>Bambi</b> · ⭐ Lv ${g.lv || 1} · ${D.nm}</div>
+    <div class="sv-l">📅 Hari ${g.day} · ${M.ic} ${M.name} · 🕒 ${clock(g.minute)}</div>
+    <div class="sv-l">📍 ${saveLoc(g) || '-'}</div><div class="sv-l sv-m">💰 ${rp(g.money || 0)}</div>
+    ${g.savedAt ? `<div class="sv-w">disimpan ${saveWhen(g.savedAt)}</div>` : ''}</div><div class="sv-b">${act}</div></div>`; }
 function titleSlots() {
-  const box = document.createElement('div'); box.id = 'slot-pick';
-  box.style.cssText = 'position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20';
-  let html = '<div style="background:#f4f7fc;color:#1e2a44;border-radius:16px;padding:18px 22px;width:420px"><h3 style="margin:0 0 10px">📂 Muat Simpanan</h3>';
-  for (let i = 1; i <= 3; i++) { const g = readSlot(i); html += `<div class="ph-card"><b>Slot ${i}</b><div class="sub">${slotInfo(g)}</div><button class="ph-btn" data-slot="${i}" ${g ? '' : 'disabled'} style="margin-top:6px">Muat</button></div>`; }
-  html += '<button class="ph-btn red" id="slot-x">Tutup</button></div>';
+  const box = document.createElement('div'); box.id = 'slot-pick'; const auto = load();
+  let html = '<div class="sv-panel"><div class="sv-head">📂 Pilih Simpanan</div><div class="sv-list">';
+  if (auto) html += saveCard(auto, '⏱️ Simpanan Otomatis <span class="sv-tag">terakhir dimainkan</span>', '<button class="sv-go" data-slot="0">Muat</button>');
+  for (let i = 1; i <= 3; i++) { const g = readSlot(i);
+    html += g ? saveCard(g, `💾 Slot ${i}`, `<button class="sv-go" data-slot="${i}">Muat</button><button class="sv-del" data-del="${i}">Hapus</button>`)
+      : `<div class="sv-card sv-empty"><div class="sv-face"></div><div class="sv-info"><div class="sv-t">💾 Slot ${i}</div><div class="sv-l">Kosong · simpan dari HP › 💾 Simpan</div></div></div>`; }
+  html += '</div><button class="sv-x" id="slot-x">Kembali</button></div>';
   box.innerHTML = html; $('wrap').append(box);
-  box.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { if (!loadDone) return toast("⏳ Masih memuat gambar, sebentar ya…", 2000); const g = readSlot(+b.dataset.slot); box.remove(); loadGame(g); });
+  box.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { if (!loadDone) return toast("⏳ Masih memuat gambar, sebentar ya…", 2000);
+    const i = +b.dataset.slot; box.remove(); if (!i) return $('btn-continue').click(); loadGame(readSlot(i)); });
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const i = +b.dataset.del; if (!confirm(`Hapus Slot ${i}? Simpanan ini tidak bisa dikembalikan.`)) return;
+    localStorage.removeItem(SLOT_KEY(i)); box.remove(); titleButtons(); titleSlots(); });
   $('slot-x').onclick = () => box.remove();
 }
 $('btn-slots').onclick = titleSlots;
