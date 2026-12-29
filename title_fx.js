@@ -10,7 +10,8 @@
   for (let i = 0; i < 26; i++) glints.push({ x: rnd(620, 1660), y: rnd(570, 880), ph: rnd(0, 6), sp: rnd(1.2, 2.6) });
   let last = performance.now(), smokeT = 0, leafT = 2, rippleT = 0;
   // air danau bergelombang: area danau digambar ulang per baris dengan geseran kecil
-  const cover = new Image(); cover.src = 'assets/cover.jpg';
+  const cover = new Image(); cover.fetchPriority = 'high'; cover.src = 'assets/cover.jpg?v=2'; // alamat sama dengan CSS #title-art (satu unduhan)
+  cover.onload = () => { const art = document.getElementById('title-art'); if (art) art.classList.add('ready'); };
   const LAKE = [[805, 560], [1672, 560], [1672, 668], [1405, 668], [1405, 745], [1290, 760], [1290, 800],
     [1240, 845], [1150, 848], [950, 846], [870, 830], [830, 790], [805, 720]];
   function drawWater(s) {
@@ -35,6 +36,7 @@
     if (cv.offsetParent === null) { last = t; return; }        // layar judul tersembunyi → diam
     const dt = Math.min(0.05, (t - last) / 1000), s = t / 1000; last = t;
     ctx.clearRect(0, 0, cv.width, cv.height);
+    if (!cover.complete || !cover.naturalWidth) return; // tunggu gambar judul: jangan gambar efek di atas layar kosong
     drawWater(s);
     ctx.globalCompositeOperation = 'lighter';
     // api unggun berkedip
