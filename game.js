@@ -12822,11 +12822,43 @@ function kosAqua() { const K = kosS(); K.aq = K.aq || [];
 function kosRak() { const K = kosS(); const t = ROD_TIER[G.upg.rod] || ROD_TIER[0];
   if (K.rakDay !== G.day) { K.rakDay = G.day; santaiAdd(5, '🎣 Memandangi rak joran'); }
   toast(`🎣 Rak joran: ${t} terpajang rapi, ${Object.values(G.alat || {}).filter(v => v).length} alat pancing dari Kail Juara, dan ${(G.trophies || []).length} piala di atasnya.`, 4200); }
+// ---------- v442: ikan akuarium berenang + teman kos mampir ke kamar ----------
+const AQ_BOX = [152, 546, 376, 616]; // kaca akuarium (piksel peta), sama di kedua kamar
+const aqFish = []; // posisi ikan (tidak disimpan)
+function aqDraw() { const K = kosS(), L = K.aq || []; if (!L.length) return; const [x0, y0, x1, y1] = AQ_BOX;
+  while (aqFish.length < L.length) aqFish.push({ x: x0 + 30 + Math.random() * (x1 - x0 - 60), y: y0 + 14 + Math.random() * (y1 - y0 - 28), vx: (Math.random() < 0.5 ? -1 : 1) * (10 + Math.random() * 8), ph: Math.random() * 6, t: 0 });
+  aqFish.length = L.length; ctx.save(); ctx.beginPath(); ctx.rect(x0 * SS, y0 * SS, (x1 - x0) * SS, (y1 - y0) * SS); ctx.clip();
+  L.forEach((t, i) => { const f = aqFish[i], I = IMG['f_' + t]; f.t += 1 / 60;
+    f.x += f.vx / 60; if (f.x < x0 + 18 || f.x > x1 - 18) { f.vx *= -1; f.x = clamp(f.x, x0 + 18, x1 - 18); }
+    if (Math.random() < 0.004) f.vx = Math.sign(f.vx) * (6 + Math.random() * 14) * (Math.random() < 0.3 ? -1 : 1);
+    const y = f.y + Math.sin(now * 1.3 + f.ph) * 4, w = 40 * SS; if (!I) return; const h = w * I.height / I.width;
+    ctx.save(); ctx.translate(f.x * SS, y * SS); if (f.vx > 0) ctx.scale(-1, 1); ctx.rotate(Math.sin(now * 5 + f.ph) * 0.05); ctx.drawImage(I, -w / 2, -h / 2, w, h); ctx.restore(); });
+  ctx.globalAlpha = 0.5; ctx.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { const bx = x0 + 40 + i * 70 + Math.sin(i * 3) * 10, by = y1 - ((now * 22 + i * 37) % (y1 - y0)); ctx.beginPath(); ctx.arc(bx * SS, by * SS, 1.6 * SS + 0.6, 0, 7); ctx.fill(); }
+  ctx.restore(); }
+// teman kos bertamu 19:30–22:00 (± separuh malam, setelah sewa ≥ 2 hari & pernah diajak ngobrol)
+const KV_PT = { yogi: [760, 560], rini: [700, 575] };
+function kosVisitor() { const K = G.kos; if (!K || !K.own || K.locked) return null; const m = G.minute % 1440; if (m < 19.5 * 60 || m >= 22 * 60) return null;
+  if (K.since && G.day - K.since < 2) return null; if (K.vDone === G.day) return null;
+  const ok = ['yogi', 'rini'].filter(id => (K[id + 'T'] || 0) >= 1); if (!ok.length) return null;
+  const h = (G.day * 7919 + 13) % 100; if (h >= 50) return null; return ok[G.day % ok.length]; }
+const KV_SAY = {
+  yogi: [['Kang, numpang nongkrong ya. Di kamarku sinyalnya jelek, hehe.', 'Bawa gorengan nih dari Bu Haji, masih anget!'], ['Kang Bambi, ajarin dong ngikat simpul kail. Punyaku lepas terus.', 'Oh gitu… lilit tujuh kali, terus basahin dulu. Siap, Suhu!'], ['Akuariumnya keren, Kang. Ikannya hasil mancing sendiri?', 'Mantap. Nanti kalau aku dapet wader cantik, titip di sini ya.'], ['Kang, kenapa sih resign dari kantor? Eh, belum resign ya?', 'Yang penting Akang kelihatan lebih bahagia sekarang. Serius.']],
+  rini: [['Permisi, Kang. Baru pulang sif. Boleh mampir sebentar?', 'Ini teh jahe dari klinik, biar badan anget.'], ['Kang, tensinya dicek ya. Sini tangannya.', 'Normal! Tapi jangan begadang, nanti Suster Nisa ngomel.'], ['Wah kamarnya rapi juga. Aku kira cowok kos berantakan semua.', 'Aku ke sini cuma mau numpang lihat kereta dari jendela. Tenang ya lihatnya.'], ['Kang, tadi ada pasien kena patil ikan sembilang. Hati-hati ya kalau mancing di laut.', 'Kalau kena, rendam air hangat terus langsung ke klinik.']] };
+function kosVisitTalk(id) { const K = kosS(); K.vN = K.vN || {}; const n = K.vN[id] = (K.vN[id] || 0) + 1, L = KV_SAY[id][(n - 1) % KV_SAY[id].length];
+  openMenu(id === 'yogi' ? '🎒 Kang Yogi mampir ke kamar' : '🩺 Teh Rini mampir ke kamar', body => {
+    body.append(el('div', { html: `${kosFace('kos_' + id, 2)}<i>"${L[0]}"</i><br><br>${kosFace('kos_' + id, 1)}<i>"${L[1]}"</i>` }));
+    body.append(el('div', { class: 'big-actions' }, button(id === 'yogi' ? '☕ Ngopi & ngobrol bareng' : '🍵 Minum teh jahe bareng', 'green', () => {
+      K.vDone = G.day; K[id + 'T'] = (K[id + 'T'] || 0) + 1; energyAdd(id === 'yogi' ? 8 : 10); santaiAdd(10, id === 'yogi' ? '☕ Nongkrong bareng Kang Yogi' : '🍵 Ngobrol sama Teh Rini');
+      if (id === 'rini') { if (G.buff) { delete G.buff.lemas; delete G.buff.ngantuk; } } else melek();
+      advanceTime(40); closeMenu(); toast(id === 'yogi' ? '☕ Nongkrong sampai kopi habis. Yogi pamit balik ke kamarnya. ⚡ +8' : '🍵 Hangat… Teh Rini pamit istirahat. ⚡ +10, badan segar lagi', 3200); save(); }))); }); }
+function kosVisitDraw(items) { const v = kosVisitor(); if (!v || !IMG['kos_' + v]) return; const p = KV_PT[v], y = p[1] * SS, near = dist(P.x, P.y, p[0] * SS, y) < 150 * SS;
+  kwNpc('kos_' + v, p[0], p[1], 93.3 * klScale(y) / SS / 0.88, near ? 2 : (now % 6 < 2.5 ? 3 : ((now % 4) < 0.15 ? 1 : 0)), P.x < p[0] * SS, null, items, v === 'yogi' ? 'Kang Yogi' : 'Teh Rini', near); }
 function kosUpdate(dt) {
   if (menuOpen) return;
   walkUpdate(dt, 150, kosStand, klScale); advanceTime(dt * 1.2);
   const near = (p, r = 95) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
   if (P.y / SS > 760) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke Kebon Kawung'); if (hit('e') || P.y / SS > 790) goto('kawung', () => { P.x = KOS_DOOR[0] * SS; P.y = 662 * SS; P.dir = 'down'; kkCam = clamp(P.x - W / 2, 0, kkWW() - W); }); return; }
+  { const v = kosVisitor(); if (v && near(KV_PT[v], 85)) { hint(`<kbd>E</kbd> 💬 <b>${v === 'yogi' ? 'Kang Yogi' : 'Teh Rini'}</b> mampir`); if (hit('e')) kosVisitTalk(v); return; } }
   if (near(KOS_PT.kasur, 120)) { hint('<kbd>E</kbd> 🛏️ Tidur / istirahat'); if (hit('e')) kosBed(); return; }
   if (kosLv('kulkas') && near(KOS_PT.kulkas, 90)) { hint(`<kbd>E</kbd> 🧊 Kulkas (${(kosS().fr || []).length}/${kosFrCap()})`); if (hit('e')) kosStore('fr'); return; }
   if (kosLv('freezer') && near(KOS_PT.freezer, 100)) { hint(`<kbd>E</kbd> 🧊 Freezer (${(kosS().fz || []).length}/${kosFzCap()})`); if (hit('e')) kosStore('fz'); return; }
@@ -12847,7 +12879,8 @@ function kosDraw() { const K = kosS(), t = tod(), bg = IMG[K.tier === 2 ? 'kos_l
     items.push({ y: cust != null ? cust * SS : y + h, d: () => { ctx.drawImage(I, x, y, w, h); if (n === 'kipas') { ctx.save(); ctx.globalAlpha = 0.25; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; const cx = x + w / 2, cy = y + h * 0.28; ctx.beginPath(); ctx.arc(cx, cy, w * 0.3, now * 18, now * 18 + 1.4); ctx.stroke(); ctx.restore(); } } }); };
   if (kosLv('kasur') >= 2) spr('kasur2', 300);
   if (kosLv('kulkas')) spr(kosLv('kulkas') >= 2 ? 'kulkas2' : 'kulkas1');
-  if (kosLv('freezer')) spr('freezer'); if (kosLv('rak')) spr('rak'); if (kosLv('kompor')) spr('kompor'); if (kosLv('laptop')) spr('meja'); if (kosLv('akuarium')) spr('akuarium');
+  if (kosLv('freezer')) spr('freezer'); if (kosLv('rak')) spr('rak'); if (kosLv('kompor')) spr('kompor'); if (kosLv('laptop')) spr('meja'); if (kosLv('akuarium')) { spr('akuarium'); const a = items[items.length - 1], d0 = a.d; a.d = () => { d0(); aqDraw(); }; }
+  kosVisitDraw(items);
   if (kosLv('kipas') === 1) spr('kipas'); if (kosLv('kipas') >= 2) spr('ac', 0);
   if (K.cook === G.day && IMG.fx_asap && now % 30 < 8) { const f = Math.floor(now * 6) % 4; items.push({ y: 999 * SS, d: () => { ctx.save(); ctx.globalAlpha = 0.4; ctx.drawImage(IMG.fx_asap, f * 128, 0, 128, 128, 1320 * SS, 560 * SS - Math.sin(now) * 3, 34, 34); ctx.restore(); } }); }
   for (const [k, n] of [['kulkas', 'kulkas'], ['freezer', 'freezer'], ['kompor', 'kompor'], ['laptop', 'meja'], ['akuarium', 'akuarium'], ['rak', 'rak']]) if (kosLv(k)) { const q = PS[n === 'kulkas' ? (kosLv('kulkas') >= 2 ? 'kulkas2' : 'kulkas1') : n]; if (q) actMark((q[0] + q[2] / 2) * SS, (q[1] - 14) * SS, (q[1] + q[3]) * SS, items); }
@@ -12857,7 +12890,7 @@ function kosDraw() { const K = kosS(), t = tod(), bg = IMG[K.tier === 2 ? 'kos_l
 }
 // --- di Kebon Kawung: gerbang kos, Bu Haji Ooh, teman kos ---
 const oohOn = () => { const m = G.minute % 1440; return m >= 6 * 60 && m < 20 * 60; };
-const kosMate = () => { const m = G.minute % 1440, d = dow(G.day); return { yogi: (m >= 6.5 * 60 && m < 8.5 * 60) || (m >= 17 * 60 && m < 20 * 60 && d !== 3), rini: (m >= 6 * 60 && m < 7.5 * 60) || (m >= 19 * 60 && m < 21 * 60) }; };
+const kosMate = () => { const m = G.minute % 1440, d = dow(G.day), v = m >= 19.5 * 60 ? kosVisitor() : null; return { yogi: v !== 'yogi' && ((m >= 6.5 * 60 && m < 8.5 * 60) || (m >= 17 * 60 && m < 20 * 60 && d !== 3)), rini: v !== 'rini' && ((m >= 6 * 60 && m < 7.5 * 60) || (m >= 19 * 60 && m < 21 * 60)) }; };
 const YOGI_SAY = ['Kang Bambi! Minggu ini aku ikut galatama di Kolam Barokah, doain dapet babon ya.', 'Tugas kuliah numpuk, Kang. Ngeliat Akang mancing jadi pengen healing juga.', 'Umpan adonan Kang Ade itu rahasianya pakai essens, katanya. Aku belum berhasil niru.', 'Kalau Akang pulang malam, gerbang kos dikunci jam 11 ya. Tapi Bu Haji suka lupa, hehe.', 'Akang pernah ke Sawah Lebak? Temen sekelasku dari sana, katanya belut emas itu beneran ada!'];
 const RINI_SAY = ['Kang Bambi, Suster Nisa titip salam. Katanya jangan begadang lagi, hehe.', 'Saya sif malam minggu ini. Kalau ada apa-apa, mampir ke klinik aja ya.', 'Kupat tahu Mang Oman paling enak pagi-pagi, kuahnya masih panas.', 'Jangan simpan ikan di cooler kelamaan ya, Kang. Kulkas kos kan ada.', 'Kalau digigit ular, jangan disedot! Langsung ke klinik.'];
 function kosMateTalk(id) { const K = kosS(), k = id + 'T'; K[k] = (K[k] || 0) + 1; const L = id === 'yogi' ? YOGI_SAY : RINI_SAY;
