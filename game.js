@@ -694,7 +694,7 @@ function unstick(canStand) { // pengaman: kalau posisi tidak bisa dipijak, pinda
 }
 const stepKind = () => scene === 'pantai' ? 'stepsand' : (inResto()) ? 'stepwood' : 'stepgrass'; // bunyi langkah sesuai pijakan
 function walkUpdate(dt, speed, canStand, scaleFn) {
-  if (EAT) return;
+  if (EAT || DINE) return;
   unstick(canStand);
   let dx = 0, dy = 0;
   if (down('a', 'arrowleft')) dx -= 1; if (down('d', 'arrowright')) dx += 1;
@@ -751,6 +751,7 @@ function drawPlayer(scale) {
   const benchSit = (ssSit && scene === 'susur') || (stSit && scene === 'stasiun') || (kkSit && scene === 'kawung');
   if (!benchSit) shadow(P.x, P.y, 20 * scale); drawPicks(scale);
   if (EAT) { drawEat.sc = scale; drawEat(); return; }
+  if (DINE && DINE.scene === scene && drawDine(scale)) return; // v451 makan duduk
   if (nap) { drawChar('sit', now * 2, P.x, P.y, scale * 0.95); return; }
   if (kkSit && kkSit.eat && scene === 'kawung' && IMG.bambi_kupat) { const q = scale / 2.95, t = kkSit.t, f = t > 6.5 && kkSit.lada ? 3 : [0, 1, 2, 2, 0, 1, 2, 2][Math.floor(t / 0.8) % 8], cf = charFilter(); // makan kupat tahu sambil duduk (v430)
     ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG.bambi_kupat, f * 200, 0, 200, 220, px(P.x - 100 * q), px(P.y - 219 * q), 200 * q, 220 * q); ctx.restore(); return; }
@@ -5001,6 +5002,28 @@ function menuSnack() {
   });
 }
 let EAT = null;
+// ---------- v451: MAKAN DUDUK DI WARUNG (semua jajanan yang dibeli) ----------
+// Sprite umum assets/bambi_hd/makan_umum.webp (5 frame 200×220, sudah termasuk bangku kecil): 0 pegang nampan, 1 suap, 2 kunyah, 3 minum (gelas di mulut), 4 kenyang.
+// Ikon jajanan (assets/jajan/<f>.webp) digambar di atas nampan; minuman digambar di gelas saat frame 3. Bahan: hasil_ai/makan_umum/.
+toLoad.bambi_makan = 'assets/bambi_hd/makan_umum.webp';
+const JAJAN_DRINK = { degan: 1, kopisachet: 1 }, JAJAN_COMBO = { kopiroti: 'kopisachet', kopipisgor: 'kopisachet' };
+const DINE_TRAY = [[100, 133], [104, 133], [105, 133], null, [107, 134]]; // frame 3 (minum) memakai gelas bawaan sprite
+let DINE = null;
+function dineStart(f, msg, dur = 7.5) { if (P.moving) P.moving = false; DINE = { f, t: 0, dur, msg, scene, done: false, drink: !!JAJAN_DRINK[f], combo: JAJAN_COMBO[f] }; P.dir = 'down'; }
+function dineFrame() { const D = DINE, t = D.t; if (D.done) return 4; const i = Math.floor(t / 0.75);
+  if (D.drink) return [3, 3, 0, 3, 3, 4][i % 6]; if (D.combo) return [0, 1, 2, 2, 3, 0, 1, 2][i % 8]; return [0, 1, 2, 2][i % 4]; }
+function dineUpdate(dt) { const D = DINE; if (D.scene !== scene) { DINE = null; return; } D.t += dt; pressed['e'] = false; santaiAdd(dt * 0.4);
+  if (Math.floor(D.t / 0.75) !== Math.floor((D.t - dt) / 0.75) && !D.done && dineFrame() === 1) sfx('pop', 0.35);
+  if (!D.done && D.t >= D.dur) { D.done = true; toast(D.msg || '😋 Habis! Kenyang. Duduk-duduk dulu sebentar.', 3200); }
+  if (D.done && down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) DINE = null; }
+const dineHint = () => DINE.done ? '🪑 Duduk santai sehabis makan · gerak untuk berdiri' : jH(DINE.f) + (DINE.drink ? 'Minum dulu… segar!' : 'Makan dulu… nyam!');
+function drawDine(scale) { const D = DINE, im = IMG.bambi_makan; if (!im || !im.width || im.ph) return false; const q = scale / 2.95, f = dineFrame(), cf = charFilter(), x0 = P.x - 100 * q, y0 = P.y - 219 * q;
+  shadow(P.x, P.y, 22 * scale); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, f * 200, 0, 200, 220, px(x0), px(y0), 200 * q, 220 * q);
+  const ico = n => { const s = 'assets/jajan/' + n + '.webp'; let i = JAJAN_IMG[s]; if (!i) { i = JAJAN_IMG[s] = new Image(); i.src = s; } return i.complete && i.naturalWidth ? i : null; };
+  const tray = DINE_TRAY[f];
+  if (tray && !(f === 4 && !D.drink)) { const i = ico(D.drink ? D.f : D.f), w = (D.drink ? 28 : 50) * q; if (i) ctx.drawImage(i, x0 + tray[0] * q - w / 2, y0 + (tray[1] + 8) * q - w * 0.82, w, w); }
+  ctx.restore(); return true; }
+const JAJAN_IMG = {};
 function snackEat(k) {
   if (SNACK_ITEM.includes(k)) campState().items[k]--; else G.snack[k]--;
   EAT = { k, t: 0 }; sfx('pop');
@@ -5451,7 +5474,7 @@ function menuSateSar() {
     body.append(el('div', { html: 'Warung sate kelinci khas Sarangan di tepi telaga. Asapnya wangi, cocok di udara dingin kaki Gunung Lawu. Bu Sarmi juga membeli ikan segar untuk dibakar.' }));
     const ate = G.sateDay === G.day, pr = 25000;
     body.append(el('div', { class: 'big-actions' },
-      button(ate ? '😋 Sudah makan sate hari ini' : jIco('sate', `Makan sate kelinci + lontong (${rp(pr)})`), 'orange', () => { G.money -= pr; G.sateDay = G.day; advanceTime(20); energyAdd(30); closeMenu(); gainXp(15, 'kuliner Sarangan'); toast(jH('sate') + 'Sate kelinci hangat di udara dingin Sarangan… nikmat! Badan segar lagi.', 4000); }, ate || G.money < pr),
+      button(ate ? '😋 Sudah makan sate hari ini' : jIco('sate', `Makan sate kelinci + lontong (${rp(pr)})`), 'orange', () => { G.money -= pr; G.sateDay = G.day; advanceTime(20); energyAdd(30); closeMenu(); dineStart('sate', '😋 Sate kelinci & lontongnya habis. Hangat sampai ke perut!'); gainXp(15, 'kuliner Sarangan'); toast(jH('sate') + 'Sate kelinci hangat di udara dingin Sarangan… nikmat! Badan segar lagi.', 4000); }, ate || G.money < pr),
       button('🐟 Jual ikan', 'green', () => { closeMenu(); menuSegar('🍢 Warung Sate Kelinci — Jual Ikan'); })));
   });
 }
@@ -6355,7 +6378,7 @@ function kwEat(k) {
   const T = kawiState(); if (T.day !== G.day) { T.day = G.day; T.ate = []; } const JI = { kopi: 'kopipisgor', pecel: 'pecel', bakso: 'bakso' }[k];
   openMenu(M[0].replace(/^\S+ /, ''), body => {
     body.append(jImg(JI), el('div', { html: `<b>${M[1]}</b><div class="sub">${M[4].split('.')[0]}.</div><div class="dlg-req">💰 ${rp(M[2])} · ⚡ +${M[3]}</div>` }));
-    body.append(el('div', { class: 'big-actions' }, button(jIco(JI, 'Makan di sini'), 'green', () => { if (T.ate.includes(k)) { toast('😋 Sudah kenyang dari sini tadi. Besok lagi, ya!', 2400); return; } if (!kwPay(M[2])) return; T.ate.push(k); closeMenu(); advanceTime(25); energyAdd(M[3]); santaiAdd(8, M[0] + ': jajan khas Malang.'); toast(`${M[0]}: <i>${M[4]}</i> <b>⚡+${M[3]}</b>`, 4200); }, G.money < M[2] || T.ate.includes(k)),
+    body.append(el('div', { class: 'big-actions' }, button(jIco(JI, 'Makan di sini'), 'green', () => { if (T.ate.includes(k)) { toast('😋 Sudah kenyang dari sini tadi. Besok lagi, ya!', 2400); return; } if (!kwPay(M[2])) return; T.ate.push(k); closeMenu(); advanceTime(25); energyAdd(M[3]); santaiAdd(8, M[0] + ': jajan khas Malang.'); toast(`${M[0]}: <i>${M[4]}</i> <b>⚡+${M[3]}</b>`, 4200); dineStart(JI, `😋 ${M[0].replace(/^\S+ /, '')} habis. Kenyang! Duduk dulu sebentar.`); }, G.money < M[2] || T.ate.includes(k)),
       button('Lain kali', 'orange', closeMenu)));
   });
 }
@@ -8861,6 +8884,7 @@ function frame(ts) {
     if (!fadeTo && !menuOpen && !nap) cookUpdate(dt);
     if (BOARD && !fadeTo) boardUpdate(dt);
     if (EAT && !fadeTo) eatUpdate(dt);
+    if (DINE && !fadeTo && !menuOpen) dineUpdate(dt);
     if (!fadeTo && !nap && !bgLazyBlock()) {
       if (scene === 'dermaga') dermagaUpdate(dt);
       else if (scene === 'hub') hubUpdate(dt);
@@ -8890,6 +8914,7 @@ function frame(ts) {
       else if (scene === 'stasiun') stasiunUpdate(dt);
       else if (scene === 'akbar') akbarUpdate(dt);
       ujangUpdate(dt);
+      if (DINE && !menuOpen) hint(dineHint());
     }
     ctx.setTransform(RES, 0, 0, RES, 0, 0); ctx.clearRect(0, 0, W, H);
     if (bgLazyBlock()) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); if (!fade) fade = 1; }
@@ -9871,7 +9896,7 @@ function sgEat(k) {
   const T = homeState(); if (T.eatDay !== G.day) { T.eatDay = G.day; T.ate = []; } const JI = { uduk: 'uduk', contong: 'contong', rujak: 'rujak', kelontong: 'kopisachet' }[k];
   openMenu(M[0].replace(/^\S+ /, ''), body => {
     body.append(jImg(JI), el('div', { html: `<b>${M[1]}</b><div class="sub">${M[4]}</div><div class="dlg-req">💰 ${rp(M[2])} · ⚡ +${M[3]}</div>` }));
-    body.append(el('div', { class: 'big-actions' }, button(jIco(JI, 'Beli & makan'), 'green', () => { if (T.ate.includes(k)) { toast('😋 Sudah dari sini tadi. Besok lagi, ya!', 2400); return; } if (!kwPay(M[2])) return; T.ate.push(k); closeMenu(); advanceTime(20); energyAdd(M[3]); sfx('pop');
+    body.append(el('div', { class: 'big-actions' }, button(jIco(JI, 'Beli & makan'), 'green', () => { if (T.ate.includes(k)) { toast('😋 Sudah dari sini tadi. Besok lagi, ya!', 2400); return; } if (!kwPay(M[2])) return; T.ate.push(k); closeMenu(); advanceTime(20); energyAdd(M[3]); sfx('pop'); dineStart(JI, `😋 ${M[0].replace(/^\S+ /, '')} habis. ${M[4]}`);
       if (k === 'uduk') sgTalk([['lm', 1, ['Monggo, Mas, nasi uduknya masih anget! Sambelnya tak tambahi.', 'Langganan baru! Besok mampir lagi, nggih.', 'Mas Bambi yang beli rumah Bu Endah itu, to? Tetangga baru!'][homeOwn() ? 2 : G.day % 2]]]); }), button('Lain kali', 'orange', closeMenu)));
   });
 }
@@ -10596,7 +10621,7 @@ function roofBar() {
     body.append(el('div', { class: 'sub', html: `Kedai minuman milik Bambi sendiri. Tiap malam Penyetan buka, kedai ini ikut laku (masuk laporan shift). Sekarang istirahat sebentar sambil minum?${M.rfIncome ? `<br>📈 Total penghasilan kedai: <b>${rp(M.rfIncome)}</b>` : ''}` }));
     for (const k in RF_DRINK) { const [nm, pr, en] = RF_DRINK[k], had = M.rfDrink[k];
       body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<b>${nm}</b><div class="sub">⚡ +${en}${k === 'ronde' ? ' · 🔥 hangat' : ''}${had ? ' · sudah diminum hari ini' : ''}</div>` }),
-        button(rp(pr), 'green', () => { G.money -= pr; M.rfDrink[k] = 1; energyAdd(en); if (k === 'ronde') (G.buff = G.buff || {}).hangat = G.day; advanceTime(15); sfx('pop'); toast(`${nm} · segar! ⚡ +${en}`, 2200); menuRefresh(); }, had || G.money < pr))); }
+        button(rp(pr), 'green', () => { G.money -= pr; M.rfDrink[k] = 1; energyAdd(en); if (k === 'ronde') (G.buff = G.buff || {}).hangat = G.day; advanceTime(15); sfx('pop'); toast(`${nm} · segar! ⚡ +${en}`, 2200); closeMenu(); dineStart(k === 'ronde' || k === 'kopi' ? 'kopisachet' : 'degan', `😋 ${nm} habis. Angin malam di rooftop enak banget.`, 6); }, had || G.money < pr))); }
     body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu)));
   });
 }
@@ -11397,7 +11422,7 @@ function glWarung() { const S = glS();
     body.append(el('div', { class: 'sub', html: 'Warung kecil tanpa penjaga: ambil sendiri, bayar ke kotak kayu bertulisan "JUJUR". Khas kolam pemancingan kampung.' }));
     const kopi = S.kopi === G.day;
     body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `☕ <b>Kopi hitam + gorengan</b> · Rp 4.000<div class="sub">⚡ +12${kopi ? ' · sudah ngopi hari ini' : ''}</div>` }),
-      button('Rp 4.000', 'green', () => { G.money -= 4000; S.kopi = G.day; melek(); energyAdd(12); advanceTime(10); sfx('pop'); updateHUD(); toast('☕ Ngopi di pinggir kolam… ⚡ +12', 2200); menuRefresh(); }, kopi || G.money < 4000)));
+      button('Rp 4.000', 'green', () => { G.money -= 4000; S.kopi = G.day; melek(); energyAdd(12); advanceTime(10); sfx('pop'); updateHUD(); toast('☕ Ngopi di pinggir kolam… ⚡ +12', 2200); closeMenu(); dineStart('kopipisgor', '😋 Kopi & gorengannya habis. Siap mancing lagi!'); }, kopi || G.money < 4000)));
     baitCur(); for (const k of ['adonan', 'pelet']) { const B = BAITS[k], n = G.bait.inv[k] || 0;
       body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<span style="font-size:22px">${B.ic}</span> <b>${B.name}</b> — ${rp(B.price)}/buah<div class="sub">${B.desc} Punya: <b>${n}</b></div>` }),
         button(`+10 (${rp(B.price * 10)})`, 'green', () => { G.money -= B.price * 10; G.bait.inv[k] = n + 10; sfx('coin'); updateHUD(); toast(`${B.ic} +10 ${B.name}`); menuRefresh(); }, G.money < B.price * 10))); }
@@ -12098,7 +12123,7 @@ function akWarung() { const A = akS();
     body.append(el('div', { class: 'sub', html: 'Lapak jajanan pinggir kolam. Penjualnya logat Malang kental: "Monggo, Mas, cilok anget!"' }));
     for (const [k, nm, pr, en, ds] of [['cilok', 'Cilok kuah pedas', 5000, 12, 'bulat kenyal, kuah kacang pedas'], ['degan', 'Es degan', 7000, 15, 'kelapa muda segar, cocok siang terik']]) { const done = A['w_' + k] === G.day;
       body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `${jH(k, 34)}<b>${nm}</b> · ${rp(pr)}<div class="sub">${ds} · ⚡ +${en}${done ? ' · sudah hari ini' : ''}</div>` }),
-        button(rp(pr), 'green', () => { G.money -= pr; A['w_' + k] = G.day; energyAdd(en); advanceTime(10); sfx('pop'); updateHUD(); toast(`${jH(k)}${nm} Nyam… ⚡ +${en}`, 2200); menuRefresh(); }, done || G.money < pr))); }
+        button(rp(pr), 'green', () => { G.money -= pr; A['w_' + k] = G.day; energyAdd(en); advanceTime(10); sfx('pop'); updateHUD(); toast(`${jH(k)}${nm} Nyam… ⚡ +${en}`, 2200); closeMenu(); dineStart(k, k === 'degan' ? '😋 Es degannya habis. Segar!' : '😋 Ciloknya habis. Pedasnya mantap!'); }, done || G.money < pr))); }
     baitCur(); for (const k of ['adonan', 'pelet']) { const B = BAITS[k], n = G.bait.inv[k] || 0;
       body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<span style="font-size:22px">${B.ic}</span> <b>${B.name}</b> — ${rp(B.price)}/buah<div class="sub">${B.desc} Punya: <b>${n}</b></div>` }),
         button(`+10 (${rp(B.price * 10)})`, 'green', () => { G.money -= B.price * 10; G.bait.inv[k] = n + 10; sfx('coin'); updateHUD(); toast(`${B.ic} +10 ${B.name}`); menuRefresh(); }, G.money < B.price * 10))); }
@@ -12701,7 +12726,7 @@ function kkKopi() { const K = (G.kk = G.kk || {});
     body.append(el('div', { class: 'sub', html: '<i>"Mangga, A! Kopi tubruk sareng roti bakar keju-coklat, haneut kénéh."</i>' }));
     if (K.kopi === G.day) { body.append(el('div', { class: 'dlg-req', html: 'Sudah jajan di sini hari ini. Besok lagi, ya.' })); return; }
     body.append(el('div', { class: 'big-actions' }, button(jIco('kopiroti', 'Kopi + roti bakar (Rp 12.000) · ⚡ +14'), 'green', () => { if (G.money < 12000) return toast('💸 Uangnya kurang.', 2000);
-      G.money -= 12000; K.kopi = G.day; energyAdd(mealAdd(14)); melek(); santaiAdd(4); sfx('coin'); updateHUD(); closeMenu(); toast(jH('kopiroti') + 'Kopi tubruk & roti bakar hangat. Nikmat! ⚡ +14', 3000); })));
+      G.money -= 12000; K.kopi = G.day; energyAdd(mealAdd(14)); melek(); santaiAdd(4); sfx('coin'); updateHUD(); closeMenu(); toast(jH('kopiroti') + 'Kopi tubruk & roti bakar hangat. Nikmat! ⚡ +14', 3000); dineStart('kopiroti', '😋 Kopi & roti bakarnya habis. Mata melek, perut hangat.'); })));
   }); }
 function kawungDraw() {
   const t = tod(), m = G.minute % 1440;
