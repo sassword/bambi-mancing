@@ -555,10 +555,50 @@ function toast(msg, ms = 2200) {
   $('toast').appendChild(d); setTimeout(() => d.remove(), ms);
   while ($('toast').children.length > 4) $('toast').firstChild.remove();
 }
+// =====================================================================
+//  IKON PIXEL ART PENGGANTI EMOJI (v456, permintaan pemilik: jangan emoji HP/WA di notifikasi, petunjuk, menu)
+//  Semua teks DOM di dalam game diawasi EMO_OBS: emoji → <img class="ti"> dari assets/ui/ti/<kategori>.webp (64 px, OpenAI,
+//  bahan hasil_ai/notif_ikon/). Emoji yang tidak ada di EMO_CAT dihapus. Simbol teks (★ ♥ → ✓ dll.) dibiarkan.
+//  Emoji baru di teks: tambahkan ke salah satu kategori EMO_CAT (atau buat ikon kategori baru).
+// =====================================================================
+const EMO_CAT = {
+  uang: '💰💸💵🪙💎🏷️⚖️', info: '📜📣📋📝🧾📚📖📔📒📘📗🗺️📍🪧💡❔❓🆕🔔📅📂📊', awas: '⚠️❗⛔🛑❌🚫😱😨😠😬', ikan: '🎣🐟🐠🐋🐡🦈🪝🪱🦐🦞🦑',
+  es: '🧊🥶', malam: '🌙🌃🌠🌌🔦💤😴😪🕯️🛏️', pagi: '☀️🌅🌄🌇🌤️⛅🏖️🏝️🌴', hujan: '🌧️☔🌦️⛈️🌫️🌊💧💦🫧🌀', ular: '🐍🐊🪼💥😵😵‍💫😖😭😢😞😟😩🥵😮‍💨',
+  hewan: '🦦🐢🦌🐱🐴🐸🐌🐚🪸🦔🐄🐃🦢🕊️😺🐛🦋🐦🪶', hadiah: '🎁📦🎀🍾🧧📤📮', piala: '🏆🥇🥈🥉🏁🎯', medali: '🏅🎖️⭐✨🌟💫🎗️', penguasa: '🐉👑',
+  rumah: '🏠🏡🛖🏘️🏚️🏢🏗️🚪🔑🪑🛋️🏥🏬', toko: '🏪🛒🛍️', kendaraan: '🚐🚌🚗🛵🚆🚉🚤🛶⛵🚙🛻🚚⛽🅿️🚏🚀🚂🚃',
+  makan: '🍳🍲😋🍽️🍚🍜🍱🍢🍛🍙🥞🍌🌽🍠🥤🍵🧋🥥🍅🥬🌶️🍄🧄🫚🍤🍡🥗🍦🍯🥭🍈🍋🍍🥕🥚🥜🧈🍰🥣🍘🥒🫖🍮🥘🥢🧅',
+  api: '🔥🏕️⛺🏮♨️🪵', tanaman: '🌿🍃🌾🎋🌲🍂🌱🌳🌼🌺💐🌸🏔️⛰️🏞️🎍🌏🪨', hati: '❤️💞💑💍💖💕💌💒😍🥰💚💔', surat: '💬📩✉️📧📱💭🗣️',
+  alat: '🔨🪜🧰🪤🕸️🧺🔧🛠️⚙️✂️🔪🪣🧽🎒🧢🔭🎚️🧪🧴👒🔋🧭🧵🪡', teman: '🤝👋🙏👥🤲👍💁🧕👨‍🍳🧑‍🌾👨‍🌾👩‍🍳👩‍💼👮🧓👵🧔👦👧👩👤🙂😊😄😆😂😌😎😅🫡👀🤩🥲🥹✋🖐️👉👆',
+  energi: '⚡💪', pesta: '🎉🎆🎭🎪🥁🪁🎬🎥🎠🎵🎶🎊', kunci: '🔒🔓', naik: '⬆️🎓📈🔝', angin: '💨🚶🥾🏃', jam: '⏰⌛⏳⏱️🕒⏩🕐🕰️⏭️⏹️🔁🔄',
+  tiket: '🪪🎫💺', oke: '✅✔️🟢', kepiting: '🦀', foto: '📷📸🖼️', kopi: '☕', pelampung: '🛟🤿⚓',
+};
+const EMO_FILE = { '🎒': 'assets/ui/hud_tas.webp', '📱': 'assets/ui/hud_phone.webp', '📖': 'assets/ui/hud_book.webp', '📅': 'assets/ui/hud_day.webp', '⏰': 'assets/ui/hud_time.webp' }; // emoji yang sudah punya ikon HUD
+const EMO_MAP = {}; (() => { const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('id', { granularity: 'grapheme' }) : null;
+  for (const k in EMO_CAT) for (const e of (seg ? [...seg.segment(EMO_CAT[k])].map(x => x.segment) : Array.from(EMO_CAT[k]))) EMO_MAP[e.replace(/️/g, '')] = k; })();
+const EMO_RE = /\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?(?:‍\p{Extended_Pictographic}️?)*/gu;
+const EMO_KEEP = new Set([...'★☆✓✔✕✦⬜➜➕➖⬆⬇➡⬅↔↕→←↑↓⇄♥©®™']);
+const EMO_SKIP = new Set(['SCRIPT', 'STYLE', 'CANVAS', 'OPTION', 'SELECT', 'TEXTAREA', 'INPUT', 'TITLE']);
+function emoText(t) { const txt = t.nodeValue; if (!txt) return; EMO_RE.lastIndex = 0; if (!EMO_RE.test(txt)) return; EMO_RE.lastIndex = 0;
+  const f = document.createDocumentFragment(); let last = 0, changed = false, m;
+  while ((m = EMO_RE.exec(txt))) { const e = m[0], bare = e.replace(/️/g, '');
+    if (!e.includes('️') && EMO_KEEP.has(e)) continue;
+    const k = EMO_MAP[bare] || EMO_MAP[Array.from(bare)[0]];
+    if (m.index > last) f.append(txt.slice(last, m.index));
+    if (k) f.append(Object.assign(document.createElement('img'), { className: 'ti', src: EMO_FILE[bare] || `assets/ui/ti/${k}.webp`, alt: '' }));
+    last = m.index + e.length; changed = true; }
+  if (!changed) return; if (last < txt.length) f.append(txt.slice(last)); t.replaceWith(f); }
+function emoScan(n) { if (!n) return; if (n.nodeType === 3) { if (!n.parentNode || EMO_SKIP.has(n.parentNode.nodeName)) return; emoText(n); return; }
+  if (n.nodeType !== 1 || EMO_SKIP.has(n.nodeName)) return;
+  const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT, { acceptNode: x => EMO_SKIP.has(x.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }), L = [];
+  while (w.nextNode()) L.push(w.currentNode); L.forEach(emoText); }
+const EMO_OBS = new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') emoScan(m.target); else m.addedNodes.forEach(emoScan); } });
+(() => { const css = document.createElement('style'); css.textContent = 'img.ti{height:1.2em;width:1.2em;vertical-align:-.25em;margin:0 .08em;object-fit:contain;display:inline-block}'; document.head.append(css);
+  const go = () => { emoScan(document.body); EMO_OBS.observe(document.body, { childList: true, subtree: true, characterData: true }); };
+  if (document.body) go(); else addEventListener('DOMContentLoaded', go); })();
 function hint(html) {
   const h = $('hint');
   if (!html) { h.classList.add('hidden'); return; }
-  if (h.innerHTML !== html) h.innerHTML = html;
+  if (h._raw !== html) { h._raw = html; h.innerHTML = html; } // _raw: isi asli (emoji di HTML ditukar ikon oleh EMO_OBS)
   h.classList.remove('hidden');
 }
 let menuOpen = false, menuRefresh = null;
@@ -594,12 +634,13 @@ function updateHUD() { debtPay(); setTimeout(() => { const k = $('hud-left').tex
 // v449: HUD menyesuaikan diri: ukuran huruf (--hf) diperkecil sampai kotak kiri + nama lokasi (min ±150 px) + kotak kanan muat di layar 1280;
 // kalau masih sempit, sisa cuti lalu bar XP disembunyikan. Nama lokasi panjang disingkat (…).
 function hudFit() { const H = $('hud'), L = $('hud-left'), R = $('hud-right'); if (!H || H.classList.contains('hidden')) return;
-  const avail = H.clientWidth - 16, need = () => L.scrollWidth + R.scrollWidth + 150 + 24; H.classList.remove('tight', 'tight2');
+  const avail = H.clientWidth - 16, need = () => (L.scrollWidth > L.clientWidth + 1 ? 9999 : 0) + L.scrollWidth + R.scrollWidth + 150 + 24; H.classList.remove('tight', 'tight2'); // v456: isi meluber dari kotak kiri = belum muat (dulu bar energi keluar kotak)
   let f = 18; H.style.setProperty('--hf', f + 'px');
   while (need() > avail && f > 13) { f -= 0.5; H.style.setProperty('--hf', f + 'px'); }
   if (need() > avail) H.classList.add('tight'); if (need() > avail) H.classList.add('tight2');
   while (need() > avail && f > 11) { f -= 0.5; H.style.setProperty('--hf', f + 'px'); } }
 let hudFitKey = '';
+addEventListener('resize', () => { hudFitKey = ''; }); setInterval(() => { const L = $('hud-left'); if (L && L.scrollWidth > L.clientWidth + 1) hudFit(); }, 1500);
 
 // dish icon -> dataURL (cropped from market image)
 const DISH_ICON = {};
