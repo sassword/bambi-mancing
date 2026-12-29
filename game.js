@@ -14266,6 +14266,94 @@ const MAP_LOC = { // posisi di gambar peta (persen) + nama + kunci lokasi
 };
 MAP_LOC.camp[3] = 'situ'; MAP_LOC.hutan[3] = 'situ';
 MAP_LOC.sigura = [79.6, 46.5, '🏡 Jl. Sigura-gura', 'kawi'];
+// ---------- CHAT TEMAN LEWAT HP (v471, USULAN_CHAT_HP.md) ----------
+// G.msgs dipakai bersama pesan cerita: pesan Bambi diberi me: 1. Sapa 1×/hari per tokoh (D.lastChat) = ❤/★ +1 poin. Balasan lewat G.replyQ (chat: 1).
+// Tokoh juga mengirim pesan duluan (G.chatPush): info, ajakan kemah (act: 'invite'), hari spesial, pasangan pagi/malam, Ibu.
+const CH_V = { // gaya bahasa per tokoh: panggilan, penutup
+  ujang: ['Jang Bambi', [' Hehe.', ' Sok atuh.', '']], dadang: ['Kasep', [' Hatur nuhun!', ' Siap!', '']], odo: ['Jang', [' Hehehe.', ' Nya.', '']], asep: ['Kang Bambi', [' Mangga!', ' Hehe.', '']],
+  dimas: ['Bro', [' 📷', ' Hehe.', '']], sari: ['Kak Bambi', [' 😄', ' Hihi.', '']], euis: ['Jang', [' Hihi.', ' Nya.', '']], slamet: ['Mas', [' Monggo.', ' Hehe.', '']],
+  jaka: ['Bro', [' Ngaprak terus!', ' Hehe.', '']], ade: ['Kang', [' Mantap.', ' Hehe.', '']], doel: ['Ker', [' Kadit ojir, hehe.', ' Siip.', '']],
+  rani: ['Bam', [' 😆', ' Hehe.', '']], nirmala: ['Kang Bambi', [' Hehe.', ' 🙂', '']], wulan: ['Kang', [' Hehe.', ' 🌊', '']], dewi: ['Mas', [' ☕', ' Hehe.', '']], ibu: ['Le', [' Ati-ati yo.', '', ' Ibu dongakno.']] };
+const chVoice = id => CH_V[id] || ['Bambi', ['']];
+const chEnd = id => { const e = chVoice(id)[1]; return e[Math.floor(hash01(G.day * 1.7 + id.length * 3.1) * e.length)]; };
+const chPick = (L, s = 0) => L[Math.floor(hash01(G.day * 2.3 + s) * L.length) % L.length];
+const CH_LOC = { camp: 'Area Camping Situ', hutan: 'Hutan Pinus', pantai: 'Pantai Ciletuh', bedul: 'Dermaga Bedul' };
+function chMet(id) { if (id === 'ibu') return true; if (!FRIENDS[id]) return false; const D = fData(id); return !!(D && ((D.talkN || 0) > 0 || (D.f || 0) > 0 || D.lastTalk >= 0 && D.lastTalk != null && id !== 'ujang')); }
+function chSync() { for (const id in FRIENDS) if (!CONTACTS[id] && chMet(id)) CONTACTS[id] = { name: FRIENDS[id].name, ic: FRIENDS[id].ic }; }
+const chList = () => { chSync(); return ['ibu', ...Object.keys(FRIENDS).filter(chMet)].filter((v, i, a) => a.indexOf(v) === i && CONTACTS[v]); };
+const chAsleep = (m = G.minute % 1440) => m < 6 * 60 || m >= 22 * 60;
+function chDelay() { const m = G.minute % 1440; if (chAsleep(m)) return (m >= 22 * 60 ? 1440 - m : -m) + 6 * 60 + 20 + Math.floor(Math.random() * 40); return 5 + Math.floor(Math.random() * 26); }
+function chLastCatch() { const R = G.locRec || {}; let best = null; for (const loc in R) { const r = R[loc]; if (r && FISH[r.type] && (!best || r.day > best.day)) best = { ...r, loc }; } return best; }
+function chEvent() { // acara terdekat dalam 7 hari
+  for (let d = G.day; d < G.day + 7; d++) { const w = d === G.day ? 'hari ini' : d === G.day + 1 ? 'besok' : 'hari ' + HARI[dow(d)];
+    if (festSituDay(d)) return [`Festival Rakit Hias & Mancing Situ ${w}`, 'situ', d]; if (festMapagDay(d)) return [`hajat Mapag Sri di Lembur ${w}`, 'mapag', d];
+    if (festDayungDay(d)) return [`Festival Layangan & Dayung di Dermaga ${w}`, 'dayung', d]; if (dow(d) === 6) return [`turnamen mancing Sabtu di Saguling (${w})`, 'tour', d];
+    if (glDay(d)) return [`lomba Galatama Kolam Barokah ${w}`, 'gala', d]; } return null; }
+function chTopics(id) { // 3 topik hari ini: [kunci, teks Bambi]
+  const v = chVoice(id)[0], nm = (FRIENDS[id] || CONTACTS[id] || {}).name || '', sapa = id === 'ibu' ? 'Bu' : nm.split(' ')[0], L = [];
+  const m = G.minute % 1440, hi = m < 11 * 60 ? 'Pagi' : m < 15 * 60 ? 'Siang' : m < 18 * 60 ? 'Sore' : 'Malam';
+  L.push(['sapa', chPick([`${hi}, ${sapa}! Lagi apa?`, `${hi}, ${sapa}. Sehat?`, `Halo ${sapa}, lagi sibuk nggak?`], id.length)]);
+  L.push(['cuaca', isRaining() ? `Di sini hujan terus, ${sapa}. Di sana gimana?` : musim() === 'halodo' ? `Panas banget hari ini ya, ${sapa}.` : G.weatherNext === 'hujan' ? `Katanya besok hujan, ${sapa}. Siap-siap payung.` : `Cuacanya enak hari ini, ${sapa}. Cocok buat mancing.`]);
+  const c = chLastCatch(), ev = chEvent();
+  if (c && c.day >= G.day - 2) L.push(['kabar', `Aku dapat ${FISH[c.type].name} ${c.kg.toFixed(1)} kg di ${FLOC_NAME[c.loc] || LOCNAME[c.loc] || c.loc}! 🎣`]);
+  else if (ev) L.push(['acara', `${sapa}, ada ${ev[0]}. Ikut?`]);
+  else L.push(['kabar', `Hari ini aku masih santai, ${sapa}. Belum dapat ikan besar.`]);
+  return L; }
+function chReply(id, topic) { const v = chVoice(id)[0], e = chEnd(id), [, act, on] = id === 'ibu' ? [0, '', true] : friendNow(id); const a = (act || '').replace(/^./, s => s.toLowerCase());
+  if (id === 'ibu') return { sapa: `Sehat, Le. Ibu lagi masak sayur asem. Kowe wis maem durung?${e}`, cuaca: `Malang yo adem, Le. Ojo lali jaket nek kemah.${e}`, kabar: `Wah, anake Ibu pinter mancing! Ibu bangga, Le.${e}`, acara: `Melu wae, Le. Sing penting seneng, ojo kesel-kesel.${e}` }[topic];
+  if (topic === 'sapa') return on ? `Halo ${v}! Lagi ${a}.${e}` : `Eh ${v}, maaf baru balas. Tadi ${a || 'istirahat'}.${e}`;
+  if (topic === 'cuaca') return isRaining() ? chPick([`Iya ${v}, hujan juga di sini. Enaknya ngopi.${e}`, `Hujan begini ikan malah rakus lho, ${v}.${e}`], id.length) : musim() === 'halodo' ? `Iya ${v}, gerah! Jangan lupa minum.${e}` : chPick([`Iya ${v}, cerah. Semoga sambarannya bagus!${e}`, `Betul ${v}, adem enak.${e}`], id.length);
+  if (topic === 'kabar') { const c = chLastCatch(); return c && c.day >= G.day - 2 ? chPick([`Mantap ${v}! ${FISH[c.type].name} segede itu jarang lho.${e}`, `Wih, keren ${v}! Kapan-kapan ajarin.${e}`, `Hebat! Pantas kamu makin jago, ${v}.${e}`], id.length + 1) : `Santai dulu juga perlu, ${v}. Besok pasti dapat.${e}`; }
+  const ev = chEvent(); if (!ev) return `Belum tahu ada acara apa, ${v}.${e}`;
+  if (id === 'ade' && ev[1] === 'gala') return `Ikut atuh! Aku di lapak 7 seperti biasa. Jangan kalah, ${v}!${e}`;
+  if (['situ', 'mapag', 'dayung'].includes(ev[1])) return chPick([`Datang dong, ${v}! Pasti rame.${e}`, `Aku usahakan datang, ${v}. Ketemu di sana ya!${e}`], id.length);
+  return chPick([`Semangat ${v}! Aku dukung dari sini.${e}`, `Ikut aja, ${v}. Kamu pasti bisa juara.${e}`], id.length); }
+function chSend(id, topic, text) { const D = id === 'ibu' ? (G.chatIbu = G.chatIbu || {}) : fData(id); if (D.lastChat === G.day) return;
+  D.lastChat = G.day; G.msgs = G.msgs || []; G.msgs.push({ id: 'me_' + absMin() + id, from: id, me: 1, text, day: G.day, time: G.minute % 1440, read: true });
+  (G.replyQ = G.replyQ || []).push({ from: id, text: chReply(id, topic), at: absMin() + chDelay(), chat: 1 });
+  if (id !== 'ibu') { fAdd(id, 1); toast(`💬 Pesan ke <b>${FRIENDS[id].name}</b> terkirim · <b style="color:${FEM_F.has(id) || FRIENDS[id].cand ? '#ff8fa3' : '#f5c542'}">${fIcS(id)} +1</b>`, 2400); } else { santaiAdd(4); toast('💬 Pesan ke <b>Ibu</b> terkirim', 2000); }
+  sfx('pop'); save(); }
+// pesan duluan dari tokoh
+function chPushMsg(id, text, act) { chSync(); if (!CONTACTS[id]) return; G.msgs = G.msgs || []; G.msgs.push({ id: 'pu_' + absMin() + id, from: id, text, day: G.day, time: G.minute % 1440, read: false, act });
+  sfx('bell'); toast(`📩 Pesan dari <b>${CONTACTS[id].name}</b> — buka HP › Pesan`, 3500); }
+function chPushPick() { const met = id => chMet(id) && FRIENDS[id], C = [], v = id => chVoice(id)[0];
+  if (met('ujang')) { const f = chPick(locFish('saguling').filter(k => FISH[k].rar !== 'Legenda' && !FISH[k].boss), 5); if (f) C.push(['ujang', `${v('ujang')}, tadi ${FISH[f].name} lagi rame nyambar di Saguling. Gaskeun mumpung rame!${chEnd('ujang')}`]); }
+  if (met('jaka') && typeof jakaSite === 'function') { const s = jakaSite(); if (s && CH_LOC[s]) C.push(['jaka', `${v('jaka')}, hari ini aku kemah di ${CH_LOC[s]}. Mampir ngopi ya!${chEnd('jaka')}`]); }
+  if (met('ade') && (glDay(G.day + 1) || glDay())) C.push(['ade', `${v('ade')}, ${glDay() && G.minute % 1440 < 15 * 60 ? 'hari ini' : 'besok'} ada lomba Galatama di Kolam Barokah, sesi 07:00 & 15:00. Daftar ke Pak Haji Darsa!${chEnd('ade')}`]);
+  if (met('slamet') && isUnlocked('bedul')) C.push(['slamet', pasang() ? `${v('slamet')}, air di Bedul lagi pasang. Hati-hati di Lubuk, buaya suka keluar.${chEnd('slamet')}` : `${v('slamet')}, air Bedul lagi surut. Beting lumpur kelihatan, glodok pada keluar.${chEnd('slamet')}`]);
+  for (const id of CAMP_FRIENDS) if (met(id) && inviteOk(id) && dow(G.day) >= 5) C.push([id, id === 'dimas' ? `${v('dimas')}, malam ini kemah bareng di Situ yuk? Aku bawa kopi tubruk.` : `${v('sari')}, malam ini aku pengen kemah di Situ! Boleh ikut nggak?`, 'invite']);
+  for (const id in FRIENDS) if (met(id) && fSpecial(id) && fHearts(id) >= 2) C.push([id, `${v(id)}, hari ini hari ${HARI[dow(G.day)]}, hari kesukaanku! Kalau ketemu, hadiah apa pun terasa dua kali lipat, hehe.`]);
+  C.push(['ibu', chPick(['Le, wis maem durung? Ojo telat maem yo.', 'Le, Ibu masak rawon. Nek mulih Malang mampir yo.', 'Le, ojo lali istirahat. Kesehatan nomer siji.', 'Le, pancinganmu oleh akeh ta? Ibu melu seneng.'], 9)]);
+  return C; }
+function chTick() { if (!G || !G.day || typeof absMin !== 'function') return; const P0 = (G.chatPush = G.chatPush || {}), m = G.minute % 1440;
+  if (P0.day !== G.day) { const n = hash01(G.day * 7.3) < 0.55 ? 1 : 2; P0.day = G.day; P0.at = Array.from({ length: n }, (_, i) => 8 * 60 + Math.floor(hash01(G.day * 3.1 + i * 5.7) * 12 * 60)).sort((a, b) => a - b); P0.done = 0; P0.ids = []; P0.lv = {}; }
+  if (P0.done < P0.at.length && m >= P0.at[P0.done] && m < 22 * 60) { P0.done++; const C = chPushPick().filter(c => !P0.ids.includes(c[0])); if (C.length) { const c = C[Math.floor(hash01(G.day * 1.9 + P0.done) * C.length)]; P0.ids.push(c[0]); chPushMsg(c[0], c[1], c[2]); } }
+  const L = G.love, id = L && L.id; if (id && FRIENDS[id] && (L.wed || L.since)) { const v = chVoice(id)[0];
+    if (m >= 7 * 60 && m < 10 * 60 && P0.lv.am !== G.day) { P0.lv.am = G.day; chPushMsg(id, chPick([`Pagi, ${v}! Jangan lupa sarapan ya. 💕`, `Selamat pagi, ${v}. Semoga hari ini ikannya banyak! 💕`, `Pagi ${v}~ semangat hari ini. 💕`], 4)); }
+    if (m >= 21 * 60 && m < 22 * 60 && P0.lv.pm !== G.day) { P0.lv.pm = G.day; chPushMsg(id, !L.wed && L.lastDate != null && G.day - L.lastDate >= 7 ? `${v}, sudah seminggu kita belum jalan bareng… kencan yuk? 🥺` : chPick([`Selamat malam, ${v}. Mimpi indah ya. 🌙`, `Sudah malam, ${v}. Jangan begadang! 🌙`], 6)); } } }
+setInterval(() => { try { chTick(); } catch (e) { } }, 3000);
+function chatPage(sc, arg, card, btn, h) { chSync(); const msgs = G.msgs || [];
+  if (!arg) { h('💬 Pesan'); const L = chList().map(k => { const ls = msgs.filter(m => m.from === k); return [k, ls, ls.length ? ls[ls.length - 1] : null]; });
+    for (const k of Object.keys(CONTACTS)) if (!L.some(x => x[0] === k)) { const ls = msgs.filter(m => m.from === k); if (ls.length) L.push([k, ls, ls[ls.length - 1]]); }
+    L.sort((a, b) => (b[2] ? b[2].day * 1440 + b[2].time : -1) - (a[2] ? a[2].day * 1440 + a[2].time : -1));
+    for (const [k, ls, last] of L) { const c = CONTACTS[k], un = ls.filter(m => !m.read).length, D = k === 'ibu' ? G.chatIbu || {} : FRIENDS[k] ? fData(k) : {}, can = (FRIENDS[k] || k === 'ibu') && D.lastChat !== G.day;
+      const typing = (G.replyQ || []).some(r => r.from === k && r.chat), prev = typing ? '<i>sedang mengetik…</i>' : last ? (last.me ? 'Kamu: ' : '') + last.text.replace(/<[^>]+>/g, '').slice(0, 54) + (last.text.length > 54 ? '…' : '') : '<i>Belum ada obrolan. Sapa duluan!</i>';
+      const d = card(`<b>${cFace(k, 30)} ${c.name}</b>${un ? ` <span class="ph-badge">${un}</span>` : ''}${can ? ' <span class="ch-dot">💬</span>' : ''}<div class="sub">${prev}</div>`);
+      d.style.cursor = 'pointer'; d.onclick = () => { sfx('cast'); phoneShow('pesan', k); }; }
+    return; }
+  const c = CONTACTS[arg] || { name: arg }; sc.append(el('div', { class: 'ph-h', html: `${cFace(arg, 28)} ${c.name}` })); const box = el('div', { class: 'ch-box' }); sc.append(box);
+  for (const m of msgs.filter(m => m.from === arg)) { m.read = true; const b = el('div', { class: 'ph-bubble' + (m.me ? ' me' : ''), html: `${m.text}<div class="t">Hari ${m.day} · ${clock(m.time)}${m.me ? ' <span class="ck">✓✓</span>' : ''}</div>` });
+    if (m.act === 'invite' && m.day === G.day) b.append(inviteOk(arg) ? btn('🔥 Ayo, kemah bareng!', 'green', () => { inviteFriend(arg); G.msgs.push({ id: 'me_' + absMin() + 'inv', from: arg, me: 1, text: 'Ayo! Ketemu di api unggun jam 5 sore ya. 🔥', day: G.day, time: G.minute % 1440, read: true }); phone.stack.pop(); phoneShow('pesan', arg); }) : el('div', { class: 'sub' }, inviteNow(arg) ? '✅ Sudah janjian malam ini' : '⏰ Sudah lewat waktunya'));
+    box.append(b); }
+  const pend = (G.replyQ || []).filter(r => r.from === arg && r.chat);
+  if (pend.length) box.append(el('div', { class: 'ph-bubble typing', html: pend.some(r => r.at - absMin() <= 600 && !chAsleep()) ? '<span class="dots"><i></i><i></i><i></i></span> sedang mengetik…' : `💤 ${c.name.split(' ')[0]} sudah tidur. Balasan datang pagi.` }));
+  const D = arg === 'ibu' ? G.chatIbu || {} : FRIENDS[arg] ? fData(arg) : null;
+  if (D) { const bar = el('div', { class: 'ch-bar' }); if (D.lastChat === G.day) bar.append(el('div', { class: 'sub' }, '✅ Sudah menyapa hari ini. Besok bisa kirim pesan lagi.'));
+    else { bar.append(el('div', { class: 'sub' }, `Kirim pesan (1× sehari${arg !== 'ibu' ? ', ' + fIcS(arg) + ' +1' : ''}):`)); for (const [t, tx] of chTopics(arg)) bar.append(btn(tx, '', () => { chSend(arg, t, tx); phone.stack.pop(); phoneShow('pesan', arg); })); }
+    sc.append(bar); }
+  storyTick(); updateHUD(); setTimeout(() => sc.scrollTop = sc.scrollHeight, 30);
+  const n0 = msgs.length, q0 = pend.length; const iv = setInterval(() => { const top = phone.stack[phone.stack.length - 1]; if (!phone.open || !top || top.id !== 'pesan' || top.arg !== arg) return clearInterval(iv);
+    if ((G.msgs || []).length !== n0 || (G.replyQ || []).filter(r => r.from === arg && r.chat).length !== q0) { clearInterval(iv); phone.stack.pop(); phoneShow('pesan', arg); } }, 800); }
 function friendNow(id) { // [lokasi, kegiatan, aktif?] — mengikuti jam & hari
   if (PASANGAN.includes(id)) return pasNow(id);
   const m = G.minute, w = dow(G.day), H = (a, b) => m >= a * 60 && m < b * 60;
@@ -14593,20 +14681,7 @@ function phoneShow(id, arg) {
     h('🤝 Kemitraan Restoran');
     card('<div class="sub">Ajak koki ngobrol untuk memulai kerja sama, selesaikan misi perkenalannya, lalu pasok ikan sesuai pesanan mingguan. Makin tinggi kemitraan, makin besar keuntungan — kalian tumbuh bersama. Kirim pesanan lewat koki atau <b>papan menu</b>.</div>');
     for (const k in MITRA) { const c = card(mitraCard(k)); c.classList.add('ph-lv'); }
-  } else if (id === 'pesan') {
-    h('💬 Pesan');
-    const msgs = G.msgs || [];
-    if (!msgs.length) card('<div class="sub">Belum ada pesan.</div>');
-    if (arg) { // isi percakapan
-      const c = CONTACTS[arg]; h(`${c.ic} ${c.name}`);
-      for (const m of msgs.filter(m => m.from === arg)) { m.read = true; sc.append(el('div', { class: 'ph-bubble', html: `${m.text}<div class="t">Hari ${m.day} · ${clock(m.time)}</div>` })); }
-      storyTick(); updateHUD();
-    } else for (const k of Object.keys(CONTACTS)) {
-      const list = msgs.filter(m => m.from === k); if (!list.length) continue;
-      const last = list[list.length - 1], un = list.filter(m => !m.read).length, c = CONTACTS[k];
-      const d = card(`<b>${cFace(k, 30)} ${c.name}</b>${un ? ` <span class="ph-badge">${un}</span>` : ''}<div class="sub">${last.text.slice(0, 60)}${last.text.length > 60 ? '…' : ''}</div>`);
-      d.style.cursor = 'pointer'; d.onclick = () => { sfx('cast'); phoneShow('pesan', k); };
-    }
+  } else if (id === 'pesan') { chatPage(sc, arg, card, btn, h); // v471: chat dua arah
   } else if (id === 'setting') {
     h('⚙️ Pengaturan');
     { const ca = card(`<b>⏰ Alarm Pagi</b><div class="sub">${G.alarm ? 'Menyala' : 'Mati'} · kalau tidur lewat jam 11 malam, alarm membangunkan Bambi tepat waktu (tapi masih ngantuk & ⚡ berkurang). Tanpa alarm: kesiangan.</div>`);
