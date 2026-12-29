@@ -734,6 +734,9 @@ function drawPlayer(scale) {
   if (!benchSit) shadow(P.x, P.y, 20 * scale); drawPicks(scale);
   if (EAT) { drawEat.sc = scale; drawEat(); return; }
   if (nap) { drawChar('sit', now * 2, P.x, P.y, scale * 0.95); return; }
+  if (benchSit && IMG.bambi_kursi) { const im = IMG.bambi_kursi, q = scale / 2.95, t = performance.now() / 1000, ph = t % 13; // duduk di bangku/kursi menghadap depan (v416): santai, kedip, lihat jam, menguap
+    const f = (t % 4.2) < 0.16 ? 1 : scene === 'stasiun' && ph > 8 && ph < 9.6 ? 2 : (tod().malam > 0.4 || G.minute < 6 * 60) && ph > 3 && ph < 4.4 ? 3 : 0, cf = charFilter();
+    ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, f * 200, 0, 200, 220, px(P.x - 100 * q), px(P.y - 219 * q), 200 * q, 220 * q); ctx.restore(); return; }
   if (benchSit) { const im = IMG.bambi_camp_hd, M = CAMP_HD; if (im) { const q = scale / M.k, cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, (tod().malam > 0.4 ? 9 : 0) * M.w, 0, M.w, M.h, px(P.x - M.ax * q), px(P.y - 24 * scale - (M.h - 1) * q), M.w * q, M.h * q); ctx.restore(); } else drawChar('sit', 0, P.x, P.y, scale * 0.95); return; } // duduk di bangku tebing Susur (pose duduk bangku seperti di api unggun)
   if (P.moving) drawChar('walk_' + P.dir, P.t, P.x, P.y, scale);
   else if (P.dir === 'left' || P.dir === 'right') drawChar('walk_' + P.dir, 0, P.x, P.y, scale);
@@ -4983,7 +4986,7 @@ function susurUpdate(dt) {
   if (dist(P.x, P.y, SS_OYO.x * SS, SS_OYO.y * SS) < 60 && tod().malam < 0.7) { hint('<kbd>E</kbd> 🎣 Ngobrol dengan Mang Oyo'); if (hit('e')) ssOyoTalk(); return; }
   if (rahmatOn() && dist(P.x, P.y, SS_RAHMAT.x * SS, SS_RAHMAT.y * SS) < 60) { hint('<kbd>E</kbd> 🛟 Ngobrol dengan Kang Rahmat (penjaga pantai)'); if (hit('e')) rahmatTalk(); return; }
   if (dist(P.x, P.y, SL_ENTRY[0] * SS, SL_ENTRY[1] * SS) < 62) { hint('<kbd>E</kbd> 🤿 Snorkeling: menyelam di karang Ciletuh'); if (hit('e')) menuSelam(); return; }
-  if (Math.abs(ix - 3290) < 90 && P.y / SS < 650) { hint('<kbd>E</kbd> 🪑 Duduk di bangku, menikmati curug & laut'); if (hit('e')) { ssSit = true; P.x = 3290 * SS; P.y = 590 * SS; P.dir = 'down'; P.moving = false; sfx('pop');
+  if (Math.abs(ix - 3290) < 90 && P.y / SS < 650) { hint('<kbd>E</kbd> 🪑 Duduk di bangku, menikmati curug & laut'); if (hit('e')) { ssSit = true; P.x = 3290 * SS; P.y = 566 * SS; P.dir = 'down'; P.moving = false; sfx('pop');
     if (G.ssBench !== G.day) { G.ssBench = G.day; advanceTime(20); energyAdd(8); santaiAdd(12, '🏞️ Duduk di bangku tebing, memandangi curug jatuh ke laut.'); toast('🏞️ Angin laut, suara curug, mercusuar tua… Bambi menarik napas panjang. <b>⚡+8</b>', 3600); } } return; }
   const s = ssSpots().map(s => ({ ...s, d: dist(P.x, P.y, s.x * SS, s.y * SS) })).sort((a, b) => a.d - b.d)[0];
   if (s && s.d < 54) { const B = SSB[s.k]; hint(`<kbd>E</kbd> Ambil ${B[1]} ${B[0]}`);
@@ -5021,7 +5024,7 @@ function susurDraw() {
   pasDraw('susur', items, cf);
   items.push({ y: P.y, d: () => drawPlayer(ssScale(P.y)) });
   items.push({ y: 562 * SS, d: () => signPost(66, 562 * SS, 'kampung') }, { y: 566 * SS, d: () => signPost((SL_ENTRY[0] - 46) * SS, 566 * SS, 'selam') }); // papan ikut urutan kedalaman (dulu menutupi Bambi)
-  if (tod().malam < 0.7) actMark(SS_OYO.x * SS, (SS_OYO.y - 150) * SS, SS_OYO.y * SS, items); actMark((SL_ENTRY[0] - 46) * SS, (566 - 120) * SS, SL_ENTRY[1] * SS, items); actMark(3290 * SS, 500 * SS, 585 * SS, items); if (rahmatOn()) actMark(SS_RAHMAT.x * SS, (SS_RAHMAT.y - 140) * SS, SS_RAHMAT.y * SS, items); items.sort((a, b) => a.y - b.y).forEach(i => i.d());
+  if (tod().malam < 0.7) actMark(SS_OYO.x * SS, (SS_OYO.y - 150) * SS, SS_OYO.y * SS, items); actMark((SL_ENTRY[0] - 46) * SS, (566 - 120) * SS, SL_ENTRY[1] * SS, items); if (!ssSit) actMark(3290 * SS, 500 * SS, 585 * SS, items); if (rahmatOn()) actMark(SS_RAHMAT.x * SS, (SS_RAHMAT.y - 140) * SS, SS_RAHMAT.y * SS, items); items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   ctx.restore();
   drawWind(); drawRain();
 }
@@ -5468,6 +5471,7 @@ function busNext(from) { return busJadwal(from).find(b => b.t >= G.minute) || nu
 // Kayak: mancing udang (udang hanya mencolek umpan), bubu (dicek besok pagi), buaya muara (bisa menyambar isi keranjang kayak).
 for (const t of ['siang', 'sore', 'malam']) { toLoad['bedul_' + t] = `assets/bg/bedul_${t}.webp?k2`; toLoad['bedul2_' + t] = `assets/bg/bedul2_${t}.webp?k2`; } // bedul2 = sambungan kanan (zona kavling besar)
 for (const z of ['dangkal', 'tengah', 'lubuk']) toLoad["lorong_" + z] = `assets/bg/lorong_${z}.webp?a4`;
+toLoad.bambi_kursi = 'assets/bambi_hd/duduk_kursi.webp'; // pose duduk di bangku/kursi menghadap depan (v416, OpenAI, bahan hasil_ai/duduk_bangku/)
 Object.assign(toLoad, { ky_kayak: 'assets/bakau/kayak.webp', ky_buaya: 'assets/bakau/buaya.webp', ky_kura: 'assets/bakau/kura.webp', np_slamet_pose: 'assets/npc/slamet_pose.webp',
   cp_bubu: 'assets/camp/bubu.webp', cp_kentongan: 'assets/camp/kentongan.webp', cp_udang_bakar: 'assets/camp/udang_bakar.webp', cp_kepiting_saus: 'assets/camp/kepiting_saus.webp',
   cp_sup_kepiting: 'assets/camp/sup_kepiting.webp', cp_udang_mentah: 'assets/fish/udang_galah.webp', cp_kepiting_mentah: 'assets/fish/kepiting.webp' });
