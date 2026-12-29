@@ -4786,13 +4786,8 @@ function lemburUpdate(dt) {
   hint(null);
 }
 // padi & rumput liar = sprite bergoyang (OpenAI, 4 frame), ditanam di petak sawah & pinggir jalan setapak
-toLoad.sw_padi = 'assets/extra/sw_padi.webp'; toLoad.sw_rumput = 'assets/extra/sw_rumput.webp';
-const LB_PADI = (() => { const pip = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
-  const sawah = [[[2330, 405], [2700, 398], [3050, 408], [3250, 440], [3270, 480], [3210, 496], [2900, 490], [2400, 482], [2330, 452]], [[3005, 498], [3529, 498], [3529, 556], [3010, 552]], [[2390, 312], [2950, 312], [2950, 366], [2390, 366]],
-    [[1990, 410], [2320, 410], [2320, 480], [1990, 480]], [[1745, 300], [2000, 300], [2000, 360], [1745, 360]], [[2700, 832], [3380, 832], [3400, 941], [2680, 941]]];
-  const out = []; for (const pts of sawah) { const ys = pts.map(p => p[1]), xs = pts.map(p => p[0]);
-    for (let y = Math.min(...ys) + 10; y < Math.max(...ys) - 2; y += y < 420 ? 17 : 22) for (let x = Math.min(...xs) + 12; x < Math.max(...xs); x += y < 420 ? 30 : 38) { const xx = x + ((y / 17) % 2) * 15; if (pip(pts, xx, y)) out.push([xx, y]); } }
-  return out; })();
+toLoad.sw_padi = 'assets/extra/sw_padi.webp'; toLoad.sw_bunga = 'assets/extra/sw_bunga.webp';
+const LB_PADI = [[2378,322],[2402,322],[2426,322],[2474,322],[2498,322],[2522,322],[2546,322],[2570,322],[2594,322],[2666,322],[2690,322],[2714,322],[2738,322],[2762,322],[2834,322],[2858,322],[2882,322],[2342,334],[2462,334],[2486,334],[2510,334],[2534,334],[2558,334],[2582,334],[2654,334],[2678,334],[2702,334],[2726,334],[2750,334],[2774,334],[2354,370],[2378,370],[2402,370],[2426,370],[2450,370],[2474,370],[2402,418],[2522,418],[2570,418],[2762,418],[2810,418],[2834,418],[2282,430],[2314,430],[2346,430],[2378,430],[2410,430],[2442,430],[2474,430],[2506,430],[2538,430],[2634,430],[2666,430],[2698,430],[2730,430],[2762,430],[2794,430],[2826,430],[2858,430],[2890,430],[2234,447],[2266,447],[2298,447],[2330,447],[2362,447],[2394,447],[2426,447],[2458,447],[2490,447],[2522,447],[2554,447],[2586,447],[2618,447],[2650,447],[2682,447],[2714,447],[2746,447],[2778,447],[2810,447],[2842,447],[2874,447],[2906,447],[2218,464],[2250,464],[2282,464],[2314,464],[2346,464],[2378,464],[2410,464],[2442,464],[2474,464],[2506,464],[2538,464],[2570,464],[2602,464],[2634,464],[2666,464],[2698,464],[2730,464],[2762,464],[2794,464],[2826,464],[2858,464],[2890,464],[2922,464],[2954,464],[2986,464],[3018,464],[2586,481],[2618,481],[2650,481],[2682,481],[2714,481],[2746,481],[2778,481],[2810,481],[2842,481],[2874,481],[2906,481],[2938,481],[2970,481],[3290,515],[3322,515],[3354,515],[3386,515],[3274,532],[3306,532],[3338,532],[3370,532],[3402,532],[3434,532],[3466,532],[3498,532],[3322,549],[3354,549],[3418,549],[3450,549],[3482,549],[3514,549],[2870,888],[2910,888],[2950,888],[2990,888],[3030,888],[3070,888],[3110,888],[3150,888],[3190,888],[3230,888],[3310,888],[2770,912],[2810,912],[2850,912],[2890,912],[2930,912],[2970,912],[3010,912],[3050,912],[3090,912],[3130,912],[3170,912],[3210,912],[3250,912],[3290,912],[3330,912],[3370,912]]; // v423: titik padi dihitung dari air sawah di latar (hasil_ai/padi_petak/titik.py), hanya di petak berair
 const LB_GRASS = Array.from({ length: 70 }, (_, i) => [i * 50 + 18 + Math.floor(hash01(i * 7.3) * 26), i % 2 ? 594 + Math.floor(hash01(i * 3.1) * 6) : 748 + Math.floor(hash01(i * 5.7) * 10)]);
 // tanaman & pohon = sprite bergoyang sendiri (OpenAI, 4 frame): [jenis, x gambar, y dasar gambar, tinggi gambar]
 const SW_DIM = { kelapa: [200, 300], pisang: [180, 240], bambu: [180, 260], semak: [160, 120], pandan: [170, 190], pinus: [161, 420], pakis: [123, 150], bakau: [178, 260], nipah: [150, 220] };
@@ -4842,8 +4837,8 @@ function lemburDraw() {
   if (tod().malam < 0.5 && !isRaining()) drawBirds();
   const items = [];
   drawPlants(items, 'lembur', lbCam / SS - 300, (lbCam + W) / SS + 300);
-  if (IMG.sw_rumput) for (const [gx, gy] of LB_GRASS) { const x = gx * SS, y = gy * SS; if (x < lbCam - 40 || x > lbCam + W + 40) continue;
-    items.push({ y, d: () => { const h = 30 * campObjScale(y), w = h * 0.75; swDraw('sw_rumput', 'lembur', swFrame(gx) * 96, 0, 96, 128, x - w / 2, y - h, w, h, 'rumput'); } }); }
+  if (IMG.sw_bunga) for (const [gx, gy] of LB_GRASS) { const x = gx * SS, y = gy * SS; if (x < lbCam - 40 || x > lbCam + W + 40) continue; // v423: bunga liar khas Jawa Barat (kenikir, soka, tembelekan, telang), bukan rumput
+    const r = Math.floor(hash01(gx * 0.37 + gy) * 4); items.push({ y, d: () => { const h = 34 * campObjScale(y), w = h * 0.75; swDraw('sw_bunga', 'lembur', swFrame(gx) * 96, r * 128, 96, 128, x - w / 2, y - h, w, h, 'rumput'); } }); }
   for (const s of lbSpots()) { const x = s.x * SS, y = s.y * SS; items.push({ y, d: () => { const B = LBAHAN[s.k], im = B[2] && IMG['cp_' + B[2]]; const z = 38 * campObjScale(y), tw = Math.sin(now * 3 + s.i) * 0.5 + 0.5;
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y, z * 0.4, z * 0.12, 0, 0, 7); ctx.fill();
     if (im) ctx.drawImage(im, x - z / 2, y - z * 0.9 + Math.sin(now * 2 + s.i) * 1, z, z); else label(B[1], x, y - z * 0.35, z * 0.8);
@@ -6712,6 +6707,12 @@ function drawNap() {
   label('💤 Istirahat…', cx, cy - 88, 18, '#f5e6c8');
   ctx.globalAlpha = 1;
 }
+// v423: begadang lewat 02:00 → Bambi ketiduran (ala Stardew). Dulu tidak ada batas: kalau tidak tidur, hari tidak berganti & jam terus bertambah.
+function passOut() { const where = { perahu: 'dermaga', kayak: 'bedul', selam: 'susur' }[scene];
+  G.day++; G.minute = 7 * 60; G.servedToday = false; resto.S = null; rollDay(); G.energy = 50; save();
+  toast(`😪 Bambi ketiduran karena begadang lewat jam 2 malam… Bangun jam 07:00, badan pegal (⚡ 50). <b>Hari ${G.day}</b> dimulai.`, 6000);
+  if (where) goto(where); else fadeBlink(() => {}); }
+setInterval(() => { try { if (!G || scene === 'title' || menuOpen || phone.open || fadeTo || nap || resto.active || G.minute < 26 * 60) return; passOut(); } catch (e) {} }, 1000);
 function sleep() {
   G.day++; G.minute = 6 * 60; G.servedToday = false; resto.S = null; rollDay(); G.energy = 100;
   toast(`☀️ Hari ${G.day} dimulai. Ayo mancing!`, 3000); setTimeout(() => todayInfo().forEach((m, i) => setTimeout(() => toast(m, 5000), i * 700)), 600);
@@ -12560,20 +12561,29 @@ function phoneBack() { if (phone.fromBm && phone.stack.length <= 2) { phone.from
 function phoneShow(id, arg) {
   if (BM_OF[id]) { phoneClose(); bmOpen(BM_OF[id]); return; }
   phone.stack.push({ id, arg }); $('ph-time').textContent = clock(G.minute);
-  const sc = $('phone-screen'); sc.innerHTML = ''; sc.className = id === 'home' ? '' : 'app'; sc.scrollTop = 0;
+  const sc = $('phone-screen'); sc.innerHTML = ''; sc.className = id === 'home' ? 'home' : 'app'; sc.scrollTop = 0; sc.style.backgroundImage = id === 'home' ? `linear-gradient(rgba(10,20,40,.05), rgba(10,20,40,.45)), url(assets/bg/pano_${(() => { const m = G.minute % 1440; return m >= 300 && m < 990 ? 'siang' : m >= 990 && m < 1110 ? 'sore' : 'malam'; })()}.webp)` : '';
   const h = t => sc.append(el('div', { class: 'ph-h' }, t));
   const card = html => { const c = el('div', { class: 'ph-card', html }); sc.append(c); return c; };
   const btn = (label, cls, fn, dis) => { const b = el('button', { class: 'ph-btn ' + (cls || '') }, label); b.onclick = fn; if (dis) b.disabled = true; return b; };
-  if (id === 'home') {
-    { const l = G.lv || 1, a = lvTotal(l), b = lvTotal(l + 1), pct = l >= LV_MAX ? 100 : ((G.xp || 0) - a) / (b - a) * 100;
-      const nextL = LOCKS.find(L => !isUnlocked(L.id)), q = nextL && (G.lq || {})[nextL.id];
-      sc.append(el('div', { class: 'ph-lv', html: `<b>🎣 Level Pemancing ${l}</b> · <i>${lvTitle()}</i> <span class="sub">${G.xp || 0}${l < LV_MAX ? ' / ' + b : ''} XP</span><div class="bar"><i style="width:${pct}%"></i></div>${nextL ? `<div class="sub">${q ? `📜 ${nextL.goalTxt} (${q.got}/${nextL.n}) → ${nextL.ic} ${nextL.name}` : `🔒 ${nextL.ic} ${nextL.name}: Lv ${nextL.lv}${nextL.stars ? ' + warung ⭐' + nextL.stars : ''}`}</div>` : '<div class="sub">🔓 Semua lokasi sudah terbuka</div>'}${lvNextPerks(3).length ? '<div class="sub" style="margin-top:4px"><b>🎁 Hadiah level berikutnya</b>' + lvNextPerks(3).map(([lv, P]) => `<div>Lv ${lv}: ${P.t}</div>`).join('') + '</div>' : ''}` })); }
-    if (G.cuti && G.cuti.end !== 'resign') { sc.append(el('div', { html: usahaHTML() }));
-      if (G.cuti.end === 'kantor' && storyScore() >= USAHA_TARGET) sc.append(button('🎣 Ajukan resign — jadi pengusaha', 'green', resignNow)); }
-    if (G.cuti) sc.append(el('div', { class: 'ph-cuti', html: G.cuti.end ? (G.cuti.end === 'resign' ? '🎣 <b>Pengusaha perikanan & kuliner</b>' : '🏢 Kerja kantoran · akhir pekan di Saguling') : `🏖️ Sisa cuti besar: <b>${Math.max(0, cutiLeft())} hari</b>${unreadMsgs() ? ` · 💬 <b>${unreadMsgs()}</b> pesan baru` : ''}` }));
-    sc.append(el('div', { class: 'ph-hello', html: `<b>Halo, Bambi!</b><div>Hari ${G.day} · ${clock(G.minute)} · ${isRaining() ? '🌧️ hujan' : '☀️ cerah'}</div><div>💰 ${rp(G.money)} · 🧊 ${G.cooler.length}/${coolerMax()} ikan · 💡 ${G.ilham || 0}</div>` }));
+  if (id === 'home') { // v423: layar utama HP ala ponsel sungguhan — wallpaper pixel art, widget jam, kartu status, ikon pixel art
+    const l = G.lv || 1, a = lvTotal(l), b = lvTotal(l + 1), pct = l >= LV_MAX ? 100 : ((G.xp || 0) - a) / (b - a) * 100, M = musimOf(G.day), un = unreadMsgs();
+    const nextL = LOCKS.find(L => !isUnlocked(L.id)), q = nextL && (G.lq || {})[nextL.id];
+    const nxt = nextL ? (q ? `📜 ${nextL.goalTxt} (${q.got}/${nextL.n}) → ${nextL.ic} ${nextL.name}` : `🔒 ${nextL.ic} ${nextL.name}: Lv ${nextL.lv}${nextL.stars ? ' + warung ⭐' + nextL.stars : ''}`) : '🔓 Semua lokasi terbuka';
+    sc.append(el('div', { class: 'hw-clock', html: `<div class="t">${clock(G.minute)}</div><div class="d">Hari ${G.day} · ${M.ic} ${M.name} · ${isRaining() ? '🌧️ hujan' : '☀️ cerah'}</div><div class="hi">Halo, Bambi! 👋</div>` }));
+    sc.append(el('div', { class: 'hw-row', html: `<div class="hw"><div class="hw-h">⭐ Level ${l}</div><div class="hw-s"><i>${lvTitle()}</i></div><div class="bar"><i style="width:${pct}%"></i></div><div class="hw-s">${G.xp || 0}${l < LV_MAX ? ' / ' + b : ''} XP</div></div>`
+      + `<div class="hw"><div class="hw-m">💰 ${rp(G.money)}</div><div class="hw-s">🧊 Cooler ${G.cooler.length}/${coolerMax()}</div><div class="hw-s">💡 Ilham ${G.ilham || 0}</div></div>` }));
+    { const perks = lvNextPerks(3); sc.append(el('details', { class: 'hw hw-det', html: `<summary><span class="hw-s">${nxt}</span><span class="hw-more">${perks.length ? '🎁' : ''} ▾</span></summary>${perks.length ? '<div class="hw-s"><b>🎁 Hadiah level berikutnya</b>' + perks.map(([lv, P]) => `<div>Lv ${lv}: ${P.t}</div>`).join('') + '</div>' : '<div class="hw-s">Tidak ada hadiah level lagi. Kamu sudah di puncak! 🏆</div>'}` })); }
+    if (G.cuti && G.cuti.end !== 'resign') { const sk = storyScore(), ok = sk >= USAHA_TARGET;
+      sc.append(el('details', { class: 'hw hw-det', html: `<summary><span><b>🎯 Poin Usaha ${sk} / ${USAHA_TARGET}</b> ${ok ? '<span class="hw-ok">✅ cukup untuk resign</span>' : ''}</span><span class="hw-more">rincian ▾</span></summary><div class="bar gold"><i style="width:${Math.min(100, sk / USAHA_TARGET * 100)}%"></i></div>`
+        + usahaParts().map(p => `<div class="hw-s">${p[0]} <b>+${p[1]}</b> <span style="opacity:.6">(${p[2]})</span></div>`).join('') }));
+      if (G.cuti.end === 'kantor' && sk >= USAHA_TARGET) sc.append(button('🎣 Ajukan resign — jadi pengusaha', 'green', resignNow)); }
+    { const chips = el('div', { class: 'hw-chips' });
+      if (G.cuti) chips.append(el('div', { class: 'hw-chip', html: G.cuti.end ? (G.cuti.end === 'resign' ? '🎣 <b>Pengusaha perikanan & kuliner</b>' : '🏢 Kantoran · akhir pekan di Saguling') : `🏖️ Sisa cuti <b>${Math.max(0, cutiLeft())} hari</b>` }));
+      if (un) { const c = el('div', { class: 'hw-chip hw-msg', html: `💬 <b>${un}</b> pesan baru` }); c.onclick = () => { sfx('cast'); phoneShow('pesan'); }; chips.append(c); }
+      if (chips.children.length) sc.append(chips); }
     const g = el('div', { class: 'ph-grid' });
-    for (const a of APPS) { if (a.show && !a.show()) continue; const d = el('div', { class: 'ph-app', html: `<div class="ic" style="background:${a.bg}">${a.ic}</div>${a.name}` }); d.onclick = () => { sfx('cast'); phoneShow(a.id); }; g.append(d); }
+    for (const a of APPS) { if (a.show && !a.show()) continue; const bd = a.id === 'pesan' && un ? `<span class="ph-badge">${un}</span>` : '';
+      const d = el('div', { class: 'ph-app', html: `<div class="ic" style="--c:${a.bg}"><img src="assets/ui/app_${a.id}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${a.ic}'))">${bd}</div><span>${a.name}</span>` }); d.onclick = () => { sfx('cast'); phoneShow(a.id); }; g.append(d); }
     sc.append(g);
   } else if (id === 'save') {
     h('💾 Simpan Permainan');
