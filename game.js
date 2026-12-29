@@ -6709,11 +6709,16 @@ function kwLifeUpdate(dt, S = KW, o = { where: 'kawi', lanes: [768, 885, 922], p
   if (!S.peds.length) for (let i = 0; i < 5; i++) S.peds.push({ look: uniq(), x: (i + Math.random() * 0.6) * KW_W / 5, y: o.pedY + (i % 3) * 9, dir: i % 2 ? -1 : 1, v: 34 + Math.random() * 26, ph: Math.random() * 9 });
   for (const p of S.peds) { p.x += p.dir * p.v * dt; if (p.x < -60 || p.x > KW_W + 60) { p.dir *= -1; p.look = -1; p.look = uniq(); } }
 }
+// v468: roda kendaraan berputar. WHEELS[k] = [[cx, cy, r]] piksel frame 0 (dicari hasil_ai/roda/cari.py: tengah kolom yang menyentuh tanah + lingkaran ban tergelap)
+const WHEELS = { cross: [[92, 174, 47], [390, 172, 49]], suvbox: [[105, 195, 51], [414, 194, 52]], mpv: [[102, 188, 45], [402, 187, 46]], miniev: [[58, 201, 40], [294, 200, 41]], ev: [[109, 175, 53], [464, 175, 53]], jimny: [[118, 229, 55], [392, 228, 56]], angkot: [[106, 176, 33], [320, 176, 33]] };
+function wheelSpin(I, fr, fw, wl, q, h, ang) { if (!wl) return; // dipanggil setelah translate ke kiri-bawah kendaraan (sudah dibalik kalau arah kiri)
+  for (const [cx, cy, r] of wl) { ctx.save(); ctx.beginPath(); ctx.arc(cx * q, -h + cy * q, r * q, 0, 7); ctx.clip(); ctx.translate(cx * q, -h + cy * q); ctx.rotate(ang);
+    ctx.drawImage(I, fr * fw + cx - r, cy - r, 2 * r, 2 * r, -r * q, -r * q, 2 * r * q, 2 * r * q); ctx.restore(); } }
 function kwVehicle(c, items, cf, cam = kwCam) {
   const I = IMG['kv_' + c.k]; if (!I) return; const fw = I.width / 2, h = KV[c.k][0] * SS, w = h * fw / I.height, x = c.x * SS, y = c.y * SS;
   if (x + w < cam - 40 || x - w > cam + W + 40) return; const fr = Math.floor(Math.abs(c.x) / (c.k === 'bakso' ? 14 : 22)) % 2, bob = c.k === 'angkot' ? Math.abs(Math.sin(now * 9 + (+c.ph || 0))) * 1.2 : 0;
   items.push({ y, d: () => { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x + (c.dir > 0 ? w / 2 : -w / 2), y, w * 0.46, 6, 0, 0, 7); ctx.fill();
-    if (cf) ctx.filter = cf; ctx.translate(x, y - bob); if (c.dir < 0) ctx.scale(-1, 1); ctx.drawImage(I, fr * fw, 0, fw, I.height, 0, -h, w, h); ctx.restore();
+    if (cf) ctx.filter = cf; ctx.translate(x, y - bob); if (c.dir < 0) ctx.scale(-1, 1); ctx.drawImage(I, fr * fw, 0, fw, I.height, 0, -h, w, h); if (WHEELS[c.k]) wheelSpin(I, fr, fw, WHEELS[c.k], w / fw, h, (c.x * SS) / (WHEELS[c.k][0][2] * w / fw) * (c.dir < 0 ? -1 : 1)); ctx.restore();
     if (tod().malam > 0.45 && c.k !== 'bakso') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * tod().malam; const hx = x + (c.dir > 0 ? w * 0.97 : -w * 0.97), hy = y - h * (c.k === 'angkot' ? 0.32 : 0.45);
       const gx = hx + c.dir * 26, g = ctx.createRadialGradient(gx, hy + 4, 1, gx, hy + 4, 52); g.addColorStop(0, 'rgba(255,240,190,1)'); g.addColorStop(1, 'rgba(255,220,150,0)'); ctx.fillStyle = g; ctx.fillRect(gx - 52, hy - 48, 104, 104); ctx.restore(); } } });
 }
@@ -6733,7 +6738,7 @@ function kawiUpdate(dt) {
   advanceTime(dt * 1.2);
   const ix = P.x / SS, day = G.minute >= 7 * 60 && G.minute < 18 * 60, near = (p, r = 58) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r;
   if (ix < 250) { hint('<kbd>E</kbd> 🚌 Terminal Jalan Kawi → <b>bus ke Saguling, Sarangan, Alas Purwo</b> · 🚆 kereta malam · 🚐 angkot'); if (hit('e')) menuBus('kawi'); return; }
-  if (Math.abs(ix - KW_SHOWROOM.cx) < 110 && P.y / SS < 740) { const by = G.minute >= 8 * 60 && G.minute < 17 * 60; hint(by ? '<kbd>E</kbd> 🚗 <b>KAWI MOTOR</b> · ngobrol dengan Mas Bayu' : '🚗 KAWI MOTOR sudah tutup (buka 08:00–17:00)'); if (by && hit('e')) bayuTalk(); return; }
+  if (Math.abs(ix - KW_SHOWROOM.cx) < 110 && P.y / SS < 740) { const by = G.minute >= 8 * 60 && G.minute < 17 * 60; hint(by ? '<kbd>E</kbd> 🚗 Masuk showroom <b>KAWI MOTOR</b>' : '🚗 KAWI MOTOR sudah tutup (buka 08:00–17:00)'); if (by && hit('e')) showroomEnter(); return; }
   if (pasCheck('kawi')) return;
   if (day && near(KW_NPC.ibu, 62)) { hint(`<kbd>E</kbd> 💬 Ngobrol dengan <b>Ibu</b>${K.st === 4 && kwDone() ? ' · 🎉 peresmian!' : ''}`); if (hit('e')) kwIbuTalk(); return; }
   if (K.st === 0 && day && near(KW_NPC.harto, 62)) { hint('<kbd>E</kbd> 💬 Ngobrol dengan <b>Pak Harto</b> (makelar)'); if (hit('e')) kwHartoTalk(); return; }
@@ -6773,7 +6778,7 @@ function kawiDraw() {
   const items = [], cf = charFilter(), day = G.minute >= 7 * 60 && G.minute < 18 * 60;
   for (const c of KW.cars) kwVehicle(c, items, cf);
   angDraw(items, cf, kwCam); carParked('kawi', items, cf, kwCam); akMotorParked('kawi', items, cf, kwCam); actDraw('kawi', items);
-  if (G.minute >= 8 * 60 && G.minute < 17 * 60) { const nb = dist(P.x, P.y, KW_BAYU[0] * SS, KW_BAYU[1] * SS) < 110; kwNpc('kw_bayu', ...KW_BAYU, 124, nb ? (now % 3 < 1.4 ? 2 : 3) : ((now + 0.7) % 4 < 0.15 ? 1 : 0), false, cf, items, 'Mas Bayu', nb); }
+  // v468: Mas Bayu kini di dalam showroom (scene showroom)
   for (const p of KW.peds) { const ws = WALKSHEET[p.look]; if (!ws || !IMG[ws[0]]) continue; const x = p.x * SS, y = p.y * SS; if (x < kwCam - 60 || x > kwCam + W + 60) continue;
     const tall = 112 * kwScale(y) * 0.9, kk = tall / 184, row = p.dir > 0 ? 2 : 1, fr = Math.floor(now * 6 + p.ph) % 4;
     items.push({ y, d: () => { shadow(x, y, tall * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(IMG[ws[0]], (row * 4 + fr) * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk, 112 * kk, 184 * kk); ctx.restore(); } }); }
@@ -9235,6 +9240,7 @@ function frame(ts) {
       else if (scene === 'klinik') klinikUpdate(dt);
       else if (scene === 'kos') kosUpdate(dt);
       else if (scene === 'tokopancing') tokoUpdate(dt);
+      else if (scene === 'showroom') showroomUpdate(dt);
       else if (scene === 'susur') susurUpdate(dt);
       else if (scene === 'selam') selamUpdate(dt);
       else if (scene === 'kawi') kawiUpdate(dt);
@@ -9267,6 +9273,7 @@ function frame(ts) {
     else if (scene === 'klinik') klinikDraw();
     else if (scene === 'kos') kosDraw();
     else if (scene === 'tokopancing') tokoDraw();
+    else if (scene === 'showroom') showroomDraw();
     else if (scene === 'susur') susurDraw();
     else if (scene === 'selam') selamDraw();
     else if (scene === 'kawi') kawiDraw();
@@ -9333,6 +9340,7 @@ function start(g) {
   else if (G.scene === 'klinik') { scene = 'klinik'; P.x = 843 * SS; P.y = 720 * SS; }
   else if (G.scene === 'kos') { scene = 'kos'; P.x = 440 * SS; P.y = 540 * SS; }
   else if (G.scene === 'tokopancing') { scene = 'tokopancing'; P.x = 843 * SS; P.y = 720 * SS; }
+  else if (G.scene === 'showroom') { scene = 'showroom'; P.x = 843 * SS; P.y = 720 * SS; }
   else if (G.scene === 'sarangan') { scene = 'sarangan'; P.x = SAR_HALTE[0] * SS + 40; P.y = SAR_HALTE[1] * SS; }
   else if (G.scene === 'hutan' || G.scene === 'puncak') { scene = 'hutan'; CAMP_PT = CAMP_SITES.hutan; P.x = 650 * SS; P.y = 820 * SS; }
   else if (G.scene === 'bedul' || G.scene === 'kayak') { scene = 'bedul'; CAMP_PT = CAMP_SITES.bedul; P.x = 1080 * SS; P.y = 790 * SS; }
@@ -9371,7 +9379,7 @@ const BG_LAZY = {}, BG_CORE = new Set(['dalam', 'boat']), PH_IMG = document.crea
 const SPR_LAZY = [[/^(tr_|tw_walk)/, ['kafe', 'pantai']], [/^(kwr\d|kwa_|kwsr_|sm_kw_|kw_bunting)/, ['kawi']], [/^(kw_tangga|bambi_masak)$/, ['penyetan']],
   [/^(rm_beli_|rm_renov_|sg_)/, ['sigura']], [/^fs_/, ['camp']], [/^ms_/, ['lembur']], [/^fd_/, ['dermaga']],
   [/^(uwsw_|selam_bambi$|penyu$|ubur$|ikan_belang$)/, ['selam']], [/^(ky_buaya|ky_kayak|ky_kura|kayak_samping|ky_selamat)$/, ['bedul', 'kayak', 'perahu:bakau']],
-  [/^(sar_|kuda_|bambi_kuda$|speedboat$)/, ['sarangan']], [/^np_gl_pm/, ['galatama']], [/^np_ak_/, ['akbar']], [/^kl_(hendri|nisa)$/, ['klinik']], [/^kl_ahong$/, ['kawung', 'tokopancing']],
+  [/^(sar_|kuda_|bambi_kuda$|speedboat$)/, ['sarangan']], [/^np_gl_pm/, ['galatama']], [/^np_ak_/, ['akbar']], [/^kl_(hendri|nisa)$/, ['klinik']], [/^kl_ahong$/, ['kawung', 'tokopancing']], [/^sr_(suvbox|mpv|jimny)$/, ['showroom']],
   [/^kos_(ooh|yogi|rini)$/, ['kawung', 'kos']], [/^kos_(p_|pl_)/, ['kos']], [/^kos_gerbang_/, ['kawung']], [/^(rahmat|oyo|camar|kepiting_jalan|menara_jaga)$/, ['susur']],
   [/^(petani|tandur|kerbau|kupu)$/, ['lembur']], [/^(lb_engkos|br_berang|ular|lb_bubu|lb_ember|lb_lubang|b_nyuluh|b_\w+_lamp)$/, ['lebak']],
   [/^(rusa|pj_imas|kios_hutan)$/, ['hutan']], [/^(pj_sum|kios_bedul)$/, ['bedul']], [/^(gerobak_kupat|bangku_kayu)$/, ['kawung']], [/^bus_anim/, ['camp']], [/^sm_situ_/, ['camp']], [/^ct_(kayak|rakang_angkat|pelampung|jala_buka)$/, ['kayak']], [/^ct_(glodok|lumpur_\w+)$/, ['bedul']], [/^ct_(selam_serok|lobster)$/, ['selam']]];
@@ -9386,7 +9394,7 @@ function bgNeedRe(sc) { const R = {
     warung: /^warung_/, kafe: /^kafe_bg$/, penyetan: /^(kawi_rm|warung_fg)/, rooftop: /^rooftop_/, hutan: new RegExp(`^(hutan_|${PANO3})`), puncak: /^puncak_/,
     bedul: new RegExp(`^(bedul|${PANO3})`), kayak: /^(lorong_|bedul)/, lembur: /^lembur_/, lebak: /^lebak_/, susur: /^susur_/, selam: /^selam_bg$/,
     kawi: /^kawi_(siang|sore|malam)$/, sigura: /^sigura_/, rumah: /^rumah_dalam$/, kawung: /^kawung_/, klinik: /^klinik_dalam$/, kos: /^kos_(kamar|lebar)$/,
-    tokopancing: /^toko_dalam$/, galatama: /^galatama_/, akbar: /^akbar_/ };
+    tokopancing: /^toko_dalam$/, showroom: /^showroom_dalam$/, galatama: /^galatama_/, akbar: /^akbar_/ };
   if (sc === 'perahu') return fishing.loc === 'galatama' ? /^pano_gala_/ : fishing.loc === 'akbar' ? /^pano_akbar_/ : fishing.loc === 'pantai' ? /^pano_pantai_/ : fishing.loc === 'sarangan' ? /^pano_sar_/ : fishing.loc === 'leuwi' ? /^pano_leuwi_/ : fishing.loc === 'bakau' ? /^lorong_/ : fishing.loc === 'situ' ? new RegExp(`^${PANO3}`) : new RegExp(`^(perahu|${PANO3})`);
   return R[sc] || null; }
 const bgNeed = sc => { const re = bgNeedRe(sc), sk = sc === 'perahu' ? 'perahu:' + fishing.loc : sc; return Object.keys(BG_LAZY).filter(k => SPR_OF[k] ? SPR_OF[k].includes(sk) : re && re.test(k)); };
@@ -9427,6 +9435,8 @@ const DUST = [];
 function dustDraw(scale) { if (!DUST.length) return; ctx.save(); const cf = charFilter(); if (cf) ctx.filter = cf;
   for (const d of DUST) { d.t += 1 / 60; const k = d.t / 0.45, r = (3 + k * 7) * scale; ctx.globalAlpha = 0.45 * (1 - k); ctx.fillStyle = d.c; ctx.beginPath(); ctx.ellipse(d.x + d.vx * k * 14 * scale, d.y - k * 5 * scale, r, r * 0.6, 0, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore(); for (let i = DUST.length - 1; i >= 0; i--) if (DUST[i].t > 0.45) DUST.splice(i, 1); }
+// v468 showroom KAWI MOTOR (blok di bawah, setelah loop muat)
+Object.assign(toLoad, { showroom_dalam: 'assets/bg/showroom_dalam.webp', sr_suvbox: 'assets/kawi/sr_suvbox.webp', sr_mpv: 'assets/kawi/sr_mpv.webp', sr_jimny: 'assets/kawi/sr_jimny.webp' });
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
@@ -10547,7 +10557,7 @@ function exitList() { const R0 = 0, L0 = Math.PI, D0 = Math.PI / 2, U0 = -Math.P
     case 'lembur': A.push([(LB_W - 70) * SS, 665 * SS, R0, lbCam, 0], [LK_ENTRY[0] * SS, 735 * SS, D0, lbCam, 0]); break;
     case 'lebak': A.push([70 * SS, 665 * SS, L0, lkCam, 0]); break;
     case 'kawung': A.push([60 * SS, 655 * SS, L0, kkCam, 0]); break;
-    case 'klinik': case 'tokopancing': case 'kos': A.push([843 * SS, 775 * SS, D0, 0, 0]); break;
+    case 'klinik': case 'tokopancing': case 'kos': case 'showroom': A.push([843 * SS, 775 * SS, D0, 0, 0]); break;
     case 'galatama': case 'akbar': A.push([72 * SS, 845 * SS, L0, 0, 0]); break;
     case 'pantai': if (PANTAI_EXT()) A.push([2440 * SS, 600 * SS, R0, pantaiCam, 0]); break;
     case 'susur': A.push([72 * SS, 635 * SS, L0, ssCam, 0]); break;
@@ -13504,6 +13514,63 @@ function tokoDraw() {
   items.push({ y: P.y, d: () => drawPlayer(klScale(P.y)) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
 }
+// ---------- Showroom KAWI MOTOR bisa dimasuki (v468, USULAN_SHOWROOM.md): 3 mobil dagangan di podium, Mas Bayu di balik meja penjualan ----------
+// latar assets/bg/showroom_dalam.webp (OpenAI, bahan hasil_ai/showroom/), koordinat peta 1672×941 seperti ruang dalam lain
+const SR_POD = [{ k: 'suvbox', x: 305, y: 515 }, { k: 'mpv', x: 1379, y: 392 }, { k: 'jimny', x: 1428, y: 600 }]; // pusat podium (dasar mobil)
+const SR_BLK = [[160, 120, 525, 300], [120, 200, 230, 330], [1340, 170, 1430, 340], [1440, 60, 1540, 360], [570, 150, 1160, 330], [1590, 0, 1672, 941], [0, 0, 60, 941]];
+const SR_DESK = [871, 345], SR_BAYU = [871, 300];
+const srBlkPod = (ix, iy) => SR_POD.some(p => Math.abs(ix - p.x) < 165 && iy > p.y - 70 && iy < p.y + 40);
+const srStand = (x, y) => { const ix = x / SS, iy = y / SS; if (iy > 750 && ix > 725 && ix < 960 && iy < 800) return true; if (ix < 40 || ix > 1610 || iy < 300 || iy > 750) return false; return !SR_BLK.some(b => ix > b[0] && ix < b[2] && iy > b[1] && iy < b[3]) && !srBlkPod(ix, iy); };
+const srOpen = () => G.minute >= 8 * 60 && G.minute < 17 * 60;
+let srTalkT = 0;
+const SR_SAY = ['Monggo dilihat-lihat, Mas! Mobilnya boleh dipegang, asal jangan dibawa pulang dulu, hehe.', 'MPV itu favorit keluarga, Mas. Bisa ajak teman kemah sampai malam.', 'Yang 4x4 itu jagoan jalan tanah. Ke Bedul atau Situ jadi lebih cepat.', 'SUV kotak murah meriah, tapi jangan lupa servis ya, Mas. Kalau telat, suka ngambek.'];
+function showroomEnter() { goto('showroom', () => { P.x = 843 * SS; P.y = 735 * SS; P.dir = 'up'; srTalkT = now + 3; toast(`🚗 <b>Mas Bayu:</b> ${SR_SAY[G.day % SR_SAY.length]}`, 3600); }); }
+function srCarCard(k) { const C = carState(), [nm, pr, ds] = CAR_SHOP[k], own = C.type === k, sell = C.type ? Math.round(CAR_SHOP[C.type][1] * 0.6 / 1000) * 1000 : 0, cost = pr - sell;
+  openMenu('🚗 ' + nm.replace(/^\S+\s/, ''), body => {
+    body.append(el('img', { src: `assets/kawi/sr_${k}.webp`, style: 'display:block;margin:4px auto;height:110px;max-width:260px;object-fit:contain' }),
+      el('div', { html: `<b>${nm}</b>${own ? ' · <b>MILIKMU</b>' : ''}<div class="sub">${ds}</div><div style="margin-top:6px">Harga <b>${rp(pr)}</b>${C.type && !own ? ` · tukar tambah mobilmu: bayar <b>${rp(cost)}</b>` : ''}</div>` }));
+    if (!C.sim && !own) body.append(el('div', { class: 'dlg-req', html: '🪪 Butuh <b>SIM A</b> dulu. Ujiannya di meja Mas Bayu.' }));
+    body.append(el('div', { class: 'big-actions' }, button(own ? 'Sudah punyamu' : C.type ? `Tukar tambah (${rp(cost)})` : `Beli (${rp(pr)})`, 'green', () => carBuy(k, cost), own || !C.sim || G.money < cost),
+      button('Tanya Mas Bayu', '', () => { closeMenu(); setTimeout(bayuTalk, 50); }), button('Tutup', 'orange', closeMenu)));
+  }); }
+let srVis = null; // pengunjung lain yang melihat-lihat mobil
+function srVisitor() { const h = Math.floor(G.minute / 60); if (h % 3 === 1) return null; const p = SR_POD[(G.day + h) % 3], L = [48, 51, 53, 55, 17, 19][(G.day * 3 + h) % 6];
+  return { look: L, x: p.x + (p.x < 800 ? 175 : -175), y: p.y + 25, dir: p.x < 800 ? 'l' : 'r' }; }
+function showroomUpdate(dt) {
+  if (menuOpen) return;
+  walkUpdate(dt, 150, srStand, klScale); advanceTime(dt * 1.2);
+  if (P.y / SS > 765) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke Jalan Kawi'); if (hit('e') || P.y / SS > 795) goto('kawi', () => { P.x = KW_SHOWROOM.cx * SS; P.y = 705 * SS; P.dir = 'down'; kwCam = clamp(P.x - W / 2, 0, kwWW() - W); }); return; }
+  if (dist(P.x, P.y, SR_DESK[0] * SS, SR_DESK[1] * SS) < 170 * SS) { hint('<kbd>E</kbd> 🚗 Meja <b>Mas Bayu</b> · SIM A, beli mobil, servis & cuci'); if (hit('e')) { srTalkT = now + 3; bayuTalk(); } return; }
+  for (const p of SR_POD) if (dist(P.x, P.y, p.x * SS, (p.y + 60) * SS) < 190 * SS) { hint(`<kbd>E</kbd> 🚗 Lihat <b>${CAR_SHOP[p.k][0].replace(/^\S+\s/, '')}</b> · ${rp(CAR_SHOP[p.k][1])}`); if (hit('e')) srCarCard(p.k); return; }
+  if (P.x / SS < 560 && P.y / SS < 420) { hint('🛋️ Sofa tamu. Brosur di meja: "Kredit ringan, tanpa ribet!"'); return; }
+  hint(null);
+}
+function showroomDraw() {
+  const t = tod(), I = IMG.showroom_dalam; if (I) ctx.drawImage(I, 0, 0, W, H);
+  if (t.malam > 0 || t.sore > 0) { ctx.save(); ctx.fillStyle = `rgba(30,20,40,${0.16 * t.malam + 0.05 * t.sore * (1 - t.malam)})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  { const fx = 1489 * SS, fy = 98 * SS, r = 40 * SS, a = now * 14; ctx.save(); ctx.globalAlpha = 0.28; ctx.fillStyle = '#3a3f45'; // kipas berdiri berputar
+    for (let i = 0; i < 3; i++) { const b = a + i * 2.094; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.arc(fx, fy, r, b, b + 0.7); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+  const C = carState(), items = [];
+  for (const p of SR_POD) { const src = IMG['sr_' + p.k] || IMG['kv_' + p.k];
+    items.push({ y: (p.y + 10) * SS, d: () => { const fw = src ? (src === IMG['kv_' + p.k] ? src.width / 2 : src.width) : 0, w = 330 * SS, h = src ? w * src.height / fw : 0, x = p.x * SS, y = (p.y + 8) * SS;
+      if (src) { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y - 2 * SS, w * 0.48, 10 * SS, 0, 0, 7); ctx.fill(); ctx.translate(x - w / 2, y);
+        ctx.drawImage(src, 0, 0, fw, src.height, 0, -h, w, h); wheelSpin(src, 0, fw, WHEELS[p.k], w / fw, h, now * 1.6); ctx.restore();
+        const g = ((now * 0.35 + p.x * 0.001) % 1.6) - 0.3; if (g > 0 && g < 1) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.22 * Math.sin(g * Math.PI); // kilau lampu sorot menyapu bodi
+          const gx = x - w / 2 + g * w, gr = ctx.createLinearGradient(gx - 40 * SS, 0, gx + 40 * SS, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gr; ctx.fillRect(x - w / 2, y - h, w, h * 0.7); ctx.restore(); } }
+      if (C.type === p.k) label('🎀 MILIKMU', x, y - h - 6, 13, '#ffe08a');
+      else if (dist(P.x, P.y, x, y + 60 * SS) < 260 * SS) label(`${CAR_SHOP[p.k][0].replace(/^\S+\s/, '')} · ${rp(CAR_SHOP[p.k][1])}`, x, y - h - 6, 12); } });
+    actMark(p.x * SS, (p.y - 120) * SS, (p.y + 40) * SS, items); }
+  if (srOpen() && IMG.kw_bayu) { const nr = dist(P.x, P.y, SR_DESK[0] * SS, SR_DESK[1] * SS) < 200 * SS, fr = srTalkT > now ? 2 : nr ? (now % 3 < 1.4 ? 2 : 3) : ((now + 0.7) % 4 < 0.15 ? 1 : 0);
+    const a = SR_BAYU, tall = 230 * SS, k = tall / 184, x = a[0] * SS, y = a[1] * SS; ctx.drawImage(IMG.kw_bayu, fr * 112, 0, 112, 184, x - 56 * k, y - 184 * k, 112 * k, 184 * k);
+    if (I) { const sx = I.width / 1672, sy = I.height / 941; ctx.drawImage(I, 570 * sx, 176 * sy, 590 * sx, 156 * sy, 570 * SS, 176 * SS, 590 * SS, 156 * SS); } // meja di depan Mas Bayu
+    if (nr) label('Mas Bayu', x, y - 184 * k - 8, 13); }
+  actMark(SR_DESK[0] * SS, 150 * SS, SR_DESK[1] * SS, items);
+  const v = srVisitor(), ws = v && WALKSHEET[v.look]; if (ws && IMG[ws[0]]) items.push({ y: v.y * SS, d: () => { const kk = klScale(v.y * SS) * 0.55, row = { d: 0, l: 1, r: 2, u: 3 }[v.dir], f = (now % 5 < 0.2) ? 1 : 0;
+    ctx.drawImage(IMG[ws[0]], (row * 4 + f) * 112, 0, 112, 184, v.x * SS - 56 * kk, v.y * SS - 184 * kk, 112 * kk, 184 * kk); } });
+  items.push({ y: P.y, d: () => drawPlayer(klScale(P.y)) });
+  items.sort((a, b) => a.y - b.y).forEach(i => i.d());
+}
+Object.assign(LOCNAME, { showroom: 'Showroom KAWI MOTOR' }); Object.assign(PLACE_NAME, { showroom: 'Kawi Motor' }); LOC_NEW.showroom = 'kota';
 // ---------- Toko Pancing "Kail Juara" (Koh Ahong) ----------
 Object.assign(BAITS, {
   lumut: { name: 'Lumut Sungai', ic: '🌿', price: 3000, desc: 'Dari Kail Juara. Disukai ikan pemakan tumbuhan: nilem, tawes, mujair, nila, mas, baronang.', like: ['nilem', 'tawes', 'mujair', 'nila', 'lalawak', 'baronang', 'kakatua', 'ikan_mas', 'tombro_kencana'].filter(k => FISH[k]) },
