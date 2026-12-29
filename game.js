@@ -6817,12 +6817,12 @@ function kawiDraw() {
 // =====================================================================
 const TM_NODE = { // halte → [scene, kunci MAP_LOC, nama, wilayah]
   pasar: ['hub', 'hub', '🏪 Pasar & Warung', 'jabar'], situ: ['camp', 'camp', '🏕️ Situ Datar Buana', 'jabar'], pantai: ['pantai', 'pantai', '🏖️ Pantai Ciletuh', 'jabar'],
-  sarangan: ['sarangan', 'sarangan', '🏔️ Telaga Sarangan', 'jatim'], kawi: ['kawi', 'kawi', '🏠 Jalan Kawi, Malang', 'jatim'], bedul: ['bedul', 'bedul', '🐊 Bedul, Alas Purwo', 'jatim'] };
-const TM_DRIVE = { pasar: 'hub', situ: 'camp', pantai: 'pantai', sarangan: 'sarangan', kawi: 'kawi', bedul: 'bedul' };
+  sarangan: ['sarangan', 'sarangan', '🏔️ Telaga Sarangan', 'jatim'], kawi: ['kawi', 'kawi', '🏠 Jalan Kawi, Malang', 'jatim'], bedul: ['bedul', 'bedul', '🐊 Bedul, Alas Purwo', 'jatim'], sendangbiru: ['sendangbiru', 'sendangbiru', '🚢 Sendang Biru', 'jatim'] };
+const TM_DRIVE = { pasar: 'hub', situ: 'camp', pantai: 'pantai', sarangan: 'sarangan', kawi: 'kawi', bedul: 'bedul', sendangbiru: 'sendangbiru' };
 function tmFrom(rk) { for (const k in ROUTES_FROM) if (ROUTES_FROM[k].includes(rk)) return k; return null; }
 function tmTo(rk) { const r = BUS_RUTE[rk], d = r.dest || r.ke; return d === 'hub' ? 'pasar' : d; }
 const tmOk = rk => { const L = lockOf(rk); return !L || isUnlocked(L.id); };
-const tmNodeOk = n => n === 'pasar' || n === 'situ' || Object.keys(BUS_RUTE).some(rk => tmTo(rk) === n && tmOk(rk));
+const tmNodeOk = n => n === 'sendangbiru' ? sbOpen() : n === 'pasar' || n === 'situ' || Object.keys(BUS_RUTE).some(rk => tmTo(rk) === n && tmOk(rk));
 function tmDep(rk, t) { // keberangkatan pertama ≥ t (menit sejak 00:00 hari ini; > 1440 = besok)
   const js = busJadwal(rk).map(b => b.t), d = t % 1440, base = t - d;
   const a = js.find(x => x >= d); return a != null ? base + a : base + 1440 + hm(BUS_RUTE[rk].jam[0]); }
@@ -6856,7 +6856,14 @@ function tmCard(card, a, b, ok) {
   card.innerHTML = ''; const nm = TM_NODE[b][2];
   if (!ok) { const L = LOCKS.find(q => q.id === MAP_LOC[TM_NODE[b][1]][3]); card.append(el('div', { html: `🔒 <b>${nm}</b> belum terbuka.` })); if (L) card.append(lockCard(L)); return; }
   card.append(el('div', { html: `<b>Ke ${nm}</b>` }));
-  const R = tmRoute(a, b);
+  if (b === 'sendangbiru') { // v474: tidak ada bus langsung, elf dari halte Jalan Kawi (05:00–15:00)
+    const R2 = a === 'kawi' ? { legs: [], t: G.minute } : tmRoute(a, 'kawi'), fare = (R2 ? R2.legs.reduce((s2, l) => s2 + rFare(l.rk), 0) : 0) + 25000;
+    if (R2) { const t1 = R2.t + (R2.legs.length ? 10 : 0), today = !R2.legs.length || R2.legs[0].dep < 1440, late = t1 % 1440 > 15 * 60 || t1 % 1440 < 5 * 60;
+      const steps = R2.legs.map(l => `${poOf(l.rk).n}: ${TM_NODE[tmFrom(l.rk)][2].split(' ').slice(1).join(' ')} ${tmClock(l.dep)} → ${TM_NODE[tmTo(l.rk)][2].split(' ').slice(1).join(' ')} ${tmClock(l.arr)}`);
+      steps.push(`Elf Sendang Biru: Jalan Kawi ${tmClock(t1)} → Sendang Biru ${tmClock(t1 + 90)}`);
+      card.append(el('div', { class: 'tm-opt' }, el('div', { class: 'grow', html: `<b>🚌 ${R2.legs.length ? 'Bus + elf' : 'Elf'}</b> · ${rp(fare)} · tiba <b>${tmClock(t1 + 90)}</b><br><span class="sub">${steps.join('<br>')}</span>${late ? '<br><span class="sub">⚠️ Elf ke Sendang Biru hanya 05:00–15:00. Sampai Kawi kesorean, berangkat besok pagi saja.</span>' : ''}` }),
+        button('Berangkat', 'green', () => tripGo([...R2.legs.map(l => l.rk), 'elf:sb'], b), !today || late || G.money < fare))); } }
+  const R = b === 'sendangbiru' ? null : tmRoute(a, b);
   if (R) { const fare = R.legs.reduce((s, l) => s + rFare(l.rk), 0), first = R.legs[0], wait = first.dep - G.minute;
     const steps = R.legs.map(l => `${poOf(l.rk).n}: ${TM_NODE[tmFrom(l.rk)][2].split(' ').slice(1).join(' ')} ${tmClock(l.dep)} → ${TM_NODE[tmTo(l.rk)][2].split(' ').slice(1).join(' ')} ${tmClock(l.arr)}`).join('<br>');
     const today = first.dep < 1440, short = G.money < fare;
@@ -6867,7 +6874,7 @@ function tmCard(card, a, b, ok) {
   if (stReady() && TM_NODE[a][3] !== TM_NODE[b][3]) { const hubN = TM_NODE[a][3] === 'jabar' ? 'pasar' : 'kawi', st = hubN === 'pasar' ? 'bd' : 'ml', toSt = hubN === 'pasar' ? 'Stasiun Bandung' : 'Stasiun Malang';
     const R2 = a === hubN ? { legs: [], t: G.minute } : tmRoute(a, hubN), fare = (R2 ? R2.legs.reduce((s, l) => s + rFare(l.rk), 0) : 0) + (st === 'bd' ? 10000 : 5000), H = ST[st].dep;
     if (R2) { const t1 = R2.t + (st === 'bd' ? 45 : 15), today = !R2.legs.length || R2.legs[0].dep < 1440, late = t1 > H;
-      const after = b === 'kawi' ? '' : b === 'pasar' ? '' : ` lalu ${TM_NODE[b][3] === 'jatim' ? 'bus dari Terminal Kawi' : 'bus dari Pasar'}`;
+      const after = b === 'kawi' ? '' : b === 'pasar' ? '' : b === 'sendangbiru' ? ' lalu elf dari halte Jalan Kawi' : ` lalu ${TM_NODE[b][3] === 'jatim' ? 'bus dari Terminal Kawi' : 'bus dari Pasar'}`;
       card.append(el('div', { class: 'tm-opt' }, el('div', { class: 'grow', html: `<b>🚆 KA Malabar</b> · ke ${toSt} ${rp(fare)} (tiket kereta dibeli di loket) · tiba di stasiun ${tmClock(t1)}<br><span class="sub">Kereta malam berangkat ${clock(H)}, tiba besok pagi${after}. Tidur di kereta: energi pulih.${late ? ' ⚠️ Kereta hari ini terlewat, bisa tunggu kereta besok di stasiun.' : ''}</span>` }),
         button('Ke stasiun', 'orange', () => tripGo([...R2.legs.map(l => l.rk), 'st:' + st], b), !today || G.money < fare))); } }
   if (stBwReady() && b === 'bedul' && a !== 'bedul') { // v455 KA Tawang Alun: ke Stasiun Malang, kereta 17:00, shuttle dari Stasiun Banyuwangi Kota
@@ -6884,6 +6891,7 @@ function tmCard(card, a, b, ok) {
   if (!card.querySelector('.tm-opt')) card.append(el('div', { class: 'sub', html: 'Belum ada kendaraan ke sana dari sini.' }));
 }
 function tripLeg(rk) { // jalankan satu kaki perjalanan
+  if (rk === 'elf:sb') { delete G.trip; closeMenu(); const m = G.minute % 1440; if (m < 5 * 60 || m > 15 * 60) return toast('🌙 Elf ke Sendang Biru hanya 05:00–15:00. Berangkat besok pagi dari halte Jalan Kawi.', 4500); stHop('sendangbiru', null, 25000, 90, '🚐 Naik elf ke Sendang Biru…', 'elf'); return; }
   if (rk.startsWith('st:')) { const st = rk.slice(3), tripTo = (G.trip || {}).to; delete G.trip; closeMenu();
     const to = tripTo;
     if (st === 'bd') stHop('stasiun', 'bd', 10000, 45, '🚐 Naik travel ke Stasiun Bandung…', 'travel'); else if (st === 'bw') stHop('stasiun', 'bw', 20000, 120, '🚐 Naik Shuttle Blambangan ke Stasiun Banyuwangi Kota…', 'shuttle'); else stHop('stasiun', 'ml', 5000, 15, '🚐 Naik angkot ke Stasiun Malang…', 'angkot');
@@ -6896,8 +6904,8 @@ function tripGo(legs, to) { closeMenu(); G.trip = { legs, i: 0, to }; setTimeout
 function tripArrived(rk) { const T = G.trip; if (T && T.legs[T.i] === rk) { T.i++; T.ready = true; } }
 setInterval(() => { const T = G && G.trip; if (!T || !T.ready || fadeTo || BOARD || menuOpen || typeof scene === 'undefined') return;
   const rk = T.legs[T.i]; if (!rk) { delete G.trip; return; }
-  const need = rk.startsWith('st:') ? (rk === 'st:bd' ? 'hub' : rk === 'st:bw' ? 'bedul' : 'kawi') : TM_NODE[tmFrom(rk)][0]; if (scene !== need) return;
-  T.ready = false; toast(`🔁 Transit · lanjut ${rk.startsWith('st:') ? 'ke stasiun' : `naik ${poOf(rk).n}`} menuju ${TM_NODE[T.to][2]}`, 3000); setTimeout(() => tripLeg(rk), 1600); }, 600);
+  const need = rk === 'elf:sb' ? 'kawi' : rk.startsWith('st:') ? (rk === 'st:bd' ? 'hub' : rk === 'st:bw' ? 'bedul' : 'kawi') : TM_NODE[tmFrom(rk)][0]; if (scene !== need) return;
+  T.ready = false; toast(`🔁 Transit · lanjut ${rk === 'elf:sb' ? 'naik elf' : rk.startsWith('st:') ? 'ke stasiun' : `naik ${poOf(rk).n}`} menuju ${TM_NODE[T.to][2]}`, 3000); setTimeout(() => tripLeg(rk), 1600); }, 600);
 const tripBtn = from => TM_NODE[from] ? el('div', { class: 'big-actions' }, button('🗺️ Peta Perjalanan · pilih tujuan, rute sambung otomatis', 'blue', () => { closeMenu(); setTimeout(() => menuTrip(from), 50); })) : null;
 function busTable(from, small) {
   const nx = busNext(from), tb = el('table', { class: 'bus-tbl' + (small ? ' small' : '') });
@@ -10730,7 +10738,7 @@ const fFace = (id, size) => { const F = FRIENDS[id] || {}; return faceIco(F.face
 const cFace = (k, size) => { const C = CONTACTS[k] || {}, F = FRIENDS[k]; return F ? fFace(k, size) : faceIco(k === 'ibu' ? 'assets/npc/kawi_ibu_potret.webp' : null, 3, size, C.ic); };
 document.head.append(el('style', {}, '.fico{display:inline-block;vertical-align:middle;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);background-color:#f3dfb4;background-repeat:no-repeat;margin-right:4px}'));
 const PK_TXT = { caping: '🎩 Caping Mang Ujang — ikan cepat mendekat saat hujan', pepes: '🍃 Rahasia Pepes — harga Pepes Ikan +10%', lubuk: '🗺️ Lubuk Rahasia — ikan langka lebih sering di Saguling', warisan: '🎣 Joran Warisan — sentak lebih lama, ikan Legenda lebih sering', mitraW: '🤝 Pemilik bersama warung — harga masakan +5%', bandrek: '☕ Bandrek Ceu Euis — tip pelanggan warung +20%', lensa: '📷 Ilmu fotografer — meter santai +25% lebih cepat', fajar: '🌄 Semangat Subuh — ikan cepat mendekat sebelum 08:00', regu: '🏕️ Regu Saguling — Dimas & Sari datang kemah bersama' };
-const PETA_INFO = [['dermaga', '⛵ Dermaga Saguling', 'Mancing ikan waduk & ikan langka di kedalaman. Jalan ke kanan → pasar.'],
+const PETA_INFO = [['sendangbiru', '🚢 Pelabuhan Sendang Biru (Malang Selatan)', 'Elf dari halte Jalan Kawi (Rp 25.000, 90 menit, 05:00–15:00). Ikut melaut dengan Pak Darsono ke rumpon: pancing ulur, tonda, jigging. Ikan: cakalang, lemadang, tuna sirip kuning… Lelang ikan di TPI tiap pagi. Bos: Si Raja Samudra.'], ['dermaga', '⛵ Dermaga Saguling', 'Mancing ikan waduk & ikan langka di kedalaman. Jalan ke kanan → pasar.'],
       ['hub', '🏪 Pasar & Warung', 'Lapak Ikan Segar, Toko Bumbu & Resep, Warung Sambelan Sunda, Halte bus.'],
       ['pantai', '🏖️ Pantai Palangpang (Ciletuh)', 'Naik bus ke Pantai dari halte pasar (Rp 15.000, 40 menit, tiap 1,5 jam). Ikan laut: tongkol, kakap, kerapu… legenda: Ikan Layaran!'],
       ['sarangan', '🏔️ Telaga Sarangan (Magetan, Jawa Timur)', 'Bus antarkota dari halte pasar (Rp 45.000, 2 jam). Telaga di kaki Gunung Lawu: sate kelinci, naik kuda, perahu. Ikan: mujair, wader, lele, sidat… legenda: Tombro Kencana!'],
@@ -14891,6 +14899,7 @@ const MAP_LOC = { // posisi di gambar peta (persen) + nama + kunci lokasi
 };
 MAP_LOC.camp[3] = 'situ'; MAP_LOC.hutan[3] = 'situ';
 MAP_LOC.sigura = [79.6, 46.5, '🏡 Jl. Sigura-gura', 'kawi'];
+MAP_LOC.sendangbiru = [74, 71, '🚢 Sendang Biru', 'sendangbiru']; // v474: pesisir selatan Malang
 // ---------- CHAT TEMAN LEWAT HP (v471, USULAN_CHAT_HP.md) ----------
 // G.msgs dipakai bersama pesan cerita: pesan Bambi diberi me: 1. Sapa 1×/hari per tokoh (D.lastChat) = ❤/★ +1 poin. Balasan lewat G.replyQ (chat: 1).
 // Tokoh juga mengirim pesan duluan (G.chatPush): info, ajakan kemah (act: 'invite'), hari spesial, pasangan pagi/malam, Ibu.
@@ -15073,7 +15082,7 @@ function bmTeman(B) {
   { const got = Object.keys(G.hperk || {}).filter(k => PK_TXT[k]); if (got.length) B.append(el('div', { class: 'bm-card', style: 'margin-top:10px;display:block', html: '<b>🎁 Hadiah dari adegan</b>' + got.map(k => `<div class="sub">${PK_TXT[k]}</div>`).join('') })); }
 }
 function bmPeta(B) {
-  const here = scene === 'perahu' ? ({ situ: 'camp', pantai: 'pantai', sarangan: 'sarangan', leuwi: 'hutan', bakau: 'bedul' }[fishing.loc] || 'dermaga') : ({ kayak: 'bedul', selam: 'susur', warung: 'hub', kafe: 'pantai', situ: 'camp', puncak: 'hutan', rumah: 'sigura' }[scene] || scene);
+  const here = scene === 'perahu' ? ({ situ: 'camp', pantai: 'pantai', sarangan: 'sarangan', leuwi: 'hutan', bakau: 'bedul', laut: 'sendangbiru' }[fishing.loc] || 'dermaga') : ({ laut: 'sendangbiru', kayak: 'bedul', selam: 'susur', warung: 'hub', kafe: 'pantai', situ: 'camp', puncak: 'hutan', rumah: 'sigura' }[scene] || scene);
   const map = el('div', { class: 'bm-map', style: 'background-image:url(assets/extra/peta_dunia.webp)' }), info = el('div', { class: 'bm-info', html: `🕐 ${HARI[dow(G.day)]}, ${clock(G.minute)} · Klik wajah atau nama tempat untuk melihat keterangan. Wajah abu-abu = sedang istirahat/tidur.` });
   const at = {}; for (const id in FRIENDS) { const [loc, act, on] = friendNow(id); if (loc) (at[loc] = at[loc] || []).push([id, act, on]); }
   if (G.kawiOk) (at.kawi = at.kawi || []).push(['ibu', G.minute >= 7 * 60 && G.minute < 18 * 60 ? 'Menunggu di depan Pecel Mbok Kawi' : 'Di rumah', G.minute >= 7 * 60 && G.minute < 18 * 60]);
