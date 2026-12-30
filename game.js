@@ -55,7 +55,7 @@ const SPR = { // Bambi HD (assets/bambi_hd) — k = piksel sprite per piksel gam
 };
 const IMG = {};
 const toLoad = {
-  dermaga: 'assets/bg/dermaga.webp', hub_siang: 'assets/bg/hub_siang.webp?s3', hub_malam: 'assets/bg/hub_malam.webp?s3',
+  dermaga: 'assets/bg/dermaga.webp', hub_siang: 'assets/bg/hub_siang.webp?s4', hub_malam: 'assets/bg/hub_malam.webp?s4',
   perahu: 'assets/bg/perahu_noboat.webp', dalam: 'assets/bg/dalam.webp', boat: 'assets/bg/boat.webp',
   bus_img: 'assets/extra/bus.webp', bus_atas: 'assets/extra/bus_atas.webp', bus_atas_malam: 'assets/extra/bus_atas_malam.webp', bus_anim: 'assets/extra/bus_anim.webp', papan_info: 'assets/extra/papan_info.webp', burung: 'assets/extra/burung.webp', kucing: 'assets/extra/kucing.webp', papan_seru: 'assets/extra/papan_seru.webp', bus_anim_m: 'assets/extra/bus_anim_m.webp', situ_siang: 'assets/bg/situ_siang.webp', situ_sore: 'assets/bg/situ_sore.webp', situ_malam: 'assets/bg/situ_malam.webp', pano_siang: 'assets/bg/pano_siang.webp', pano_sore: 'assets/bg/pano_sore.webp', pano_malam: 'assets/bg/pano_malam.webp', camp_siang: 'assets/bg/camp_siang.webp?k2', pantai_siang: 'assets/bg/pantai_siang.webp?k2', pantai_sore: 'assets/bg/pantai_sore.webp?k2', pantai_malam: 'assets/bg/pantai_malam.webp?k2', pano_pantai_siang: 'assets/bg/pano_pantai_siang.webp', pano_pantai_sore: 'assets/bg/pano_pantai_sore.webp', pano_pantai_malam: 'assets/bg/pano_pantai_malam.webp', camp_sore: 'assets/bg/camp_sore.webp?k2', camp_malam: 'assets/bg/camp_malam.webp?k2', sarangan_siang: 'assets/bg/sarangan_siang.webp', sarangan_sore: 'assets/bg/sarangan_sore.webp', sarangan_malam: 'assets/bg/sarangan_malam.webp', sarangan2_siang: 'assets/bg/sarangan2_siang.webp', sarangan2_sore: 'assets/bg/sarangan2_sore.webp', sarangan2_malam: 'assets/bg/sarangan2_malam.webp', pano_sar_siang: 'assets/bg/pano_sar_siang.webp', pano_sar_sore: 'assets/bg/pano_sar_sore.webp', pano_sar_malam: 'assets/bg/pano_sar_malam.webp',
   dermaga_sore: 'assets/bg/dermaga_sore.webp', dermaga_malam: 'assets/bg/dermaga_malam.webp',
@@ -760,6 +760,17 @@ const PANEL9 = new Image(); PANEL9.src = 'assets/ui/hud_panel.webp';
 function panel9(x, y, w, h) { const I = PANEL9, s = 22, d = 11; if (!I.complete || !I.naturalWidth) return false; const iw = I.naturalWidth, ih = I.naturalHeight;
   const S = [[0, s], [s, iw - 2 * s], [iw - s, s]], T = [[0, s], [s, ih - 2 * s], [ih - s, s]], X = [[x, d], [x + d, w - 2 * d], [x + w - d, d]], Y = [[y, d], [y + d, h - 2 * d], [y + h - d, d]];
   ctx.save(); ctx.imageSmoothingEnabled = false; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) ctx.drawImage(I, S[i][0], T[j][0], S[i][1], T[j][1], X[i][0], Y[j][0], X[i][1], Y[j][1]); ctx.restore(); return true; }
+// v490: bar pixel art (bingkai gelap, isi bergradasi + kilap, sekat tiap 10%) & ikon UI laut
+for (const k of ['kompas', 'jarum', 'jangkar', 'kapal', 'bensin', 'tegang', 'senar', 'tenaga']) toLoad['ui_laut_' + k] = `assets/ui/laut_${k}.webp`; toLoad.fx_zzz = 'assets/ui/fx_zzz.webp';
+function shade(c, k) { const n = parseInt(c.slice(1), 16), f = v => clamp(Math.round(v * k), 0, 255); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
+function pxBar(x, y, w, h, v, col, zones) { ctx.save(); ctx.imageSmoothingEnabled = false; x = Math.round(x); y = Math.round(y);
+  ctx.fillStyle = '#140c05'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4); ctx.fillStyle = '#3a2814'; ctx.fillRect(x, y, w, h); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x, y, w, 2);
+  for (const [a, b, zc] of zones || []) { ctx.fillStyle = zc; ctx.fillRect(x + w * a, y, w * (b - a), h); }
+  const fw = Math.round(w * clamp(v, 0, 1)); if (fw > 0) { const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, shade(col, 1.25)); g.addColorStop(0.5, col); g.addColorStop(1, shade(col, 0.7)); ctx.fillStyle = g; ctx.fillRect(x, y, fw, h); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x, y + 1, fw, Math.max(1, Math.round(h * 0.22))); }
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; for (let i = 1; i < 10; i++) ctx.fillRect(x + Math.round(w * i / 10), y, 1, h);
+  ctx.strokeStyle = '#d8b26a'; ctx.lineWidth = 1; ctx.strokeRect(x - 1.5, y - 1.5, w + 3, h + 3); ctx.restore(); }
+function uiIco(k, x, y, z) { const I = IMG['ui_laut_' + k]; if (I && I.width > 1) ctx.drawImage(I, x - z / 2, y - z / 2, z, z); }
+function uiPanel(x, y, w, h) { if (!panel9(x, y, w, h)) { ctx.save(); ctx.fillStyle = 'rgba(28,18,8,.88)'; ctx.strokeStyle = '#d8b26a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); ctx.stroke(); ctx.restore(); } }
 function roundRect(x, y, w, h, r, fill, stroke) {
   if (fill && stroke && w >= 110 && h >= 30 && /d8b26a|216,\s*178,\s*106|e0a650|224,\s*166,\s*80/.test(stroke) && /rgba\(\s*(1\d|2\d|3\d|4\d)\s*,/.test(fill) && panel9(x - 3, y - 3, w + 6, h + 6)) return; // v458: panel info gelap berbingkai emas → bingkai kayu pixel HUD
   ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
@@ -3096,15 +3107,15 @@ function fireGame() {
         if (order.length === 3) setTimeout(s2, 400); }; row.append(b); }
       stage.append(pile, row); };
     const s2 = () => { info.innerHTML = `<b>2. Pantik korek</b> — tekan saat penanda di zona <b style="color:#e67e22">oranye</b>. Kesempatan: ${tries}`; stage.innerHTML = '';
-      const bar = el('div', { style: 'position:relative;height:26px;border-radius:13px;background:#3a2a1a;overflow:hidden;margin:16px 0' });
+      const bar = el('div', { class: 'pxbar', style: 'position:relative;height:26px;background:#3a2a1a;overflow:hidden;margin:16px 0' });
       const zone = el('div', { style: 'position:absolute;left:58%;width:16%;top:0;bottom:0;background:#e67e22' }), m = el('div', { style: 'position:absolute;top:0;bottom:0;width:6px;background:#fff;left:0' });
       bar.append(zone, m); const b = el('button', { class: 'btn orange' }, '🔥 Pantik!'); stage.append(bar, el('div', { class: 'big-actions' }, b));
       const loop = () => { mark += dir * 1.6; if (mark > 100 || mark < 0) dir *= -1; m.style.left = mark + '%'; raf = requestAnimationFrame(loop); }; loop();
       b.onclick = () => { stop(); if (mark >= 57 && mark <= 75) { sfx('strike'); setTimeout(s3, 300); } else { tries--; sfx('click'); if (tries <= 0) { toast('Koreknya basah… coba lagi nanti 😅', 2500); closeMenu(); return; } s2(); } }; };
     const s3 = () => { info.innerHTML = '<b>3. Tiup pelan-pelan</b> — tahan tombol untuk meniup. Jaga api di zona <b style="color:#27ae60">hijau</b> sampai penuh. Terlalu kuat, apinya padam!'; stage.innerHTML = '';
-      const meter = el('div', { style: 'position:relative;height:150px;width:46px;margin:0 auto;border-radius:10px;background:#2a1a10;overflow:hidden;display:inline-block' });
+      const meter = el('div', { class: 'pxbar', style: 'position:relative;height:150px;width:46px;margin:0 auto;background:#2a1a10;overflow:hidden;display:inline-block' });
       const gz = el('div', { style: 'position:absolute;left:0;right:0;bottom:40%;height:35%;background:rgba(39,174,96,.35)' }), fl = el('div', { style: 'position:absolute;left:4px;right:4px;bottom:0;border-radius:8px;background:linear-gradient(#ffd34d,#e8541b)' });
-      meter.append(gz, fl); const prog = el('div', { style: 'height:12px;border-radius:6px;background:#ddd;overflow:hidden;width:220px;display:inline-block;margin-left:16px;vertical-align:middle' }), pf = el('div', { style: 'height:100%;width:0;background:#27ae60' }); prog.append(pf);
+      meter.append(gz, fl); const prog = el('div', { class: 'pxbar', style: 'height:12px;background:#2a1708;overflow:hidden;width:220px;display:inline-block;margin-left:16px;vertical-align:middle' }), pf = el('div', { style: 'height:100%;width:0;background:#27ae60' }); prog.append(pf);
       const emo = el('div', { style: 'font-size:40px;display:inline-block;margin-left:14px;vertical-align:middle' }, '💨');
       const b = el('button', { class: 'btn green', style: 'user-select:none;touch-action:none' }, '💨 Tahan untuk meniup');
       b.onpointerdown = e => { e.preventDefault(); blowing = true; }; b.onpointerup = b.onpointerleave = () => { blowing = false; };
@@ -3142,7 +3153,7 @@ function prepGame(k, onDone) {
     const next = ok => { cancelAnimationFrame(raf); if (ok) score++; i++; sfx(ok ? 'chime' : 'click'); if (i >= steps.length) { closeMenu(); onDone(score / steps.length); } else setTimeout(run, 250); };
     const run = () => { const [type, label, a, b] = steps[i]; stage.innerHTML = ''; info.innerHTML = `<b>Langkah ${i + 1}/${steps.length}:</b> ${label}`;
       if (type === 'tap') { let n = 0; const bt = el('button', { class: 'btn orange', style: 'font-size:20px' }, `${b} ×${a}`); bt.onclick = () => { n++; sfx('pop'); bt.textContent = `${b} ×${a - n}`; if (n >= a) next(true); }; stage.append(el('div', { class: 'big-actions' }, bt)); }
-      if (type === 'stop') { let m = 0, d = 1; const bar = el('div', { style: 'position:relative;height:24px;border-radius:12px;background:#3a2a1a;overflow:hidden;margin:14px 0' }), z = el('div', { style: 'position:absolute;left:42%;width:18%;top:0;bottom:0;background:#27ae60' }), mk = el('div', { style: 'position:absolute;top:0;bottom:0;width:6px;background:#fff' });
+      if (type === 'stop') { let m = 0, d = 1; const bar = el('div', { class: 'pxbar', style: 'position:relative;height:24px;background:#3a2a1a;overflow:hidden;margin:14px 0' }), z = el('div', { style: 'position:absolute;left:42%;width:18%;top:0;bottom:0;background:#27ae60' }), mk = el('div', { style: 'position:absolute;top:0;bottom:0;width:6px;background:#fff' });
         bar.append(z, mk); const bt = el('button', { class: 'btn green' }, '✋ Pas!'); stage.append(bar, el('div', { class: 'big-actions' }, bt));
         const loop = () => { m += d * 1.3; if (m > 100 || m < 0) d *= -1; mk.style.left = m + '%'; raf = requestAnimationFrame(loop); }; loop();
         bt.onclick = () => next(m >= 41 && m <= 61); }
@@ -7465,7 +7476,7 @@ function staffPanel(body) {
   const stat = s => `⚡${s.st.cepat} 😊${s.st.ramah} 🥤${s.st.masak}`;
   for (const s of here) {
     const tc = staffTrainCost(s), roles = Object.keys(STAFF_ROLES), R0 = STAFF_ROLES[s.role], m = staffMood(s);
-    const bar = (v, c) => `<span style="display:inline-block;width:54px;height:7px;background:#0003;border-radius:4px;vertical-align:middle"><span style="display:block;width:${v / 9 * 100}%;height:100%;background:${c};border-radius:4px"></span></span>`;
+    const bar = (v, c) => `<span class="pxbar" style="display:inline-block;width:54px;height:7px;background:#2a1708;vertical-align:middle"><span style="display:block;width:${v / 9 * 100}%;height:100%;background:${c};border-radius:4px"></span></span>`;
     const sk = [s.skill, ...(s.skills || [])].map(q => `<span title="${STAFF_SKILLS[q].desc}" style="background:${['kilat', 'andalan', 'jaringan', 'teladan'].includes(q) ? '#ffd76a' : '#e8d9b8'};border-radius:8px;padding:1px 6px;margin-right:3px;font-size:11px">✨${STAFF_SKILLS[q].name}</span>`).join('');
     const nextM = Object.keys(STAFF_MILE).map(Number).find(L => L > s.lv), treat = s.treatDay === G.day;
     body.append(el('div', { class: 'row', style: 'align-items:flex-start;gap:10px;background:#fff6e2;border:2px solid #d9b77a;border-radius:12px;padding:8px;margin:6px 0' },
@@ -8919,16 +8930,17 @@ const fishing = {
       if (this.jump && this.hook) label('🐟 LOMPAT! LEPAS SPASI!', this.hook.x, this.hook.y - this.cam - 40, 20, '#ffe066');
       else if (this.run && this.hook) label(this.run > 0 ? '⬅ tahan A' : 'tahan D ➡', this.hook.x - this.run * 60, this.hook.y - this.cam - 30, 16, '#9ff0ff');
       const x = W - 70, y = 140, h = 360;
-      roundRect(x - 6, y - 6, 42, h + 12, 8, 'rgba(0,0,0,.65)', '#fff');
+      uiPanel(x - 14, y - 14, 58, h + 28); // v491: bar TEGANG pixel art
       const g = ctx.createLinearGradient(0, y + h, 0, y); g.addColorStop(0, '#2ecc71'); g.addColorStop(0.65, '#f1c40f'); g.addColorStop(1, '#e74c3c');
-      ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(x, y, 30, h);
+      ctx.__pxBusy = 1; ctx.fillStyle = '#140c05'; ctx.fillRect(x - 2, y - 2, 34, h + 4); ctx.fillStyle = '#3a2814'; ctx.fillRect(x, y, 30, h); ctx.fillStyle = 'rgba(231,76,60,.25)'; ctx.fillRect(x, y, 30, h * 0.2);
       const tv = clamp(this.tension / 100, 0, 1);
-      ctx.fillStyle = g; ctx.fillRect(x, y + h * (1 - tv), 30, h * tv);
+      ctx.fillStyle = g; ctx.fillRect(x, y + h * (1 - tv), 30, h * tv); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(x + 2, y + h * (1 - tv), 6, h * tv); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x + 24, y + h * (1 - tv), 6, h * tv);
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; for (let i = 1; i < 10; i++) ctx.fillRect(x, Math.round(y + h * i / 10), 30, 2); if (tv > 0.01) { ctx.fillStyle = '#fff'; ctx.fillRect(x - 4, Math.round(y + h * (1 - tv)) - 1, 38, 3); } ctx.__pxBusy = 0;
       label('TEGANG', x + 15, y - 20, 13); if (this.state === 'fight' && enTenK() > 1.001) label(`⚡ lemas +${Math.round((enTenK() - 1) * 100)}%`, x + 15, y - 76, 11, '#ff9a6a'); if (this.state === 'fight' && rodLv() >= 4) label(this.sakti ? '✨ Sakti siap' : '✨ terpakai', x + 15, y - 58, 11, this.sakti ? '#ffd76a' : '#999'); { const g = rodGap(f0t(this)); label(`🎣 ${'★'.repeat(rodPow())}`, x + 15, y - 40, 12, g > 0 ? '#ff8a8a' : '#bff0c8'); if (g > 0 && Math.floor(now * 2) % 2) label('Joran kurang kuat!', x - 60, y - 40, 12, '#ff8a8a'); } label(Math.round(this.tension) + '%', x + 15, y + h + 22, 14, tv > .8 ? '#ff6b6b' : '#fff');
       // stamina ikan
       const f = this.target;
       const PT = patOf(f.type);
-      roundRect(W / 2 - 170, H - 146, 340, 62, 8, 'rgba(0,0,0,.65)', this.warn ? '#ffaa28' : '#fff');
+      uiPanel(W / 2 - 176, H - 152, 352, 74); if (this.warn) { ctx.save(); ctx.strokeStyle = '#ffaa28'; ctx.lineWidth = 3; ctx.strokeRect(W / 2 - 170, H - 146, 340, 62); ctx.restore(); }
       label((seeFish() ? `${FISH[f.type].name}  ${difTxt(f.type)}` : `Ikan ??? · ±${f.kg.toFixed(1)} kg  ${difTxt(f.type)}`) + (this.maxPhase > 1 ? `  🔥 Fase ${this.phase}/${this.maxPhase}` : ''), W / 2, H - 131, 15, '#ffd76a');
       label(this.thrash ? `${seeFish() ? PT.ic : '🌀'} MERONTA!` : this.warn ? '⚠ AWAS, mau meronta!' : seeFish() ? `${PT.ic} ${PT.name}` : '🌀 Pola ??? · pakai Kacamata Polarisasi', W / 2, H - 112, 13, this.thrash ? '#ff6b6b' : this.warn ? '#ffaa28' : '#cfe8ff');
       ctx.fillStyle = '#444'; ctx.fillRect(W / 2 - 150, H - 100, 300, 8);
@@ -9446,7 +9458,7 @@ function frame(ts) {
     else if (scene === 'galatama') galatamaDraw();
     else if (scene === 'stasiun') stasiunDraw();
     else if (scene === 'akbar') akbarDraw();
-    exitArrows(); boardDraw(); drawChill(); drawXpFx(); drawLvUp(); drawEnergyPops();
+    zzzDim(); exitArrows(); boardDraw(); drawChill(); drawXpFx(); drawLvUp(); drawEnergyPops();
     if (nap) { drawNap(); hint(null); }
     if (menuOpen) hint(null);
     // fade transisi
@@ -9599,7 +9611,7 @@ Object.assign(toLoad, { kos_icebox: 'assets/kos/icebox.webp', kos_kamar: 'assets
 for (const n of ['kasur2', 'kulkas1', 'kulkas2', 'freezer', 'rak', 'meja', 'kompor', 'akuarium', 'ac', 'kipas']) { toLoad['kos_p_' + n] = 'assets/kos/p_' + n + '.webp'; toLoad['kos_pl_' + n] = 'assets/kos/pl_' + n + '.webp'; } // v441 perabot di kamar
 toLoad.jam_istirahat = 'assets/ui/jam_istirahat.webp'; // v443 jam layar istirahat
 // v453: animasi lari khusus 4 arah (Shift / tombol lari), bahan hasil_ai/lari/ (olah.py); kiri = cerminan kanan
-for (const d of ['right', 'left', 'down', 'up']) { SPR['run_' + d] = { w: 200, h: 270, n: 8, ax: 100, k: 2.7128 }; toLoad['b_run_' + d] = `assets/bambi_hd/run_${d}.webp`; }
+for (const d of ['right', 'left', 'down', 'up']) { const wd = d === 'right' || d === 'left'; SPR['run_' + d] = { w: wd ? 260 : 200, h: 270, n: 8, ax: wd ? 130 : 100, k: 2.7128 }; toLoad['b_run_' + d] = `assets/bambi_hd/run_${d}.webp${wd ? '?r2' : ''}`; } // v490: lari samping digambar ulang (siklus lari jelas, sel 260)
 const DUST = [];
 function dustDraw(scale) { if (!DUST.length) return; ctx.save(); const cf = charFilter(); if (cf) ctx.filter = cf;
   for (const d of DUST) { d.t += 1 / 60; const k = d.t / 0.45, r = (3 + k * 7) * scale; ctx.globalAlpha = 0.45 * (1 - k); ctx.fillStyle = d.c; ctx.beginPath(); ctx.ellipse(d.x + d.vx * k * 14 * scale, d.y - k * 5 * scale, r, r * 0.6, 0, 0, Math.PI * 2); ctx.fill(); }
@@ -10095,16 +10107,19 @@ function lautDraw() {
     const ln = lines[Math.floor(now / 16) % lines.length], bx = (LT.x - LT.camX) * SS, by = (LT.y - LT.camY) * SS - 70; speech(clamp(bx, 140, W - 140), Math.max(60, by), 'Pak Darsono: ' + ln); } }
   ltPanel(); ltMini(); tondaFx(); rwHaulDraw(); ltFadeDraw();
 }
-function ltPanel() { const x = 14, y = 318, w = 250, h = 118; ctx.save(); ctx.fillStyle = 'rgba(28,18,8,.85)'; ctx.strokeStyle = '#d8b26a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); ctx.stroke(); ctx.restore();
-  const cx = x + 46, cy = y + 60, r = 34, ha = Math.atan2(LT_HARBOR[0] - LT.x, -(LT_HARBOR[1] - LT.y)); ctx.save(); ctx.fillStyle = '#f3e6c4'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); ctx.strokeStyle = '#6b4a1e'; ctx.lineWidth = 2; ctx.stroke();
-  label('U', cx, cy - r + 11, 10, '#a33'); ctx.translate(cx, cy); ctx.rotate(ha); ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.moveTo(0, -r + 8); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill(); ctx.fillStyle = '#555'; ctx.beginPath(); ctx.moveTo(0, r - 10); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill(); ctx.restore();
-  const dm = Math.round(Math.hypot(LT.x - LT_HARBOR[0], LT.y - LT_HARBOR[1]) * 3.2);
-  label(`⚓ ${dm >= 1000 ? (dm / 1000).toFixed(1) + ' km' : dm + ' m'} ke pelabuhan`, x + 92, y + 24, 12, '#ffe9b8', 'left');
-  { const bx = x + 112, by = y + 40, bw = 120, VM = 175, q = v => bx + bw * Math.min(1, v / VM); label('🚤', x + 92, y + 47, 12, '#fff', 'left'); // v489: meteran kecepatan + zona tonda
-    ctx.fillStyle = '#3a2a14'; ctx.fillRect(bx, by, bw, 12); if (LT.strike > 0) { ctx.fillStyle = `rgba(255,214,60,${0.55 + 0.35 * Math.sin(now * 14)})`; ctx.fillRect(bx, by, q(45) - bx, 12); } else { ctx.fillStyle = 'rgba(80,200,110,.55)'; ctx.fillRect(q(40), by, bx + bw - q(40), 12); }
-    ctx.fillStyle = '#fff'; ctx.fillRect(q(LT.v) - 1.5, by - 3, 3, 18); label(`${Math.round(LT.v * 0.14)} knot`, bx + bw, by - 5, 10, '#ffe9b8', 'right'); }
-  label('⛽', x + 92, y + 70, 12, '#fff', 'left'); ctx.fillStyle = '#3a2a14'; ctx.fillRect(x + 112, y + 63, 120, 10); ctx.fillStyle = LT.fuel < 20 ? '#e74c3c' : '#f1c40f'; ctx.fillRect(x + 112, y + 63, 120 * LT.fuel / 100, 10);
-  label(LT.tonda ? (LT.strike > 0 ? '🔔 SAMBARAN! Pelankan!' : LT.v < 40 ? '🎣 Tonda · tambah gas!' : '🎣 Tonda · cari camar') : LT.v >= 40 ? '🎣 Siap tonda: tekan T' : '🎣 Tonda: melaju dulu (hijau)', x + 92, y + 96, 11, LT.strike > 0 ? '#ffe14a' : '#cfe8ff', 'left'); }
+function ltPanel() { const x = 12, y = 300, w = 300, h = 150; uiPanel(x, y, w, h); // v490: panel laut pixel art
+  const cx = x + 62, cy = y + 74, ha = Math.atan2(LT_HARBOR[0] - LT.x, -(LT_HARBOR[1] - LT.y)), D = IMG.ui_laut_kompas, N = IMG.ui_laut_jarum;
+  if (D && D.width > 1) ctx.drawImage(D, cx - 50, cy - 50, 100, 100); else { ctx.fillStyle = '#f3e6c4'; ctx.beginPath(); ctx.arc(cx, cy, 44, 0, 7); ctx.fill(); }
+  if (N && N.width > 1) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(ha + Math.sin(now * 2.2) * 0.04); ctx.drawImage(N, -27, -40, 54, 80); ctx.restore(); }
+  label('ke pelabuhan', cx, y + 138, 9, '#e8d6ad');
+  const rx = x + 128, bw = 140, dm = Math.round(Math.hypot(LT.x - LT_HARBOR[0], LT.y - LT_HARBOR[1]) * 3.2);
+  uiIco('jangkar', rx + 10, y + 26, 26); label(dm >= 1000 ? (dm / 1000).toFixed(1).replace('.', ',') + ' km' : dm + ' m', rx + 30, y + 31, 14, '#ffe9b8', 'left');
+  uiIco('kapal', rx + 10, y + 58, 28); { const VM = 175, z = LT.strike > 0 ? [[0, 45 / VM, 'rgba(255,214,60,.45)']] : [[40 / VM, 1, 'rgba(90,200,110,.35)']];
+    pxBar(rx + 28, y + 52, bw - 6, 12, LT.v / VM, LT.strike > 0 ? (LT.v < 45 ? '#f1c40f' : '#e67e22') : LT.v >= 40 ? '#4fc06a' : '#8aa6b8', z);
+    label(`${Math.round(LT.v * 0.14)} knot${keys['shift'] ? ' ⏩' : ''}`, rx + 28 + bw - 6, y + 46, 10, '#ffe9b8', 'right'); }
+  uiIco('bensin', rx + 10, y + 88, 26); pxBar(rx + 28, y + 82, bw - 6, 12, LT.fuel / 100, LT.fuel < 20 ? '#e74c3c' : '#f1c40f'); label(`${Math.round(LT.fuel)}%`, rx + 28 + bw - 6, y + 77, 10, LT.fuel < 20 ? '#ff9a8a' : '#ffe9b8', 'right');
+  const st = LT.tonda ? (LT.strike > 0 ? ['SAMBARAN! Pelankan!', '#ffe14a'] : LT.v < 40 ? ['Tonda · tambah gas!', '#ffd27a'] : ['Tonda · cari camar', '#bfe8ff']) : LT.v >= 40 ? ['Siap tonda: tekan T', '#9fffb0'] : ['Tonda: melaju dulu', '#d8e6f0'];
+  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(rx - 4, y + 106, bw + 30, 26); ctx.restore(); label('🎣 ' + st[0], rx + 8, y + 124, 12, st[1], 'left'); }
 function tondaHelp() { openMenu('🎣 Cara Mancing Tonda', body => {
   body.append(el('div', { html: '<ol style="margin:6px 0 0 18px;line-height:1.6"><li><b>Melaju</b> sampai jarum kecepatan masuk <b style="color:#3c9a55">zona hijau</b>. Umpan tiruan diseret di belakang kapal.</li><li>Ikuti <b>panah 🐦</b> di layar ke <b>kawanan camar</b>. Camar menukik = ada ikan, sambaran hampir selalu terjadi di dekat mereka.</li><li>Saat <b>JORAN BERBUNYI</b>: <b>lepas tombol arah</b> atau tahan <kbd>Spasi</kbd> (rem) sampai jarum masuk <b style="color:#c9a000">zona kuning</b>, sebelum bar waktu habis (±3 detik).</li><li>Lalu tarik ikannya seperti biasa. Telat memperlambat = senar putus.</li><li>Kalau kapal berhenti, umpan digulung sendiri. <kbd>T</kbd> = gulung kapan saja.</li></ol>' }), el('div', { class: 'big-actions' }, button('Siap!', 'green', closeMenu))); }); }
 function tondaFx() { if (LT.mg || !LT.trip) return;
@@ -10274,12 +10289,12 @@ function mgDraw() { const M = LT.mg, WY = 300, t = tod(), blink = () => now % 4 
   // UI
   if (M.ph === 'jig') { const per = 0.8, ph = (M.t % per) / per, cx = W / 2, cy = H - 120, r = 26 + (1 - ph) * 50; ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, 26, 0, 7); ctx.stroke(); ctx.strokeStyle = Math.min(ph, 1 - ph) < 0.16 ? '#7dff8a' : '#ffd36a'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke(); ctx.restore(); }
   if (M.ph === 'tunggu' && M.tug) label(M.tug.big ? '❗' : '·', tip.x + 6, tip.y - 30, M.tug.big ? 40 : 20, '#ffe14a');
-  if (fight) { const x = W - 300, y = 160, w = 270; ctx.save(); ctx.fillStyle = 'rgba(28,18,8,.85)'; ctx.strokeStyle = '#d8b26a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x, y, w, M.kind === 'ulur' ? 138 : 112, 8); ctx.fill(); ctx.stroke(); ctx.restore();
-    const F = FISH[M.type]; label(F.boss ? `🐉 ${F.name}` : '🐟 Ikan besar menarik!', x + 14, y + 22, 13, '#ffe9b8', 'left');
-    const bar = (yy, nm, v, col) => { label(nm, x + 14, yy + 9, 11, '#fff', 'left'); ctx.fillStyle = '#3a2a14'; ctx.fillRect(x + 92, yy, 160, 12); ctx.fillStyle = col; ctx.fillRect(x + 92, yy, 160 * clamp(v, 0, 1), 12); };
-    bar(y + 40, 'TEGANG', M.ten / 100, M.ten > 80 ? '#e74c3c' : M.ten > 55 ? '#f39c12' : '#2ecc71');
-    if (M.kind === 'ulur') bar(y + 64, 'TANGAN', M.heat / 100, M.heat > 75 ? '#e67e22' : '#f5cba7');
-    bar(y + (M.kind === 'ulur' ? 88 : 64), 'SENAR', 1 - M.dist / 100, '#5dade2'); bar(y + (M.kind === 'ulur' ? 112 : 88), 'TENAGA', M.stam / (F.boss ? 160 : 100), '#a569bd');
+  if (fight) { const x = W - 318, y = 150, w = 300; uiPanel(x, y, w, M.kind === 'ulur' ? 168 : 138);
+    const F = FISH[M.type]; label(F.boss ? `🐉 ${F.name}` : '🐟 Ikan besar menarik!', x + 18, y + 28, 14, '#ffe9b8', 'left');
+    const bar = (yy, ic, nm, v, col, z) => { if (ic) uiIco(ic, x + 30, yy + 6, 28); else label('🔥', x + 30, yy + 11, 16, '#fff'); label(nm, x + 50, yy + 11, 11, '#fff', 'left'); pxBar(x + 120, yy, 162, 13, v, col, z); };
+    bar(y + 46, 'tegang', 'TEGANG', M.ten / 100, M.ten > 80 ? '#e74c3c' : M.ten > 55 ? '#f39c12' : '#2ecc71', [[0.8, 1, 'rgba(231,76,60,.35)']]);
+    if (M.kind === 'ulur') bar(y + 76, null, 'TANGAN', M.heat / 100, M.heat > 75 ? '#e67e22' : '#f5cba7', [[0.75, 1, 'rgba(230,126,34,.3)']]);
+    bar(y + (M.kind === 'ulur' ? 106 : 76), 'senar', 'SENAR', 1 - M.dist / 100, '#5dade2'); bar(y + (M.kind === 'ulur' ? 136 : 106), 'tenaga', 'TENAGA', M.stam / (F.boss ? 160 : 100), '#a569bd');
     if (M.run > 0) label('⚠️ LARI!', W / 2, 200, 30, '#ff6b5a');
     if (M.gaff > 0) { const r = 30 + Math.sin(now * 12) * 6; ctx.save(); ctx.strokeStyle = '#ffe14a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(fx, fy, r, 0, 7); ctx.stroke(); ctx.restore(); label('E GANCU!', fx, fy - 46, 18, '#ffe14a'); } }
   if (M.ph === 'card') mgCard(M);
@@ -10521,7 +10536,8 @@ function cmDraw() { const M = LT.mg, WY = 300, t = tod(), blink = () => now % 4 
   for (const f of M.fx) label(f.k === 'ok' ? 'pelan… bagus' : 'terlalu cepat!', lx + 40, ly - 30 - f.t * 30, 13, f.k === 'ok' ? '#9f9' : '#f99');
   if (M.ph !== 'card') { label(`${Math.round(M.depth || 0)} m`, lx + 18, ly + 4, 12, 'rgba(220,255,240,.9)', 'left'); ctx.save(); ctx.strokeStyle = 'rgba(180,255,220,.25)'; ctx.setLineDash([4, 6]); for (const d of [6, 20]) { const yy = WY + 30 + d * 9; ctx.beginPath(); ctx.moveTo(W - 160, yy); ctx.lineTo(W - 40, yy); ctx.stroke(); label(`${d} m`, W - 30, yy + 4, 10, 'rgba(180,255,220,.6)', 'left'); } ctx.restore(); label('zona cahaya', W - 100, WY + 30 + 13 * 9, 11, 'rgba(180,255,220,.7)'); }
   // meter tarik
-  if (M.ph === 'tarik') { const x = W - 300, y = 160, w = 270; ctx.save(); ctx.fillStyle = 'rgba(28,18,8,.85)'; ctx.strokeStyle = '#d8b26a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x, y, w, 96, 8); ctx.fill(); ctx.stroke(); ctx.restore();
+  if (M.ph === 'tarik') { const x = W - 318, y = 150, w = 300; uiPanel(x, y, w, 108); { const t0 = M.ten, p0 = M.prog; ctx.save(); label('🦑 Tarik pelan-pelan', x + 18, y + 28, 14, '#ffe9b8', 'left'); uiIco('tegang', x + 30, y + 52, 28); label('TEGANG', x + 50, y + 57, 11, '#fff', 'left'); pxBar(x + 120, y + 46, 162, 13, t0, t0 > 0.78 ? '#e74c3c' : '#2ecc71', [[0.78, 1, 'rgba(231,76,60,.35)']]); uiIco('senar', x + 30, y + 82, 28); label('NAIK', x + 50, y + 87, 11, '#fff', 'left'); pxBar(x + 120, y + 76, 162, 13, clamp(p0 / 100, 0, 1), '#5dade2'); ctx.restore(); } }
+  if (false) {
     label('🦑 Tarik pelan-pelan', x + 14, y + 22, 13, '#ffe9b8', 'left');
     label('TEGANG', x + 14, y + 49, 11, '#fff', 'left'); ctx.fillStyle = '#3a2a14'; ctx.fillRect(x + 92, y + 40, 160, 12); ctx.fillStyle = 'rgba(231,76,60,.45)'; ctx.fillRect(x + 92 + 160 * 0.78, y + 40, 160 * 0.22, 12); ctx.fillStyle = M.ten > 0.78 ? '#e74c3c' : '#2ecc71'; ctx.fillRect(x + 92, y + 40, 160 * clamp(M.ten, 0, 1), 12);
     label('NAIK', x + 14, y + 73, 11, '#fff', 'left'); ctx.fillStyle = '#3a2a14'; ctx.fillRect(x + 92, y + 64, 160, 12); ctx.fillStyle = '#5dade2'; ctx.fillRect(x + 92, y + 64, 160 * clamp(M.prog / 100, 0, 1), 12); }
@@ -11896,7 +11912,7 @@ function darmiMenu() { const B = SBB(), m = G.minute % 1440, stay = B.stay === G
     acts.push(button('💬 Ngobrol', '', () => { B.dmN = (B.dmN || 0) + 1; menuRefresh(); }));
     body.append(el('div', { class: 'big-actions' }, ...acts)); }); }
 function hsDinner() { const B = SBB(); B.dinner = G.day; advanceTime(40);
-  const ov = el('div', { class: 'meal-cg' }); ov.innerHTML = '<img src="assets/bg/homestay_dalam.webp" alt=""><div class="meal-steam"><i></i><i></i><i></i></div><div class="meal-title">🍽️ Makan malam di rumah Pak Darsono</div>'; $('wrap').append(ov);
+  const ov = el('div', { class: 'meal-cg' }); ov.innerHTML = '<img src="assets/extra/cg_makan_darsono.webp" alt=""><div class="meal-steam"><i></i><i></i><i></i></div><div class="meal-title">🍽️ Makan malam di rumah Pak Darsono</div>'; $('wrap').append(ov);
   narrate('🍽️ Makan malam', [['n', 0, 'Ikan tongkol bakar, sayur asem, sambal tomat, nasi hangat. Semua duduk lesehan di tikar pandan.'],
     ['dn', 1, 'Monggo, Le, ojo isin-isin. Iwak e hasil melaut tadi pagi, seger.'], ['yn', 2, 'Mas Bambi, besok ikut Bapak melaut lagi? Kalau dapat ikan aneh, bawa pulang dulu ya, aku gambar!'],
     ['dm', 0, 'Yuni, makan dulu, ngobrolnya nanti. Mas Bambi capek.'], ['b', 1, 'Rasane koyok mulih nang omah Ibu, Bu. Matur nuwun.']],
@@ -12107,6 +12123,50 @@ function twUwDraw(cam) { const I = IMG.penyu; if (!I) return; const fw = I.width
     ctx.save(); ctx.translate(x, y); if (p.dir < 0) ctx.scale(-1, 1); ctx.drawImage(I, f * fw, 0, fw, I.height, -80, -48, 160, 96); ctx.restore(); }); }
 setTimeout(() => BADGES.push(['sempu', 'Sahabat Sempu', 'Setor 5 sampah ke pos Mas Ajik (Pantai Gatra & Tiga Warna)', () => statOf().sempu || 0, 5, 30000]), 0);
 
+// =====================================================================
+//  v490: EMOTE TIDUR — sebelum tidur di kasur / tenda mana pun: layar meredup, Zzz pixel art (assets/ui/fx_zzz.webp) naik di atas Bambi (di atas tenda kalau tidur di tenda), lalu hari berganti
+// =====================================================================
+const ZZ = { on: 0, t: 0, dur: 1.9, tent: null };
+function zzzThen(fn, tent) { if (ZZ.on) return; ZZ.on = 1; ZZ.t = 0; ZZ.sx = null; ZZ.tent = tent || null; menuOpen = true; hint(null); sfx('pop', 0.4);
+  setTimeout(() => { ZZ.on = 0; ZZ.tent = null; menuOpen = false; try { fn(); } catch (e) { console.error(e); } }, ZZ.dur * 1000); }
+function zzzDraw(x, y, k) { const I = IMG.fx_zzz; if (!I || I.width < 2) return; const z = 76 * (k || 1);
+  for (let i = 0; i < 2; i++) { const u = ((now * 0.55) + i * 0.5) % 1, a = u < 0.2 ? u / 0.2 : 1 - (u - 0.2) / 0.8; ctx.save(); ctx.globalAlpha = a; ctx.drawImage(I, x + 6 + u * 26 - z / 2, y - u * 46 - z, z * (0.8 + u * 0.3), z * (0.8 + u * 0.3)); ctx.restore(); } }
+{ const _dp = drawPlayer; drawPlayer = function (scale) { const at = (x, y, k) => { const m = ctx.getTransform(); ZZ.sx = m.a * x + m.c * y + m.e; ZZ.sy = m.b * x + m.d * y + m.f; ZZ.sk = m.a * k; };
+  if (ZZ.on && ZZ.tent) { at(ZZ.tent[0], ZZ.tent[1], 1.1); return; } _dp(scale); if (ZZ.on) at(P.x + 8 * (scale || 1), P.y - 96 * (scale || 1), (scale || 1) * 0.8); }; }
+const zzzDim = () => { if (!ZZ.on) return; ZZ.t += 1 / 60; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(8,10,30,${Math.min(0.55, ZZ.t / ZZ.dur * 0.6)})`; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); if (ZZ.sx != null) zzzDraw(ZZ.sx, ZZ.sy, ZZ.sk); ctx.restore(); };
+for (const nm of ['sleep', 'homeSleep', 'kosSleep', 'hsSleep']) { const f = window[nm]; if (typeof f === 'function') window[nm] = function (...a) { zzzThen(() => f.apply(this, a)); }; }
+{ const _cs = campSleep; campSleep = function (...a) { const C = campState(), sp = C.tent && CAMP_PT && CAMP_PT.spots.find(s => s.id === C.tent.spot); zzzThen(() => _cs(...a), sp ? [sp.x * SS, sp.y * SS - 60 * campObjScale(sp.y * SS)] : null); }; }
+// =====================================================================
+//  v491: SEMUA BAR PIXEL ART — persegi berbentuk bar (tinggi 5–30 px & panjang ≥ 2,2× tebal) otomatis diberi gaya pixel:
+//  jalur gelap = bingkai hitam 2 px + garis emas + bayangan dalam; isi berwarna = gradasi terang-gelap + kilap + tepi ujung.
+//  Berlaku di kanvas mini-game di menu (selalu) dan di kanvas utama hanya selama fungsi bar berjalan (pxScope). Kanvas cache tersembunyi tidak disentuh.
+// =====================================================================
+const PXC = {}, PXCV = document.createElement('canvas').getContext('2d');
+function pxColor(s) { if (PXC[s]) return PXC[s]; PXCV.clearRect(0, 0, 1, 1); PXCV.fillStyle = '#000'; PXCV.fillStyle = s; PXCV.fillRect(0, 0, 1, 1); const d = PXCV.getImageData(0, 0, 1, 1).data;
+  const a = d[3] / 255, r = a ? d[0] / a : 0, g = a ? d[1] / a : 0, b = a ? d[2] / a : 0; return (PXC[s] = { r, g, b, a, l: 0.3 * r + 0.59 * g + 0.11 * b }); }
+let PX_DEPTH = 0; const PX_MAIN = () => document.getElementById('game');
+{ const FR = CanvasRenderingContext2D.prototype.fillRect;
+  CanvasRenderingContext2D.prototype.fillRect = function (x, y, w, h) {
+    const cv = this.canvas, on = this.__pxBusy ? false : cv === PX_MAIN() ? PX_DEPTH > 0 : cv.isConnected;
+    if (!on || typeof this.fillStyle !== 'string' || w <= 0 || h <= 0) return FR.call(this, x, y, w, h);
+    const hor = h >= 5 && h <= 30 && w >= h * 2.2, ver = w >= 5 && w <= 44 && h >= w * 2.2 && h <= 400;
+    if (!hor && !ver) return FR.call(this, x, y, w, h);
+    const C = pxColor(this.fillStyle), fs = this.fillStyle; this.__pxBusy = 1;
+    try {
+      if (C.a < 0.6 && C.l > 110) return FR.call(this, x, y, w, h); // zona sasaran tembus pandang: biarkan
+      if (C.l < 75 || C.a < 0.7) { // jalur (latar bar)
+        FR.call(this, x, y, w, h); this.save(); this.globalAlpha *= 1; const o = (d, t) => { FR.call(this, x - d, y - d, w + 2 * d, t); FR.call(this, x - d, y + h + d - t, w + 2 * d, t); FR.call(this, x - d, y - d + t, t, h + 2 * d - 2 * t); FR.call(this, x + w + d - t, y - d + t, t, h + 2 * d - 2 * t); };
+        this.fillStyle = '#d8b26a'; o(4, 2); this.fillStyle = '#140c05'; o(2, 2);
+        this.fillStyle = 'rgba(0,0,0,.35)'; if (hor) FR.call(this, x, y, w, 2); else FR.call(this, x, y, 2, h); this.restore(); return; }
+      const k = (m) => `rgba(${Math.min(255, C.r * m) | 0},${Math.min(255, C.g * m) | 0},${Math.min(255, C.b * m) | 0},${C.a})`;
+      const g = hor ? this.createLinearGradient(0, y, 0, y + h) : this.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, k(1.28)); g.addColorStop(0.45, fs); g.addColorStop(1, k(0.68));
+      this.save(); this.fillStyle = g; FR.call(this, x, y, w, h); this.fillStyle = 'rgba(255,255,255,.32)';
+      if (hor) FR.call(this, x, y + 1, w, Math.max(1, Math.round(h * 0.2))); else FR.call(this, x + 1, y, Math.max(1, Math.round(w * 0.2)), h);
+      this.fillStyle = 'rgba(0,0,0,.3)'; if (hor) FR.call(this, x + w - 1, y, 1, h); else FR.call(this, x, y, w, 1); this.restore();
+    } finally { this.__pxBusy = 0; } }; }
+function pxScope(fn) { return function (...a) { PX_DEPTH++; try { return fn.apply(this, a); } finally { PX_DEPTH--; } }; }
+for (const nm of ['drawCookBar', 'kayakDraw', 'ctKayakDrawUI', 'pgDraw', 'sotoDraw', 'sundaDraw', 'padangDraw', 'baksoDraw', 'mgDraw', 'cmDraw', 'lkPlayerDraw']) if (typeof window[nm] === 'function') window[nm] = pxScope(window[nm]);
+fishing.drawUI = pxScope(fishing.drawUI);
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
@@ -17266,7 +17326,7 @@ function phoneShow(id, arg) {
     const got = G.badges || {}, nG = BADGES.filter(b => got[b[0]]).length; h(`🏅 Pencapaian · ${nG}/${BADGES.length}`);
     sc.append(el('div', { class: 'sub', style: 'margin:0 4px 6px' }, 'Setiap pencapaian memberi hadiah uang. Terus mancing, masak, berkemah & menjelajah!'));
     for (const [id, nm, ds, fn, tg, rw] of BADGES) { let v = 0; try { v = fn(); } catch (e) {} const ok = !!got[id], pct = Math.min(100, v / tg * 100), fmt = x => tg >= 100000 ? rp(Math.min(x, tg)) : Math.min(x, tg);
-      sc.append(el('div', { class: 'ph-card', style: `display:flex;gap:8px;align-items:center${ok ? '' : ';opacity:.85'}`, html: `<img src="assets/badge/${id}.webp" style="width:52px;height:52px;flex:none${ok ? '' : ';filter:grayscale(1) brightness(.75)'}"><div style="flex:1"><b>${ok ? '' : '🔒 '}${nm}</b><div class="sub">${ds}${ok ? ` · ✅ Hari ${got[id]}` : ` · hadiah ${rp(rw)}`}</div>${ok ? '' : `<div style="height:7px;background:#ddd;border-radius:4px;margin-top:3px"><i style="display:block;height:100%;width:${pct}%;background:#d4ac0d;border-radius:4px"></i></div><div class="sub">${fmt(v)} / ${fmt(tg)}</div>`}</div>` })); }
+      sc.append(el('div', { class: 'ph-card', style: `display:flex;gap:8px;align-items:center${ok ? '' : ';opacity:.85'}`, html: `<img src="assets/badge/${id}.webp" style="width:52px;height:52px;flex:none${ok ? '' : ';filter:grayscale(1) brightness(.75)'}"><div style="flex:1"><b>${ok ? '' : '🔒 '}${nm}</b><div class="sub">${ds}${ok ? ` · ✅ Hari ${got[id]}` : ` · hadiah ${rp(rw)}`}</div>${ok ? '' : `<div class="pxbar" style="height:7px;background:#2a1708;margin-top:3px"><i style="display:block;height:100%;width:${pct}%;background:#d4ac0d;border-radius:4px"></i></div><div class="sub">${fmt(v)} / ${fmt(tg)}</div>`}</div>` })); }
   } else if (id === 'jurnal') {
     h('📔 Jurnal Kemah');
     const L = (G.campLog || { list: [] }).list, R = G.rasi || {}, gear = campState().gear || [];

@@ -406,3 +406,23 @@ body.title-wait #btn-new, body.title-wait #btn-continue { opacity: .6; cursor: p
 .ch-bar { margin-top: 10px; padding: 8px; border-top: 1px solid rgba(0,0,0,.12); display: flex; flex-direction: column; gap: 6px; }
 .ch-bar .ph-btn { text-align: left; white-space: normal; }
 .ch-dot { font-size: 12px; opacity: .8; }
+/* v490: layar Pilih Simpanan versi pixel art (kit assets/ui/sv_*.webp) */
+.sv-card { background: none; border: 16px solid transparent; border-radius: 0; box-shadow: none; padding: 0 6px;
+  border-image: url(assets/ui/sv_kartu.webp) 40 fill / 16px / 0 stretch; image-rendering: pixelated; }
+.sv-empty { opacity: .8; filter: saturate(.55) brightness(.92); }
+.sv-face { border: 7px solid transparent; border-radius: 0; border-image: url(assets/ui/sv_bingkai.webp) 26 / 7px / 0 stretch; background-origin: border-box; background-clip: padding-box; image-rendering: pixelated; }
+.sv-empty .sv-face { background: url(assets/ui/sv_kosong.webp) center / cover no-repeat; filter: none; border-image: none; border: 0; }
+.sv-tag { background: none; border: 6px solid transparent; border-width: 3px 12px 3px 5px; border-radius: 0; padding: 0 2px; border-image: url(assets/ui/sv_pita.webp) 10 26 10 10 fill / 3px 12px 3px 5px / 0 stretch; image-rendering: pixelated; }
+.sv-b button, .sv-x { border-radius: 0; background: none !important; border: 9px solid transparent !important; padding: 1px 12px 3px !important; image-rendering: pixelated; text-shadow: 0 2px 0 rgba(0,0,0,.45); }
+#slot-pick .sv-go { border-image: url(assets/ui/sv_hijau.webp) 16 fill / 9px / 0 stretch !important; }
+#slot-pick .sv-del { border-image: url(assets/ui/sv_merah.webp) 16 fill / 9px / 0 stretch !important; font-size: 13px !important; }
+#slot-pick .sv-x { border-image: url(assets/ui/sv_kayu.webp) 16 fill / 9px / 0 stretch !important; padding: 3px 28px 5px !important; }
+.sv-b button:active, .sv-x:active { transform: translateY(2px); }
+/* v491: semua bar HTML bergaya pixel: jalur gelap berbingkai hitam + garis emas, isi berkilap, sekat tiap 10% */
+.pxbar, .bar, .g-bar, .enbar, .ld-bar, #hud-lv i { position: relative; border-radius: 0 !important; image-rendering: pixelated;
+  border: 2px solid #140c05 !important; box-shadow: 0 0 0 1px #d8b26a, inset 0 2px 0 rgba(0,0,0,.45) !important; }
+.pxbar, .bar, .g-bar, .ld-bar { background-color: #2a1708 !important; }
+.g-bar, .bar { height: 8px !important; }
+.pxbar > *, .bar > i, .g-bar > i, .enbar > i, .ld-bar > i { border-radius: 0 !important; box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.28); }
+.pxbar::after, .bar::after, .g-bar::after, .enbar::after, .ld-bar::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(0,0,0,.3) calc(10% - 1px) 10%); }
