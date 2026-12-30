@@ -599,7 +599,8 @@ const EMO_CAT = {
   alat: '🔨🪜🧰🪤🕸️🧺🔧🛠️⚙️✂️🔪🪣🧽🎒🧢🔭🎚️🧪🧴👒🔋🧭🧵🪡', teman: '🤝👋🙏👥🤲👍💁🧕👨‍🍳🧑‍🌾👨‍🌾👩‍🍳👩‍💼👮🧓👵🧔👦👧👩👤🙂😊😄😆😂😌😎😅🫡👀🤩🥲🥹✋🖐️👉👆',
   energi: '⚡💪', pesta: '🎉🎆🎭🎪🥁🪁🎬🎥🎠🎵🎶🎊', kunci: '🔒🔓', naik: '⬆️🎓📈🔝', angin: '💨🚶🥾🏃', jam: '⏰⌛⏳⏱️🕒⏩🕐🕰️⏭️⏹️🔁🔄',
   tiket: '🪪🎫💺', oke: '✅✔️🟢', kepiting: '🦀', foto: '📷📸🖼️', kopi: '☕', pelampung: '🛟🤿⚓',
-  keranjang: '🧺', ombak: '🌊', perahu: '🛶⛵🚤', tenda: '⛺🏕️', joran: '🎣🪝', kentongan: '🥁', // v461: kategori belakangan menimpa yang di atas
+  keranjang: '🧺', ombak: '🌊', perahu: '🛶⛵🚤', tenda: '⛺🏕️', joran: '🎣🪝', kentongan: '🥁', // v461: kategori belakangan menimpa yang di atas,
+  tehhijau: '🍵', tehmerah: '🫖', // v508
 };
 const EMO_FILE = { '🎒': 'assets/ui/hud_tas.webp', '📱': 'assets/ui/hud_phone.webp', '📖': 'assets/ui/hud_book.webp', '📅': 'assets/ui/hud_day.webp', '⏰': 'assets/ui/hud_time.webp' }; // emoji yang sudah punya ikon HUD
 const EMO_MAP = {}; (() => { const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('id', { granularity: 'grapheme' }) : null;
@@ -4872,13 +4873,13 @@ for (const t of ['siang', 'sore', 'malam']) toLoad['lembur_' + t] = `assets/bg/l
 Object.assign(BG_SETS, { lembur: /^lembur_/ });
 Object.assign(LOCNAME, { lembur: 'Lokasi 2 · Lembur Saguling (cari bahan)' });
 PLACE_NAME.lembur = 'Lembur Saguling';
-toLoad.petani = 'assets/npc/petani.webp'; toLoad.tandur = 'assets/npc/tandur.webp'; toLoad.kerbau = 'assets/npc/kerbau.webp'; toLoad.kupu = 'assets/npc/kupu.webp';
+toLoad.petani = 'assets/npc/petani.webp'; toLoad.tandur = 'assets/npc/tandur.webp?t2'; toLoad.tandur2 = 'assets/npc/tandur2.webp'; toLoad.tandur3 = 'assets/npc/tandur3.webp'; toLoad.kerbau = 'assets/npc/kerbau.webp'; toLoad.kupu = 'assets/npc/kupu.webp';
 // suasana desa: ibu-ibu tandur di petak sawah, kerbau di pematang, kupu-kupu di tepi jalan (koordinat gambar)
-const LB_TANDUR = [[2560, 474, 0], [2790, 480, 2.1], [3260, 548, 4.3]], LB_KERBAU = { x: 3440, y: 582 }, LB_KUPU = [[300, 560], [700, 575], [1050, 560], [1500, 570], [1900, 575], [2250, 565], [2700, 575], [3150, 570]];
+const LB_TANDUR = [[2560, 474, 0, 'tandur'], [2790, 480, 2.1, 'tandur2'], [3338, 536, 4.3, 'tandur3']], LB_KERBAU = { x: 3440, y: 582 }, LB_KUPU = [[300, 560], [700, 575], [1050, 560], [1500, 570], [1900, 575], [2250, 565], [2700, 575], [3150, 570]];
 function lbLife(items) {
   const t = tod(), day = t.malam < 0.5 && !isRaining(), cf = charFilter();
-  if (day && G.minute >= 6 * 60 && G.minute < 17 * 60 && IMG.tandur) for (const [ix, iy, ph] of LB_TANDUR) { const x = ix * SS, y = iy * SS, h = 70, w = h * 160 / 184, f = [0, 1, 0, 1, 2, 3][Math.floor((now + ph) * 1.4) % 6];
-    items.push({ y: y - 200, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.beginPath(); ctx.rect(x - w, y - h - 10, w * 2, h * 0.88 + 10); ctx.clip(); ctx.drawImage(IMG.tandur, f * 160, 0, 160, 184, x - w / 2, y - h, w, h); ctx.restore();
+  if (day && G.minute >= 6 * 60 && G.minute < 17 * 60 && IMG.tandur) for (const [ix, iy, ph, nm] of LB_TANDUR) { const TI = IMG[nm] || IMG.tandur, x = ix * SS, y = iy * SS, h = 70, w = h * 160 / 184, f = [0, 1, 0, 1, 2, 3][Math.floor((now + ph) * 1.4) % 6];
+    items.push({ y: y - 200, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.beginPath(); ctx.rect(x - w, y - h - 10, w * 2, h * 0.88 + 10); ctx.clip(); ctx.drawImage(TI, f * 160, 0, 160, 184, x - w / 2, y - h, w, h); ctx.restore();
       ctx.strokeStyle = 'rgba(230,250,255,.55)'; ctx.lineWidth = 1.2; const r = 10 + ((now * 6 + ph * 5) % 8); ctx.beginPath(); ctx.ellipse(x, y - h * 0.12, r, r * 0.3, 0, 0, 7); ctx.stroke(); } }); }
   if (day && IMG.kerbau) { const x = LB_KERBAU.x * SS, y = LB_KERBAU.y * SS, h = 62, w = h * 240 / 160, f = [0, 0, 1, 0, 2, 2, 2, 3][Math.floor(now * 0.9) % 8];
     items.push({ y, d: () => { shadow(x, y - 2, w * 0.32); ctx.save(); if (cf) ctx.filter = cf; ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(IMG.kerbau, f * 240, 0, 240, 160, -w / 2, -h, w, h); ctx.restore(); } }); }
@@ -7001,7 +7002,7 @@ function menuBus(from) {
 function menuPapan() {
   const kafe = VENUE === 'kafe';
   openMenu(VENUE === 'kawi' ? `${KW_TEMA[kwTema()].ic} Panci Menu & ${kwRmName()}` : kafe ? '🍲 Panci Menu & Saung Seafood' : '🍲 Panci Menu & Warung', body => {
-    if (VENUE === 'kawi') kwRmHead(body); else body.append(spesialCard());
+    if (VENUE === 'kawi') kwRmHead(body); else body.append(spesialCard(), tawarCard());
     const stock = VD().reduce((a, d) => a + G.dishes[d], 0) + (G.cookQ || []).filter(o => dishVenue(o.dish) === VENUE).length;
     const now0 = shiftNow(VENUE), canOpen = now0 && !shiftDone(VENUE, now0);
     // jadwal shift hari ini
@@ -7601,7 +7602,7 @@ const resto = {
     const tip = Math.round(c.price * (0.12 + G.upg.decor * 0.06) * fast * comboK / 500) * 500 + (c.gotDrink ? 2000 : 0);
     if (fast >= 0.66) S.pops.push({ x: c.x, y: c.y - 128, text: '⚡ Cepat!', t: 0 }); if (S.combo >= 3) S.pops.push({ x: c.x, y: c.y - 150, text: `🔥 Combo ×${S.combo}`, t: 0 });
     const mult = (c.vip ? 1.8 : 1) * (1 + ((G.stars || 1) - 1) * 0.05) * (G.today && G.today.event === 'festival' ? 1.4 : 1) * (S.fest ? 1.2 : 1) * (S.sambal ? 1.1 : 1) * (this.v === 'kafe' ? 1.5 : 1) * (this.v === 'warung' && hperk('bandrek') ? 1.2 : 1); // turis pantai: tip lebih besar · bandrek Ceu Euis
-    const ml = mitraVenueLv(this.v), sh = S.shift || { price: 1, tip: 1 }, total = Math.round(((c.price + (c.drinkPrice || 0) + (c.sidePrice || 0) * 1.1) * (c.vip ? 1.8 : 1) * (this.v === 'kafe' ? 1.2 : 1) * sh.price * (ml >= 2 ? 1.05 : 1) + tip * mult * sh.tip * (ml >= 4 ? 1.15 : 1) * restoTipK(c, S)) / 500) * 500;
+    const ml = mitraVenueLv(this.v), sh = S.shift || { price: 1, tip: 1 }, total = Math.round(((c.price + (c.drinkPrice || 0) + (c.sidePrice || 0) * 1.1) * (c.vip ? 1.8 : 1) * (this.v === 'kafe' ? 1.2 : 1) * sh.price * (ml >= 2 ? 1.05 : 1) + tip * mult * sh.tip * (ml >= 4 ? 1.15 : 1) * restoTipK(c, S) * tawarTipK(S)) / 500) * 500;
     G.money += total; S.income += total - Math.round(tip * mult * sh.tip); S.tips += Math.round(tip * mult * sh.tip); S.served++; if (this.v === 'kawi') kwRmServe(c); G.rep += c.vip ? 2 : 1; if (loveIs('rani') && Math.random() < 0.35) G.rep++; if (loveIs('dewi')) { const kb = Math.round(total * 0.05); G.money += kb; S.income += kb; }
     if (c.critic) { G.rep += 6; toast('📝 Pengulas makanan puas! Ulasan bagus → reputasi naik besar ⭐', 4000); }
     if (c.sp) spPay(c, S); else if (c.vip) toast('👑 Tamu VIP puas — bayar lebih!', 3000);
@@ -7692,8 +7693,15 @@ function restoSpawnX(S, c, menu, uj) {
   if (Math.random() < 0.18) c.confused = true;
   if ((S.staff || []).length && !c.vip && Math.random() < 0.14) c.bOnly = true;
 }
-function tehTawar(c, S) { if (VENUE === 'kawi') return; c.tawar = true; c.pat += 6; c.patMax += 6;
-  if (!S.tawarToast) { S.tawarToast = true; toast(VENUE === 'kafe' ? '🍵 Tamu yang duduk langsung disuguhi <b>teh tawar</b> gratis, jadi lebih sabar menunggu.' : '🍵 Ceu Euis menyuguhkan <b>teh tawar</b> gratis ke tiap tamu yang duduk. Mereka jadi lebih sabar.', 3600); } }
+function tehTawar(c, S) { if (VENUE === 'kawi') return; const T = (G.teh || {}); // v508: teh hijau / teh merah dari kebun, kalau tidak punya = air putih
+  if (S.tawarK === undefined) { const want = T.pakai || 'auto', o = want === 'air' || !(T.inv || []).length ? null : want === 'auto' ? ktTakeTeh() : ktTakeTeh(want); S.tawarK = o ? o.t : 'air'; S.tehK = o ? o.q : 0; const who = VENUE === 'kafe' ? 'Tamu Saung' : 'Tamu Ceu Euis';
+    toast(!o ? `💧 ${who} disuguhi <b>air putih</b> gratis. Punya teh sendiri dari Kebun Teh? Tamu bakal lebih senang.` : o.t === 'hijau' ? `🍵 ${who} disuguhi <b>Teh Hijau</b> buatanmu ${'⭐'.repeat(o.q)}. Mereka jadi jauh lebih sabar!` : `🫖 ${who} disuguhi <b>Teh Merah</b> buatanmu ${'⭐'.repeat(o.q)}. Hatinya hangat, tip lebih besar!`, 3600); }
+  c.tawar = S.tawarK; const k = S.tawarK === 'air' ? 3 : S.tawarK === 'hijau' ? 8 + S.tehK * 2 : 6; c.pat += k; c.patMax += k; }
+const tawarTipK = S => S && S.tawarK === 'hitam' ? 1.1 + S.tehK * 0.05 : 1;
+function tawarDraw(c, x, y) { const R0 = wimg('d_teh'), im = IMG['gtawar_' + c.tawar] || IMG.wh_d_teh; if (!R0 || !im) return; const w = R0.width * 0.36, h = w * im.height / im.width; ctx.drawImage(im, x - w / 2, y - h, w, h); }
+function tawarCard() { const T = ktS(), cur = T.pakai || 'auto', wrap = el('div', {}); wrap.append(el('h3', {}, '🍵 Suguhan gratis untuk tamu'));
+  const row = el('div', { class: 'big-actions' }); for (const [k, nm] of [['auto', 'Otomatis'], ['hijau', `Teh Hijau (${ktTeh('hijau')})`], ['hitam', `Teh Merah (${ktTeh('hitam')})`], ['air', 'Air Putih']]) row.append(button((cur === k ? '✓ ' : '') + nm, cur === k ? 'green' : '', () => { T.pakai = k; save(); menuRefresh && menuRefresh(); }));
+  wrap.append(row, el('div', { class: 'sub', html: 'Teh hijau: tamu lebih sabar · Teh merah: tip lebih besar · 1 teh dipakai per shift, kalau habis diganti air putih.' })); return wrap; }
 function restoRecommend(c) {
   const ds = pots().map(p => p.dish).filter(d => resto.avail(d) > 0 || d === c.order); if (!ds.length) return;
   const main = ds.filter(d => !SIDES.includes(d)), best = (main.length ? main : ds).sort((a, b) => (G.dishes[b] - resto.demand(b)) - (G.dishes[a] - resto.demand(a)))[0];
@@ -8190,7 +8198,7 @@ function drawTableBody(t) { // pelanggan duduk (di bantal belakang) + lapisan de
       if (c.state === 'eat') wdraw('steam' + (1 + Math.floor(now * 3) % 2), x, cy - 28, 0.8, false, 0.7);
     }
     if (c.gotDrink && DRINKS[c.drink]) wdraw(DRINKS[c.drink].img, x + (x < cx ? -26 : 26), cy - 10, 0.42);
-    else if (c.tawar) wdraw('d_teh', x + (x < cx ? -26 : 26), cy - 10, 0.36);
+    else if (c.tawar) tawarDraw(c, x + (x < cx ? -26 : 26), cy - 10);
   });
 }
 const SAYINGS = d => { const n = DISH[d].name; const L = [`${n} enak sekali!`, `${n}-nya enak!`, 'Mantap, Mas!', 'Sambalnya pedas 🔥', 'Terima kasih, Mas!', 'Enak banget!', 'Bumbunya pas sekali', 'Mau nambah ah…']; return L[Math.floor(Math.random() * L.length)]; };
@@ -9583,7 +9591,7 @@ const SPR_LAZY = [[/^sb_(darsono|rahman|tini)$/, ['sendangbiru']], [/^(sb_(sempu
   [/^(uwsw_|selam_bambi$|penyu$|ubur$|ikan_belang$)/, ['selam']], [/^(ky_buaya|ky_kayak|ky_kura|kayak_samping|ky_selamat)$/, ['bedul', 'kayak', 'perahu:bakau']],
   [/^(sar_|kuda_|bambi_kuda$|speedboat$)/, ['sarangan']], [/^np_gl_pm/, ['galatama']], [/^np_ak_/, ['akbar']], [/^kl_(hendri|nisa)$/, ['klinik']], [/^kl_ahong$/, ['kawung', 'tokopancing']], [/^sr_(suvbox|mpv|jimny)$/, ['showroom']],
   [/^kos_(ooh|yogi|rini)$/, ['kawung', 'kos']], [/^kos_(p_|pl_)/, ['kos']], [/^kos_gerbang_/, ['kawung']], [/^(rahmat|oyo|camar|kepiting_jalan|menara_jaga)$/, ['susur']],
-  [/^(petani|tandur|kerbau|kupu)$/, ['lembur']], [/^(lb_engkos|br_berang|ular|lb_bubu|lb_ember|lb_lubang|b_nyuluh|b_\w+_lamp)$/, ['lebak']],
+  [/^(petani|tandur\d?|kerbau|kupu)$/, ['lembur']], [/^(lb_engkos|br_berang|ular|lb_bubu|lb_ember|lb_lubang|b_nyuluh|b_\w+_lamp)$/, ['lebak']],
   [/^(rusa|pj_imas|kios_hutan)$/, ['hutan']], [/^(pj_sum|kios_bedul)$/, ['bedul']], [/^(gerobak_kupat|bangku_kayu)$/, ['kawung']], [/^bus_anim/, ['camp']], [/^sm_situ_/, ['camp']], [/^ct_(kayak|rakang_angkat|pelampung|jala_buka)$/, ['kayak']], [/^ct_(glodok|lumpur_\w+)$/, ['bedul']], [/^ct_(selam_serok|lobster)$/, ['selam']]];
 const SPR_OF = {}; let BG_LAZY_ALL = [];
 function lazySplit() { // dipanggil tepat sebelum loop muat (semua toLoad sudah terdaftar)
@@ -12729,12 +12737,13 @@ PLANTS.situ = [['hanjuang', 182, 806, 112], ['alang', 708, 838, 118], ['rumput2'
 // Latar berlapis: gunung jauh (tehjauh_*, parallax 0,3) → peta kebun berundak tanpa langit (teh_*, RGBA 3294×941) → kabut mengalir (kode)
 // → bangunan sprite (saung pemetik, pabrik teh tua, gardu pandang; assets/teh/*_{siang,sore,malam}) + pohon pelindung bergoyang (PLANTS.teh)
 // → orang → rumpun teh latar depan (parallax 1,15). Masuk dari ujung kanan jalan tepi belakang Situ (x>1560, y<425).
-// Metik pucuk (mini-game petik dua daun, Ceu Iyah) → setor di saung (Rp/genggam) atau olah di pabrik bersama Abah Wira (teh hijau / hitam ⭐1–3)
+// Metik pucuk (mini-game petik dua daun, Ceu Iyah) → setor di saung (Rp/genggam) atau olah di pabrik bersama Abah Wira (teh hijau / merah ⭐1–3; kunci simpanan teh merah tetap 'hitam')
 // → ngeteh di gardu pandang (subuh berkabut = adegan), jual ke Abah Wira, teh tawar warung pakai Teh Kebun Bambi.
 Object.assign(toLoad, { teh_siang: 'assets/bg/teh_siang.webp', teh_sore: 'assets/bg/teh_sore.webp', teh_malam: 'assets/bg/teh_malam.webp',
   tehjauh_siang: 'assets/bg/tehjauh_siang.webp', tehjauh_sore: 'assets/bg/tehjauh_sore.webp', tehjauh_malam: 'assets/bg/tehjauh_malam.webp',
-  papan_teh: 'assets/extra/papan_teh.webp', kt_iyah: 'assets/npc/kt_iyah.webp', kt_wira: 'assets/npc/kt_wira.webp', kt_pemetik: 'assets/npc/kt_pemetik.webp', kt_bambi: 'assets/teh/bambi_metik.webp',
-  sw_ktpohon1: 'assets/teh/pohon1.webp', sw_ktpohon2: 'assets/teh/pohon2.webp', sw_ktrumpun: 'assets/teh/rumpun.webp', kt_ik_pucuk: 'assets/teh/ik_pucuk.webp', kt_ik_tua: 'assets/teh/ik_tua.webp', kt_ik_ulat: 'assets/teh/ik_ulat.webp', kt_ik_perak: 'assets/teh/ik_perak.webp', kt_tehpoci: 'assets/jajan/tehpoci.webp' });
+  papan_teh: 'assets/extra/papan_teh.webp', kt_iyah: 'assets/npc/kt_iyah.webp', kt_wira: 'assets/npc/kt_wira.webp', kt_pemetik: 'assets/npc/kt_pemetik.webp', kt_pemetik2: 'assets/npc/kt_pemetik2.webp', kt_pemetik3: 'assets/npc/kt_pemetik3.webp', kt_bambi: 'assets/teh/bambi_metik.webp',
+  sw_ktpohon1: 'assets/teh/pohon1.webp', sw_ktpohon2: 'assets/teh/pohon2.webp', sw_ktrumpun: 'assets/teh/rumpun.webp', kt_ik_pucuk: 'assets/teh/ik_pucuk.webp', kt_ik_tua: 'assets/teh/ik_tua.webp', kt_ik_ulat: 'assets/teh/ik_ulat.webp', kt_ik_perak: 'assets/teh/ik_perak.webp', kt_tehpoci: 'assets/jajan/tehpoci.webp', kt_sd_hijau: 'assets/teh/seduh_hijau.webp', kt_sd_hitam: 'assets/teh/seduh_merah.webp', kt_dn_hijau: 'assets/teh/daun_hijau.webp', kt_dn_hitam: 'assets/teh/daun_merah.webp',
+  gtawar_air: 'assets/teh/gelas_air.webp', gtawar_hijau: 'assets/teh/gelas_hijau.webp', gtawar_hitam: 'assets/teh/gelas_merah.webp' });
 for (const b of ['pabrik', 'saung', 'gardu']) for (const t of ['siang', 'sore', 'malam']) toLoad[`kt_${b}_${t}`] = `assets/teh/${b}_${t}.webp`;
 SPR_LAZY.push([/^papan_teh$/, ['teh', 'situ']], [/^(kt_|sw_kt)/, ['teh']]);
 Object.assign(BG_SETS, { teh: /^teh(jauh)?_/ });
@@ -12763,7 +12772,7 @@ const ktWork = () => { const m = G.minute % 1440; return m >= 390 && m < 870 && 
 const ktIyahOn = () => { const m = G.minute % 1440; return m >= 390 && m < 900; }, ktWiraOn = () => { const m = G.minute % 1440; return m >= 420 && m < 960; };
 const ktPerakSpot = () => { if (musim() !== 'ngijih') return -1; const m = G.minute % 1440; if (m < 300 || m > 480) return -1; if (!(wxKabut() || hash01(G.day * 7.31) < 0.4)) return -1; return G.day % KT_PICK.length; };
 const ktFace = (f, fr) => `<div style="width:80px;height:80px;flex:none;border-radius:10px;border:2px solid #8a5a2b;background:#f3e2c0 url(assets/npc/${f}_potret.webp) ${-fr * 80}px 0/240px 80px no-repeat;image-rendering:pixelated"></div>`;
-const ktIco = (n, z = 40) => `<img src="assets/teh/ik_${n}.webp" style="width:${z}px;height:${z}px;vertical-align:middle;image-rendering:pixelated">`;
+const ktIco = (n, z = 40) => `<img src="assets/teh/ik_${n}.webp${n === 'hijau' || n === 'hitam' ? '?b2' : ''}" style="width:${z}px;height:${z}px;vertical-align:middle;image-rendering:pixelated">`;
 function ktEnter() { goto('teh', () => { P.x = 90 * SS; P.y = 665 * SS; P.dir = 'right'; ktCam = 0; ktSit = null; const T = ktS();
   if (!T.seen) { T.seen = G.day; setTimeout(() => toast('🍃 <b>Kebun Teh Datar Buana</b>. Barisan teh berundak sampai ke kaki gunung, ibu-ibu pemetik bercaping sudah mulai kerja. Udaranya dingin dan wangi.', 5200), 900); } }); }
 // ---------- mini-game petik pucuk ----------
@@ -12807,7 +12816,7 @@ function ktPickAt(i) { const T = ktS();
 // ---------- olah teh di pabrik ----------
 function ktOlahGame(kind, onDone) { let st = 0, t0 = 0, n = 0, lastK = '', heat = 0.3, inZ = 0, over = false, holding = false, s1 = 0;
   const D1 = 4.5, D2 = 5.5, Z = kind === 'hijau' ? [0.5, 0.75] : [0.38, 0.62];
-  openMenu(kind === 'hijau' ? '🍵 Olah Teh Hijau' : '🫖 Olah Teh Hitam', body => {
+  openMenu(kind === 'hijau' ? '🍵 Olah Teh Hijau' : '🫖 Olah Teh Merah', body => {
     const info = el('div', { class: 'sub', style: 'text-align:center' }); body.append(info);
     const cv = el('canvas', { width: 640, height: 320, style: 'width:100%;max-width:580px;height:auto;aspect-ratio:640/320;display:block;margin:8px auto;border-radius:12px;background:#3a2a1c;touch-action:none' });
     const bL = el('button', { class: 'btn', style: 'user-select:none;touch-action:none' }, '← Gulung'), bR = el('button', { class: 'btn', style: 'user-select:none;touch-action:none' }, 'Gulung →'), bH = el('button', { class: 'btn orange', style: 'user-select:none;touch-action:none;display:none' }, kind === 'hijau' ? '🔥 Tahan: besarkan api' : '🌬️ Tahan: aduk & angin-anginkan');
@@ -12825,15 +12834,15 @@ function ktOlahGame(kind, onDone) { let st = 0, t0 = 0, n = 0, lastK = '', heat 
       const g = cv.getContext('2d'); g.clearRect(0, 0, 640, 320); g.fillStyle = '#2c2117'; g.fillRect(0, 250, 640, 70);
       // tampah / wajan
       g.save(); g.translate(300, 175); g.fillStyle = st === 2 && kind === 'hijau' ? '#3a3a3e' : '#b48a4f'; g.beginPath(); g.ellipse(0, 0, 175, 70, 0, 0, 7); g.fill(); g.strokeStyle = st === 2 && kind === 'hijau' ? '#1d1d20' : '#7a5a2c'; g.lineWidth = 8; g.stroke();
-      if (!(st === 2 && kind === 'hijau')) { g.strokeStyle = 'rgba(122,90,44,.5)'; g.lineWidth = 2; for (let i = -150; i < 160; i += 18) { g.beginPath(); g.moveTo(i, -60); g.lineTo(i + 30, 60); g.stroke(); } }
-      const dark = st === 2 ? Math.min(1, (t / D2)) * (kind === 'hijau' ? 0.25 : 0.6) : 0;
+      if (!(st === 2 && kind === 'hijau')) { g.strokeStyle = 'rgba(122,90,44,.5)'; g.lineWidth = 2; g.save(); g.beginPath(); g.ellipse(0, 0, 171, 66, 0, 0, 7); g.clip(); for (let i = -200; i < 200; i += 18) { g.beginPath(); g.moveTo(i, -66); g.lineTo(i + 30, 66); g.stroke(); } g.restore(); }
+      const dark = st === 2 ? Math.min(1, t / D2 * 1.25) : 0, DN = IMG['kt_dn_' + kind];
       for (const L of leaves) { const sp = st === 1 ? (n % 2 ? 1 : -1) * 0.06 : 0.02; L.a += sp * (st === 1 ? 1 : 0.5); const x = Math.cos(L.a) * L.r, y = Math.sin(L.a) * L.r * 0.36, z = 46 * L.s * (st === 1 ? 1 - s1 * 0.2 : 0.75);
-        g.save(); g.translate(x, y); g.rotate(L.a); if (PU && !PU.ph) { g.filter = dark ? `brightness(${1 - dark * 0.7}) sepia(${dark})` : 'none'; g.drawImage(PU, -z / 2, -z / 2, z, z); } g.restore(); }
+        g.save(); g.translate(x, y); g.rotate(L.a); if (PU && !PU.ph) { const dn = dark && DN && !DN.ph; if (dn) g.globalAlpha = 1 - dark; g.drawImage(PU, -z / 2, -z / 2, z, z); if (dn) { g.globalAlpha = dark; g.rotate(-L.a); g.drawImage(DN, -z * 0.8, -z * 0.8, z * 1.6, z * 1.6); } } g.restore(); }
       g.restore();
       if (st === 2 && kind === 'hijau' && IMG.fx_api) { const A = IMG.fx_api, f = Math.floor(t * 10) % 4, aw = A.width / 4, s = 60 + heat * 70; for (const dx of [-90, 0, 90]) g.drawImage(A, f * aw, 0, aw, A.height, 300 + dx - s / 2, 262 - s, s, s * A.height / aw); }
-      if (st === 2) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(585, 40, 30, 200); g.fillStyle = '#4caf50'; g.fillRect(585, 40 + 200 * (1 - Z[1]), 30, 200 * (Z[1] - Z[0])); g.fillStyle = '#c0392b'; g.fillRect(585, 40, 30, 200 * 0.12); g.fillStyle = '#ffe9b8'; g.fillRect(579, 40 + 200 * (1 - heat) - 3, 42, 6); }
+      if (st === 2) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(585, 40, 30, 200); g.fillStyle = kind === 'hijau' ? '#4caf50' : '#e08a3c'; g.fillRect(585, 40 + 200 * (1 - Z[1]), 30, 200 * (Z[1] - Z[0])); g.fillStyle = '#c0392b'; g.fillRect(585, 40, 30, 200 * 0.12); g.fillStyle = '#ffe9b8'; g.fillRect(579, 40 + 200 * (1 - heat) - 3, 42, 6); }
       g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 640, 34); g.fillStyle = '#ffe9b8'; g.font = 'bold 18px sans-serif'; g.textAlign = 'center';
-      g.fillText(st === 1 ? `1/2 Gulung daun: ← → bergantian (${n}×) · ${Math.max(0, D1 - t).toFixed(1)} dtk` : over ? 'Selesai!' : `2/2 ${kind === 'hijau' ? 'Sangrai: jaga panas' : 'Oksidasi: jaga suhu'} di zona hijau (tahan Spasi) · ${Math.max(0, D2 - t).toFixed(1)} dtk`, 320, 23);
+      g.fillText(st === 1 ? `1/2 Gulung daun: ← → bergantian (${n}×) · ${Math.max(0, D1 - t).toFixed(1)} dtk` : over ? 'Selesai!' : `2/2 ${kind === 'hijau' ? 'Sangrai: jaga panas di zona hijau' : 'Angin-anginkan: jaga suhu di zona jingga'} (tahan Spasi) · ${Math.max(0, D2 - t).toFixed(1)} dtk`, 320, 23);
       info.innerHTML = st === 1 ? 'Gulung daun teh di tampah supaya getahnya keluar.' : kind === 'hijau' ? 'Sangrai sebentar di wajan supaya tetap hijau & wangi.' : 'Biarkan daun berubah warna jadi tembaga, jangan sampai terlalu panas.';
       requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
@@ -12842,14 +12851,15 @@ function ktOlahGame(kind, onDone) { let st = 0, t0 = 0, n = 0, lastK = '', heat 
 function ktOlah(kind) { const T = ktS(); if (ktPucuk() < 10) return toast('🍃 Butuh <b>10 genggam pucuk</b> segar untuk 1 bungkus teh.', 2600);
   ktOlahGame(kind, q => { ktUsePucuk(10); advanceTime(30); gainXp(15, 'olah teh'); statAdd('olahteh', 1);
     if (kind === 'hijau') { T.inv.push({ t: 'hijau', q }); toast(`🍵 Jadi <b>1 bungkus Teh Hijau</b> ${'⭐'.repeat(q)}! Wangi daun segar.`, 3600); }
-    else { T.ferm.push({ q, at: G.day * 1440 + G.minute % 1440 + 180 }); toast(`🫖 Daun teh hitam sedang <b>dioksidasi & dikeringkan</b> (±3 jam). Ambil di Abah Wira nanti. ${'⭐'.repeat(q)}`, 3800); }
+    else { T.ferm.push({ q, at: G.day * 1440 + G.minute % 1440 + 180 }); toast(`🫖 Daun teh merah sedang <b>diangin-anginkan sampai merah tembaga</b> (±3 jam). Ambil di Abah Wira nanti. ${'⭐'.repeat(q)}`, 3800); }
     save(); }); }
 function ktFermTick() { if (!G || !G.teh || !G.teh.ferm || !G.teh.ferm.length) return; const T = G.teh, nowM = G.day * 1440 + G.minute % 1440, done = T.ferm.filter(f => f.at <= nowM); if (!done.length) return;
-  T.ferm = T.ferm.filter(f => f.at > nowM); for (const f of done) T.inv.push({ t: 'hitam', q: f.q }); if (scene === 'teh') toast(`🫖 <b>${done.length} bungkus Teh Hitam</b> sudah jadi, wangi seperti madu.`, 3200); }
+  T.ferm = T.ferm.filter(f => f.at > nowM); for (const f of done) T.inv.push({ t: 'hitam', q: f.q }); if (scene === 'teh') toast(`🫖 <b>${done.length} kaleng Teh Merah</b> sudah jadi, wangi seperti madu.`, 3200); }
 setInterval(ktFermTick, 3000);
+const KT_BEDA = { hijau: '<b>Seger:</b> energi lebih banyak & hilang ngantuk. Di warung: tamu lebih sabar.', hitam: '<b>Hangat:</b> badan hangat & lebih santai. Di warung: tip lebih besar.' };
 const ktVal = o => Math.round(KT_PRICE[o.t] * KT_QK[o.q] / 500) * 500;
-function ktTakeTeh() { const T = ktS(); if (!T.inv.length) return null; T.inv.sort((a, b) => a.q - b.q); return T.inv.shift(); }
-const KT_WIRA_SAY = ['Kebon ieu umurna leuwih ti saratus taun, Jang. Pabrikna ogé titinggal jaman Walanda.', 'Teh hejo mah disangray gancang, teh hideung mah diantep heula nepi ka warnana jiga tambaga.', 'Pucuk nu alus mah dua daun jeung hiji kuncup. Nu kolot mah pait.',
+function ktTakeTeh(t) { const T = ktS(); T.inv.sort((a, b) => a.q - b.q); const i = T.inv.findIndex(o => !t || o.t === t); return i < 0 ? null : T.inv.splice(i, 1)[0]; }
+const KT_WIRA_SAY = ['Kebon ieu umurna leuwih ti saratus taun, Jang. Pabrikna ogé titinggal jaman Walanda.', 'Teh hejo mah disangray gancang, teh beureum mah diantep heula nepi ka warnana jiga tambaga.', 'Pucuk nu alus mah dua daun jeung hiji kuncup. Nu kolot mah pait.',
   'Upami usum hujan, subuh-subuh sok aya pucuk pérak. Mahal pisan, Jang.', 'Ngopi mah di kota, di dieu mah urang ngeteh, hehe.'];
 const KT_IYAH_SAY = ['Kang, metikna ku ramo, ulah dicabut. Pucukna dua daun wungkul.', 'Abdi mah ti budak geus metik di dieu, ngiring indung.', 'Engké sonten mah kabutna turun deui, éndah pisan ti gardu.', 'Sok setor ka abdi, engké ditimbang dina dacin.'];
 function ktIyahTalk() { const T = ktS(), n = ktPucuk(), fr = T.basket ? 0 : 2;
@@ -12864,26 +12874,29 @@ function ktWiraTalk() { const T = ktS(), n = ktPucuk();
   openMenu('🏭 Pabrik Teh · Abah Wira', body => {
     body.append(el('div', { class: 'row', style: 'align-items:center;gap:10px' }, el('div', { html: ktFace('kt_wira', 0) }), el('div', { class: 'grow', html: `<b>Abah Wira (mandor):</b> <i>"${KT_WIRA_SAY[G.day % KT_WIRA_SAY.length]}"</i>` })));
     body.append(el('h3', {}, '🍵 Olah pucuk jadi teh'), el('div', { class: 'sub', html: `Pucuk segar: <b>${n} genggam</b> (butuh 10 per bungkus). Alat pabrik dipinjamkan Abah.` }));
-    body.append(el('div', { class: 'big-actions' }, button('🍵 Teh Hijau (langsung jadi)', 'green', () => { closeMenu(); setTimeout(() => ktOlah('hijau'), 60); }, n < 10), button('🫖 Teh Hitam (jadi ±3 jam)', 'orange', () => { closeMenu(); setTimeout(() => ktOlah('hitam'), 60); }, n < 10)));
-    if (T.ferm.length) body.append(el('div', { class: 'sub', html: `🫖 Sedang dioksidasi: ${T.ferm.length} bungkus, jadi sekitar jam ${clockStr(Math.max(...T.ferm.map(f => f.at)))}.` }));
+    for (const [t, nm, how, bt] of [['hijau', 'Teh Hijau', 'Digulung lalu <b>disangrai</b> di wajan panas, daunnya tetap hijau. Langsung jadi.', 'green'], ['hitam', 'Teh Merah', 'Digulung lalu <b>diangin-anginkan</b> sampai merah tembaga. Jadi ±3 jam.', 'orange']])
+      body.append(el('div', { class: 'row' }, el('div', { html: ktIco(t, 52) }), el('div', { class: 'grow', html: `<b>${nm}</b><div class="sub">${how}<br>${KT_BEDA[t]}</div>` }), button('Olah', bt, () => { closeMenu(); setTimeout(() => ktOlah(t), 60); }, n < 10)));
+    if (T.ferm.length) body.append(el('div', { class: 'sub', html: `🫖 Teh merah sedang diangin-anginkan: ${T.ferm.length} kaleng, jadi sekitar jam ${clockStr(Math.max(...T.ferm.map(f => f.at)))}.` }));
     body.append(el('h3', {}, '🛍️ Teh milikmu'));
     if (!T.inv.length && !T.perak) body.append(el('div', { class: 'sub' }, 'Belum ada teh. Olah dulu pucuknya.'));
     for (const t of ['hijau', 'hitam']) for (const q of [3, 2, 1]) { const c = T.inv.filter(o => o.t === t && o.q === q).length; if (!c) continue; const v = ktVal({ t, q });
-      body.append(el('div', { class: 'row' }, el('div', { html: ktIco(t) }), el('div', { class: 'grow', html: `<b>Teh ${t === 'hijau' ? 'Hijau' : 'Hitam'}</b> ${'⭐'.repeat(q)} ×${c}<div class="sub">Dibeli Abah ${rp(v)} / bungkus</div>` }),
+      body.append(el('div', { class: 'row' }, el('div', { html: ktIco(t) }), el('div', { class: 'grow', html: `<b>Teh ${t === 'hijau' ? 'Hijau' : 'Merah'}</b> ${'⭐'.repeat(q)} ×${c}<div class="sub">${KT_BEDA[t]}<br>Dibeli Abah ${rp(v)} / bungkus</div>` }),
         button('Jual 1', 'orange', () => { const i = T.inv.findIndex(o => o.t === t && o.q === q); if (i < 0) return; T.inv.splice(i, 1); G.money += v; sfx('coin'); updateHUD(); save(); menuRefresh && menuRefresh(); }))); }
     if (T.perak) body.append(el('div', { class: 'row' }, el('div', { html: ktIco('perak') }), el('div', { class: 'grow', html: `<b>Pucuk Perak</b> ×${T.perak}<div class="sub">Teh putih langka, Abah beli ${rp(KT_PERAK)}</div>` }), button('Jual 1', 'orange', () => { T.perak--; G.money += KT_PERAK; sfx('coin'); updateHUD(); save(); menuRefresh && menuRefresh(); })));
-    body.append(el('div', { class: 'sub', html: '🍵 Teh juga bisa diseduh di <b>gardu pandang</b> (ujung kanan), dan otomatis dipakai jadi <b>teh tawar warung</b> (pelanggan lebih sabar).' })); }); }
+    body.append(el('div', { class: 'sub', html: '🍵 Teh juga bisa diseduh di <b>gardu pandang</b> (ujung kanan), dan disuguhkan ke tamu warung (pilih di Papan Menu; kalau tidak punya teh, tamu dapat air putih).' })); }); }
 function ktGardu() { const T = ktS();
   openMenu('🛖 Gardu Pandang & Kedai Teh', body => {
     body.append(el('div', { class: 'sub', html: 'Kedai kecil kotak kejujuran: ambil sendiri, bayar di kaleng. Dari sini kebun teh, Situ, dan gunung kelihatan semua.' }));
-    const drink = (msg, en, sa) => { closeMenu(); ktSitIn(9); toast(msg, 3200); energyAdd(en); santaiAdd(sa, '🍵 Ngeteh di gardu pandang'); if (G.minute % 1440 < 9 * 60) (G.buff = G.buff || {}).segar = Math.max(G.buff.segar || 0, G.day); save(); };
+    const drink = (msg, en, sa, kind) => { closeMenu(); ktSitIn(9, kind); toast(msg, 3200); energyAdd(en); santaiAdd(sa, '🍵 Ngeteh di gardu pandang'); if (G.minute % 1440 < 9 * 60) (G.buff = G.buff || {}).segar = Math.max(G.buff.segar || 0, G.day); save(); };
     body.append(el('div', { class: 'big-actions' },
-      button(`🍵 Seduh teh sendiri (${ktTeh()} bungkus)`, 'green', () => { const o = ktTakeTeh(); if (!o) return; drink(`🍵 Teh ${o.t === 'hijau' ? 'hijau' : 'hitam'} buatan sendiri, ${o.q >= 3 ? 'wanginya juara' : 'hangat dan sepet pas'}.`, 6 + o.q * 2, 8 + o.q * 4); }, !ktTeh()),
+      button(`🍵 Seduh Teh Hijau (${ktTeh('hijau')})`, 'green', () => { const o = ktTakeTeh('hijau'); if (!o) return; drink(`🍵 Teh hijau buatan sendiri, ${o.q >= 3 ? 'wanginya juara' : 'seger dan agak sepet'}. Mata langsung melek!`, 10 + o.q * 3, 6 + o.q * 2, 'hijau'); melek(); (G.buff = G.buff || {}).segar = Math.max(G.buff.segar || 0, G.day); }, !ktTeh('hijau')),
+      button(`🫖 Seduh Teh Merah (${ktTeh('hitam')})`, 'red', () => { const o = ktTakeTeh('hitam'); if (!o) return; drink(`🫖 Teh merah buatan sendiri, ${o.q >= 3 ? 'legit seperti madu' : 'pekat dan hangat'}. Badan jadi hangat dan rileks.`, 5 + o.q, 14 + o.q * 5, 'hitam'); (G.buff = G.buff || {}).hangat = Math.max(G.buff.hangat || 0, G.day); }, !ktTeh('hitam')),
+      ...(ktTeh() ? [] : [button('💧 Air putih (gratis)', '', () => drink('💧 Belum punya teh, jadi minum air putih dulu. Seger!', 2, 3, 'air'))]),
       button(`🫖 Teh poci kedai (${rp(6000)})`, 'orange', () => { if (G.money < 6000) return toast('💸 Uangnya kurang.', 1800); G.money -= 6000; sfx('coin'); updateHUD(); drink('🫖 Teh poci gula batu, diseruput pelan sambil lihat kabut.', 8, 10); }, G.money < 6000),
       button('🪑 Duduk di bangku gazebo', '', () => { closeMenu(); ktSitIn(0); }))); }); }
 const KT_SEAT = [3031, 493]; // bangku di dalam gazebo (piksel peta)
 const ktSeatSc = () => ktScale(600 * SS) * 0.95;
-function ktSitIn(drink) { ktSit = { t: 0, in: 1, drink, pot: drink > 0 }; const q = ktSeatSc() / 2.95; P.x = KT_SEAT[0] * SS; P.y = KT_SEAT[1] * SS + 80 * q; P.dir = 'down'; P.moving = false; }
+function ktSitIn(drink, kind) { ktSit = { t: 0, in: 1, drink, kind, pot: drink > 0 }; const q = ktSeatSc() / 2.95; P.x = KT_SEAT[0] * SS; P.y = KT_SEAT[1] * SS + 80 * q; P.dir = 'down'; P.moving = false; }
 function ktKabutCG() { const T = ktS(); if (T.cg === G.day) return; T.cg = G.day; T.cgN = (T.cgN || 0) + 1; santaiAdd(25, '🌫️ Matahari terbit di kebun teh'); (G.buff = G.buff || {}).segar = Math.max(G.buff.segar || 0, G.day); gainXp(20, 'subuh di kebun teh'); save();
   openMenu('🌄 Subuh di Kebun Teh', body => { body.append(el('img', { src: 'assets/teh/cg_kabut.webp', style: 'width:100%;border-radius:12px;image-rendering:pixelated' }),
     el('div', { class: 'sub', style: 'margin-top:8px', html: '<i>Kabut mengalir pelan di sela barisan teh. Situ di bawah memantulkan langit jingga. Di kantor dulu, jam segini Bambi masih terjebak macet. Sekarang cuma ada suara burung dan teh hangat di tangan.</i>' }),
@@ -12895,7 +12908,7 @@ function tehUpdate(dt) {
   if (ktSit) { ktSit.t += dt; advanceTime(dt * TIME_K * 3); santaiAdd(dt * 0.5); const m = G.minute % 1440;
     if (m >= 285 && m < 450 && ktSit.t > 2.5 && ktS().cg !== G.day && !isRaining()) { ktKabutCG(); return; }
     if (ktSit.drink > 0) ktSit.drink -= dt; if (down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) { ktSit = null; P.x = KT_PT.gardu[0] * SS; P.y = 640 * SS; return; }
-    hint((ktSit.drink > 0 ? '🍵 Menyeruput teh hangat… ' : '') + '🪑 Duduk di bangku gazebo, menikmati pemandangan (waktu berjalan lebih cepat) · gerak untuk berdiri'); return; }
+    hint((ktSit.drink > 0 ? (ktSit.kind === 'air' ? '💧 Minum air putih… ' : ktSit.kind === 'hijau' ? '🍵 Menyeruput teh hijau… ' : ktSit.kind === 'hitam' ? '🫖 Menyeruput teh merah… ' : '🍵 Menyeruput teh hangat… ') : '') + '🪑 Duduk di bangku gazebo, menikmati pemandangan (waktu berjalan lebih cepat) · gerak untuk berdiri'); return; }
   if (!P.pose && !DINE) walkUpdate(dt, keys['shift'] ? 170 : 150, ktStand, ktScale); advanceTime(dt * TIME_K);
   const ix = P.x / SS, near = (p, r) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS, T = ktS();
   if (ix < 44) { hint('<kbd>E</kbd> / terus ke kiri ← kembali ke <b>Situ Datar Buana</b>'); if (hit('e') || ix < 22) goto('situ', () => { advanceTime(10); P.x = 1540 * SS; P.y = 404 * SS; P.dir = 'left'; }); return; }
@@ -12942,7 +12955,7 @@ function tehDraw() {
   const items = [], m = G.minute % 1440, T = ktS(), v0 = ktCam / SS - 300, v1 = (ktCam + W) / SS + 300;
   drawPlants(items, 'teh', v0, v1); for (const b in KT_B) ktBld(b, items);
   // pemetik di petak berundak
-  if (ktWork()) KT_PEM.forEach(([x, y], i) => { if (x < v0 || x > v1) return; const c = (now * 0.9 + i * 1.7) % 9, fr = c < 7 ? Math.floor(now * 1.6 + i) % 2 : c < 8 ? 2 : 3, say = (Math.floor(now / 12) + i) % 6 === 0 && (now % 12) < 3.5 ? KT_KAWIH[(i + Math.floor(now / 12)) % KT_KAWIH.length] : null; ktNpc('kt_pemetik', x, y, fr, 150, items, null, say); });
+  if (ktWork()) KT_PEM.forEach(([x, y], i) => { if (x < v0 || x > v1) return; const c = (now * 0.9 + i * 1.7) % 9, fr = c < 7 ? Math.floor(now * 1.6 + i) % 2 : c < 8 ? 2 : 3, say = (Math.floor(now / 12) + i) % 6 === 0 && (now % 12) < 3.5 ? KT_KAWIH[(i + Math.floor(now / 12)) % KT_KAWIH.length] : null; ktNpc(['kt_pemetik', 'kt_pemetik2', 'kt_pemetik3'][i % 3], x, y, fr, 150, items, null, say); });
   if (ktIyahOn()) { const nr = dist(P.x, P.y, KT_PT.iyah[0] * SS, KT_PT.iyah[1] * SS) < 140 * SS, fr = nr ? (now % 4 < 1.4 ? 2 : 0) : (now % 6 < 2 ? 3 : (now + 1.1) % 4 < 0.15 ? 1 : 0); ktNpc('kt_iyah', KT_PT.iyah[0], KT_PT.iyah[1], fr, 112, items, 'Ceu Iyah'); actMark(KT_PT.iyah[0] * SS, (KT_PT.iyah[1] - 120) * SS, KT_PT.iyah[1] * SS, items); }
   if (ktWiraOn()) { const nr = dist(P.x, P.y, KT_PT.wira[0] * SS, KT_PT.wira[1] * SS) < 140 * SS, fr = nr ? (now % 4 < 1.4 ? 2 : 0) : (now % 7 < 3 ? 3 : (now + 1.1) % 4 < 0.15 ? 1 : 0); ktNpc('kt_wira', KT_PT.wira[0], KT_PT.wira[1], fr, 112, items, 'Abah Wira'); actMark(KT_PT.wira[0] * SS, (KT_PT.wira[1] - 120) * SS, KT_PT.wira[1] * SS, items); }
   actMark(KT_PT.gardu[0] * SS, (KT_PT.gardu[1] - 150) * SS, KT_PT.gardu[1] * SS, items);
@@ -12968,20 +12981,17 @@ function ktPlayerDraw() { const sc = ktSit && ktSit.in ? ktSeatSc() : ktScale(P.
   if (P.pose && P.pose.k === 'metik' && IMG.kt_bambi && !IMG.kt_bambi.ph) { const q = sc / (SPR.idle.k || 1) * (253 / 250), f = P.pose.t > 0.75 ? 0 : P.pose.t > 0.5 ? 1 : P.pose.t > 0.25 ? 2 : 3, cf = charFilter(); shadow(P.x, P.y, 20 * sc);
     ctx.save(); if (cf) ctx.filter = cf; ctx.translate(px(P.x), px(P.y)); if (P.dir === 'left') ctx.scale(-1, 1); ctx.drawImage(IMG.kt_bambi, f * 200, 0, 200, 260, -100 * q, -258 * q, 200 * q, 260 * q); ctx.restore(); return; }
   drawPlayer(sc); }
-function ktTeaDraw(sc) { const I = IMG.kt_tehpoci, q = sc / 2.95, cf = charFilter(); if (!I || I.ph) return; const t = now;
+function ktTeaDraw(sc) { const kd = ktSit.kind, air = kd === 'air', K2 = kd && !air ? IMG['kt_sd_' + kd] : null, I = air ? IMG.gtawar_air : K2 && !K2.ph ? K2 : IMG.kt_tehpoci, CR = air ? [0, 0, I ? I.width : 1, I ? I.height : 1] : I === K2 ? [0, 89, 84, 71] : [6, 76, 52, 48], q = sc / 2.95, cf = charFilter(); if (!I || I.ph) return; const t = now;
   ctx.save(); if (cf) ctx.filter = cf;
-  if (ktSit.pot) { const z = 64 * q, x = P.x + 62 * q, y = P.y - 80 * q; ctx.drawImage(I, 0, 0, 128, 128, x, y - z * 0.92, z, z); }
+  if (ktSit.pot && !air) { const z = 64 * q, x = P.x + 62 * q, y = P.y - 80 * q; ctx.drawImage(I, 0, 0, I.width, I.height, x, y - z * 0.92, z, z); }
   if (ktSit.drink > 0) { const ph = (t % 3.2) / 3.2, up = ph < 0.35 ? 0 : ph < 0.5 ? (ph - 0.35) / 0.15 : ph < 0.8 ? 1 : 1 - (ph - 0.8) / 0.2, cx = P.x - 4 * q, cy = P.y - (78 + up * 56) * q, z = 30 * q;
-    ctx.drawImage(I, 6, 76, 52, 48, cx - z / 2, cy - z * 0.6, z, z * 48 / 52);
-    if (up < 0.5) { ctx.filter = 'none'; ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2 * q; for (let k = 0; k < 2; k++) { ctx.beginPath(); for (let i = 0; i <= 8; i++) { const yy = cy - z * 0.6 - i * 3 * q, xx = cx - 4 * q + k * 8 * q + Math.sin(t * 3 + i * 0.7 + k) * 3 * q; i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); } } }
+    ctx.drawImage(I, ...CR, cx - z / 2, cy - z * 0.6, z, z * CR[3] / CR[2]);
+    if (up < 0.5 && !air) { ctx.filter = 'none'; ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2 * q; for (let k = 0; k < 2; k++) { ctx.beginPath(); for (let i = 0; i <= 8; i++) { const yy = cy - z * 0.6 - i * 3 * q, xx = cx - 4 * q + k * 8 * q + Math.sin(t * 3 + i * 0.7 + k) * 3 * q; i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); } } }
   ctx.restore(); }
 // ---------- pintu masuk dari Situ ----------
 { const _su = situUpdate; situUpdate = function (dt) { if (!menuOpen && P.x / SS > 1530 && P.y / SS < 430) { hint('<kbd>E</kbd> / terus ke kanan ➜ <b>Kebun Teh Datar Buana</b> · metik teh, pabrik, gardu pandang'); if (hit('e') || P.x / SS > 1606) { ktEnter(); return; } } return _su(dt); }; }
 { const _sd2 = situDraw; situDraw = function () { const _dp = drawPlayer; drawPlayer = function (sc) { signPost(1585 * SS, 402 * SS, 'teh', 64); _dp(sc); }; try { _sd2(); } finally { drawPlayer = _dp; } }; }
 exitList = (o => function () { const A = o(); if (scene === 'teh') A.push([62 * SS, 668 * SS, Math.PI, ktCam, 0]); if (scene === 'situ') A.push([1590 * SS, 392 * SS, -Math.PI / 5, 0, 0]); return A; })(exitList);
-// teh tawar warung memakai Teh Kebun Bambi (1 bungkus per shift → semua pelanggan +4 detik sabar)
-tehTawar = (o => function (c, S) { o(c, S); if (VENUE === 'kawi' || !G || !G.teh) return; if (S.tehK === undefined) { const t = ktTakeTeh(); S.tehK = t ? t.q : 0; if (t) toast(`🍵 Teh tawar hari ini pakai <b>Teh Kebun Bambi</b> ${'⭐'.repeat(t.q)}. Pelanggan lebih sabar!`, 3200); }
-  if (S.tehK) { const k = 2 + S.tehK * 2; c.pat += k; c.patMax += k; } })(tehTawar);
 // ===================== IKAN KHAS DAERAH (v505) =====================
 // 14 ikan asli per daerah + 4 menu. Jam aktif = IKD_JAM (di luar jam itu tetap ada tapi jarang).
 Object.assign(FISH, {
