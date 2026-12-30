@@ -1102,8 +1102,10 @@ const CAT_CW = 293, CAT_CH = 335, CAT_FOOT = [325, 273, 312, 294];
 const CAT = { x: 0, y: 0, dir: 'd', moving: false, t: 0, idle: 0, sc: null, eatT: 0, heart: 0 };
 const CAT_STRAY = { x: 205, y: 655 };                       // Si Oyen liar tidur dekat perahu-perahu Dermaga
 const catOwned = () => !!(G && G.cat && G.cat.owned), catFed = () => catOwned() && G.cat.fed === G.day;
-const catScene = () => ['dermaga', 'situ', 'hub', 'camp', 'pantai'].includes(scene) ? scene : null;
-const catScale = y => scene === 'dermaga' ? dermagaScale(y) : scene === 'situ' ? situScale(y) : scene === 'camp' || scene === 'pantai' ? campScale(y) : 0.78;
+const CAT_OWN = new Set(['dermaga', 'situ', 'hub', 'camp', 'pantai']); // scene yang menggambar kucing sendiri
+const CAT_GO = new Set([...CAT_OWN, 'hutan', 'puncak', 'lembur', 'lebak', 'susur', 'sarangan', 'kawi', 'sigura', 'kawung', 'bedul', 'sendangbiru', 'gatra', 'tigawarna', 'stasiun', 'galatama', 'akbar', 'kebun', 'rooftop']); // v501: Si Oyen ikut ke semua area luar
+const catScene = () => CAT_GO.has(scene) && (catOwned() || scene === 'dermaga') ? scene : null;
+const catScale = y => scene === 'dermaga' ? dermagaScale(y) : scene === 'situ' ? situScale(y) : scene === 'camp' || scene === 'pantai' ? campScale(y) : scene === 'hub' ? 0.78 : (CAT.ps || 0.78);
 function catUpdate(dt) {
   const sc = catScene(); if (!sc) { CAT.sc = null; return; }
   if (CAT.eatT > 0) CAT.eatT -= dt; if (CAT.heart > 0) CAT.heart -= dt;
@@ -1155,7 +1157,7 @@ function drawCatSpr(row, col, x, y, scale, flip = false) {
   ctx.drawImage(im, col * CAT_CW, row * CAT_CH, CAT_CW, CAT_CH, -w / 2, -h, w, h); ctx.restore();
 }
 function drawCat() {
-  if (!CAT.sc || !IMG.kucing) return;
+  if (!CAT.sc || !IMG.kucing || boardHide() || (typeof ANG !== 'undefined' && ANG && ANG.gone) || (typeof stGo !== 'undefined' && stGo && stGo.inT > 0)) return;
   const s = catScale(CAT.y), [row, col, flip] = catFrame();
   shadow(CAT.x, CAT.y, 13 * s);
   drawCatSpr(row, col, CAT.x, CAT.y, s, flip);
@@ -3557,6 +3559,7 @@ function menuTent() {
     if (hasGear('hammock')) ex.push(button('🌴 Rebahan di hammock (1 jam)', '', () => { const S = santaiState(); if (S.hammock !== G.day) { S.hammock = G.day; santaiAdd(25, '🌴 Berayun pelan di hammock…'); } C.slot = C.slot || {}; C.slot.santai = 'hammock'; closeMenu(); camp.hamT = now + 3.2; setTimeout(() => startNap(G.minute + 60), 3000); }, !(G.minute >= 10 * 60 && G.minute < 17 * 60)));
     if (hasGear('parapara')) ex.push(button(`🐟 Para-para jemur${olRackDone('kemah') ? ' ✅' : olRackBusy('kemah') ? ' ⏳' : ''}`, '', () => { closeMenu(); setTimeout(() => olRackMenu('kemah'), 40); }));
     if (iceS().own) ex.push(button(`🧊 Ice box (${iceS().n.length}/${ICE_CAP})`, '', () => { closeMenu(); setTimeout(iceMenu, 40); }));
+    if (G.baju && Object.keys(G.baju.own || {}).length) ex.push(button('👕 Ganti baju', '', () => { closeMenu(); setTimeout(() => bajuMenu(false), 40); }));
     if ((C.gear || []).length > 1) ex.push(button('🎒 Atur perlengkapan', '', () => { closeMenu(); setTimeout(gearArrange, 40); }));
     if (ex.length) { body.append(el('h3', {}, '🏕️ Santai di kemah')); body.append(el('div', { class: 'big-actions' }, ...ex)); }
     if (hasGear('teleskop') && !starOk()) body.append(el('div', { class: 'sub' }, `🔭 Teleskop: malam cerah 19:30–04:30. Rasi malam ini: ${rasiTonight().name}.`));
@@ -6540,6 +6543,8 @@ function busRide(from, dep, car) {
     if (bi.complete && bi.width) { const nf = car ? 2 : 1, bh = car ? 130 : po.n === 'BARAYA' ? 190 : 205, bw = bh * bi.width / nf / bi.height, gy = car ? 672 : 690, bx = 640 - bw / 2 + cv2, by = gy - bh + Math.abs(Math.sin(el2 * 14)) * -2.5;
       c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(bx + bw / 2, gy, bw * 0.48, 10, 0, 0, Math.PI * 2); c.fill();
       c.filter = td.malam > 0.4 ? 'brightness(.6)' : td.sore > 0.4 ? 'sepia(.2) brightness(.95)' : 'none'; if (nf > 1) c.drawImage(bi, (Math.floor(el2 * 8) % 2) * bi.width / 2, 0, bi.width / 2, bi.height, bx, by, bw, bh); else c.drawImage(bi, bx, by, bw, bh); c.filter = 'none';
+      if (catOwned() && IMG.kucing) { const ch = bh * (car ? 0.34 : 0.3), cw = ch * CAT_CW / CAT_CH, cx = bx + bw * (car ? 0.38 : 0.62), wy = by + bh * (car ? 0.2 : 0.13), wb = by + bh * (car ? 0.5 : 0.385), bob = Math.sin(el2 * 3) * 1.5; // v501: Si Oyen ikut, mengintip di jendela
+        c.save(); c.beginPath(); c.rect(cx - cw, wy, cw * 2, wb - wy); c.clip(); c.drawImage(IMG.kucing, (el2 % 6 < 4.6 ? 0 : 1) * CAT_CW, 3 * CAT_CH, CAT_CW, CAT_CH, cx - cw / 2, wb - ch * 0.62 + bob, cw, ch); c.restore(); }
       if (IMG.fx_asap) { c.globalAlpha = 0.45; c.drawImage(IMG.fx_asap, (Math.floor(el2 * 6) % 4) * 128, 0, 128, 128, bx - 46, 690 - 62, 46, 46); c.globalAlpha = 1; }
       if (td.malam > 0.4) { c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(bx + bw, 690 - bh * 0.3, 2, bx + bw + 90, 690 - bh * 0.25, 160); g.addColorStop(0, 'rgba(255,230,160,.6)'); g.addColorStop(1, 'rgba(255,230,160,0)'); c.fillStyle = g; c.fillRect(bx + bw - 20, 690 - bh, 300, bh); c.globalCompositeOperation = 'source-over'; } }
     c.restore(); raf = requestAnimationFrame(draw); };
@@ -9408,6 +9413,7 @@ function frame(ts) {
       else if (scene === 'kos') kosUpdate(dt);
       else if (scene === 'tokopancing') tokoUpdate(dt);
       else if (scene === 'tokobuku') tbUpdate(dt);
+      else if (scene === 'distro') djUpdate(dt);
       else if (scene === 'showroom') showroomUpdate(dt);
       else if (scene === 'pabrik') pabrikUpdate(dt);
       else if (scene === 'minimarket') mmUpdate(dt);
@@ -9450,6 +9456,7 @@ function frame(ts) {
     else if (scene === 'kos') kosDraw();
     else if (scene === 'tokopancing') tokoDraw();
     else if (scene === 'tokobuku') tbDraw();
+    else if (scene === 'distro') djDraw();
     else if (scene === 'showroom') showroomDraw();
     else if (scene === 'pabrik') pabrikDraw();
     else if (scene === 'minimarket') mmDraw();
@@ -9586,7 +9593,7 @@ function bgNeedRe(sc) { const R = {
     warung: /^warung_/, kafe: /^kafe_bg$/, penyetan: /^(kawi_rm|warung_fg)/, rooftop: /^rooftop_/, hutan: new RegExp(`^(hutan_|${PANO3})`), puncak: /^puncak_/,
     bedul: new RegExp(`^(bedul|${PANO3})`), kayak: /^(lorong_|bedul)/, lembur: /^lembur_/, lebak: /^lebak_/, susur: /^susur_/, selam: /^(selam_bg|tiga_uw)$/,
     kawi: /^kawi_(siang|sore|malam)$/, sigura: /^sigura_/, rumah: /^rumah_dalam$/, kawung: /^kawung_/, klinik: /^klinik_dalam$/, kos: /^kos_(kamar|lebar)$/,
-    tokopancing: /^toko_dalam$/, tokobuku: /^tokobuku_dalam$/, showroom: /^showroom_dalam$/, pabrik: /^pabrik_dalam$/, minimarket: /^minimarket_dalam$/, kebun: /^kebun_belakang$/, gatra: /^(gatra_|pano_pantai_)/, tigawarna: /^tigawarna_/, homestay: /^homestay_dalam$/, sendangbiru: /^sendangbiru_/, laut: /^(laut_|pano_laut_)/, galatama: /^galatama_/, akbar: /^akbar_/ };
+    tokopancing: /^toko_dalam$/, tokobuku: /^tokobuku_dalam$/, distro: /^distro_dalam$/, showroom: /^showroom_dalam$/, pabrik: /^pabrik_dalam$/, minimarket: /^minimarket_dalam$/, kebun: /^kebun_belakang$/, gatra: /^(gatra_|pano_pantai_)/, tigawarna: /^tigawarna_/, homestay: /^homestay_dalam$/, sendangbiru: /^sendangbiru_/, laut: /^(laut_|pano_laut_)/, galatama: /^galatama_/, akbar: /^akbar_/ };
   if (sc === 'perahu') return fishing.loc === 'galatama' ? /^pano_gala_/ : fishing.loc === 'akbar' ? /^pano_akbar_/ : fishing.loc === 'pantai' ? /^pano_pantai_/ : fishing.loc === 'laut' ? /^pano_laut_/ : fishing.loc === 'sarangan' ? /^pano_sar_/ : fishing.loc === 'leuwi' ? /^pano_leuwi_/ : fishing.loc === 'bakau' ? /^lorong_/ : fishing.loc === 'situ' ? new RegExp(`^${PANO3}`) : new RegExp(`^(perahu|${PANO3})`);
   return R[sc] || null; }
 const bgNeed = sc => { const re = bgNeedRe(sc), sk = sc === 'perahu' ? 'perahu:' + fishing.loc : sc; return Object.keys(BG_LAZY).filter(k => SPR_OF[k] ? SPR_OF[k].includes(sk) : re && re.test(k)); };
@@ -12484,7 +12491,7 @@ function kcPetInteract(s, inHome) { const C = kbS().cat; if (dist(P.x, P.y, s.x 
 toLoad.rn_payung = 'assets/extra/payung.webp';
 for (let i = 12; i <= 16; i++) { toLoad['nd_walk' + i] = `assets/npc/walk_daerah${i}.webp`; WALKSHEET[45 + i] = ['nd_walk' + i, 10]; } // 57 jas hujan biru, 58 ponco pink, 59 nelayan jas kuning, 60 petani caping, 61 anak main hujan
 const RAIN_COAT = { 57: 1, 58: 1, 59: 1, 60: 1, 61: 1 };
-const RN_INDOOR = /^(rumah|kos|klinik|tokopancing|tokobuku|showroom|minimarket|pabrik|homestay|warung|kafe|penyetan|selam|title|laut)$/;
+const RN_INDOOR = /^(rumah|kos|klinik|tokopancing|tokobuku|distro|showroom|minimarket|pabrik|homestay|warung|kafe|penyetan|selam|title|laut)$/;
 const rnOut = () => !RN_INDOOR.test(scene);
 const rnHash = v => { const s = Math.sin(v * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
 const rnS = () => (G.rn = G.rn || { payung: 0, jas: 0, warn: 0 });
@@ -12548,6 +12555,171 @@ const SWAY_PUNCAK = [[0, 0, 410, 250, 'bottom', 0.45], [420, 60, 512, 245, 'bott
 { const _pd = puncakDraw; puncakDraw = function () { const _dt = drawTOD; drawTOD = function () { _dt.apply(this, arguments); drawTOD = _dt;
     drawSway(['puncak_siang', 'puncak_sore', 'puncak_malam'], SS, SWAY_PUNCAK); puncakClouds(); };
   try { _pd(); } finally { drawTOD = _dt; } }; }
+// ---------- v501: SI OYEN IKUT KE MANA-MANA ----------
+// kucing digambar di sebelah Bambi di semua area luar (CAT_GO) yang tidak menggambar kucing sendiri; skala = skala Bambi
+{ const _dp = drawPlayer; drawPlayer = function (scale) { CAT.ps = scale; const ext = CAT.sc && CAT.sc === scene && !CAT_OWN.has(scene);
+  if (ext && CAT.y <= P.y) drawCat(); _dp(scale); if (ext && CAT.y > P.y) drawCat(); }; }
+// ---------- v501: DISTRO "KAWUNG CLOTHING" & BAJU BAMBI (USULAN_TOKO_BAJU.md, Tahap A; bayar uang asli DISIMPAN sampai versi Android/iPhone) ----------
+// tampak depan = tempelan ruko kiri Kebon Kawung (assets/baju/distro_*.webp, piksel 104,378 228×238), buka 09:00–21:00. Teh Nadia di balik kasir.
+// topi = sprite ditempel di kepala (posisi kepala dihitung otomatis dari sprite tiap frame), warna baju = baju biru Bambi diwarnai ulang (semua pose),
+// kostum = lembar jalan 4×4 (diam, jalan, lari); pose lain (mancing, duduk) tetap baju biasa. Ganti baju: cermin & ruang ganti distro, lemari rumah/kos, menu Tenda.
+Object.assign(toLoad, { distro_dalam: 'assets/bg/distro_dalam.webp', dj_depan_siang: 'assets/baju/distro_siang.webp', dj_depan_sore: 'assets/baju/distro_sore.webp', dj_depan_malam: 'assets/baju/distro_malam.webp',
+  kk_nadia: 'assets/npc/kk_nadia.webp', bj_topi: 'assets/baju/topi.webp', bj_k_pangsi: 'assets/baju/pangsi.webp', bj_k_pendaki: 'assets/baju/pendaki.webp' });
+SPR_LAZY.push([/^dj_depan_/, ['kawung']], [/^kk_nadia$/, ['distro']]);
+Object.assign(BG_SETS, { distro: /^distro_dalam$/ });
+Object.assign(LOCNAME, { distro: 'Distro Kawung Clothing' }); Object.assign(PLACE_NAME, { distro: 'Kawung Clothing' }); LOC_NEW.distro = 'kota';
+SPK.nd = { name: 'Teh Nadia', face: 'assets/npc/kk_nadia_potret.webp' };
+const DJ_FRONT = { x: 104, y: 378, w: 228, h: 238 }, DJ_DOOR = [272, 664];
+const djOpen = () => { const m = G.minute % 1440; return m >= 9 * 60 && m < 21 * 60; };
+// [nama, harga, indeks/hue, [lebar × lebar kepala, turun × lebar kepala], tokoh yang suka]
+const BJ_TOPI = { caping: ['Caping Bambu', 35000, 0, [1.5, 0.64], 'ujang'], rimba: ['Topi Rimba', 45000, 1, [1.32, 0.74], 'jaka'], kupluk: ['Kupluk Rajut', 30000, 2, [1.12, 0.76]], iket: ['Iket Sunda', 40000, 3, [1.12, 0.64], 'dadang'],
+  koboi: ['Topi Koboi', 80000, 4, [1.6, 0.68], 'doel'], bunga: ['Mahkota Bunga', 25000, 5, [1.1, 0.5], 'sari'], helm: ['Helm Proyek', 30000, 6, [1.15, 0.62]], pet: ['Topi Pet', 35000, 7, [1.12, 0.68], 'odo'] };
+const BJ_WARNA = { merah: ['Flanel Merah', 60000, 356, '#b8322e'], hijau: ['Hijau Lumut', 60000, 100, '#5b7d36'], kuning: ['Kuning Mustard', 60000, 42, '#d9a52a'], ungu: ['Ungu Anggur', 70000, 285, '#6d3c8f'],
+  abu: ['Abu Monyet', 50000, -1, '#8a8f93'], hitam: ['Hitam Distro', 70000, -2, '#2b2b30'] };
+const BJ_KOSTUM = { pangsi: ['Baju Pangsi Sunda', 250000, 'bj_k_pangsi', 'Pangsi hitam, iket batik, sarung di bahu. Gagah ala jawara Sunda.', 'dadang'],
+  pendaki: ['Jaket Pendaki', 300000, 'bj_k_pendaki', 'Jaket oranye, celana gunung, sepatu bot, kupluk hijau. Siap naik ke Puncak.', 'jaka'] };
+const bjS = () => { if (!G) return { own: {} }; G.baju = G.baju || { own: {} }; G.baju.own = G.baju.own || {}; return G.baju; };
+const bjHas = (t, id) => !!bjS().own[t + ':' + id];
+// ---- posisi kepala per frame (dari piksel sprite, di-cache)
+const BJ_HEAD = new Map(), BJ_SCAN = document.createElement('canvas');
+function bjHead(img, sx, sy, sw, sh) { let M = BJ_HEAD.get(img); if (!M) BJ_HEAD.set(img, M = {}); const key = sx + ',' + sy; if (M[key]) return M[key];
+  sw = Math.round(sw); sh = Math.round(sh); BJ_SCAN.width = sw; BJ_SCAN.height = sh; const g = BJ_SCAN.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, sw, sh); g.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+  const d = g.getImageData(0, 0, sw, sh).data, A = (x, y) => d[(y * sw + x) * 4 + 3] > 90; let top = -1, bot = -1;
+  for (let y = 0; y < sh && top < 0; y++) { let n = 0; for (let x = 0; x < sw; x++) if (A(x, y)) n++; if (n >= 3) top = y; }
+  for (let y = sh - 1; y >= 0 && bot < 0; y--) { for (let x = 0; x < sw; x++) if (A(x, y)) { bot = y; break; } }
+  if (top < 0) return (M[key] = null); const H = bot - top, y1 = top + Math.round(H * 0.2); let x0 = sw, x1 = 0, sumx = 0, n = 0;
+  for (let y = top; y <= y1; y++) for (let x = 0; x < sw; x++) if (A(x, y)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < top + H * 0.1) { sumx += x; n++; } }
+  return (M[key] = { top, bot, cx: n ? sumx / n : (x0 + x1) / 2, w: Math.max(8, x1 - x0) }); }
+function bjHatDraw(hx, hy, hw, flip, filter, g = ctx) { const B = bjS(), T = BJ_TOPI[B.topi], im = IMG.bj_topi; if (!T || !im || im.ph) return;
+  const [m, dn] = T[3], w = hw * m, h = w * 160 / 200; g.save(); if (filter) g.filter = filter; g.translate(hx, hy + hw * dn); if (flip) g.scale(-1, 1);
+  g.drawImage(im, T[2] * 200, 0, 200, 160, -w / 2, -h, w, h); g.restore(); }
+// ---- kostum: lembar 4×4 (112×184), baris bawah/kiri/kanan/atas
+const BJ_DIRROW = { down: 0, left: 1, right: 2, up: 3 };
+function bjCostume(anim, frame, x, feetY, scale, flip, filter) { const K = BJ_KOSTUM[bjS().kostum], im = K && IMG[K[2]]; if (!im || im.ph) return false;
+  const m = /^(idle|walk_(down|left|right|up)|run_(down|left|right|up))(_lamp)?$/.exec(anim); if (!m) return false;
+  let dir = m[2] || m[3] || (anim === 'idle' ? 'down' : 'down'); if (flip && (dir === 'left' || dir === 'right')) dir = dir === 'left' ? 'right' : 'left';
+  const n = SPR[anim] ? SPR[anim].n : 4, col = anim === 'idle' ? 0 : Math.floor((Math.floor(frame) % n) * 4 / n) % 4, row = BJ_DIRROW[dir];
+  const ref = SPR.walk_down, rimg = IMG.b_walk_down; if (!ref || !rimg) return false; const rh = bjHead(rimg, 0, 0, ref.w, ref.h); if (!rh) return false;
+  const q = scale / (ref.k || 1), bodyH = (ref.h - 1 - rh.top) * q, ch = bjHead(im, (row * 4 + col) * 112, 0, 112, 184), c0 = bjHead(im, 0, 0, 112, 184); if (!ch || !c0) return false;
+  const k = bodyH / (c0.bot - c0.top), dx = x - 56 * k, dy = feetY - ch.bot * k; ctx.save(); filter = filter || charFilter(); if (filter) ctx.filter = filter;
+  ctx.drawImage(im, (row * 4 + col) * 112, 0, 112, 184, dx, dy, 112 * k, 184 * k); ctx.restore();
+  if (bjS().topi) bjHatDraw(dx + ch.cx * k, dy + ch.top * k, ch.w * k, dir === 'left', filter); return true; }
+{ const _dc = drawChar; drawChar = function (anim, frame, x, feetY, scale = 1, flip = false, filter = null) { const B = G && bjS();
+  if (B && B.kostum && bjCostume(anim, frame, x, feetY, scale, flip, filter)) return;
+  _dc.call(this, anim, frame, x, feetY, scale, flip, filter); if (!B || !B.topi) return;
+  let a = anim; if (P.lamp && SPR[a + '_lamp'] && IMG['b_' + a + '_lamp']) a += '_lamp'; const s = SPR[a], img = (a === 'cast' || a === 'reel') && IMG['b_' + a + '_r' + ((G.upg && G.upg.rod) || 0)] || IMG['b_' + a]; if (!s || !img) return;
+  const f = Math.floor(frame) % s.n, hd = bjHead(img, f * s.w, 0, s.w, s.h); if (!hd) return; const q = scale / (s.k || 1), sg = flip ? -1 : 1;
+  bjHatDraw(x + (hd.cx - s.ax) * q * sg, feetY - (s.h - 1 - hd.top) * q, hd.w * q, flip, filter || charFilter()); }; }
+// pose khusus (duduk di bangku/kemah, makan) memakai drawImage langsung → topi ikut lewat drawPlayer? cukup pose utama.
+// ---- warna baju: piksel biru baju Bambi digeser warnanya di semua lembar Bambi (b_*, bambi_*)
+const BJ_ORIG = {}, BJ_DONE = {}; let bjTint = null;
+function bjRecolorImg(im, wid) { const W0 = im.width, H0 = im.height, c = document.createElement('canvas'); c.width = W0; c.height = H0; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+  const D = g.getImageData(0, 0, W0, H0), d = D.data, hue = BJ_WARNA[wid][2];
+  for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 20) continue; const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2, dl = mx - mn; if (dl < 0.08 || mx !== b) continue;
+    const s = l > 0.5 ? dl / (2 - mx - mn) : dl / (mx + mn); let h = (r - gg) / dl + 4; h *= 60; if (h < 0) h += 360; if (h < 195 || h > 250 || s < 0.22 || l < 0.08 || l > 0.9) continue;
+    let H2 = hue, S2 = s, L2 = l; if (hue === -1) { S2 = s * 0.08; L2 = l * 1.05; H2 = 210; } else if (hue === -2) { S2 = s * 0.15; L2 = l * 0.42; H2 = 230; } else if (hue === 42 || hue === 100) L2 = Math.min(0.85, l * 1.12);
+    const q2 = L2 < 0.5 ? L2 * (1 + S2) : L2 + S2 - L2 * S2, p2 = 2 * L2 - q2, hk = H2 / 360, t2c = t => { t = (t + 1) % 1; return t < 1 / 6 ? p2 + (q2 - p2) * 6 * t : t < 0.5 ? q2 : t < 2 / 3 ? p2 + (q2 - p2) * (2 / 3 - t) * 6 : p2; };
+    d[i] = t2c(hk + 1 / 3) * 255; d[i + 1] = t2c(hk) * 255; d[i + 2] = t2c(hk - 1 / 3) * 255; }
+  g.putImageData(D, 0, 0); if (im.hd) c.hd = im.hd; return c; }
+function bjRecolorTick() { if (!G) return; const wid = bjS().warna || null; const keys = Object.keys(IMG).filter(k => /^(b_|bambi_)/.test(k) && !/potret/.test(k));
+  let budget = 3; for (const k of keys) { const cur = IMG[k]; if (!cur || cur.ph) continue;
+    if (!wid) { if (BJ_ORIG[k]) { IMG[k] = BJ_ORIG[k]; delete BJ_ORIG[k]; delete BJ_DONE[k]; } continue; }
+    if (BJ_DONE[k] === wid && cur === BJ_DONE[k + '#c']) continue; if (budget-- <= 0) break;
+    const base = BJ_ORIG[k] && cur === BJ_DONE[k + '#c'] ? BJ_ORIG[k] : cur; try { const c = bjRecolorImg(base, wid); BJ_ORIG[k] = base; IMG[k] = c; BJ_DONE[k] = wid; BJ_DONE[k + '#c'] = c; } catch (e) { BJ_DONE[k] = wid; BJ_DONE[k + '#c'] = cur; } }
+  BJ_HEAD.clear(); }
+setInterval(bjRecolorTick, 300);
+// ---- suka-tidaknya tokoh: memakai barang kesukaan tokoh → ❤/★ +1 saat ngobrol pertama hari itu
+function bjLikes(id) { const B = bjS(), L = []; if (B.topi && BJ_TOPI[B.topi][4] === id) L.push(BJ_TOPI[B.topi][0]); if (B.kostum && BJ_KOSTUM[B.kostum][4] === id) L.push(BJ_KOSTUM[B.kostum][0]); return L; }
+{ const _ft = fTalk; fTalk = function (id) { const r = _ft.apply(this, arguments); if (r && G) { const L = bjLikes(id); if (L.length) { fAdd(id, 1); setTimeout(() => toast(`👕 ${(FRIENDS[id] && FRIENDS[id].name) || id} suka ${L.join(' & ')} yang Bambi pakai! ${fIc(id)} +1`, 3000), 900); } } return r; }; }
+// ---- menu ganti baju (lemari) & toko
+function bjPreview(sz = 120) { const c = el('canvas', { width: sz, height: Math.round(sz * 1.4), style: `width:${sz}px;height:${Math.round(sz * 1.4)}px;image-rendering:pixelated;background:radial-gradient(#fff6e0,#e8d3a8);border:2px solid #8a5a2b;border-radius:10px;flex:none` });
+  const g = c.getContext('2d'), draw = () => { if (!c.isConnected) return; try { g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false;
+    const dir = ['down', 'right', 'down', 'left'][Math.floor(now / 2.5) % 4], fr = Math.floor(now * 6) % 4, B = bjS(), K = BJ_KOSTUM[B.kostum], kim = K && IMG[K[2]];
+    const fitH = c.height * 0.86, foot = c.height * 0.95, cx = c.width / 2; let hd, hx, hy, hw, flip = false;
+    if (kim && !kim.ph) { const col = (BJ_DIRROW[dir] * 4 + fr) * 112, d = bjHead(kim, col, 0, 112, 184); if (d) { const k = fitH / (d.bot - d.top), dx = cx - 56 * k, dy = foot - d.bot * k;
+      g.drawImage(kim, col, 0, 112, 184, dx, dy, 112 * k, 184 * k); hx = dx + d.cx * k; hy = dy + d.top * k; hw = d.w * k; flip = dir === 'left'; } }
+    else { const a = 'walk_' + dir, sp = SPR[a], im = IMG['b_' + a]; if (sp && im && !im.ph) { const f = fr % sp.n, d = bjHead(im, f * sp.w, 0, sp.w, sp.h); if (d) { const k = fitH / (d.bot - d.top), dx = cx - (d.cx) * k, dy = foot - d.bot * k;
+      g.drawImage(im, f * sp.w, 0, sp.w, sp.h, dx, dy, sp.w * k, sp.h * k); hx = dx + d.cx * k; hy = dy + d.top * k; hw = d.w * k; } } }
+    if (hw && B.topi) bjHatDraw(hx, hy, hw, flip, null, g); } catch (e) {} requestAnimationFrame(draw); };
+  requestAnimationFrame(draw); return c; }
+function bjRows(body, shop) { const B = bjS();
+  const row = (t, id, nm, pr, ic, sub, onWear) => { const own = bjHas(t, id), worn = (t === 'topi' ? B.topi : t === 'warna' ? B.warna : B.kostum) === id;
+    if (!shop && !own) return; body.append(el('div', { class: 'row' }, ic, el('div', { class: 'grow', html: `<b>${nm}</b>${worn ? ' 👕 <span style="color:#2e7d32">dipakai</span>' : ''}<div class="sub">${sub}</div>` }),
+      own ? button(worn ? 'Lepas' : 'Pakai', worn ? '' : 'green', () => { B[t] = worn ? null : id; if (t === 'warna') BJ_HEAD.clear(); sfx('click'); save(); menuRefresh && menuRefresh(); })
+        : button(`Beli ${rp(pr)}`, 'orange', () => { if (G.money < pr) return toast('💸 Uangnya kurang.', 1800); G.money -= pr; B.own[t + ':' + id] = G.day; B[t] = id; djTalkT = now + 3; sfx('coin'); updateHUD(); save();
+          toast(`👕 <b>${nm}</b> dibeli & langsung dipakai!`, 2600); statAdd && statAdd('baju'); menuRefresh && menuRefresh(); }, G.money < pr))); };
+  const lk = id => { const f = FRIENDS[id]; return f ? ` · disukai ${f.name}` : ''; };
+  body.append(el('h3', {}, '🧢 Topi & Aksesori'));
+  for (const id in BJ_TOPI) { const T = BJ_TOPI[id]; row('topi', id, T[0], T[1], el('img', { src: `assets/baju/ik_${id}.webp`, style: 'width:48px;height:48px;image-rendering:pixelated' }), `Dipakai di semua pose.${T[4] ? lk(T[4]) : ''}`); }
+  body.append(el('h3', {}, '🎨 Warna Baju'));
+  for (const id in BJ_WARNA) { const T = BJ_WARNA[id]; row('warna', id, T[0], T[1], el('div', { style: `width:44px;height:44px;border-radius:8px;border:2px solid #5a3412;background:${T[3]};flex:none` }), 'Kaos Bambi diwarnai ulang di semua pose (jalan, mancing, duduk).'); }
+  body.append(el('h3', {}, '🥋 Kostum'));
+  for (const id in BJ_KOSTUM) { const T = BJ_KOSTUM[id], ic = el('div', { style: `width:48px;height:64px;flex:none;background:url(assets/baju/${id}.webp) 0 0/${48 * 16 / 1}px 64px no-repeat;image-rendering:pixelated;background-size:${16 * 48 * 112 / 112}px 64px` });
+    ic.style.backgroundSize = `${64 * 112 / 184 * 16}px 64px`; ic.style.width = `${Math.round(64 * 112 / 184)}px`; row('kostum', id, T[0], T[1], ic, `${T[3]} Tampil saat diam, jalan & lari.${lk(T[4])}`); }
+  if (!shop && !Object.keys(B.own).length) body.append(el('div', { class: 'sub', html: '👕 Belum punya baju baru. Beli di <b>Distro Kawung Clothing</b>, Kebon Kawung (depan Stasiun Bandung).' })); }
+function bajuMenu(shop) { djTalkT = now + 3; const B = bjS();
+  openMenu(shop ? '👕 Distro Kawung Clothing' : '🚪 Lemari Baju', body => {
+    const top = el('div', { class: 'row', style: 'align-items:center;gap:12px' }, bjPreview(110));
+    top.append(el('div', { class: 'grow', html: shop ? `<b>Teh Nadia:</b> <i>"${DJ_SAY[G.day % DJ_SAY.length]}"</i><div class="sub" style="margin-top:6px">Semua baju hanya untuk gaya, tidak menambah kekuatan. Tokoh tertentu senang kalau Bambi memakai kesukaannya.</div>` : '<b>Ganti baju</b><div class="sub">Pilih topi, warna kaos, atau kostum yang sudah dimiliki.</div>' }));
+    body.append(top);
+    if (B.topi || B.warna || B.kostum) body.append(el('div', { class: 'big-actions' }, button('↩️ Kembali ke baju biasa', '', () => { B.topi = B.warna = B.kostum = null; save(); menuRefresh && menuRefresh(); })));
+    bjRows(body, shop); }); }
+const DJ_SAY = ['Wilujeng sumping di Kawung Clothing! Desain kaos teh ku Teteh sorangan, lho.', 'Kang Bambi teh cocok pisan make caping, asa petani gaul, hihi.', 'Pangsi mah baju jawara Sunda. Make éta, dijamin gagah!',
+  'Coba heula di cermin, Kang. Gratis nyobian mah.', 'Warna kaos bisa diganti di lemari imah ogé, teu kudu ka dieu.'];
+let djTalkT = 0;
+// ---- tampak depan di Kebon Kawung
+kosKawungDraw = (o => function (items, cf) { const t = tod(), I0 = IMG.dj_depan_siang;
+  if (I0 && !I0.ph) { const R = DJ_FRONT, x = R.x * SS, y = R.y * SS, w = R.w * SS, h = R.h * SS; ctx.drawImage(I0, x, y, w, h);
+    if (t.sore > 0 && IMG.dj_depan_sore && !IMG.dj_depan_sore.ph) { ctx.save(); ctx.globalAlpha = t.sore; ctx.drawImage(IMG.dj_depan_sore, x, y, w, h); ctx.restore(); }
+    if (t.malam > 0 && IMG.dj_depan_malam && !IMG.dj_depan_malam.ph) { ctx.save(); ctx.globalAlpha = t.malam; ctx.drawImage(IMG.dj_depan_malam, x, y, w, h); ctx.restore(); }
+    if (t.malam > 0.25 && djOpen()) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4 * t.malam; const lx = 200 * SS, ly = 540 * SS, g = ctx.createRadialGradient(lx, ly, 3, lx, ly, 80); g.addColorStop(0, 'rgba(255,215,140,1)'); g.addColorStop(1, 'rgba(255,215,140,0)'); ctx.fillStyle = g; ctx.fillRect(lx - 80, ly - 80, 160, 160); ctx.restore(); } }
+  if (djOpen()) actMark(DJ_DOOR[0] * SS, (DJ_DOOR[1] - 150) * SS, DJ_DOOR[1] * SS, items);
+  o(items, cf); })(kosKawungDraw);
+kosKawungUpdate = (o => function () { if (o()) return true;
+  if (dist(P.x, P.y, DJ_DOOR[0] * SS, DJ_DOOR[1] * SS) < 46 * SS) { hint(djOpen() ? '<kbd>E</kbd> 👕 Masuk <b>Distro Kawung Clothing</b>' : '👕 Kawung Clothing tutup (buka 09:00–21:00)'); if (djOpen() && hit('e')) djEnter(); return true; }
+  return false; })(kosKawungUpdate);
+// ---- dalam distro
+const DJ_BLK = [[0, 0, 1672, 362], [10, 270, 232, 612], [205, 345, 448, 668], [428, 345, 645, 668], [1300, 100, 1500, 412], [1490, 60, 1672, 440]];
+const djStand = (x, y) => { const ix = x / SS, iy = y / SS; if (iy > 735 && ix > 712 && ix < 965 && iy < 800) return true; if (ix < 30 || ix > 1645 || iy < 362 || iy > 735) return false; return !DJ_BLK.some(b => ix > b[0] && ix < b[2] && iy > b[1] && iy < b[3]); };
+const DJ_PT = { nadia: [850, 352], kasir: [850, 410], cermin: [1385, 468], ganti: [1566, 488], rak: [470, 700], rak2: [120, 660] };
+function djEnter() { goto('distro', () => { P.x = 840 * SS; P.y = 725 * SS; P.dir = 'up'; djTalkT = now + 3; sfx('coin');
+  toast(`👕 <b>Teh Nadia:</b> <i>"${bjS().seen ? 'Eh, Kang Bambi! Aya barang anyar, sok dipilih.' : 'Wilujeng sumping di Kawung Clothing! Distro leutik, tapi kaos jeung topina dijamin unik.'}"</i>`, 3800); bjS().seen = 1; }); }
+let djMirror = 0;
+function djUpdate(dt) {
+  if (menuOpen) return; walkUpdate(dt, 150, djStand, klScale); advanceTime(dt * TIME_K);
+  if (P.y / SS > 742) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke Kebon Kawung'); if (hit('e') || P.y / SS > 790) goto('kawung', () => { P.x = DJ_DOOR[0] * SS; P.y = 668 * SS; P.dir = 'down'; kkCam = clamp(P.x - W / 2, 0, kkWW() - W); }); return; }
+  if (!djOpen()) hint('🕘 Teh Nadia: "Punten, Kang, distro tos badé tutup." · keluar lewat pintu bawah');
+  const near = (p, r) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
+  if (near(DJ_PT.kasir, 190)) { hint('<kbd>E</kbd> 👕 Belanja di kasir <b>Teh Nadia</b> (topi, warna kaos, kostum)'); if (hit('e')) bajuMenu(true); return; }
+  if (near(DJ_PT.cermin, 95)) { hint('<kbd>E</kbd> 🪞 Ngaca & coba baju di cermin'); if (hit('e')) { djMirror = now + 6; bajuMenu(true); } return; }
+  if (near(DJ_PT.ganti, 80)) { hint('<kbd>E</kbd> 🚪 Ruang ganti: pakai baju yang sudah dimiliki'); if (hit('e')) bajuMenu(false); return; }
+  if (near(DJ_PT.rak, 120) || near(DJ_PT.rak2, 120)) { hint('<kbd>E</kbd> 🧥 Lihat rak baju'); if (hit('e')) bajuMenu(true); return; }
+  hint(null); }
+function djDraw() {
+  const t = tod(), I = IMG.distro_dalam; if (I && !I.ph) ctx.drawImage(I, 0, 0, W, H);
+  if (t.malam > 0 || t.sore > 0) { ctx.save(); ctx.fillStyle = `rgba(30,20,40,${0.15 * t.malam + 0.05 * t.sore * (1 - t.malam)})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  const nr = dist(P.x, P.y, DJ_PT.kasir[0] * SS, DJ_PT.kasir[1] * SS) < 230 * SS, fr = djTalkT > now ? 3 : nr ? (now % 5 < 1.6 ? 2 : 0) : (now + 1.3) % 4 < 0.15 ? 1 : 0;
+  const O = IMG.kk_nadia; if (O && !O.ph) { const a = DJ_PT.nadia, tall = 262 * SS, k = tall / 184, x = a[0] * SS, y = a[1] * SS; ctx.drawImage(O, fr * 112, 0, 112, 184, x - 56 * k, y - 184 * k, 112 * k, 184 * k);
+    if (I && !I.ph) { const sx = I.width / 1672, sy = I.height / 941; ctx.drawImage(I, 612 * sx, 208 * sy, 490 * sx, 146 * sy, 612 * SS, 208 * SS, 490 * SS, 146 * SS); }
+    if (nr) label('Teh Nadia', x, y - 184 * k - 8, 13); }
+  // pantulan Bambi di cermin saat dekat
+  if (dist(P.x, P.y, DJ_PT.cermin[0] * SS, DJ_PT.cermin[1] * SS) < 160 * SS) { ctx.save(); ctx.beginPath(); ctx.moveTo(1345 * SS, 140 * SS); ctx.lineTo(1440 * SS, 130 * SS); ctx.lineTo(1405 * SS, 375 * SS); ctx.lineTo(1330 * SS, 362 * SS); ctx.closePath(); ctx.clip();
+    ctx.globalAlpha = 0.6; const sv = P.dir; P.dir = 'down'; drawChar('idle', 0, 1386 * SS, 350 * SS, klScale(P.y) * 0.5, false); P.dir = sv; ctx.restore(); }
+  const items = []; actMark(DJ_PT.kasir[0] * SS, 205 * SS, DJ_PT.kasir[1] * SS, items); actMark(DJ_PT.cermin[0] * SS, 330 * SS, DJ_PT.cermin[1] * SS, items); actMark(DJ_PT.ganti[0] * SS, 330 * SS, DJ_PT.ganti[1] * SS, items);
+  items.push({ y: P.y, d: () => drawPlayer(klScale(P.y)) }); items.sort((a, b) => a.y - b.y).forEach(i => i.d());
+}
+// ---- lemari di rumah, kos, menu tenda
+rmLemari = (o => function () { openMenu('🚪 Lemari', body => { body.append(el('div', { class: 'big-actions' }, button('👕 Ganti baju', 'green', () => { closeMenu(); setTimeout(() => bajuMenu(false), 40); }), button('🏆 Lemari koleksi', '', () => { closeMenu(); setTimeout(o, 40); }))); }); })(rmLemari);
+// ---------- v501: SITU DATAR BUANA lebih hidup — hanjuang, alang-alang, rumput liar, bunga liar khas Sunda (sprite bergoyang swBend) ----------
+toLoad.sw_hanjuang = 'assets/extra/sw_hanjuang.webp'; toLoad.sw_rumput2 = 'assets/extra/sw_rumput2.webp'; toLoad.sw_alang = 'assets/extra/sw_alang.webp'; toLoad.sw_bungaliar = 'assets/extra/sw_bungaliar.webp';
+Object.assign(SW_DIM, { hanjuang: [422, 796], rumput2: [370, 523], alang: [485, 828], bungaliar: [298, 374] });
+Object.assign(SW_AMP, { hanjuang: 2.4, rumput2: 2.6, alang: 4.2, bungaliar: 1.6 });
+PLANTS.situ = [['hanjuang', 182, 806, 112], ['alang', 708, 838, 118], ['rumput2', 420, 815, 52], ['bungaliar', 300, 808, 40], ['rumput2', 880, 846, 50], ['bungaliar', 1010, 852, 38],
+  ['rumput2', 1235, 850, 54], ['bungaliar', 1335, 853, 40], ['rumput2', 1455, 842, 50], ['hanjuang', 1585, 830, 108], ['alang', 1180, 845, 96], ['rumput2', 100, 700, 50], ['bungaliar', 70, 600, 36],
+  ['rumput2', 520, 940, 74], ['bungaliar', 1110, 938, 62], ['hanjuang', 1660, 945, 150], ['alang', 20, 948, 140]];
+{ const _sd = situDraw; situDraw = function () { const _dp = drawPlayer, items = []; drawPlants(items, 'situ'); items.sort((a, b) => a.y - b.y);
+  drawPlayer = function (sc) { for (const i of items) if (i.y <= P.y) i.d(); _dp(sc); for (const i of items) if (i.y > P.y) i.d(); };
+  try { _sd(); } finally { drawPlayer = _dp; } }; }
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
@@ -16136,7 +16308,9 @@ function stBoard() { stSit = null; toast(`👮 <b>Kondektur:</b> “Tiket ${ST_C
       for (let i = -1; i < Math.ceil((x1 - x0) / w) + 2; i++) { const x = x0 + i * w - off, mir = ((i % 2) + 2) % 2 === 1; c.save(); if (mir) { c.translate(x + w, y0 - 20); c.scale(-1, 1); c.drawImage(J.bg, 0, 0, J.bg.width, sh, 0, 0, w, gh + 40); } else c.drawImage(J.bg, 0, 0, J.bg.width, sh, x, y0 - 20, w, gh + 40); c.restore(); }
       c.filter = 'none';
       if (J.full.complete) { c.globalAlpha = 0.1; c.drawImage(J.full, 0, 0); c.globalAlpha = 1; } c.restore(); } // pantulan samar kabin di kaca
-    if (J.fr.complete && J.fr.width) c.drawImage(J.fr, 0, 0); c.restore(); jRaf = requestAnimationFrame(jDraw); };
+    if (J.fr.complete && J.fr.width) c.drawImage(J.fr, 0, 0);
+    if (catOwned() && IMG.kucing) { const ch = 150, cw = ch * CAT_CW / CAT_CH, cx = x0 + 230, fy = y1 + 50; c.drawImage(IMG.kucing, (t % 9 < 7 ? 2 : 1) * CAT_CW, 3 * CAT_CH, CAT_CW, CAT_CH, cx - cw / 2, fy - ch, cw, ch); if (t % 9 < 7) { c.font = 'bold 26px sans-serif'; c.fillStyle = '#fff'; c.fillText('z', cx + 30, fy - ch * 0.7 - (t % 1.5) * 14); } } // v501: Si Oyen tidur di ambang jendela
+    c.restore(); jRaf = requestAnimationFrame(jDraw); };
   jRaf = requestAnimationFrame(jDraw);
   const txt = el('div', { style: 'position:absolute;left:50%;bottom:8%;transform:translateX(-50%);background:#fff8e7;border:3px solid #8a5a2b;border-radius:6px;padding:10px 16px;font-size:16px;max-width:76%;color:#3b2a1a;box-shadow:0 3px 0 #5a3412;text-align:center' });
   const say = [`🚆 <b>${K.nm}</b> ${H.kota} → ${ST[to].kota} · ${C.n}<br><i>"Kereta segera diberangkatkan. Periksa kembali barang bawaan Anda."</i>`, sore ? `🌇 ${C.say} Matahari tenggelam di balik Gunung Raung.` : `🌙 ${C.say}`,
@@ -16569,7 +16743,7 @@ function kosUpdate(dt) {
   if (kosLv('laptop') && near(KOS_PT.meja, 100)) { hint('<kbd>E</kbd> 💻 Kerja sambilan di laptop'); if (hit('e')) kosWork(); return; }
   if (kosLv('akuarium') && near(KOS_PT.akuarium, 100)) { hint('<kbd>E</kbd> 🐠 Akuarium'); if (hit('e')) kosAqua(); return; }
   if (kosLv('rak') && near(KOS_PT.rak, 90)) { hint('<kbd>E</kbd> 🎣 Lihat rak joran'); if (hit('e')) kosRak(); return; }
-  if (near(KOS_PT.lemari, 80)) { hint('<kbd>E</kbd> 🚪 Lemari'); if (hit('e')) toast('🚪 Lemari baju. Kaos mancing, jaket, dan satu kemeja kantor yang makin jarang dipakai.', 3000); return; }
+  if (near(KOS_PT.lemari, 80)) { hint('<kbd>E</kbd> 🚪 Lemari'); if (hit('e')) bajuMenu(false); return; }
   if (kosPotInteract(near)) return;
   if (near(KOS_PT.jendela, 110)) { hint('🚆 Dari jendela kelihatan rél dan kereta yang lewat.'); return; }
   hint(null);
