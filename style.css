@@ -426,3 +426,16 @@ body.title-wait #btn-new, body.title-wait #btn-continue { opacity: .6; cursor: p
 .pxbar > *, .bar > i, .g-bar > i, .enbar > i, .ld-bar > i { border-radius: 0 !important; box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.28); }
 .pxbar::after, .bar::after, .g-bar::after, .enbar::after, .ld-bar::after { content: ''; position: absolute; inset: 0; pointer-events: none;
   background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(0,0,0,.3) calc(10% - 1px) 10%); }
+/* v496: jendela menu & tombol bergaya pixel art (kit assets/ui/sv_*.webp + hud_panel) */
+#menu-card { border: 16px solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: url(assets/ui/hud_panel.webp) 22 fill / 16px / 0 stretch; image-rendering: pixelated; filter: drop-shadow(0 8px 16px rgba(0,0,0,.55)); }
+#menu-head { background: none; padding: 2px 6px 10px; text-shadow: 0 2px 0 #3a2310; }
+#menu-body { background: #f6e7c8; border: 3px solid #3a2310; box-shadow: inset 0 0 0 3px #d9b77d; border-radius: 0; color: #3a2310; }
+#menu-close { background: none; border: 0; border-radius: 0; border-image: url(assets/ui/sv_merah.webp) 16 fill / 8px / 0 stretch; width: 40px; height: 34px; text-shadow: 0 2px 0 #641e16; }
+.row { border-radius: 0; }
+.row:nth-child(odd) { background: rgba(122, 74, 32, .1); box-shadow: inset 0 -2px 0 rgba(122,74,32,.12); }
+.btn { background: none; border: 0; border-radius: 0; border-image: url(assets/ui/sv_biru.webp) 16 fill / 8px / 0 stretch; padding: 8px 16px 10px; text-shadow: 0 2px 0 rgba(0,0,0,.45); image-rendering: pixelated; }
+.btn.green { background: none; border-image-source: url(assets/ui/sv_hijau.webp); }
+.btn.orange { background: none; border-image-source: url(assets/ui/sv_oranye.webp); }
+.btn.red { background: none; border-image-source: url(assets/ui/sv_merah.webp); }
+.btn:disabled { background: none; border-image-source: url(assets/ui/sv_abu.webp); color: #e8e8e8; }
+.btn:active:not(:disabled) { transform: translateY(2px); }
