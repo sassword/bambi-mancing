@@ -10730,11 +10730,120 @@ function lhDraw(items) { const on = lhOn(), cf = charFilter(), I = IMG.olah_para
     sbNpc('sarni', [LH_PT[0] + 40, LH_PT[1] - 10], fr, 'Mbok Sarni', items, on ? ['Iwake wis garing setengah!', 'Panase apik dino iki.', 'Ojo lali dibalik, Le.'] : ['Lahan jemur iso disewa, Le!', 'Iwak asin Sendang Biru!']); }
   else actMark(LH_PT[0] * SS, (LH_PT[1] - 80) * SS, LH_PT[1] * SS, items); }
 function lhInteract() { if (dist(P.x, P.y, LH_PT[0] * SS, LH_PT[1] * SS) > 72 * SS) return false;
-  const done = olRackDone('lahan'); hint(`<kbd>E</kbd> 🐟 ${sarniHere() ? '<b>Mbok Sarni</b> · ' : ''}Lahan jemur Koperasi Mina Biru${lhOn() ? (done ? ' — <b>ikan sudah jadi!</b>' : olRackBusy('lahan') ? ' (sedang dijemur)' : '') : ' · sewa'}`);
+  const done = olRackDone('lahan'); hint(`<kbd>E</kbd> 🐟 ${sarniHere() ? '<b>Mbok Sarni</b> · ' : ''}Lahan jemur Koperasi Mina Biru${lhOn() ? (done ? ' — <b>ikan sudah jadi!</b>' : olRackBusy('lahan') ? ' (sedang dijemur)' : '') : ' · titip olah / sewa'}`);
   if (hit('e')) lhMenu(); return true; }
 setTimeout(() => { SB_PT.rahman = [2120, 612]; }, 0);
 // ---- badge
 setTimeout(() => BADGES.push(['juraganasin', 'Juragan Asin', 'Hasilkan 100 olahan ikan (ikan asin, jambal, cumi asin, pindang)', () => statOf().olah || 0, 100, 100000]), 0);
+
+// =====================================================================
+//  TITIP OLAH KE KOPERASI MINA BIRU (v481) — khusus Sendang Biru
+//  Ikan laut dititip ke Mbok Sarni (juga langsung saat kapal sandar), ibu-ibu mengerjakan semuanya
+//  (belah, garami, jemur, balik, terpal, rebus pindang). Upah per ekor. Mutu ⭐⭐ (15% ⭐⭐⭐).
+//  Hasil dikirim ke: gudang koperasi (ambil sendiri, 14 hari) / rumah Sigura / kamar kos (peti kiriman, besok 07:00)
+//  / langsung dijual ke Bu Tini (−5%) / Warung Sambelan (jadi porsi di panci).
+//  Gambar peti: assets/olah/peti.webp (2 sel: tertutup, terbuka), bahan hasil_ai/titip_olah/.
+// =====================================================================
+toLoad.olah_peti = 'assets/olah/peti.webp';
+const TT_UPAH = 2000, TT_UPAH_P = 3000, TT_MAX = 30, TT_KIRIM = 10000, TT_SIMPAN = 14;
+const TT_DEST = {
+  ambil:  { nm: 'Simpan di gudang koperasi', ic: '📦', sub: `ambil sendiri di Sendang Biru · gratis · disimpan ${TT_SIMPAN} hari` },
+  rumah:  { nm: 'Kirim ke rumah Sigura', ic: '🏠', sub: `peti kiriman di dekat pintu · ${rp(TT_KIRIM)} · tiba besok 07:00` },
+  kos:    { nm: 'Kirim ke kamar kos', ic: '🚪', sub: `peti kiriman di kamar · ${rp(TT_KIRIM)} · tiba besok 07:00` },
+  tini:   { nm: 'Langsung jual ke Bu Tini', ic: '💰', sub: 'uang masuk begitu jadi · komisi koperasi 5%' },
+  warung: { nm: 'Kirim ke Warung Sambelan', ic: '🍲', sub: `langsung jadi porsi Ikan Asin / Pindang di panci warung · ${rp(TT_KIRIM)}` },
+};
+const ttS = () => { const O = olS(); O.titip = O.titip || []; O.gudang = O.gudang || []; O.kirim = O.kirim || { rumah: [], kos: [] }; O.kq = O.kq || []; return O; };
+const ttBusy = () => ttS().titip.reduce((a, b) => a + b.items.length, 0);
+const ttOk = () => (sbS().nights || 0) >= 1;
+const ttDestOk = d => d === 'rumah' ? homeOwn() : d === 'kos' ? !!kosS().own : d === 'warung' ? !!(G.recipes && (G.recipes.asin || G.recipes.pindang)) : true;
+const ttList = () => G.cooler.map((f, i) => [f, i]).filter(([f]) => olSea(f.type) && olProdOf(f.type, true));
+const ttFishNm = t => FISH[t] ? FISH[t].name.replace('Ikan ', '') : t;
+const ttMsg = text => { G.replyQ = G.replyQ || []; G.replyQ.push({ from: 'sarni', text, at: absMin() + 1 }); };
+setTimeout(() => { CONTACTS.sarni = { name: 'Mbok Sarni (Koperasi Mina Biru)', ic: '🧕' }; }, 0);
+
+function titipMenu(fromDock) { const O = ttS(), here = sarniHere();
+  openMenu('👩‍🍳 Titip Olah ke Koperasi Mina Biru', body => {
+    body.append(el('div', { class: 'row' }, sbFace('sarni', fromDock ? 1 : 0), el('div', { class: 'grow', html: `<i>"${fromDock ? 'Wah, oleh akeh, Le! Iwake titipno mbok wae, ben diolah ibu-ibu. Awakmu ngaso.' : 'Titipno wae, Le. Ibu-ibu sing mbelah, nggarami, njemur, mbalik. Awakmu tinggal terima beres.'}"</i>` })));
+    if (!ttOk()) { body.append(el('div', { class: 'sub', html: '🔒 Koperasi menerima titipan dari nelayan yang sudah <b>pernah melaut menginap</b> bareng Pak Darsono.' })); body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); return; }
+    body.append(el('div', { class: 'sub', html: `Upah ibu pengolah <b>${rp(TT_UPAH)}</b>/ekor (pindang ${rp(TT_UPAH_P)}). Semua dikerjakan: belah, garami, jemur, balik, tutup terpal saat hujan. Mutu <b>⭐⭐</b>, kadang ⭐⭐⭐. Maks ${TT_MAX} ekor sedang diolah.` }));
+    // gudang koperasi
+    if (O.gudang.length) { const n = O.gudang.length, soon = Math.min(...O.gudang.map(g => g.until));
+      body.append(el('div', { class: 'row' }, el('div', { style: 'width:56px;height:46px;flex:none;background:url(assets/olah/peti.webp) 0 0/112px 46px no-repeat' }), el('div', { class: 'grow', html: `<b>📦 Gudang koperasi</b>: ${n} olahan siap diambil<div class="sub">${olGroupTxt(O.gudang.map(g => g.o))} · disimpan sampai hari ke-${soon}</div>` }),
+        button('🧺 Ambil semua ke tas', 'green', () => { const got = O.gudang.map(g => g.o); O.bag.push(...got); O.gudang = []; sfx('catch'); toast(`🧺 ${got.length} olahan dari gudang koperasi masuk tas.`, 3000); save(); menuRefresh && menuRefresh(); }))); }
+    // sedang diolah
+    if (O.titip.length) { body.append(el('h3', {}, '⏳ Sedang diolah ibu-ibu'));
+      for (const b of O.titip) { const left = Math.max(0, b.at - absMin()), D = TT_DEST[b.dest];
+        body.append(el('div', { class: 'row' }, el('img', { src: olIco(b.items[0].p) }), el('div', { class: 'grow', html: `${olGroupTxt(b.items)}<div class="sub">${left ? `⏳ ±${Math.floor(left / 60)} jam ${Math.round(left % 60)} menit lagi` : '✅ selesai'} · ${D.ic} ${D.nm}</div>` }))); } }
+    if (O.kq.length) body.append(el('div', { class: 'sub', html: `🚚 Dalam pengiriman: ${O.kq.map(k => `${k.items.length} olahan ke ${k.dest === 'rumah' ? 'rumah' : 'kos'} (tiba hari ke-${Math.floor(k.arr / 1440)} 07:00)`).join(' · ')}` }));
+    // titip baru
+    const room = TT_MAX - ttBusy(), list = ttList(), pick = [], pindang = [];
+    body.append(el('h3', {}, `🐟 Titip ikan baru (sisa tempat ${room})`));
+    if (!here && !fromDock) { body.append(el('div', { class: 'sub', html: '👩‍🍳 Ibu-ibu pengolah sudah pulang (06:00–17:30). Titip lagi besok pagi.' })); body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); return; }
+    if (!list.length) { body.append(el('div', { class: 'empty' }, 'Belum ada ikan laut di cooler. Melaut dulu bareng Pak Darsono!')); body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); return; }
+    const cbs = [];
+    for (const [f, i] of list) { const p = olProdOf(f.type, true), canP = OL_PINDANG.includes(f.type);
+      const cb = el('input', { type: 'checkbox' }); cb.onchange = () => { if (cb.checked) pick.push(i); else pick.splice(pick.indexOf(i), 1); upd(); }; cbs.push(cb);
+      const row = el('label', { class: 'row' }, cb, el('img', { src: toLoad['f_' + f.type] }), el('div', { class: 'grow', html: `${FISH[f.type].name} ${f.kg.toFixed(1)} kg <span class="sub">segar ${rp(fishPrice(f))} → ${OLAH[p].nm} ±${rp(olPrice({ p, type: f.type, kg: f.kg, q: 2 }))}</span>` }));
+      if (canP) { const pb = el('input', { type: 'checkbox' }); pb.onchange = () => { if (pb.checked) pindang.push(i); else pindang.splice(pindang.indexOf(i), 1); upd(); }; row.append(el('span', { class: 'sub', style: 'white-space:nowrap' }, pb, ' pindang')); }
+      body.append(row); }
+    body.append(el('div', { class: 'big-actions' }, button('☑️ Pilih semua', '', () => { cbs.forEach(cb => { if (!cb.checked) { cb.checked = true; cb.onchange(); } }); })));
+    // tujuan
+    body.append(el('h3', {}, '📍 Hasilnya dikirim ke mana?'));
+    let dest = 'ambil'; const radios = [];
+    for (const k in TT_DEST) { const D = TT_DEST[k], ok = ttDestOk(k);
+      const r = el('input', { type: 'radio', name: 'ttdest' }); r.checked = k === dest; r.disabled = !ok; r.onchange = () => { if (r.checked) { dest = k; upd(); } }; radios.push(r);
+      body.append(el('label', { class: 'row', style: ok ? '' : 'opacity:.5' }, r, el('div', { class: 'grow', html: `${D.ic} <b>${D.nm}</b><div class="sub">${ok ? D.sub : k === 'rumah' ? '🔒 belum punya rumah di Sigura' : k === 'kos' ? '🔒 belum ngekos di Kebon Kawung' : '🔒 belum punya resep Ikan Asin / Pindang di warung'}</div>` }))); }
+    const cost = () => pick.reduce((a, i) => a + (pindang.includes(i) ? TT_UPAH_P : TT_UPAH), 0) + (pick.length && ['rumah', 'kos', 'warung'].includes(dest) ? TT_KIRIM : 0);
+    const go = button('', 'orange', () => ttGo(pick, pindang, dest, cost()));
+    const upd = () => { const c = cost(); go.textContent = pick.length ? `👩‍🍳 Titip ${pick.length} ekor (${rp(c)})` : '👩‍🍳 Titip (centang ikannya dulu)'; go.disabled = !pick.length || pick.length > room || G.money < c; };
+    upd(); body.append(el('div', { class: 'big-actions' }, go, button('Tutup', '', closeMenu))); }); }
+function olGroupTxt(os) { const g = {}; for (const o of os) { const k = OLAH[o.p].nm + ' ' + olStar(o.q); g[k] = (g[k] || 0) + 1; } return Object.entries(g).map(([k, n]) => `<b>${k}</b> ×${n}`).join(', '); }
+function ttGo(pick, pindang, dest, c) { if (!pick.length) return; const O = ttS();
+  if (pick.length > TT_MAX - ttBusy()) return toast(`Ibu-ibu cuma sanggup ${TT_MAX - ttBusy()} ekor lagi.`); if (G.money < c) return toast('Uangnya kurang.');
+  const items = pick.map(i => { const f = G.cooler[i], p = pindang.includes(i) ? 'pindang' : olProdOf(f.type, true); return { p, type: f.type, kg: f.kg, q: Math.random() < 0.15 ? 3 : 2 }; });
+  const jam = Math.max(...items.map(o => OLAH[o.p].jam)); let at = absMin() + jam * 60 + 40;
+  // ibu-ibu kerja 06:00–17:30: kalau selesai lewat jam kerja, dibungkus besok pagi
+  { const m = at % 1440; if (m > 17.5 * 60) at = at - m + 1440 + 7 * 60; else if (m < 6 * 60) at = at - m + 7 * 60; }
+  G.money -= c; removeFish(pick); O.titip.push({ items, at, dest, day: G.day }); statAdd('olahUpah', c); statAdd('titip', items.length); updateHUD(); sfx('coin'); gainXp(3 + items.length, 'titip olah');
+  closeMenu(); toast(`👩‍🍳 ${items.length} ikan dititip ke Mbok Sarni. Jadi sekitar <b>${clockStr(at)}</b> → ${TT_DEST[dest].ic} ${TT_DEST[dest].nm}. Kabar lewat HP.`, 5000); save(); }
+const clockStr = a => { a = Math.round(a); const d = Math.floor(a / 1440), m = a % 1440; return `${d !== G.day ? `hari ke-${d} ` : ''}${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+// ---- tiap 2 detik: titipan selesai → dikirim; kiriman tiba
+function ttTick() { if (!G || !G.day || !G.olah) return; const O = ttS(), t = absMin();
+  for (const b of O.titip.filter(b => t >= b.at)) { const n = b.items.length, txt = olGroupTxt(b.items).replace(/<[^>]+>/g, ''); O.n += n; statAdd('olah', n);
+    if (b.dest === 'ambil') { for (const o of b.items) O.gudang.push({ o, until: G.day + TT_SIMPAN }); ttMsg(`Le, titipanmu wis dadi: ${txt}. Tak simpen ning gudang koperasi, njupuk sak-sempatmu yo (paling suwe ${TT_SIMPAN} dina).`); }
+    else if (b.dest === 'tini') { const v = Math.round(b.items.reduce((a, o) => a + olPrice(o, 'tini'), 0) * 0.95 / 500) * 500; G.money += v; missionProgress('earn', null, v); statAdd('olahJual', n); updateHUD(); ttMsg(`Le, ${txt} wis dadi lan langsung dituku Bu Tini. Duwite ${rp(v)} wis mlebu (dipotong komisi koperasi 5%). Matur nuwun!`); }
+    else if (b.dest === 'warung') { let k = 0; for (const o of b.items) { const d = o.p === 'pindang' && DISH.pindang ? 'pindang' : 'asin'; G.dishes[d] = (G.dishes[d] || 0) + 1; (G.dishPrices[d] = G.dishPrices[d] || []).push(Math.round(dishPrice(d, { type: o.type, kg: o.kg }) * (1.05 + 0.15 * o.q) / 500) * 500); k++; }
+      ttMsg(`Le, ${txt} wis tak kirim nang Warung Sambelan. Mang Dadang wis nampa, ${k} porsi siap didol.`); }
+    else { const arr = (Math.floor(t / 1440) + 1) * 1440 + 7 * 60; O.kq.push({ items: b.items, dest: b.dest, arr }); ttMsg(`Le, ${txt} wis dadi lan dibungkus peti. Dikirim nang ${b.dest === 'rumah' ? 'omahmu ning Sigura-gura' : 'kosmu ning Kebon Kawung'}, tekan sesuk isuk jam 7.`); } }
+  O.titip = O.titip.filter(b => t < b.at);
+  for (const k of O.kq.filter(k => t >= k.arr)) { O.kirim[k.dest].push(...k.items); toast(`🚚 Peti kiriman Koperasi Mina Biru tiba di ${k.dest === 'rumah' ? 'rumah Sigura' : 'kamar kos'} (${k.items.length} olahan).`, 4200); }
+  O.kq = O.kq.filter(k => t < k.arr);
+  const exp = O.gudang.filter(g => g.until < G.day); if (exp.length) { const v = Math.round(exp.reduce((a, g) => a + olPrice(g.o, 'tini'), 0) * 0.8 / 500) * 500; O.gudang = O.gudang.filter(g => g.until >= G.day); G.money += v; updateHUD();
+    ttMsg(`Le, ${exp.length} olahan ning gudang wis kesuwen ora dijupuk. Daripada apek, tak dol nang Bu Tini ${rp(v)}, duwite wis mlebu yo.`); } }
+setInterval(() => { try { ttTick(); } catch (e) { } }, 2000);
+// ---- peti kiriman di rumah & kos
+const TT_PETI = { rumah: [1180, 770], kos: [1160, 690] };
+function petiDraw(where, items) { const L = (ttS().kirim[where] || []); if (!L.length) return; const I = IMG.olah_peti; if (!I) return; const [X, Y] = TT_PETI[where], x = X * SS, y = Y * SS, fw = I.width / 2, h = 88 * SS, w = h * fw / I.height;
+  items.push({ y, d: () => { shadow(x, y, w * 0.4); ctx.drawImage(I, 0, 0, fw, I.height, x - w / 2, y - h, w, h); } }); actMark(x, y - h - 12, y, items);
+  if (dist(P.x, P.y, x, y) < 140 * SS) label(`📦 ${L.length}`, x, y - h - 30 * SS, 12, '#ffe9b8'); }
+function petiInteract(where) { const L = (ttS().kirim[where] || []); if (!L.length) return false; const [X, Y] = TT_PETI[where]; if (dist(P.x, P.y, X * SS, Y * SS) > 85 * SS) return false;
+  hint(`<kbd>E</kbd> 📦 Buka peti kiriman Koperasi Mina Biru (${L.length} olahan)`);
+  if (hit('e')) { const O = ttS(), got = O.kirim[where]; O.bag.push(...got); O.kirim[where] = []; sfx('catch'); pickGot && pickGot(olIco(got[0].p), got.length, '🐟');
+    toast(`📦 Peti dibuka: ${olGroupTxt(got)} masuk tas. Bisa dijual, dimasak, dibawa ke warung, atau jadi hadiah.`, 4500); save(); }
+  return true; }
+// ---- gudang koperasi tampak di lahan: tumpukan peti
+{ const _lhd = lhDraw; lhDraw = function (items) { _lhd(items); const n = ttS().gudang.length + ttBusy(), I = IMG.olah_peti; if (!n || !I) return; const fw = I.width / 2, cf = charFilter();
+  for (let j = 0; j < Math.min(3, Math.ceil(n / 6)); j++) { const x = (1420 + j * 34) * SS, y = (560 + (j % 2) * 6) * SS, h = 46 * SS, w = h * fw / I.height;
+    items.push({ y, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, 0, 0, fw, I.height, x - w / 2, y - h, w, h); ctx.restore(); } }); } }; }
+// ---- menu lahan & sandar kapal
+{ const _lhm = lhMenu; lhMenu = function () { if (!ttOk()) return _lhm(); openMenu('🐟 Koperasi Mina Biru', body => {
+    body.append(el('div', { class: 'row' }, sbFace('sarni', 0), el('div', { class: 'grow', html: '<i>"Arep njemur dhewe ning lahan sewaan, opo titip diolahke ibu-ibu?"</i>' })));
+    const O = ttS(), info = [ttBusy() ? `⏳ ${ttBusy()} sedang diolah` : '', O.gudang.length ? `📦 ${O.gudang.length} di gudang` : ''].filter(Boolean).join(' · ');
+    body.append(el('div', { class: 'big-actions' }, button(`👩‍🍳 Titip olah ke ibu-ibu${info ? ` (${info})` : ''}`, 'green', () => { closeMenu(); setTimeout(() => titipMenu(false), 50); }),
+      button('☀️ Lahan jemur sewaan (olah sendiri)', '', () => { closeMenu(); setTimeout(_lhm, 50); }), button('Tutup', 'orange', closeMenu))); }); }; }
+{ const _ld = ltDock; ltDock = function (auto) { const was = LT.docking; _ld(auto); if (was) return;
+  setTimeout(() => { if (scene === 'sendangbiru' && !menuOpen && ttOk() && sarniHere() && ttList().length && ttBusy() < TT_MAX) titipMenu(true); }, 2200); }; }
 
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
@@ -11633,6 +11742,7 @@ function rumahUpdate(dt) {
   if (pasCheck('rumah')) return;
   KB.fx = KB.fx.filter(f => (f.t += dt) < 1.1);
   if (catGiftInteract() || catInteract()) return;
+  if (petiInteract('rumah')) return;
   if (Math.abs(P.x / SS - 978) < 60 && P.y / SS < 445) { hint('<kbd>E</kbd> 🌱 Ke <b>halaman belakang</b> (kebun)'); if (hit('e')) kebunEnter(); return; }
   if (ibuVisit() && near([654, 641], 90)) { hint('<kbd>E</kbd> 💬 Ngobrol dengan <b>Ibu</b> (berkunjung hari Minggu)'); if (hit('e')) rmIbuTalk(); return; }
   if (near(RM_PT.kasur, 95)) { hint('<kbd>E</kbd> 🛏️ Tidur / istirahat'); if (hit('e')) rmBed(); return; }
@@ -11649,7 +11759,7 @@ function rumahDraw() {
   if (homeState().cookT > now && IMG.fx_asap) { const f = Math.floor(now * 6) % 4; ctx.save(); ctx.globalAlpha = 0.45; ctx.drawImage(IMG.fx_asap, f * 128, 0, 128, 128, 270 * SS, 228 * SS - Math.sin(now) * 3, 36, 36); ctx.restore(); }
   const items = [];
   if (ibuVisit()) kwNpc('kw_ibu', 654, 641, 140, dist(P.x, P.y, 654 * SS, 641 * SS) < 140 ? (now % 3 < 1.4 ? 2 : 0) : ((now % 4) < 0.15 ? 1 : 0), false, null, items, 'Ibu', dist(P.x, P.y, 654 * SS, 641 * SS) < 140);
-  pasDraw('rumah', items, null); actDraw('rumah', items); rmDecoDraw(items);
+  pasDraw('rumah', items, null); actDraw('rumah', items); rmDecoDraw(items); petiDraw('rumah', items);
   { const C = kbS().cat; if (C.adopt) { const s = catSpot(); catDrawAt(s.x, s.y, s.a, items, 1, s.fl); if (dist(P.x, P.y, s.x * SS, s.y * SS) < 120 * SS) label(C.nm, s.x * SS, (s.y - 66) * SS, 11, '#ffe9b8'); } if (C.gift && C.gift !== 'koin' && LBAHAN[C.gift] && IMG['cp_' + LBAHAN[C.gift][2]]) ctx.drawImage(IMG['cp_' + LBAHAN[C.gift][2]], 885 * SS, 735 * SS, 30 * SS, 30 * SS); }
   items.push({ y: P.y, d: () => drawPlayer(rmScale(P.y)) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
@@ -14724,6 +14834,7 @@ function kosUpdate(dt) {
   walkUpdate(dt, 150, kosStand, klScale); advanceTime(dt * TIME_K);
   const near = (p, r = 95) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
   if (P.y / SS > 760) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke Kebon Kawung'); if (hit('e') || P.y / SS > 790) goto('kawung', () => { P.x = KOS_DOOR[0] * SS; P.y = 662 * SS; P.dir = 'down'; kkCam = clamp(P.x - W / 2, 0, kkWW() - W); }); return; }
+  if (petiInteract('kos')) return;
   { const v = kosVisitor(); if (v && near(KV_PT[v], 85)) { hint(`<kbd>E</kbd> 💬 <b>${v === 'yogi' ? 'Kang Yogi' : 'Teh Rini'}</b> mampir`); if (hit('e')) kosVisitTalk(v); return; } }
   if (near(KOS_PT.kasur, 120)) { hint('<kbd>E</kbd> 🛏️ Tidur / istirahat'); if (hit('e')) kosBed(); return; }
   if (kosLv('kulkas') && near(KOS_PT.kulkas, 90)) { hint(`<kbd>E</kbd> 🧊 Kulkas (${(kosS().fr || []).length}/${kosFrCap()})`); if (hit('e')) kosStore('fr'); return; }
@@ -14747,7 +14858,7 @@ function kosDraw() { const K = kosS(), t = tod(), bg = IMG[K.tier === 2 ? 'kos_l
   if (kosLv('kasur') >= 2) spr('kasur2', 300);
   if (kosLv('kulkas')) spr(kosLv('kulkas') >= 2 ? 'kulkas2' : 'kulkas1');
   if (kosLv('freezer')) spr('freezer'); if (kosLv('rak')) spr('rak'); if (kosLv('kompor')) spr('kompor'); if (kosLv('laptop')) spr('meja'); if (kosLv('akuarium')) { spr('akuarium'); const a = items[items.length - 1], d0 = a.d; a.d = () => { d0(); aqDraw(); }; }
-  kosVisitDraw(items);
+  kosVisitDraw(items); petiDraw('kos', items);
   if (kosLv('kipas') === 1) spr('kipas'); if (kosLv('kipas') >= 2) spr('ac', 0);
   if (K.cook === G.day && IMG.fx_asap && now % 30 < 8) { const f = Math.floor(now * 6) % 4; items.push({ y: 999 * SS, d: () => { ctx.save(); ctx.globalAlpha = 0.4; ctx.drawImage(IMG.fx_asap, f * 128, 0, 128, 128, 1320 * SS, 560 * SS - Math.sin(now) * 3, 34, 34); ctx.restore(); } }); }
   for (const [k, n] of [['kulkas', 'kulkas'], ['freezer', 'freezer'], ['kompor', 'kompor'], ['laptop', 'meja'], ['akuarium', 'akuarium'], ['rak', 'rak']]) if (kosLv(k)) { const q = PS[n === 'kulkas' ? (kosLv('kulkas') >= 2 ? 'kulkas2' : 'kulkas1') : n]; if (q) actMark((q[0] + q[2] / 2) * SS, (q[1] - 14) * SS, (q[1] + q[3]) * SS, items); }
