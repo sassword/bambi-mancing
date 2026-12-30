@@ -1,4 +1,11 @@
 'use strict';
+// v498: alat ukur memori (hanya ?dev=1): memReport() di konsol = total piksel kanvas & ImageBitmap yang masih hidup
+if (/dev=1/.test(location.search)) { const _ce = document.createElement.bind(document), CVS = [], BMS = []; window.__CVS = CVS; window.__BMS = BMS;
+  document.createElement = function (t, o) { const e = _ce(t, o); if (String(t).toLowerCase() === 'canvas') CVS.push([new WeakRef(e), (new Error().stack || '').split('\n')[2] || '']); return e; };
+  const _cib = window.createImageBitmap; window.createImageBitmap = function () { return _cib.apply(this, arguments).then(b => { BMS.push(new WeakRef(b)); return b; }); };
+  window.memReport = () => { const by = {}; let cv = 0, bm = 0; for (const [r, st] of CVS) { const c = r.deref(); if (!c) continue; const px = c.width * c.height; cv += px; const k = (st.match(/game\.js[^:]*:(\d+)/) || [])[1] || '?'; by[k] = (by[k] || 0) + px; }
+    for (const r of BMS) { const b = r.deref(); if (b && b.width) bm += b.width * b.height; } const M = px => Math.round(px * 4 / 1048576);
+    return { kanvasMB: M(cv), bitmapMB: M(bm), perBaris: Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, v]) => k + ':' + M(v) + 'MB') }; }; }
 // =====================================================================
 //  BAMBI: MANCING DI SAGULING
 //  Lokasi 2 (Dermaga)  -> naik perahu -> Lokasi 1 (Di atas perahu / mancing)
@@ -903,7 +910,7 @@ function pinImg(im, noBmp) {
 function unpinImg(o) { if (!o || typeof o !== 'object') return; if (o.close) o.close(); else { o.width = o.height = 0; } }
 function spritePin() {
   const rodT = (G && G.upg && G.upg.rod) || 0, rodSkip = k => { const m = /^b_(cast|reel)(_r(\d))?$/.exec(k); return m && (!m[2] || +m[3] !== rodT); }; // sprite joran: kunci tingkat yang dipakai saja (hemat ±20 MB)
-  const ks = Object.keys(IMG).filter(k => { const im = IMG[k]; return im && im.src && !im.src.includes('/assets/bg/') && im.width * im.height >= 150000 && !rodSkip(k); });
+  const ks = Object.keys(IMG).filter(k => { const im = IMG[k]; return im && im.src && /^b_/.test(k) && !im.src.includes('/assets/bg/') && im.width * im.height >= 150000 && !rodSkip(k); }); // v498: hanya sprite Bambi (dipakai terus) yang dikunci; sprite lain dibiarkan diatur browser (dulu ±190 MB dikunci permanen)
   let i = 0; // satu per satu supaya tidak membekukan layar
   const next = () => { if (i >= ks.length) return; const k = ks[i++], im = IMG[k];
     pinImg(im).then(o => { if (o && IMG[k] === im) { if (im.hd) o.hd = im.hd; IMG[k] = o; } else unpinImg(o); setTimeout(next, 0); }); }; // .hd (lebar logis) ikut disalin
@@ -1311,17 +1318,18 @@ function uwMasked(key) { // lapisan tengah dengan tepi atas/bawah memudar (dibua
 // siapkan semua cache berat saat loading (supaya tidak patah-patah saat pertama masuk lokasi)
 function warmCaches() {
   try {
-    for (const im of Object.values(IMG)) if (im && im.decode && im.complete) im.decode().catch(() => {});
+    const hot = k => /^(b_|uw_|f_)/.test(k); // v498: siapkan hanya gambar yang sering dipakai (Bambi, bawah air, ikan); sisanya disiapkan per area saat masuk (memWarmArea)
+    for (const k in IMG) { const im = IMG[k]; if (hot(k) && im && im.decode && im.complete) im.decode().catch(() => {}); }
     const F = { saguling: 'brightness(.72) saturate(.85) hue-rotate(-8deg)', situ: 'brightness(.92) saturate(.95)', pantai: 'brightness(.88) saturate(1.05)' };
     for (const loc in F) for (const [, key] of UW_PLANTS[loc]) uwTinted(key, F[loc]);
     for (const [, key] of REEF_BACK) uwTinted(key, 'brightness(.42) saturate(.55) hue-rotate(-20deg)');
     seabedImg(true); seabedImg(false); uwMasked('mid_saguling'); uwMasked('mid_situ');
-    for (const t in FISH) fishSil(t);
+    // v498: siluet ikan dibuat saat pertama dipakai (dulu semua dibuat di awal, ±21 MB)
     // kirim semua gambar ke kartu grafis sekarang (digambar 1 piksel di kanvas utama lalu dihapus) → tidak patah saat pertama masuk lokasi
     // pakai pengaturan perkecil yang SAMA dengan game (kualitas tinggi, ukuran mirip) supaya versi perkecilnya ikut disiapkan
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     const pre = im => { const w = im.width || im.naturalWidth, h = im.height || im.naturalHeight; if (!w) return; const k = Math.min(1, cv.width / w) * 0.77; try { ctx.drawImage(im, 0, 0, Math.max(1, w * k), Math.max(1, h * k)); } catch (e) {} };
-    for (const im of Object.values(IMG)) if (im) pre(im);
+    for (const k in IMG) if (IMG[k] && hot(k)) pre(IMG[k]);
     for (const c of Object.values(uwCache)) pre(c);
     for (const c of Object.values(seabedC)) pre(c);
     ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore();
