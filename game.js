@@ -567,7 +567,7 @@ const $ = id => document.getElementById(id);
 function toast(msg, ms = 2200) {
   const d = document.createElement('div'); d.className = 'toast-item'; d.innerHTML = msg;
   $('toast').appendChild(d); setTimeout(() => d.remove(), Math.min(ms, 6500)); // v457: maks 6,5 dtk di layar, isi lengkap ada di Riwayat
-  while ($('toast').children.length > 3) $('toast').firstChild.remove();
+  while ($('toast').children.length > 2) $('toast').firstChild.remove();
   notifLog(msg);
 }
 // ===== RIWAYAT NOTIFIKASI (v457): semua toast disimpan di G.notif (60 terakhir), dibuka dari lonceng HUD (#hud-bell) =====
@@ -12525,6 +12525,29 @@ function rnRows(body, ks) { const R = rnS(); body.append(el('h3', {}, '🌧️ P
     own ? el('b', {}, 'Sudah punya') : button(`Beli ${rp(pr)}`, 'orange', () => { if (G.money < pr) return toast('💸 Uangnya kurang.', 1800); G.money -= pr; R[k] = 1; sfx('coin'); updateHUD(); save(); toast(`🌂 ${nm} masuk tas. ${k === 'payung' ? 'Otomatis dibuka kalau hujan.' : 'Dipakai otomatis kalau hujan.'}`, 3200); menuRefresh && menuRefresh(); }, G.money < pr))); } }
 { const _rr = rqRows; rqRows = function (body, where) { if (where === 'serba' || where === 'toko') rnRows(body, ['payung']); if (where === 'tk' || where === 'kemah') rnRows(body, ['jas', 'payung']); return _rr(body, where); }; }
 tkShop = rqWrap(tkShop, 'tk'); menuCampShop = rqWrap(menuCampShop, 'kemah');
+// ---------- v500: PUNCAK BUKIT — LAUTAN AWAN BERGERAK + TANAMAN BERGOYANG ----------
+// awan = tekstur awan penuh per waktu (gunung/tanah diisi awan terdekat, hasil_ai/puncak_awan/tex.py) digeser pelan dengan dua salinan
+// yang bergantian memudar (tanpa sambungan), lalu dipotong mask awan (gunung, tanah, pagar, pohon tetap diam)
+for (const t of ['siang', 'sore', 'malam']) toLoad['puncak_awan_' + t] = `assets/bg/puncak_awan_${t}.webp`;
+toLoad.puncak_awanmask = 'assets/bg/puncak_awanmask.webp';
+const PC_BOX = [326, 0, 1346, 739]; let PC_OC = null;
+function puncakClouds() { const t = tod(), s = t.malam < 1 ? t.sore : 0, m = t.malam, M = IMG.puncak_awanmask;
+  if (!M || M.ph) return; const tex = todBlend('puncak_awan_', [(1 - s) * (1 - m), s * (1 - m), m]); if (!tex) return;
+  const [bx, by, bw, bh] = PC_BOX; if (!PC_OC) { PC_OC = document.createElement('canvas'); PC_OC.width = bw; PC_OC.height = bh; } const g = PC_OC.getContext('2d');
+  const T = 20, v = 2.4 * (0.7 + wind.s * 0.8), p = (now % T) / T, pb = (p + 0.5) % 1, wb = 1 - Math.abs(2 * pb - 1), bob = Math.sin(now * 0.35) * 1.5;
+  const put = (ph, a) => { const o = ph * v * T; g.globalAlpha = a; g.drawImage(tex, o, bob); g.drawImage(tex, o - bw, bob); g.drawImage(tex, o, bob - bh); };
+  g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, bw, bh); put(p, 1); put(pb, wb);
+  g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(M, 0, 0, bw, bh); g.globalCompositeOperation = 'source-over';
+  ctx.drawImage(PC_OC, bx * SS, by * SS, bw * SS, bh * SS); }
+// pohon pinus, pakis, bunga, rumput dari latar sendiri bergoyang (pangkal diam)
+const SWAY_PUNCAK = [[0, 0, 410, 250, 'bottom', 0.45], [420, 60, 512, 245, 'bottom', 0.7], [538, 168, 612, 245, 'bottom', 0.7], [600, 225, 720, 290, 'bottom', 0.8],
+  [0, 425, 200, 560, 'bottom', 0.9], [160, 440, 330, 522, 'bottom', 1], [395, 548, 500, 602, 'bottom', 1], [138, 598, 232, 692, 'bottom', 1.1], [0, 692, 180, 941, 'bottom', 0.8],
+  [895, 588, 1005, 652, 'bottom', 1], [828, 690, 952, 802, 'bottom', 1], [1078, 678, 1222, 782, 'bottom', 1.1], [478, 728, 622, 802, 'bottom', 1], [1000, 846, 1205, 941, 'bottom', 0.9],
+  [1300, 400, 1450, 482, 'bottom', 1], [1200, 320, 1300, 380, 'bottom', 0.9], [1338, 556, 1422, 622, 'bottom', 1.1], [1515, 598, 1605, 702, 'bottom', 1], [1560, 720, 1672, 862, 'bottom', 0.9],
+  [1240, 540, 1300, 600, 'bottom', 1], [600, 860, 720, 941, 'bottom', 0.9], [240, 780, 420, 860, 'bottom', 0.8]];
+{ const _pd = puncakDraw; puncakDraw = function () { const _dt = drawTOD; drawTOD = function () { _dt.apply(this, arguments); drawTOD = _dt;
+    drawSway(['puncak_siang', 'puncak_sore', 'puncak_malam'], SS, SWAY_PUNCAK); puncakClouds(); };
+  try { _pd(); } finally { drawTOD = _dt; } }; }
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
