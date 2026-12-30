@@ -9820,10 +9820,13 @@ const sbStand = (x, y) => { const ix = x / SS, iy = y / SS; return ix > 14 && ix
 const SB_PT = { darsono: [960, 590], rahman: [1820, 612], tini: [330, 596], elf: [70, 690] };
 LAKE.sendangbiru = { poly: [[440, 248], [1470, 248], [1470, 512], [440, 512]], holes: [[[312, 345], [340, 318], [520, 310], [640, 328], [658, 352], [620, 440], [590, 480], [460, 480], [415, 410], [318, 378]], [[688, 380], [760, 340], [900, 345], [945, 372], [905, 465], [790, 472], [695, 412]], [[988, 395], [1050, 342], [1190, 350], [1233, 360], [1190, 460], [1060, 468], [1008, 440]]], yTop: 248, yBot: 512, flowA: 0.7, sparkA: 1 };
 LAKE.sendangbiru.path = (() => { const p = new Path2D(), add = pts => { pts.forEach(([x, y], i) => i ? p.lineTo(x * SS, y * SS) : p.moveTo(x * SS, y * SS)); p.closePath(); }; add(LAKE.sendangbiru.poly); LAKE.sendangbiru.holes.forEach(add); return p; })();
-setTimeout(() => { BOATS.sendangbiru = { k: ['sendangbiru_siang', 'sendangbiru_sore', 'sendangbiru_malam'], b: [
-  { p: [312, 345, 340, 318, 420, 316, 520, 308, 562, 326, 640, 328, 658, 352, 645, 396, 620, 440, 590, 482, 460, 482, 428, 444, 415, 410, 345, 402, 316, 378], ph: 0.3, a: 0.55 },
-  { p: [688, 382, 702, 355, 760, 342, 860, 338, 902, 358, 945, 372, 932, 420, 905, 466, 790, 472, 720, 442, 694, 412], ph: 2.1, a: 0.55 },
-  { p: [988, 396, 996, 370, 1050, 342, 1140, 338, 1192, 352, 1234, 360, 1216, 410, 1190, 458, 1060, 468, 1010, 442], ph: 4.0, a: 0.55 } ] }; }, 0);
+// v486: kapal Sendang Biru = sprite terpisah (hasil_ai/kapal_sb/) di atas tempelan air tanpa kapal (sb_air_*), jadi bisa bergoyang lebih besar tanpa bayangan dobel
+for (const t of ['siang', 'sore', 'malam']) { toLoad['sb_air_' + t] = `assets/laut/sb_air_${t}.webp`; for (const n of [1, 2, 3]) toLoad[`kapal_sb${n}_${t}`] = `assets/laut/kapal_sb${n}_${t}.webp`; }
+SPR_LAZY.push([/^(sb_air_|kapal_sb)/, ['sendangbiru']]);
+setTimeout(() => { BOATS.sendangbiru = { air: ['sb_air_', 452, 246, 940, 239], b: [
+  { s: 'kapal_sb1_', r: [459, 253, 352, 219], wl: 462, ph: 0.3, a: 1.7 },
+  { s: 'kapal_sb2_', r: [840, 268, 251, 208], wl: 466, ph: 2.1, a: 1.9 },
+  { s: 'kapal_sb3_', r: [1138, 280, 247, 198], wl: 468, ph: 4.0, a: 2.0 } ] }; }, 0);
 // kelapa, pisang & semak kampung nelayan bergoyang (piksel latar sendiri, seperti Susur/Kawi); semak depan sepanjang dermaga
 const SB_SWAY = [[1700, 120, 1850, 160, 'bottom', 1.6], [1790, 40, 2010, 160, 'bottom', 3.2], [2096, 160, 2135, 300, 'bottom', 2], [2100, 90, 2200, 200, 'bottom', 2.2], [2160, 0, 2352, 340, 'bottom', 3.2], [0, 752, 2352, 941, 'bottom', 1.7]];
 const SB_WALK = [{ look: 46, a: 120, b: 1500, y: 640, u: 0.2, v: 34 }, { look: 55, a: 600, b: 2250, y: 720, u: 0.6, v: 28 }, { look: 49, a: 1300, b: 2300, y: 668, u: 0.4, v: 30 }];
@@ -14815,9 +14818,28 @@ function boatSprite(sc, j, i) { // kanvas potongan kapal j (lapisan waktu i), di
   g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0);
   return (boatCache[id] = { c, x0, y0, cx: (x0 + x1) / 2, by: y1 });
 }
+const todCache = {};
+function todBlend(k, wt) { // gabung sprite siang/sore/malam jadi satu kanvas (bobot dibulatkan, di-cache): tepi beralfa tidak bocor terang
+  const TN = ['siang', 'sore', 'malam'], q = wt.map(v => Math.round(v * 40) / 40), id = k + q.join(','), C = todCache[k];
+  if (C && C.id === id) return C.c; const I0 = IMG[k + 'siang']; if (!I0 || I0.ph) return null;
+  const c = (C && C.c) || document.createElement('canvas'); c.width = I0.width; c.height = I0.height; const g = c.getContext('2d'); g.globalCompositeOperation = 'lighter';
+  const sum = q[0] + q[1] + q[2] || 1; for (let i = 0; i < 3; i++) { if (!q[i]) continue; const I = IMG[k + TN[i]]; if (!I || I.ph) continue; g.globalAlpha = q[i] / sum; g.drawImage(I, 0, 0, c.width, c.height); }
+  todCache[k] = { id, c }; return c; }
 function drawBoats(sc) { // dipanggil di dalam transform kamera scene, sebelum drawWater
   const S = BOATS[sc]; if (!S) return; const t = tod(), al = [1, t.sore * (1 - t.malam), t.malam], ox = (S.ox || 0) * SS;
   const wk = Math.min(1.5, (isRaining() ? 1.4 : 1) * (0.7 + wind.s * 0.6)); // hujan/angin: ombak lebih besar
+  if (S.air) { const wt = [(1 - al[1]) * (1 - al[2]), al[1] * (1 - al[2]), al[2]], [k, x, y, w, h] = S.air;
+    const A = todBlend(k, wt); if (A) ctx.drawImage(A, x * SS, y * SS, w * SS, h * SS);
+    S.b.forEach(b => { if (!b.s) return; const a = b.a * wk, tt = now + b.ph,
+        dy = (Math.sin(tt * 1.15) * 1.3 + Math.sin(tt * 0.47 + 1.7) * 0.7 + Math.sin(tt * 2.3) * 0.25) * a,          // naik-turun dua gelombang
+        ang = (Math.sin(tt * 0.8 + 0.6) * 0.0075 + Math.sin(tt * 1.7) * 0.0025) * a,                               // oleng kiri-kanan
+        sq = 1 + Math.sin(tt * 1.15 + 0.4) * 0.004 * a, [x, y, w, h] = b.r, cx = x + w / 2;
+      const I = todBlend(b.s, wt); if (I) { ctx.save(); ctx.translate(cx * SS, (b.wl + dy) * SS); ctx.rotate(ang); ctx.scale(1, sq);
+        ctx.drawImage(I, (x - cx) * SS, (y - b.wl) * SS, w * SS, h * SS); ctx.restore(); }
+      // buih tipis di garis air, ikut naik-turun
+      ctx.save(); ctx.globalAlpha = 0.28 + 0.12 * Math.sin(tt * 2); ctx.strokeStyle = '#eaffff'; ctx.lineWidth = 2 * SS; ctx.setLineDash([6 * SS, 9 * SS]); ctx.lineDashOffset = -tt * 8 * SS;
+      ctx.beginPath(); ctx.ellipse(cx * SS, (b.wl - 2 + dy * 0.6) * SS, w * 0.36 * SS, 5 * SS, ang, 0, Math.PI); ctx.stroke(); ctx.restore(); });
+    return; }
   S.b.forEach((b, j) => {
     const a = (b.a || 1) * wk, dy = (Math.sin(now * 1.25 + b.ph) * 1.2 + Math.sin(now * 0.55 + b.ph * 2.1) * 0.5) * a,
       ang = (Math.sin(now * 0.85 + b.ph * 1.3) * 0.007 + Math.sin(now * 1.9 + b.ph) * 0.002) * a;
