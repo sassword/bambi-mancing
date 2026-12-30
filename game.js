@@ -4499,7 +4499,7 @@ function ordersToday() {
   }
   return (G.orders = { day: G.day, list });
 }
-const orderFishIdx = o => G.cooler.map((f, i) => i).filter(i => G.cooler[i].type === o.type && G.cooler[i].kg >= o.kg).sort((a, b) => G.cooler[a].kg - G.cooler[b].kg)[0];
+let orderFishIdx = o => G.cooler.map((f, i) => i).filter(i => G.cooler[i].type === o.type && G.cooler[i].kg >= o.kg).sort((a, b) => G.cooler[a].kg - G.cooler[b].kg)[0];
 function orderDeliver(o) {
   const i = orderFishIdx(o); if (i === undefined) return;
   removeFish([i]); o.done = true; G.money += o.reward; missionProgress('earn', null, o.reward); fAdd(o.who, 2); gainXp(15, 'pesanan ikan'); sfx('coin');
@@ -5679,11 +5679,11 @@ function menuToko() {
     }
     body.append(el('h3', {}, `📜 Riset Resep · punya 💡 ${G.ilham || 0} Ilham Koki`));
     body.append(el('div', { class: 'sub', html: 'Resep baru dibuka lewat <b>riset</b>: ikannya harus pernah ditangkap + 💡 Ilham + uang. Ilham didapat dari ikan jenis baru, misi selesai, & warung naik bintang. Upgrade level resep di <b>HP › Resep</b>.' }));
-    for (const d in RESEP) {
+    for (const d in RESEP) { if (DISH[d].olah) continue; // v482: resep olahan dari buku/quest
       const r = RESEP[d], own = G.recipes[d];
       const bahanTxt = Object.entries(needOf(d)).map(([b, n]) => `${n > 1 ? n + '× ' : ''}${BAHAN[b].name}`).join(' + ');
       body.append(el('div', { class: 'row' }, el('img', { src: DISH_ICON[d].src }),
-        el('div', { class: 'grow', html: `<b>${DISH[d].name}</b> ${own ? `<span style="color:#d4ac0d">${rStars(d)}</span>` : '🔒'}<div class="sub">${DISH[d].fish.length ? 'Ikan: ' + DISH[d].fish.map(t => (G.dex[t] ? FISH[t].name.replace('Ikan ', '') : `<span style="opacity:.45" title="belum pernah ditangkap">${FISH[t].name.replace('Ikan ', '')}?</span>`)).join('/') + ' + ' : (DISH[d].kodok ? `🐸 ${DISH[d].kodok} kodok (punya ${(G.lebak || {}).kodok || 0}) · ` : 'Tanpa ikan · ')}${bahanTxt}</div>${own ? '' : `<div class="sub">Riset: 💡${risetIlham(d)} + ${rp(r.price)}${risetReq(d) ? ` · <b style="color:#c0392b">${risetReq(d)}</b>` : ''}</div>`}` }),
+        el('div', { class: 'grow', html: `<b>${DISH[d].name}</b> ${own ? `<span style="color:#d4ac0d">${rStars(d)}</span>` : '🔒'}<div class="sub">${DISH[d].fish.length ? 'Ikan: ' + DISH[d].fish.map(t => (G.dex[t] ? FISH[t].name.replace('Ikan ', '') : `<span style="opacity:.45" title="belum pernah ditangkap">${FISH[t].name.replace('Ikan ', '')}?</span>`)).join('/') + ' + ' : (DISH[d].kodok ? `🐸 ${DISH[d].kodok} kodok (punya ${(G.lebak || {}).kodok || 0}) · ` : (DISH[d].olah ? `Olahan: ${[...new Set(DISH[d].olah.map(p => OLAH[p].nm))].join('/')} · ` : 'Tanpa ikan · '))}${bahanTxt}</div>${own ? '' : `<div class="sub">Riset: 💡${risetIlham(d)} + ${rp(r.price)}${risetReq(d) ? ` · <b style="color:#c0392b">${risetReq(d)}</b>` : ''}</div>`}` }),
         own ? (() => { const cost = Object.entries(needOf(d)).reduce((a, [b, k]) => a + Math.max(0, k * 5 - (G.bahan[b] || 0)) * BAHAN[b].price, 0);
           return cost ? button(`🛒 Bahan 5 porsi (${rp(cost)})`, 'green', () => { G.money -= cost; for (const [b, k] of Object.entries(needOf(d))) G.bahan[b] = Math.max(G.bahan[b] || 0, k * 5); toast(`🧺 Bahan ${DISH[d].name} untuk 5 porsi siap`); }, G.money < cost) : el('b', {}, '✅ Bahan cukup 5 porsi'); })()
         : button(`🧪 Riset (💡${risetIlham(d)} + ${rp(r.price)})`, 'orange', () => risetResep(d), !!risetReq(d))));
@@ -7028,7 +7028,7 @@ function menuPapan() {
       const nCan = canMake(d);
       const why = !slot ? 'Panci penuh (maks 5 menu)' : !okB ? 'Bahan kurang — beli di Toko Bumbu' : (!noFish && best === undefined) ? 'Tidak ada ikan yang cocok' : '';
       body.append(el('div', { class: 'row' }, el('img', { src: DISH_ICON[d].src }),
-        el('div', { class: 'grow', html: `<b>${DISH[d].name}</b> ${nCan && slot ? `<span class="tag" style="background:#27ae60">bisa ${nCan} porsi</span>` : ''} — di panci: <b>${G.dishes[d]}</b>${q ? ` · dimasak: <b>${q}</b>` : ''}<div class="sub">${noFish ? 'Tanpa ikan' : 'Ikan: ' + DISH[d].fish.map(t => FISH[t].name.replace('Ikan ', '')).join('/') + ` (punya ${fishIdx.length})`}</div><div class="sub">${bahanHtml}${why ? ` · <b style="color:#c0392b">${why}</b>` : ''}</div>` }),
+        el('div', { class: 'grow', html: `<b>${DISH[d].name}</b> ${nCan && slot ? `<span class="tag" style="background:#27ae60">bisa ${nCan} porsi</span>` : ''} — di panci: <b>${G.dishes[d]}</b>${q ? ` · dimasak: <b>${q}</b>` : ''}<div class="sub">${DISH[d].olah ? `Olahan: ${[...new Set(DISH[d].olah.map(p => OLAH[p].nm))].join('/')} (punya ${olCount(DISH[d].olah)})` : noFish ? 'Tanpa ikan' : 'Ikan: ' + DISH[d].fish.map(t => FISH[t].name.replace('Ikan ', '')).join('/') + ` (punya ${fishIdx.length})`}</div><div class="sub">${bahanHtml}${why ? ` · <b style="color:#c0392b">${why}</b>` : ''}</div>` }),
         button(noFish || best !== undefined ? `+1 (${rp(noFish ? dishPrice(d) : dishPrice(d, G.cooler[best]))})` : '+1 porsi', 'orange', () => addPortion(d, best), !can),
         button('Semua', '', () => { for (let k = 0; k < 40; k++) { const i = noFish ? -1 : G.cooler.map((f, j) => j).find(j => DISH[d].fish.includes(G.cooler[j].type)); if (!noFish && i === undefined) break; if (!addPortion(d, i)) break; } }, !can), ...(d === 'asin' && typeof olDishBtn === 'function' && olDishBtn(okB, slot) ? [olDishBtn(okB, slot)] : [])));
     }
@@ -7108,7 +7108,7 @@ function menuTas() {
       const need = Object.entries(needOf(d)).map(([b, k]) => `<span style="white-space:nowrap;color:${(G.bahan[b] || 0) >= k ? '#2e7d32' : '#c0392b'}">${iconImg(bahanImg(b), 18)} ${BAHAN[b].name} ${G.bahan[b] || 0}/${k}</span>`).join(' ');
       body.append(el('div', { class: 'row' }, el('img', { src: DISH_ICON[d].src }),
         el('div', { class: 'grow', html: `<b>${DISH[d].name}</b> ${n ? `<span class="tag" style="background:#27ae60">bisa ${n} porsi</span>` : '<span class="tag" style="background:#999">belum bisa</span>'}
-          <div class="sub">${DISH[d].fish.length ? 'Ikan: ' + DISH[d].fish.map(t => FISH[t].name.replace('Ikan ', '')).join('/') + ' · ' : (DISH[d].kodok ? `🐸 ${DISH[d].kodok} kodok (punya ${(G.lebak || {}).kodok || 0}) · ` : 'Tanpa ikan · ')}${need}</div>` })));
+          <div class="sub">${DISH[d].fish.length ? 'Ikan: ' + DISH[d].fish.map(t => FISH[t].name.replace('Ikan ', '')).join('/') + ' · ' : (DISH[d].kodok ? `🐸 ${DISH[d].kodok} kodok (punya ${(G.lebak || {}).kodok || 0}) · ` : (DISH[d].olah ? `Olahan: ${[...new Set(DISH[d].olah.map(p => OLAH[p].nm))].join('/')} · ` : 'Tanpa ikan · '))}${need}</div>` })));
     }
     body.append(el('div', { class: 'sub', html: 'Tip: <b>I</b> = tas · <b>N</b> = istirahat (percepat waktu, koki tetap memasak) · masak di <b>panci prasmanan</b> dalam warung.' }));
   });
@@ -10757,7 +10757,8 @@ const ttS = () => { const O = olS(); O.titip = O.titip || []; O.gudang = O.gudan
 const ttBusy = () => ttS().titip.reduce((a, b) => a + b.items.length, 0);
 const ttOk = () => (sbS().nights || 0) >= 1;
 const ttDestOk = d => d === 'rumah' ? homeOwn() : d === 'kos' ? !!kosS().own : d === 'warung' ? !!(G.recipes && (G.recipes.asin || G.recipes.pindang)) : true;
-const ttList = () => G.cooler.map((f, i) => [f, i]).filter(([f]) => olSea(f.type) && olProdOf(f.type, true));
+const ttList = () => G.cooler.map((f, i) => [f, i]).filter(([f]) => (olSea(f.type) && olProdOf(f.type, true)) || (typeof olAsapOf === 'function' && olAsapOf(f.type)));
+const ttAs = (f, i, pd) => typeof olAsapOf === 'function' && olAsapOf(f.type) && (pd.includes('a' + i) || !olSea(f.type)); // v482: diasap
 const ttFishNm = t => FISH[t] ? FISH[t].name.replace('Ikan ', '') : t;
 const ttMsg = text => { G.replyQ = G.replyQ || []; G.replyQ.push({ from: 'sarni', text, at: absMin() + 1 }); };
 setTimeout(() => { CONTACTS.sarni = { name: 'Mbok Sarni (Koperasi Mina Biru)', ic: '🧕' }; }, 0);
@@ -10766,7 +10767,7 @@ function titipMenu(fromDock) { const O = ttS(), here = sarniHere();
   openMenu('👩‍🍳 Titip Olah ke Koperasi Mina Biru', body => {
     body.append(el('div', { class: 'row' }, sbFace('sarni', fromDock ? 1 : 0), el('div', { class: 'grow', html: `<i>"${fromDock ? 'Wah, oleh akeh, Le! Iwake titipno mbok wae, ben diolah ibu-ibu. Awakmu ngaso.' : 'Titipno wae, Le. Ibu-ibu sing mbelah, nggarami, njemur, mbalik. Awakmu tinggal terima beres.'}"</i>` })));
     if (!ttOk()) { body.append(el('div', { class: 'sub', html: '🔒 Koperasi menerima titipan dari nelayan yang sudah <b>pernah melaut menginap</b> bareng Pak Darsono.' })); body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); return; }
-    body.append(el('div', { class: 'sub', html: `Upah ibu pengolah <b>${rp(TT_UPAH)}</b>/ekor (pindang ${rp(TT_UPAH_P)}). Semua dikerjakan: belah, garami, jemur, balik, tutup terpal saat hujan. Mutu <b>⭐⭐</b>, kadang ⭐⭐⭐. Maks ${TT_MAX} ekor sedang diolah.` }));
+    body.append(el('div', { class: 'sub', html: `Upah ibu pengolah <b>${rp(TT_UPAH)}</b>/ekor (pindang & diasap ${rp(TT_UPAH_P)}). Lele & belut otomatis diasap. Semua dikerjakan: belah, garami, jemur, balik, tutup terpal saat hujan. Mutu <b>⭐⭐</b>, kadang ⭐⭐⭐. Maks ${TT_MAX} ekor sedang diolah.` }));
     // gudang koperasi
     if (O.gudang.length) { const n = O.gudang.length, soon = Math.min(...O.gudang.map(g => g.until));
       body.append(el('div', { class: 'row' }, el('div', { style: 'width:56px;height:46px;flex:none;background:url(assets/olah/peti.webp) 0 0/112px 46px no-repeat' }), el('div', { class: 'grow', html: `<b>📦 Gudang koperasi</b>: ${n} olahan siap diambil<div class="sub">${olGroupTxt(O.gudang.map(g => g.o))} · disimpan sampai hari ke-${soon}</div>` }),
@@ -10782,10 +10783,11 @@ function titipMenu(fromDock) { const O = ttS(), here = sarniHere();
     if (!here && !fromDock) { body.append(el('div', { class: 'sub', html: '👩‍🍳 Ibu-ibu pengolah sudah pulang (06:00–17:30). Titip lagi besok pagi.' })); body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); return; }
     if (!list.length) { body.append(el('div', { class: 'empty' }, 'Belum ada ikan laut di cooler. Melaut dulu bareng Pak Darsono!')); body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); return; }
     const cbs = [];
-    for (const [f, i] of list) { const p = olProdOf(f.type, true), canP = OL_PINDANG.includes(f.type);
+    for (const [f, i] of list) { const sea = olSea(f.type), ap = olAsapOf(f.type), p = sea ? olProdOf(f.type, true) : ap, canP = OL_PINDANG.includes(f.type);
       const cb = el('input', { type: 'checkbox' }); cb.onchange = () => { if (cb.checked) pick.push(i); else pick.splice(pick.indexOf(i), 1); upd(); }; cbs.push(cb);
       const row = el('label', { class: 'row' }, cb, el('img', { src: toLoad['f_' + f.type] }), el('div', { class: 'grow', html: `${FISH[f.type].name} ${f.kg.toFixed(1)} kg <span class="sub">segar ${rp(fishPrice(f))} → ${OLAH[p].nm} ±${rp(olPrice({ p, type: f.type, kg: f.kg, q: 2 }))}</span>` }));
       if (canP) { const pb = el('input', { type: 'checkbox' }); pb.onchange = () => { if (pb.checked) pindang.push(i); else pindang.splice(pindang.indexOf(i), 1); upd(); }; row.append(el('span', { class: 'sub', style: 'white-space:nowrap' }, pb, ' pindang')); }
+      if (sea && ap) { const ab = el('input', { type: 'checkbox' }); ab.onchange = () => { if (ab.checked) pindang.push('a' + i); else pindang.splice(pindang.indexOf('a' + i), 1); upd(); }; row.append(el('span', { class: 'sub', style: 'white-space:nowrap' }, ab, ' diasap')); }
       body.append(row); }
     body.append(el('div', { class: 'big-actions' }, button('☑️ Pilih semua', '', () => { cbs.forEach(cb => { if (!cb.checked) { cb.checked = true; cb.onchange(); } }); })));
     // tujuan
@@ -10794,14 +10796,14 @@ function titipMenu(fromDock) { const O = ttS(), here = sarniHere();
     for (const k in TT_DEST) { const D = TT_DEST[k], ok = ttDestOk(k);
       const r = el('input', { type: 'radio', name: 'ttdest' }); r.checked = k === dest; r.disabled = !ok; r.onchange = () => { if (r.checked) { dest = k; upd(); } }; radios.push(r);
       body.append(el('label', { class: 'row', style: ok ? '' : 'opacity:.5' }, r, el('div', { class: 'grow', html: `${D.ic} <b>${D.nm}</b><div class="sub">${ok ? D.sub : k === 'rumah' ? '🔒 belum punya rumah di Sigura' : k === 'kos' ? '🔒 belum ngekos di Kebon Kawung' : '🔒 belum punya resep Ikan Asin / Pindang di warung'}</div>` }))); }
-    const cost = () => pick.reduce((a, i) => a + (pindang.includes(i) ? TT_UPAH_P : TT_UPAH), 0) + (pick.length && ['rumah', 'kos', 'warung'].includes(dest) ? TT_KIRIM : 0);
+    const cost = () => pick.reduce((a, i) => a + (pindang.includes(i) || ttAs(G.cooler[i], i, pindang) ? TT_UPAH_P : TT_UPAH), 0) + (pick.length && ['rumah', 'kos', 'warung'].includes(dest) ? TT_KIRIM : 0);
     const go = button('', 'orange', () => ttGo(pick, pindang, dest, cost()));
     const upd = () => { const c = cost(); go.textContent = pick.length ? `👩‍🍳 Titip ${pick.length} ekor (${rp(c)})` : '👩‍🍳 Titip (centang ikannya dulu)'; go.disabled = !pick.length || pick.length > room || G.money < c; };
     upd(); body.append(el('div', { class: 'big-actions' }, go, button('Tutup', '', closeMenu))); }); }
 function olGroupTxt(os) { const g = {}; for (const o of os) { const k = OLAH[o.p].nm + ' ' + olStar(o.q); g[k] = (g[k] || 0) + 1; } return Object.entries(g).map(([k, n]) => `<b>${k}</b> ×${n}`).join(', '); }
 function ttGo(pick, pindang, dest, c) { if (!pick.length) return; const O = ttS();
   if (pick.length > TT_MAX - ttBusy()) return toast(`Ibu-ibu cuma sanggup ${TT_MAX - ttBusy()} ekor lagi.`); if (G.money < c) return toast('Uangnya kurang.');
-  const items = pick.map(i => { const f = G.cooler[i], p = pindang.includes(i) ? 'pindang' : olProdOf(f.type, true); return { p, type: f.type, kg: f.kg, q: Math.random() < 0.15 ? 3 : 2 }; });
+  const items = pick.map(i => { const f = G.cooler[i], p = pindang.includes(i) ? 'pindang' : ttAs(f, i, pindang) ? olAsapOf(f.type) : olProdOf(f.type, true); return { p, type: f.type, kg: f.kg, q: Math.random() < 0.15 ? 3 : 2 }; });
   const jam = Math.max(...items.map(o => OLAH[o.p].jam)); let at = absMin() + jam * 60 + 40;
   // ibu-ibu kerja 06:00–17:30: kalau selesai lewat jam kerja, dibungkus besok pagi
   { const m = at % 1440; if (m > 17.5 * 60) at = at - m + 1440 + 7 * 60; else if (m < 6 * 60) at = at - m + 7 * 60; }
@@ -10844,6 +10846,194 @@ function petiInteract(where) { const L = (ttS().kirim[where] || []); if (!L.leng
       button('☀️ Lahan jemur sewaan (olah sendiri)', '', () => { closeMenu(); setTimeout(_lhm, 50); }), button('Tutup', 'orange', closeMenu))); }); }; }
 { const _ld = ltDock; ltDock = function (auto) { const was = LT.docking; _ld(auto); if (was) return;
   setTimeout(() => { if (scene === 'sendangbiru' && !menuOpen && ttOk() && sarniHere() && ttList().length && ttBusy() < TT_MAX) titipMenu(true); }, 2200); }; }
+
+// =====================================================================
+//  PENGASAPAN IKAN + MASAKAN KHUSUS IKAN ASIN & ASAP (v482, USULAN_PENGASAPAN.md)
+//  Rumah Asap Koperasi Mina Biru (Sendang Biru, 10 ekor) + para-para asap kecil di kebun rumah Sigura (4 ekor, sabut).
+//  Mini-game "jaga asap" → mutu. Produk: Iwak Pe (pari, ikan baru), Tongkol Asap, Lele Asap, Belut Asap. Bisa dititip ke koperasi.
+//  Masakan khusus yang hanya bisa dibuat dari olahan (properti DISH.olah). Resep: Buku Resep (Toko Bumbu) + quest
+//  (Mang Dadang, Mbok Sarni, Bu Tini, Mang Engkos). Pesanan harian olahan.
+//  Gambar & skrip: hasil_ai/pengasapan/ (gen.sh, olah.py).
+// =====================================================================
+Object.assign(toLoad, { olah_rumahasap: 'assets/olah/rumahasap.webp', olah_asapkecil: 'assets/olah/asapkecil.webp', f_pari: 'assets/fish/pari.webp',
+  cp_mangut_asap: 'assets/camp/mangut_asap.webp', cp_nasgor_asin: 'assets/camp/nasgor_asin.webp', cp_belut_ijo: 'assets/camp/belut_ijo.webp' });
+for (const k of ['tutugoncom', 'pepespeda', 'iwakpe', 'mangutlele', 'osengtongkol']) toLoad['wh_f_' + k] = `assets/olah/m_${k}.webp`;
+// ---- ikan baru: pari (laut Sendang Biru, jigging di karang & rawai)
+FISH.pari = { name: 'Ikan Pari', rar: 'Sedang', price: 26000, kg: [1.5, 10], str: 1.9, sta: 10, zone: [900, 1300], w: 0, dif: 3 };
+FISH_LW.pari = 140; SB_ALL.pari = 1; SBF.jig.pari = 18; SBF.rawai.pari = 16;
+setTimeout(() => { ENSI.pari = ['Neotrygon kuhlii', 'Indo-Pasifik', 'Dasar laut berpasir dekat karang', 'Udang, kepiting, cacing laut', 'Pari totol biru. Ekornya berduri, nelayan memotongnya dulu sebelum diolah. Di Jawa Timur dagingnya diasap jadi <b>iwak pe</b> untuk sambal goreng & penyetan.']; }, 0);
+// ---- produk asap
+Object.assign(OLAH, {
+  pe:          { nm: 'Iwak Pe (Pari Asap)', jam: 6, k: 2.2, sun: 0, asap: 1 },
+  tongkolasap: { nm: 'Tongkol Asap', jam: 5, k: 2.0, sun: 0, asap: 1 },
+  leleasap:    { nm: 'Lele Asap', jam: 4, k: 2.0, sun: 0, asap: 1 },
+  belutasap:   { nm: 'Belut Asap', jam: 4, k: 2.3, sun: 0, asap: 1 },
+});
+const OL_ASAP_K = ['pe', 'tongkolasap', 'leleasap', 'belutasap'], OL_ASIN_K = ['asin', 'jambal', 'cumiasin'];
+const olAsapOf = t => t === 'pari' ? 'pe' : ['tongkol', 'cakalang'].includes(t) ? 'tongkolasap' : t === 'lele' ? 'leleasap' : ['belut', 'belut_emas', 'sidat'].includes(t) ? 'belutasap' : null;
+Object.assign(RACKS, { asap: { nm: 'Rumah Asap Koperasi Mina Biru', cap: 10 }, asapkebun: { nm: 'Para-para Asap Kebun', cap: 4 } });
+const RA_PT = [2238, 548], KB_ASAP = [455, 730], RA_SABUT = 1000, SABUT_PRICE = 3000;
+// ---- mini-game jaga asap
+function asapGame(fish, onDone) { let raf = 0, t0 = 0, s = 0.35, inZ = 0, flare = 0, fl = 0, over = false, puffs = [];
+  const DUR = 8;
+  openMenu('💨 Jaga Asap', body => {
+    body.append(el('div', { class: 'sub', html: 'Asap harus <b>tebal tapi tidak menyala</b>. Tekan <b>Tambah sabut</b> / <kbd>Spasi</kbd> / <kbd>E</kbd> saat asap menipis, jaga jarum di <b style="color:#7fd67f">zona hijau</b>. Kebanyakan sabut = api menyala, ikan gosong!' }));
+    const cv = el('canvas', { width: 600, height: 280, style: 'width:100%;max-width:560px;height:auto;aspect-ratio:600/280;display:block;margin:8px auto;border-radius:10px;background:#3a2a1c' }), info = el('div', { class: 'sub', style: 'text-align:center' }, '');
+    const b = el('button', { class: 'btn orange', style: 'user-select:none;touch-action:none' }, '🥥 Tambah sabut'); body.append(cv, info, el('div', { class: 'big-actions' }, b));
+    const x2 = cv.getContext('2d'), SM = IMG.olah_asapkecil, FI = IMG['f_' + fish.type];
+    const press = () => { if (over) return; s += 0.2; sfx('click'); for (let i = 0; i < 6; i++) puffs.push({ x: 250 + Math.random() * 100, y: 200, v: 30 + Math.random() * 30, t: 0 }); };
+    b.onpointerdown = e => { e.preventDefault(); press(); };
+    const key = e => { if ((e.key === ' ' || e.key === 'e' || e.key === 'E') && document.body.contains(cv)) { e.preventDefault(); e.stopPropagation(); press(); } }; window.addEventListener('keydown', key, true);
+    let last = performance.now();
+    const loop = () => { if (!document.body.contains(cv)) { window.removeEventListener('keydown', key, true); return; } const tn = performance.now(), dt = Math.min(0.05, (tn - last) / 1000); last = tn; const t = (tn - t0) / 1000;
+      if (!over) { s -= dt * (0.16 + 0.06 * Math.sin(t * 1.7)); s = Math.max(0, s);
+        if (s > 0.86 && !fl) { fl = 1.2; flare++; s = 0.62; sfx('click'); }
+        if (fl > 0) fl -= dt; if (fl < 0) fl = 0;
+        if (s >= 0.45 && s <= 0.75 && !fl) inZ += dt;
+        if (Math.random() < s * 0.6) puffs.push({ x: 260 + Math.random() * 80, y: 190, v: 25 + Math.random() * 25, t: 0 });
+        if (t >= DUR) { over = true; setTimeout(finish, 500); } }
+      x2.clearRect(0, 0, 600, 280); x2.fillStyle = '#2c2117'; x2.fillRect(0, 230, 600, 50);
+      if (SM) { const fw = SM.width / 2, h = 190, w = h * fw / SM.height; x2.drawImage(SM, fw, 0, fw, SM.height, 300 - w / 2, 250 - h, w, h); }
+      if (FI && !SM) { const w = 260, h = w * FI.height / FI.width; x2.drawImage(FI, 170, 100, w, h); }
+      if (fl && IMG.fx_api) { const A = IMG.fx_api, f = Math.floor(t * 10) % 4, aw = A.width / 4; x2.drawImage(A, f * aw, 0, aw, A.height, 240, 110, 120, 120 * A.height / aw); }
+      for (const p of puffs) { p.t += dt; p.y -= p.v * dt; p.x += Math.sin(p.t * 2 + p.v) * 0.4; } puffs = puffs.filter(p => p.t < 2.4);
+      for (const p of puffs) { x2.fillStyle = `rgba(210,205,195,${0.32 * (1 - p.t / 2.4)})`; x2.beginPath(); x2.arc(p.x, p.y, 10 + p.t * 16, 0, 7); x2.fill(); }
+      // meter
+      x2.fillStyle = 'rgba(0,0,0,.5)'; x2.fillRect(540, 40, 30, 190); x2.fillStyle = '#4caf50'; x2.fillRect(540, 40 + 190 * (1 - 0.75), 30, 190 * 0.3); x2.fillStyle = '#c0392b'; x2.fillRect(540, 40, 30, 190 * 0.14);
+      x2.fillStyle = '#ffe9b8'; x2.fillRect(534, 40 + 190 * (1 - Math.min(1, s)) - 3, 42, 6);
+      x2.fillStyle = 'rgba(0,0,0,.55)'; x2.fillRect(0, 0, 600, 34); x2.fillStyle = '#ffe9b8'; x2.font = 'bold 18px sans-serif'; x2.textAlign = 'center';
+      x2.fillText(fl ? '🔥 Api menyala! Tunggu reda…' : `Asapi ${FISH[fish.type].name} · ${Math.max(0, DUR - t).toFixed(1)} dtk`, 300, 23);
+      info.textContent = `Di zona hijau ${(inZ / DUR * 100).toFixed(0)}% · api menyala ${flare}×`; raf = requestAnimationFrame(loop); };
+    const finish = () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', key, true); const fr = inZ / DUR, hit = fr >= 0.7 && flare === 0 ? 3 : fr >= 0.45 && flare <= 1 ? 2 : fr >= 0.2 ? 1 : 0; closeMenu(); onDone(hit); };
+    t0 = performance.now(); raf = requestAnimationFrame(loop); }); }
+// ---- menu rumah asap / para-para asap
+const asapFuel = id => id === 'asap' ? 'koperasi' : 'sabut';
+function asapMenu(id) { const R = olR(id), Rk = RACKS[id], O = olS(), kop = id === 'asap';
+  openMenu(`💨 ${Rk.nm}`, body => {
+    body.append(el('div', { class: 'sub', html: `Pengasapan = dipanggang pelan di atas asap sabut kelapa sampai kering & wangi. <b>Tidak butuh matahari</b>, jalan terus walau malam/hujan. Pari → <b>Iwak Pe</b>, tongkol/cakalang → <b>Tongkol Asap</b>, lele → <b>Lele Asap</b>, belut → <b>Belut Asap</b>. Muat <b>${Rk.cap}</b> ekor. ${kop ? `Sabut disediakan koperasi (${rp(RA_SABUT)}/ekor).` : `Butuh 1 ikat sabut per ikan (punya <b>${O.sabut || 0}</b>, beli di Warung Kelontong Sigura).`}` }));
+    if (R.items.length) { const done = R.items.every(olDone);
+      body.append(el('h3', {}, done ? '✅ Sudah jadi' : '⏳ Sedang diasap'));
+      for (const it of R.items) { const left = Math.max(0, olDur(it) - it.g);
+        body.append(el('div', { class: 'row' }, el('img', { src: olIco(it.p) }), el('div', { class: 'grow', html: `<b>${OLAH[it.p].nm}</b> · ${FISH[it.f.type].name} ${it.f.kg.toFixed(1)} kg · perkiraan ${olStar(olQual(R, it))}<div class="sub">${left <= 0 ? '✅ jadi' : `⏳ ±${Math.floor(left / 60)} jam ${Math.round(left % 60)} menit lagi`}</div>` }))); }
+      const acts = []; if (done) acts.push(button('🧺 Angkat ke tas', 'green', () => olCollect(id)));
+      if (!done) acts.push(button('↩️ Batal, ambil ikan', '', () => { for (const it of R.items) G.cooler.push(it.f); R.items = []; menuRefresh && menuRefresh(); }));
+      body.append(el('div', { class: 'big-actions' }, ...acts));
+      body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); return; }
+    const list = G.cooler.map((f, i) => [f, i]).filter(([f]) => olAsapOf(f.type)), pick = [];
+    body.append(el('h3', {}, `💨 Asapi ikan (muat ${Rk.cap})`));
+    if (!list.length) body.append(el('div', { class: 'empty' }, 'Belum ada ikan yang bisa diasap (pari, tongkol, cakalang, lele, belut).'));
+    for (const [f, i] of list) { const p = olAsapOf(f.type), cb = el('input', { type: 'checkbox' }); cb.onchange = () => { if (cb.checked) pick.push(i); else pick.splice(pick.indexOf(i), 1); };
+      body.append(el('label', { class: 'row' }, cb, el('img', { src: toLoad['f_' + f.type] }), el('div', { class: 'grow', html: `${FISH[f.type].name} ${f.kg.toFixed(1)} kg <span class="sub">segar ${rp(fishPrice(f))} → ${OLAH[p].nm} ±${rp(olPrice({ p, type: f.type, kg: f.kg, q: 2 }))}</span>` }))); }
+    if (list.length) body.append(el('div', { class: 'big-actions' }, button('💨 Mulai mengasap', 'orange', () => {
+      if (!pick.length) return toast('Centang ikannya dulu.'); if (pick.length > Rk.cap) return toast(`Muatnya cuma ${Rk.cap} ekor.`);
+      const cost = kop ? RA_SABUT * pick.length : 0; if (kop && G.money < cost) return toast('Uangnya kurang untuk sabut.'); if (!kop && (O.sabut || 0) < pick.length) return toast(`Sabutnya kurang: butuh ${pick.length} ikat.`);
+      const go = hit => { const its = pick.map(i => ({ f: G.cooler[i], p: olAsapOf(G.cooler[i].type), g: 0 })); R.items = its; R.hit = hit; R.flip = 0; R.wet = 0; R.cov = 0; R.doneW = 0; R.last = absMin();
+        removeFish(pick); if (kop) G.money -= cost; else O.sabut -= pick.length; energyAdd(-1); advanceTime(15); updateHUD(); sfx('cast'); gainXp(5 + hit * 2, 'mengasap ikan'); statAdd('asap', its.length);
+        toast(`💨 ${its.length} ikan mulai diasap (${hit >= 3 ? 'asapnya sempurna!' : hit >= 2 ? 'asapnya bagus' : 'asapnya kurang rata'}). Selesai ±${Math.max(...its.map(it => OLAH[it.p].jam))} jam.`, 3600); save(); };
+      closeMenu(); if (kop && sarniHere()) setTimeout(() => openMenu('👩‍🍳 Siapa yang menjaga asap?', b2 => {
+        b2.append(el('div', { class: 'row' }, sbFace('sarni', 0), el('div', { class: 'grow', html: '<i>"Arep tak jogo asape, Le? Opo jogo dhewe?"</i>' })));
+        b2.append(el('div', { class: 'big-actions' }, button('💨 Jaga sendiri (mini-game)', 'green', () => { closeMenu(); setTimeout(() => asapGame(G.cooler[pick[0]], go), 60); }), button('👩‍🍳 Serahkan ke Mbok Sarni (⭐⭐)', '', () => { closeMenu(); go(2); }))); }), 60);
+      else setTimeout(() => asapGame(G.cooler[pick[0]], go), 60); })));
+    body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); }); }
+// ---- rumah asap di Sendang Biru (sebelah tungku pindang)
+function asapPuffs(x, y, n, k) { const A = IMG.fx_asap; if (!A) return; const aw = A.width / 4; for (let i = 0; i < n; i++) { const tt = (now * 0.35 + i / n) % 1, f = Math.floor(now * 6 + i) % 4; ctx.save(); ctx.globalAlpha = 0.55 * (1 - tt); ctx.drawImage(A, f * aw, 0, aw, A.height, x - 20 * k + Math.sin(now + i) * 8 * k + (i - n / 2) * 14 * k, y - tt * 70 * k - 30 * k, 44 * k, 44 * k * A.height / aw); ctx.restore(); } }
+{ const _d = lhDraw; lhDraw = function (items) { _d(items); const I = IMG.olah_rumahasap; if (!I || !ttOk()) return; const x = RA_PT[0] * SS, y = RA_PT[1] * SS, h = 180 * sbScale(y) / 0.95, w = h * I.width / I.height, cf = charFilter(), busy = olRackBusy('asap');
+  items.push({ y, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, x - w / 2, y - h, w, h); ctx.restore(); if (busy) asapPuffs(x, y - h * 0.82, 3, SS * 1.1); } });
+  actMark(x, y - h - 10, y, items); }; }
+{ const _i = lhInteract; lhInteract = function () { if (ttOk() && dist(P.x, P.y, RA_PT[0] * SS, (RA_PT[1] + 20) * SS) < 80 * SS) { const done = olRackDone('asap');
+    hint(`<kbd>E</kbd> 💨 Rumah Asap Koperasi${done ? ' — <b>sudah jadi!</b>' : olRackBusy('asap') ? ' (sedang diasap)' : ''}`); if (hit('e')) asapMenu('asap'); return true; } return _i(); }; }
+// ---- para-para asap kecil di kebun rumah
+{ const _d = olKebunDraw; olKebunDraw = function (items) { _d(items); if (!olS().asapKebun) return; const I = IMG.olah_asapkecil; if (!I) return; const x = KB_ASAP[0] * SS, y = KB_ASAP[1] * SS, fw = I.width / 2, h = 175 * SS, w = h * fw / I.height, busy = olRackBusy('asapkebun');
+  items.push({ y, d: () => { ctx.drawImage(I, busy ? fw : 0, 0, fw, I.height, x - w / 2, y - h, w, h); if (busy) asapPuffs(x, y - h * 0.7, 2, SS * 0.9); } }); actMark(x, y - h - 12, y, items); }; }
+{ const _i = olKebunInteract; olKebunInteract = function () { if (olS().asapKebun && dist(P.x, P.y, KB_ASAP[0] * SS, (KB_ASAP[1] - 30) * SS) < 95 * SS) { const done = olRackDone('asapkebun');
+    hint(`<kbd>E</kbd> 💨 Para-para asap${done ? ' — <b>sudah jadi!</b>' : olRackBusy('asapkebun') ? ' (sedang diasap)' : ''}`); if (hit('e')) asapMenu('asapkebun'); return true; } return _i(); }; }
+// ---- masakan khusus (DISH.olah = produk olahan yang dipakai, bukan ikan segar)
+Object.assign(DISH, {
+  tutugoncom:   { name: 'Nasi Tutug Oncom Ikan Asin', mult: 1, fish: [], olah: OL_ASIN_K },
+  pepespeda:    { name: 'Pepes Ikan Asin Peda', mult: 1, fish: [], olah: OL_ASIN_K },
+  iwakpe:       { name: 'Iwak Pe Penyet', mult: 1, fish: [], venue: 'kawi', tema: 'penyet', olah: ['pe'] },
+  mangutlele:   { name: 'Mangut Lele Asap', mult: 1, fish: [], venue: 'kawi', tema: 'penyet', olah: ['leleasap', 'tongkolasap', 'pe'] },
+  osengtongkol: { name: 'Oseng Mercon Tongkol Asap', mult: 1, fish: [], venue: 'kawi', tema: 'penyet', olah: ['tongkolasap'] },
+});
+Object.assign(RESEP, { tutugoncom: { bahan: ['bawang', 'cabai'], price: 0 }, pepespeda: { bahan: ['kemangi', 'cabai', 'salam'], price: 0 }, iwakpe: { bahan: ['cabai', 'tomat', 'terasi'], price: 0 }, mangutlele: { bahan: ['cabai', 'serai', 'kunyit'], price: 0 }, osengtongkol: { bahan: ['cabai', 'bawang_putih'], price: 0 } });
+Object.assign(DISH_BASE, { tutugoncom: 28000, pepespeda: 32000, iwakpe: 34000, mangutlele: 36000, osengtongkol: 30000 });
+Object.assign(DISH_SHORT, { tutugoncom: 'Tutug Oncom', pepespeda: 'Pepes Peda', iwakpe: 'Iwak Pe', mangutlele: 'Mangut', osengtongkol: 'Oseng Mercon' });
+const olDishOk = d => !DISH[d].olah || olCount(DISH[d].olah) > 0;
+{ const _ap = addPortion; addPortion = function (d, i) { const D = DISH[d]; if (!D || !D.olah) return _ap(d, i);
+    if (!G.recipes[d] || !hasBahan(d) || !olDishOk(d)) return false;
+    const st = VD().filter(k => G.dishes[k] > 0 || G.cookQ.some(o => o.dish === k)); if (!st.includes(d) && st.length >= 5) return false;
+    for (const [b, n] of Object.entries(needOf(d))) G.bahan[b] -= n; const o = olTake(D.olah, true);
+    G.dishes[d] = G.dishes[d] || 0; G.dishPrices[d] = G.dishPrices[d] || [];
+    G.cookQ.push({ dish: d, price: Math.round(dishPrice(d) * (0.85 + 0.15 * o.q) / 500) * 500 }); missionProgress('cook', null, 1); statAdd('masakKhusus'); return true; }; }
+{ const _cm = canMake; canMake = function (d) { const D = DISH[d]; if (!D || !D.olah) return _cm(d); if (!G.recipes[d]) return 0; return Math.min(_cm(d), olCount(D.olah)); }; }
+// ---- masakan kemah & dapur rumah
+Object.assign(COOK, {
+  mangutasap: { name: 'Mangut Ikan Asap', dur: 8, img: ['kastrol_kosong', 'kastrol_kosong', 'mangut_asap', 'kastrol_gosong'], pose: [3, 3], eat: 4 },
+  nasgorasin: { name: 'Nasi Goreng Ikan Asin', dur: 6, img: ['wajan', 'wajan', 'nasgor_asin', 'ikan_tusuk_gosong'], pose: [3, 3], eat: 4 },
+  belutijo:   { name: 'Belut Asap Sambal Ijo', dur: 5, img: ['ikan_tusuk_mentah', 'ikan_tusuk_setengah', 'belut_ijo', 'ikan_tusuk_gosong'], pose: [1, 2], eat: 4 },
+});
+const OL_CK_USE = { mangutasap: OL_ASAP_K, nasgorasin: OL_ASIN_K, belutijo: ['belutasap', 'leleasap'] }, OL_CK_GEAR = { mangutasap: 'kuali', nasgorasin: 'wajan', belutijo: 'pemanggang' };
+setTimeout(() => { Object.assign(GEAR_OF, OL_CK_GEAR); MEAL_CG.mangutasap = 'mangut';
+  Object.assign(LK_COOK_FX, { mangutasap: [26, '🍲 Mangut ikan asap: kuah santan pedas, wangi asap sabut kelapa. Keringetan tapi nagih!'], nasgorasin: [22, '🍳 Nasi goreng ikan asin, gurih asin pas, telurnya setengah matang.'], belutijo: [20, '🐍 Belut asap disiram sambal ijo. Kriuk, pedas, harum asap.'] }); }, 0);
+const olRec = k => !!(olS().rec || {})[k];
+function olCookOpts2() { const out = []; for (const k in OL_CK_USE) { if (!olRec(k)) continue; const n = olCount(OL_CK_USE[k]); if (!n) continue; const g = OL_CK_GEAR[k], ok = hasGear(g);
+  out.push([k, ok, ok ? `pakai 1 olahan (punya ${n})` : `🔒 butuh ${CAMP_GEAR[g] ? CAMP_GEAR[g].name : g}`, `Kenyang 💪 + santai +${LK_COOK_FX[k] ? LK_COOK_FX[k][0] : 20}, dibagi ke teman (❤️ +1)`]); } return out; }
+{ const _o = olCookOpts; olCookOpts = function (C) { return [..._o(C), ...olCookOpts2()]; }; }
+{ const _cs = campStartCook; campStartCook = function (k, fishI, prep) { if (OL_CK_USE[k]) { if (!olTake(OL_CK_USE[k], false)) return toast('Olahannya habis.'); return _cs(k, undefined, prep); } return _cs(k, fishI, prep); }; }
+// ---- resep: buku resep (Toko Bumbu, nanti pindah ke toko buku) + quest
+const OL_BOOK = { price: 60000, rec: ['tutugoncom', 'nasgorasin', 'lodehasap'] };
+const RQ_LIST = [
+  { id: 'dadang', who: 'Mang Dadang', where: 'warung', ask: { asin: 3 }, ps: OL_ASIN_K, rec: ['pepespeda'], say: 'Nak, Mamang kangen pepes peda buatan almarhumah Ema. Bawakan <b>3 ikan asin</b> buatanmu, nanti Mamang ajari resepnya.', ok: 'Nah ini dia! Pepes peda: ikan asin, kemangi, cabe, bungkus daun, bakar sebentar. Resepnya buat kamu, Nak.' },
+  { id: 'sarni', who: 'Mbok Sarni', where: 'sarni', ask: { asap: 3 }, ps: OL_ASAP_K, rec: ['mangutasap', 'mangutlele'], say: 'Le, gawekno mbok <b>3 iwak asap</b> (opo wae). Nek apik, tak wenehi resep mangut warisan mbahku.', ok: 'Wangi tenan! Iki resep mangut: santen, lombok, sereh, iwak asap. Iso nggo kemah, iso nggo warungmu ning Malang.' },
+  { id: 'tini', who: 'Bu Tini', where: 'tini', ask: { pe: 2, tongkolasap: 2 }, ps: ['pe', 'tongkolasap'], rec: ['iwakpe', 'osengtongkol'], say: 'Pelanggan restoran Surabaya cari <b>2 iwak pe</b> dan <b>2 tongkol asap</b>. Kalau kamu bisa, saya kasih resep sambal goreng iwak pe & oseng mercon langganan saya.', ok: 'Mantap, kualitasnya bagus! Ini resep iwak pe penyet & oseng mercon. Cocok buat Penyetan-mu.' },
+  { id: 'engkos', who: 'Mang Engkos', where: 'engkos', ask: { belutasap: 2 }, ps: ['belutasap'], rec: ['belutijo'], say: 'Jang, pernah nyobain belut diasap? Bawa ka Mamang <b>2 belut asap</b>, ku Mamang diajarkeun sambel ijo-na.', ok: 'Euleuh, ngeunah! Ieu resep belut asap sambel ijo. Bakar di pemanggang, siram sambel ijo.' },
+];
+const OL_REC_NM = { tutugoncom: 'Nasi Tutug Oncom Ikan Asin (warung)', nasgorasin: 'Nasi Goreng Ikan Asin (kemah, wajan)', lodehasap: 'Lodeh Tongkol Asap (dapur rumah)', pepespeda: 'Pepes Ikan Asin Peda (warung)', mangutasap: 'Mangut Ikan Asap (kemah, kuali)', mangutlele: 'Mangut Lele Asap (Penyetan Kawi)', iwakpe: 'Iwak Pe Penyet (Penyetan Kawi)', osengtongkol: 'Oseng Mercon Tongkol Asap (Penyetan Kawi)', belutijo: 'Belut Asap Sambal Ijo (kemah, pemanggang)' };
+function olRecGive(list) { const O = olS(); O.rec = O.rec || {}; for (const k of list) { O.rec[k] = 1; if (DISH[k]) { G.recipes[k] = true; G.dishes[k] = G.dishes[k] || 0; G.dishPrices[k] = G.dishPrices[k] || []; } }
+  toast(`📜 Resep baru: <b>${list.map(k => OL_REC_NM[k] || k).join(', ')}</b>`, 5000); }
+const rqHave = (q, k) => k === 'asap' ? olCount(OL_ASAP_K) : olCount([k]);
+const rqReady = q => Object.entries(q.ask).every(([k, n]) => rqHave(q, k) >= n);
+const rqTxt = q => Object.entries(q.ask).map(([k, n]) => `${n} ${k === 'asap' ? 'olahan asap' : OLAH[k].nm} (punya ${rqHave(q, k)})`).join(' + ');
+function rqRows(body, where) { const O = olS(); O.rq = O.rq || {};
+  if (where === 'toko') { const own = OL_BOOK.rec.every(olRec);
+    body.append(el('h3', {}, '📚 Buku Resep'));
+    body.append(el('div', { class: 'row' }, el('img', { src: olIco('asin') }), el('div', { class: 'grow', html: `<b>Buku Resep Ikan Asin & Asap</b> ${rp(OL_BOOK.price)}<div class="sub">${OL_BOOK.rec.map(k => OL_REC_NM[k]).join(' · ')}. Resep lain didapat dari teman (quest).</div>` }),
+      button(own ? 'Sudah punya' : 'Beli', 'orange', () => { if (G.money < OL_BOOK.price) return toast('Uangnya kurang.'); G.money -= OL_BOOK.price; sfx('coin'); updateHUD(); olRecGive(OL_BOOK.rec); save(); menuRefresh && menuRefresh(); }, own || G.money < OL_BOOK.price))); return; }
+  if (where === 'rmcook') { if (!olRec('lodehasap')) return; const n = olCount(OL_ASAP_K), H = homeState(); body.append(el('div', { class: 'big-actions' }, button(n ? `🍲 Masak Lodeh Tongkol Asap (pakai 1 olahan asap, punya ${n})` : '🍲 Lodeh Tongkol Asap (butuh 1 olahan asap)', 'green', () => {
+      const o = olTake(['tongkolasap', ...OL_ASAP_K], false); if (!o) return; closeMenu(); H.cook = G.day; H.cookT = now + 6; advanceTime(50); sfx('sizzle'); const en = 34 + (renovOk('dapur') ? 12 : 0); energyAdd(en); santaiAdd(12, '🍲 Lodeh tongkol asap'); mealAdd && mealAdd(en); statAdd('masakKhusus');
+      toast(`🍲 Sayur lodeh tongkol asap: kuah santan, kacang panjang, labu siam, wangi asap. Masakan rumah paling ngangenin. · ⚡ +${en}`, 4200); save(); }, !n || H.cook === G.day))); return; }
+  if (where === 'warung' && VENUE !== 'warung') return;
+  for (const q of RQ_LIST.filter(q => q.where === where)) { if (O.rq[q.id]) continue; if (!O.n && q.id !== 'dadang' && !ttOk()) continue; if (q.id === 'dadang' && !O.n) continue;
+    const ok = rqReady(q); body.append(el('h3', {}, `📜 Permintaan ${q.who}`));
+    body.append(el('div', { class: 'row' }, el('img', { src: olIco(q.ps[0]) }), el('div', { class: 'grow', html: `<i>"${q.say}"</i><div class="sub">Bawa: ${rqTxt(q)} → resep <b>${q.rec.map(k => OL_REC_NM[k]).join(', ')}</b></div>` }),
+      button(ok ? 'Serahkan' : 'Belum cukup', ok ? 'green' : '', () => { for (const [k, n] of Object.entries(q.ask)) for (let j = 0; j < n; j++) olTake(k === 'asap' ? OL_ASAP_K : [k], false);
+        O.rq[q.id] = G.day; sfx('coin'); gainXp(40, 'resep warisan'); const fid = { dadang: 'dadang', engkos: null, sarni: null, tini: null }[q.id]; if (fid) fAdd(fid, 2);
+        toast(`💬 <b>${q.who}</b>: "${q.ok}"`, 6000); olRecGive(q.rec); save(); menuRefresh && menuRefresh(); }, !ok))); } }
+// kait ke menu: openMenu membaca window.RQ_WHO saat menu dibuka, lalu menambah baris resep/quest di bawah isi menu
+window.RQ_WHO = null;
+{ const _om = openMenu; openMenu = function (title, render) { const who = window.RQ_WHO; if (!who) return _om(title, render); window.RQ_WHO = null; return _om(title, body => { render(body); try { rqRows(body, who); } catch (e) { console.warn(e); } }); }; }
+const rqWrap = (f, who) => function () { window.RQ_WHO = who; try { return f.apply(this, arguments); } finally { window.RQ_WHO = null; } };
+menuToko = rqWrap(menuToko, 'toko'); menuPapan = rqWrap(menuPapan, 'warung'); sbTini = rqWrap(sbTini, 'tini'); engkosTalk = rqWrap(engkosTalk, 'engkos'); rmCook = rqWrap(rmCook, 'rmcook'); titipMenu = rqWrap(titipMenu, 'sarni');
+// ---- toko: sabut & para-para asap kebun (Warung Kelontong Sigura)
+{ const _ks = kebunShop; kebunShop = rqWrap(_ks, 'kelontong'); }
+{ const _r = rqRows; rqRows = function (body, where) { if (where !== 'kelontong') return _r(body, where); const O = olS();
+  body.append(el('h3', {}, '💨 Pengasapan'));
+  if (homeOwn()) body.append(el('div', { class: 'row' }, el('img', { src: olIco('tongkolasap') }), el('div', { class: 'grow', html: `<b>Para-para Asap Kecil</b> ${rp(75000)}<div class="sub">Tungku bata + rak bambu di kebun belakang rumah. Asapi 4 ikan (lele, belut, tongkol, pari).</div>` }),
+    button(O.asapKebun ? 'Sudah punya' : 'Beli', 'orange', () => { if (G.money < 75000) return toast('Uangnya kurang.'); G.money -= 75000; O.asapKebun = 1; sfx('coin'); updateHUD(); toast('💨 Para-para asap dipasang di kebun belakang (dekat pintu, kiri).', 3500); save(); menuRefresh && menuRefresh(); }, !!O.asapKebun || G.money < 75000)));
+  body.append(el('div', { class: 'row' }, el('img', { src: olIco('sabut') }), el('div', { class: 'grow', html: `<b>Sabut Kelapa</b> ${rp(SABUT_PRICE)}/ikat<div class="sub">Bahan asap, 1 ikat per ikan. Punya ${O.sabut || 0}.</div>` }),
+    button('Beli 1', '', () => { if (G.money < SABUT_PRICE) return; G.money -= SABUT_PRICE; O.sabut = (O.sabut || 0) + 1; sfx('coin'); updateHUD(); save(); menuRefresh && menuRefresh(); }, G.money < SABUT_PRICE),
+    button('Beli 5', '', () => { if (G.money < SABUT_PRICE * 5) return; G.money -= SABUT_PRICE * 5; O.sabut = (O.sabut || 0) + 5; sfx('coin'); updateHUD(); save(); menuRefresh && menuRefresh(); }, G.money < SABUT_PRICE * 5))); }; }
+// ---- pesanan harian: 1 pesanan olahan (setelah pernah mengolah)
+{ const _ot = ordersToday; ordersToday = function () { const O = _ot(); if (O.olAdd || !G.olah || !olS().n) return O; O.olAdd = 1;
+    const opts = [['dadang', 'asin', 3], ['odo', 'asin', 2], ['ujang', 'asin', 2]]; if (olS().rq && olS().rq.sarni) opts.push(['dadang', 'leleasap', 2]); if (ttOk()) opts.push(['ujang', 'tongkolasap', 2], ['odo', 'pe', 2]);
+    const [who, p, n] = opts[Math.floor(hash01(G.day * 7.3) * opts.length)]; if (FRIENDS[who]) O.list.push({ who, olah: p, n, type: 'tongkol', kg: 0, reward: Math.round((olPrice({ p, type: p === 'leleasap' ? 'lele' : p === 'pe' ? 'pari' : 'tongkol', kg: 1, q: 2 }) * n * 1.15 + 6000) / 1000) * 1000, done: false }); return O; }; }
+{ const _oi = orderFishIdx; orderFishIdx = function (o) { if (o.olah) return olCount([o.olah]) >= o.n ? 0 : undefined; return _oi(o); }; }
+{ const _od = orderDeliver; orderDeliver = function (o) { if (!o.olah) return _od(o); if (olCount([o.olah]) < o.n) return; for (let j = 0; j < o.n; j++) olTake([o.olah], false);
+    o.done = true; G.money += o.reward; missionProgress('earn', null, o.reward); fAdd(o.who, 2); gainXp(18, 'pesanan olahan'); sfx('coin'); toast(`📦 ${o.n} ${OLAH[o.olah].nm} terkirim ke ${FRIENDS[o.who].name}! +${rp(o.reward)} · ❤️ +2`, 3800); save(); }; }
+// ---- badge
+setTimeout(() => BADGES.push(['tukangasap', 'Tukang Asap', 'Mengasap 30 ikan (iwak pe, tongkol, lele, belut asap)', () => statOf().asap || 0, 30, 75000]), 0);
+toLoad.bd_tukangasap = 'assets/badge/tukangasap.webp';
+
 
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
@@ -15920,8 +16110,8 @@ function phoneShow(id, arg) {
       card(`<b>🏕️ Masakan Camping</b> <span class="sub">(${done.length}/${Object.keys(COOK).length} pernah matang sempurna)</span><div class="sub">${Object.keys(COOK).map(k => (A[k] ? '✅ ' : '▫️ ') + COOK[k].name + (A[k] ? ` ×${A[k]}` : '')).join(' · ')}</div>`); }
     card(`<div class="ph-row"><span style="font-size:26px">💡</span><div><b>${G.ilham || 0} Ilham Koki</b><div class="sub">Dapat dari ikan jenis baru, misi selesai, warung naik bintang & malam warung ramai.</div></div></div>`);
     const order = Object.keys(DISH).sort((a, b) => (!!G.recipes[b] - !!G.recipes[a]) || (!risetReq(a) - !risetReq(b)) * -1);
-    for (const d of order) {
-      const own = G.recipes[d], n = own ? canMake(d) : 0, fishTxt = DISH[d].fish.length ? 'Ikan: ' + DISH[d].fish.map(t => (G.dex[t] ? FISH[t].name.replace('Ikan ', '') : `<span style="opacity:.45" title="belum pernah ditangkap">${FISH[t].name.replace('Ikan ', '')}?</span>`)).join('/') + ' · ' : (DISH[d].kodok ? `🐸 ${DISH[d].kodok} kodok (punya ${(G.lebak || {}).kodok || 0}) · ` : 'Tanpa ikan · ');
+    for (const d of order) { if (DISH[d].olah && !G.recipes[d]) continue;
+      const own = G.recipes[d], n = own ? canMake(d) : 0, fishTxt = DISH[d].fish.length ? 'Ikan: ' + DISH[d].fish.map(t => (G.dex[t] ? FISH[t].name.replace('Ikan ', '') : `<span style="opacity:.45" title="belum pernah ditangkap">${FISH[t].name.replace('Ikan ', '')}?</span>`)).join('/') + ' · ' : (DISH[d].kodok ? `🐸 ${DISH[d].kodok} kodok (punya ${(G.lebak || {}).kodok || 0}) · ` : (DISH[d].olah ? `Olahan: ${[...new Set(DISH[d].olah.map(p => OLAH[p].nm))].join('/')} · ` : 'Tanpa ikan · '));
       const c = card(`<div class="ph-row"><img src="${DISH_ICON[d].src}" style="width:56px;height:26px;object-fit:contain;${own ? '' : 'filter:grayscale(1);opacity:.5'}"><b>${DISH[d].name}</b> ${own ? `<span style="color:#d4ac0d">${rStars(d)}</span>` + (n ? ` <span class="tag" style="background:#27ae60">bisa ${n}</span>` : '') : '🔒'}</div>
         <div class="sub">${fishTxt}${RESEP[d].bahan.map(b => BAHAN[b].name).join(', ')}</div>
         <div class="sub">${own ? `Harga dasar ${rp(dishPrice(d))}${rLv(d) > 1 ? ` (+${Math.round((rMult(d) - 1) * 100)}%)` : ''}` : `Riset: 💡${risetIlham(d)} + ${rp(RESEP[d].price)}`}</div>`);
@@ -15968,7 +16158,7 @@ function phoneShow(id, arg) {
     h('📦 Pesanan Ikan');
     card(`<div class="sub">Teman-teman Bambi memesan ikan hari ini. Kirim dari cooler lewat kurir desa → uang + ❤️ +2. Pesanan berganti tiap hari.</div>`);
     for (const o of ordersToday().list) { const F = FRIENDS[o.who], ok = orderFishIdx(o) !== undefined;
-      const c = card(`${fFace(o.who, 30)} <b>${F.name}</b>${o.done ? ' ✅' : ''}<div class="sub">Minta: <b>${FISH[o.type].name}</b> minimal <b>${o.kg.toFixed(1)} kg</b> · imbalan <b>${rp(o.reward)}</b></div>`);
+      const c = card(`${fFace(o.who, 30)} <b>${F.name}</b>${o.done ? ' ✅' : ''}<div class="sub">Minta: ${o.olah ? `<b>${o.n} ${OLAH[o.olah].nm}</b> (punya ${olCount([o.olah])})` : `<b>${FISH[o.type].name}</b> minimal <b>${o.kg.toFixed(1)} kg</b>`} · imbalan <b>${rp(o.reward)}</b></div>`);
       if (!o.done) c.append(btn(ok ? '📦 Kirim' : 'Belum punya ikannya', ok ? 'green' : '', () => { orderDeliver(o); phoneShow('pesanan'); }, !ok)); }
     const T = G.tour, sat = dow(G.day) === 6;
     card(`🏆 <b>Turnamen Sabtu</b><div class="sub">${T && T.day === G.day ? (T.active ? 'Sedang berlangsung di Waduk Saguling!' : `Hari ini selesai — peringkat ${T.rank}.`) : sat && G.minute < 10 * 60 ? 'HARI INI 07:00–10:00 di Waduk Saguling — naik perahu untuk mendaftar!' : `Setiap Sabtu 07:00–10:00 di Waduk Saguling. ${sat ? 'Pendaftaran sudah tutup.' : `Sabtu berikutnya: hari ke-${G.day + ((6 - dow(G.day) + 7) % 7 || 7)}.`}`}</div>`);
