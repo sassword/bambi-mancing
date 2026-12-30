@@ -9960,6 +9960,10 @@ function sbSail(pay, night) { const S = sbS(); LT.trip = { pay, fish: [], t0: G.
   goto('laut', () => { toast('🚢 <b>Berangkat melaut!</b> Kemudi dengan ← ↑ → ↓ (atau joystick), <kbd>Shift</kbd> gas penuh. Cari <b>rumpon</b> (rakit bambu berbendera), <b>pelampung oranye</b> (karang), dan <b>kawanan camar</b>.', 6000); }); }
 function ltInit() { if (!LT.flocks) LT.flocks = [0, 1, 2].map(i => ({ x: 900 + i * 600, y: 1500 + i * 450, vx: 0, vy: 0, t: rand(0, 9), life: rand(40, 80) }));
   if (!LT.ai) LT.ai = [{ i: 0, u: 0.3, im: 'sb_kapal_atas2' }, { i: 1, u: 0.7, im: 'sb_kapal_atas2' }]; }
+// v489: kapal nelayan lain = benda padat (tidak bisa ditembus), lambung didekati 3 lingkaran di sepanjang badan
+function ltAiPos(A) { const pts = ltPath(A.i), seg = A.u * (pts.length - 1), si = Math.min(pts.length - 2, Math.floor(seg)), q = seg - si, a = pts[si], b = pts[si + 1]; return { x: a[0] + (b[0] - a[0]) * q, y: a[1] + (b[1] - a[1]) * q, ang: Math.atan2(b[0] - a[0], -(b[1] - a[1])) + ((A.d || 1) < 0 ? Math.PI : 0) }; }
+const hullPts = (x, y, ang) => [-58, 0, 58].map(o => [x + Math.sin(ang) * o, y - Math.cos(ang) * o]);
+function ltShipHit(x, y, ang) { const me = hullPts(x, y, ang); for (const A of LT.ai || []) { const p = ltAiPos(A), o = hullPts(p.x, p.y, p.ang); for (const [ax, ay] of me) for (const [bx, by] of o) if (Math.hypot(ax - bx, ay - by) < 54) return A; } return null; }
 const ltPath = i => i === 0 ? [[LT_HARBOR[0] + 60, LT_HARBOR[1] + 40], [1600, 700], [1760, 1400]] : [[LT_HARBOR[0] + 40, LT_HARBOR[1] + 60], [1650, 760], [2240, 1900]];
 function ltSteer() { let dx = 0, dy = 0; if (down('a', 'arrowleft')) dx--; if (down('d', 'arrowright')) dx++; if (down('w', 'arrowup')) dy--; if (down('s', 'arrowdown')) dy++; return dx || dy ? Math.atan2(dx, -dy) : null; }
 function lautUpdate(dt) {
@@ -9967,7 +9971,8 @@ function lautUpdate(dt) {
   windUpdate(dt, 'leaf'); LT.bump = Math.max(0, LT.bump - dt); LT.msgT = Math.max(0, LT.msgT - dt);
   for (const w of LT.wake) w.t += dt; LT.wake = LT.wake.filter(w => w.t < 2.2);
   for (const F of LT.flocks) { F.t += dt; F.life -= dt; F.vx += (Math.random() - 0.5) * 30 * dt; F.vy += (Math.random() - 0.5) * 30 * dt; F.vx *= 0.99; F.vy *= 0.99; F.x = clamp(F.x + F.vx * dt, 400, LT_W - 200); F.y = clamp(F.y + F.vy * dt, 1250, LT_H - 150); if (F.life < 0) { F.x = rand(500, LT_W - 300); F.y = rand(1300, LT_H - 200); F.life = rand(40, 80); } }
-  for (const A of LT.ai) { A.u += dt * 0.012 * (A.d || 1); if (A.u > 1) { A.u = 1; A.d = -1; } if (A.u < 0) { A.u = 0; A.d = 1; } }
+  for (const A of LT.ai) { { const p = ltAiPos(A), ah = [p.x + Math.sin(p.ang) * 150, p.y - Math.cos(p.ang) * 150]; A.wait = Math.hypot(ah[0] - LT.x, ah[1] - LT.y) < 150 || !!ltShipHit(LT.x, LT.y, LT.ang); if (A.wait) { A.hornT = (A.hornT || 0) - dt; if (A.hornT <= 0 && Math.hypot(p.x - LT.x, p.y - LT.y) < 500) { A.hornT = 9; sfx('bell', 0.3); } continue; } }
+    A.u += dt * 0.012 * (A.d || 1); if (A.u > 1) { A.u = 1; A.d = -1; } if (A.u < 0) { A.u = 0; A.d = 1; } }
   if (menuOpen) return;
   advanceTime(dt * TIME_K * 2.5);
   const T = LT.trip || {}, m = G.minute % 1440;
@@ -9979,20 +9984,24 @@ function lautUpdate(dt) {
   const tg = ltSteer(), full = keys['shift'], vmax = (full ? 175 : 120) * (LT.fuel > 0 ? 1 : 0.3);
   if (tg != null) { let d = tg - LT.ang; d = Math.atan2(Math.sin(d), Math.cos(d)); LT.ang += clamp(d, -1, 1) * Math.min(1, dt * (1.3 + LT.v / 120)); LT.v = Math.min(vmax, LT.v + (full ? 70 : 45) * dt); }
   else LT.v = Math.max(0, LT.v - (LT.strike > 0 ? 75 : 32) * dt); // saat sambaran tonda: lepas gas = kapal cepat melambat
+  if (keys[' '] && !LT.mg) { LT.v = Math.max(0, LT.v - 140 * dt); LT.brake = 0.25; } else LT.brake = Math.max(0, (LT.brake || 0) - dt); // v489: Spasi = rem
   const wk = (isRaining() ? 1.6 : 1) * (0.7 + wind.s * 0.6) * (1 + Math.max(0, LT.y - 1500) / 2500);
   const nx = LT.x + Math.sin(LT.ang) * LT.v * dt + Math.sin(now * 0.4) * 4 * wk * dt, ny = LT.y - Math.cos(LT.ang) * LT.v * dt + Math.cos(now * 0.31) * 3 * wk * dt;
   const bx = nx + Math.sin(LT.ang) * 70, by = ny - Math.cos(LT.ang) * 70;
-  if (ltLand(nx, ny) || ltLand(bx, by)) { if (LT.v > 30 && !LT.bump) { LT.bump = 1.2; sfx('dut'); toast(nx < 40 || nx > LT_W - 40 || ny > LT_H - 40 ? '🌊 Pak Darsono: <i>"Ojo adoh-adoh, Le! Ombak samudra gedhe!"</i>' : '⚠️ Awas, karang & daratan! Putar kemudi.', 2200); } LT.v *= -0.25; }
+  const shipA = ltShipHit(nx, ny, LT.ang);
+  if (shipA && !ltShipHit(LT.x, LT.y, LT.ang)) { if (LT.v > 20 && !LT.bump) { LT.bump = 1.2; sfx('dut'); LT.shake = 0.3; toast('⚠️ <b>Awas, kapal nelayan lain!</b> Pak Darsono: <i>"Minggir, Le! Ojo nabrak!"</i>', 2400); } LT.v *= -0.3; }
+  else if (shipA) { const p = ltAiPos(shipA), a = Math.atan2(LT.x - p.x, -(LT.y - p.y)); LT.x += Math.sin(a) * 60 * dt; LT.y -= Math.cos(a) * 60 * dt; LT.v *= 0.9; } // sudah menempel: didorong pelan keluar
+  else if (ltLand(nx, ny) || ltLand(bx, by)) { if (LT.v > 30 && !LT.bump) { LT.bump = 1.2; sfx('dut'); toast(nx < 40 || nx > LT_W - 40 || ny > LT_H - 40 ? '🌊 Pak Darsono: <i>"Ojo adoh-adoh, Le! Ombak samudra gedhe!"</i>' : '⚠️ Awas, karang & daratan! Putar kemudi.', 2200); } LT.v *= -0.25; }
   else { LT.x = nx; LT.y = ny; }
   LT.fuel = Math.max(0, LT.fuel - LT.v * dt * (full ? 0.0019 : 0.0011)); if (LT.fuel < 15 && !LT.fuelW) { LT.fuelW = 1; toast('⛽ Bensin tinggal sedikit! Segera pulang ke pelabuhan.', 3500); }
   { const sx = LT.x - Math.sin(LT.ang) * 96, sy = LT.y + Math.cos(LT.ang) * 96, T = (LT.trail = LT.trail || []), l = T[0]; if (!l || Math.hypot(l.x - sx, l.y - sy) > 5) { T.unshift({ x: sx, y: sy }); if (T.length > 90) T.pop(); } else { l.x = sx; l.y = sy; } }
   if (LT.v > 25 && Math.random() < dt * 14) LT.wake.push({ x: LT.x - Math.sin(LT.ang) * 70 + rand(-6, 6), y: LT.y + Math.cos(LT.ang) * 70 + rand(-6, 6), t: 0, s: rand(6, 12) });
   if (LT.v > 20 && Math.random() < dt * 0.4) sfx('wave', 0.25);
   // tonda
-  if (hit('t')) { if (LT.tonda) { LT.tonda = false; LT.strike = 0; toast('🎣 Umpan tonda digulung.', 1600); } else if (LT.v < 40) toast('🎣 Tonda dipasang saat kapal <b>melaju</b> (gas dulu).', 2200); else { LT.tonda = true; toast('🎣 <b>Tonda dipasang!</b> Umpan tiruan ditarik di belakang kapal. Lewati kawanan camar 🐦.', 3200); } }
+  if (hit('t')) { if (LT.tonda) { LT.tonda = false; LT.strike = 0; toast('🎣 Umpan tonda digulung.', 1600); } else if (LT.v < 40) toast('🎣 Tonda dipasang saat kapal <b>melaju</b> (gas dulu).', 2200); else { LT.tonda = true; const S = sbS(); if (!S.tondaTut) { S.tondaTut = 1; tondaHelp(); } else toast('🎣 <b>Tonda dipasang!</b> Ikuti panah 🐦 ke kawanan camar.', 2800); } }
   if (LT.tonda) { if (LT.strike > 0) { LT.strike -= dt; if (LT.v < 45) { LT.strike = 0; LT.tonda = false; const pool = ltNearFlock() < 220 ? { ...SBF.tonda, layaran: 6 } : SBF.tonda; return mgFight(sbPick(pool), 'tonda'); }
       if (LT.strike <= 0) { LT.tonda = false; toast('💨 Telat memperlambat… senarnya putus, ikannya lepas. Pasang tonda lagi (<kbd>T</kbd>).', 3200); } }
-    else if (LT.v >= 40) { const fd = ltNearFlock(), p = fd < 240 ? 0.55 : 0.008; if (Math.random() < p * dt) { LT.strike = 3.2; LT.shake = 0.5; sfx('reel'); toast('🔔 <b>JORAN BERBUNYI!</b> Ada sambaran! <b>Lepas gas, pelankan kapal!</b>', 2600); } }
+    else if (LT.v >= 40) { const fd = ltNearFlock(), p = fd < 240 ? 0.55 : 0.008; if (Math.random() < p * dt) { LT.strike = 3.2; LT.shake = 0.5; sfx('reel'); toast('🔔 <b>JORAN BERBUNYI!</b> Lepas tombol arah / tekan <kbd>Spasi</kbd> sampai jarum kecepatan masuk zona kuning!', 2600); } }
     else if (LT.v < 15) { LT.tonda = false; toast('🎣 Kapal berhenti, umpan tonda tenggelam. Tonda digulung.', 2200); } }
   // interaksi
   const near = (p, r) => Math.hypot(LT.x - p.x, LT.y - p.y) < r;
@@ -10001,7 +10010,7 @@ function lautUpdate(dt) {
   for (const R of LT_RUMPON) if (near(R, 130)) { if (LT.v > 35) hint(`<b>${R.n}</b> · pelankan kapal untuk mancing`); else { hint(`<kbd>E</kbd> 🎣 Mancing di <b>${R.n}</b>`); if (hit('e')) ltRumponMenu(R); } return; }
   for (const K of LT_KARANG) if (near(K, 110)) { if (LT.v > 35) hint(`<b>${K.n}</b> · pelankan kapal untuk jigging`); else { hint(`<kbd>E</kbd> 🪝 Jigging di <b>${K.n}</b> (kakap merah, kerapu)`); if (hit('e')) mgStart('jig', K); } return; }
   if (sb2DeckHint()) return;
-  hint(LT.strike > 0 ? '🔔 <b>Pelankan kapal!</b> Lepas tombol arah.' : LT.tonda ? '🎣 Tonda terpasang · lewati kawanan camar · <kbd>T</kbd> gulung' : '🧭 Kemudi ← ↑ → ↓ · <kbd>Shift</kbd> gas penuh · <kbd>T</kbd> pasang tonda');
+  hint(LT.strike > 0 ? '🔔 <b>Pelankan kapal!</b> Lepas tombol arah / tahan <kbd>Spasi</kbd> (rem)' : LT.tonda ? (LT.v < 40 ? '🎣 Tonda terpasang · <b>tambah gas</b>, ikan cuma menyambar umpan yang melaju · <kbd>T</kbd> gulung' : '🎣 Tonda terpasang · ikuti panah 🐦 ke kawanan camar · <kbd>T</kbd> gulung') : LT.v >= 40 ? '🧭 Kecepatan cukup · tekan <kbd>T</kbd> pasang tonda · <kbd>Spasi</kbd> rem' : '🧭 Kemudi ← ↑ → ↓ · <kbd>Shift</kbd> gas penuh · <kbd>Spasi</kbd> rem · <kbd>T</kbd> tonda (saat melaju)');
 }
 const ltNearFlock = () => Math.min(...(LT.flocks || []).map(F => Math.hypot(LT.x - F.x, LT.y - F.y)));
 function ltRumponMenu(R) { openMenu(`🎣 ${R.n}`, body => {
@@ -10084,16 +10093,33 @@ function lautDraw() {
   { const ph = now % 16; if (ph < 3.2) { const fd = ltNearFlock(), dh = Math.hypot(LT.x - LT_HARBOR[0], LT.y - LT_HARBOR[1]), nrR = LT_RUMPON.some(R => Math.hypot(LT.x - R.x, LT.y - R.y) < 260), nrK = LT_KARANG.some(K => Math.hypot(LT.x - K.x, LT.y - K.y) < 220), hr = G.minute % 1440;
     const lines = LT.strike > 0 ? ['Strike! Pelankan, Le!'] : LT.trip && LT.trip.night && (hr >= 18 * 60 || hr < 5 * 60) ? (LT.trip.slept ? ['Subuh, Le. Angkat rawai, terus kejar tuna.', 'Hawane seger tho? Sebentar lagi matahari terbit.'] : ['Matikan mesin, Le. Tekan E, kita mancing cumi.', 'Lihat lampu kapal cumi di kejauhan.', 'Plankton nyala biru, apik tho?']) : LT.trip && LT.trip.night && hr >= 15 * 60 && LT.trip.day0 === G.day ? ['Sore iki pasang rawai, Le. Tekan R sambil melaju.', 'Nginep nang segoro, ojo kuatir. Kapal iki kuat.'] : hr >= 15 * 60 + 30 ? ['Sudah sore, Le. Pulang yuk.', 'Matahari turun, jangan kemalaman.'] : fd < 300 ? (LT.tonda ? ['Camar! Lewat situ, Le!', 'Bagus, tondanya lewatkan camar!'] : ['Camar di sana! Pasang tonda (T)!']) : nrR ? ['Rumpon, Le! Tekan E, kita berhenti.'] : nrK ? ['Pelampung oranye = karang. Enak buat jigging.'] : LT.fuel < 25 ? ['Bensin tipis, Le! Jangan jauh-jauh.'] : dh < 500 ? ['Pulau Sempu itu cagar alam, jangan mendarat ya.', 'Rumpon jauh lebih rame, tapi boros bensin.'] : ['Ombak lagi bersahabat.', 'Pegang kemudi pelan-pelan, Le.', 'Dulu bapak saya melaut pakai jukung.', 'Lihat burung, di bawahnya ada ikan.'];
     const ln = lines[Math.floor(now / 16) % lines.length], bx = (LT.x - LT.camX) * SS, by = (LT.y - LT.camY) * SS - 70; speech(clamp(bx, 140, W - 140), Math.max(60, by), 'Pak Darsono: ' + ln); } }
-  ltPanel(); ltMini(); rwHaulDraw(); ltFadeDraw();
+  ltPanel(); ltMini(); tondaFx(); rwHaulDraw(); ltFadeDraw();
 }
 function ltPanel() { const x = 14, y = 318, w = 250, h = 118; ctx.save(); ctx.fillStyle = 'rgba(28,18,8,.85)'; ctx.strokeStyle = '#d8b26a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); ctx.stroke(); ctx.restore();
   const cx = x + 46, cy = y + 60, r = 34, ha = Math.atan2(LT_HARBOR[0] - LT.x, -(LT_HARBOR[1] - LT.y)); ctx.save(); ctx.fillStyle = '#f3e6c4'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); ctx.strokeStyle = '#6b4a1e'; ctx.lineWidth = 2; ctx.stroke();
   label('U', cx, cy - r + 11, 10, '#a33'); ctx.translate(cx, cy); ctx.rotate(ha); ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.moveTo(0, -r + 8); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill(); ctx.fillStyle = '#555'; ctx.beginPath(); ctx.moveTo(0, r - 10); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill(); ctx.restore();
   const dm = Math.round(Math.hypot(LT.x - LT_HARBOR[0], LT.y - LT_HARBOR[1]) * 3.2);
   label(`⚓ ${dm >= 1000 ? (dm / 1000).toFixed(1) + ' km' : dm + ' m'} ke pelabuhan`, x + 92, y + 24, 12, '#ffe9b8', 'left');
-  label(`🚤 ${Math.round(LT.v * 0.14)} knot${keys['shift'] ? ' · gas penuh' : ''}`, x + 92, y + 46, 12, '#fff', 'left');
+  { const bx = x + 112, by = y + 40, bw = 120, VM = 175, q = v => bx + bw * Math.min(1, v / VM); label('🚤', x + 92, y + 47, 12, '#fff', 'left'); // v489: meteran kecepatan + zona tonda
+    ctx.fillStyle = '#3a2a14'; ctx.fillRect(bx, by, bw, 12); if (LT.strike > 0) { ctx.fillStyle = `rgba(255,214,60,${0.55 + 0.35 * Math.sin(now * 14)})`; ctx.fillRect(bx, by, q(45) - bx, 12); } else { ctx.fillStyle = 'rgba(80,200,110,.55)'; ctx.fillRect(q(40), by, bx + bw - q(40), 12); }
+    ctx.fillStyle = '#fff'; ctx.fillRect(q(LT.v) - 1.5, by - 3, 3, 18); label(`${Math.round(LT.v * 0.14)} knot`, bx + bw, by - 5, 10, '#ffe9b8', 'right'); }
   label('⛽', x + 92, y + 70, 12, '#fff', 'left'); ctx.fillStyle = '#3a2a14'; ctx.fillRect(x + 112, y + 63, 120, 10); ctx.fillStyle = LT.fuel < 20 ? '#e74c3c' : '#f1c40f'; ctx.fillRect(x + 112, y + 63, 120 * LT.fuel / 100, 10);
-  label(LT.tonda ? (LT.strike > 0 ? '🔔 SAMBARAN! Pelankan!' : '🎣 Tonda terpasang') : '🎣 Tonda: tekan T', x + 92, y + 96, 11, LT.strike > 0 ? '#ffe14a' : '#cfe8ff', 'left'); }
+  label(LT.tonda ? (LT.strike > 0 ? '🔔 SAMBARAN! Pelankan!' : LT.v < 40 ? '🎣 Tonda · tambah gas!' : '🎣 Tonda · cari camar') : LT.v >= 40 ? '🎣 Siap tonda: tekan T' : '🎣 Tonda: melaju dulu (hijau)', x + 92, y + 96, 11, LT.strike > 0 ? '#ffe14a' : '#cfe8ff', 'left'); }
+function tondaHelp() { openMenu('🎣 Cara Mancing Tonda', body => {
+  body.append(el('div', { html: '<ol style="margin:6px 0 0 18px;line-height:1.6"><li><b>Melaju</b> sampai jarum kecepatan masuk <b style="color:#3c9a55">zona hijau</b>. Umpan tiruan diseret di belakang kapal.</li><li>Ikuti <b>panah 🐦</b> di layar ke <b>kawanan camar</b>. Camar menukik = ada ikan, sambaran hampir selalu terjadi di dekat mereka.</li><li>Saat <b>JORAN BERBUNYI</b>: <b>lepas tombol arah</b> atau tahan <kbd>Spasi</kbd> (rem) sampai jarum masuk <b style="color:#c9a000">zona kuning</b>, sebelum bar waktu habis (±3 detik).</li><li>Lalu tarik ikannya seperti biasa. Telat memperlambat = senar putus.</li><li>Kalau kapal berhenti, umpan digulung sendiri. <kbd>T</kbd> = gulung kapan saja.</li></ol>' }), el('div', { class: 'big-actions' }, button('Siap!', 'green', closeMenu))); }); }
+function tondaFx() { if (LT.mg || !LT.trip) return;
+  // panah ke kawanan camar terdekat (saat tonda terpasang, atau kapal melaju)
+  if ((LT.tonda || LT.v >= 40) && LT.flocks && LT.flocks.length && LT.strike <= 0) { let F = null, d = 1e9; for (const f of LT.flocks) { const dd = Math.hypot(f.x - LT.x, f.y - LT.y); if (dd < d) { d = dd; F = f; } }
+    const sx = (F.x - LT.camX) * SS, sy = (F.y - LT.camY) * SS, onScr = sx > 40 && sx < W - 40 && sy > 60 && sy < H - 60;
+    if (onScr) { const yy = sy - 46 + Math.sin(now * 4) * 3; label(d < 240 ? '🐦 Di sini! Tetap melaju…' : '🐦 Kawanan camar · dekati', sx, yy, 13, '#ffe14a'); if (d >= 240) { ctx.save(); ctx.fillStyle = '#ffe14a'; ctx.strokeStyle = '#3b2a1a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, yy + 22); ctx.lineTo(sx - 9, yy + 8); ctx.lineTo(sx + 9, yy + 8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); } }
+    else if (!onScr) { const bx = (LT.x - LT.camX) * SS, by = (LT.y - LT.camY) * SS, a = Math.atan2(sy - by, sx - bx), R = Math.min(W, H) * 0.36, ax = clamp(bx + Math.cos(a) * R, 60, W - 60), ay = clamp(by + Math.sin(a) * R, 90, H - 90), dm = Math.round(d * 3.2);
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(a); ctx.globalAlpha = 0.75 + 0.25 * Math.sin(now * 5); ctx.fillStyle = '#ffe14a'; ctx.strokeStyle = '#3b2a1a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(-10, -13); ctx.lineTo(-4, 0); ctx.lineTo(-10, 13); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      label(`🐦 camar ${dm >= 1000 ? (dm / 1000).toFixed(1) + ' km' : dm + ' m'}`, ax, ay + 30, 11, '#fff'); } }
+  // sambaran: tulisan besar + bar hitung mundur
+  if (LT.strike > 0) { const cx = W / 2, cy = H * 0.24, w = 420, u = clamp(LT.strike / 3.2, 0, 1), ok = LT.v < 45; ctx.save(); ctx.fillStyle = 'rgba(28,18,8,.88)'; ctx.strokeStyle = '#ffe14a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - 44, w, 92, 10); ctx.fill(); ctx.stroke(); ctx.restore();
+    label('🔔 SAMBARAN!', cx, cy - 18, 22, '#ffe14a'); label(LT.brake > 0 ? 'Ngerem… terus!' : 'LEPAS TOMBOL ARAH / tahan Spasi', cx, cy + 8, 15, '#fff');
+    ctx.fillStyle = '#3a2a14'; ctx.fillRect(cx - 180, cy + 22, 360, 12); ctx.fillStyle = u > 0.4 ? '#f1c40f' : '#e74c3c'; ctx.fillRect(cx - 180, cy + 22, 360 * u, 12);
+    label(ok ? '✓' : `${Math.round(LT.v * 0.14)} → ${Math.round(45 * 0.14)} knot`, cx + 200, cy + 33, 11, ok ? '#7fe07f' : '#ffe9b8', 'left'); } }
 let ltMiniC = null;
 function ltMiniBase(w, h) { // peta mini = gambar laut asli diperkecil (dibuat sekali)
   const pe = IMG.laut_pesisir, ti = IMG.laut_tile, se = IMG.sb_sempu; if (!pe || pe.ph || !ti || ti.ph || !se) return null;
