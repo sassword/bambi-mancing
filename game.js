@@ -12783,7 +12783,7 @@ function ktPickGame(perakOnly, onDone) { let over = false, t0 = 0, good = 0, bad
     const loop = () => { if (!document.body.contains(cv)) { window.removeEventListener('keydown', key, true); return; } const tn = performance.now(), dt = Math.min(0.05, (tn - last) / 1000); last = tn; const t = (tn - t0) / 1000;
       if (!over) { spawnT -= dt; if (spawnT <= 0) { spawnT = perakOnly ? 0.9 : 0.32 + Math.random() * 0.2; const em = SL.filter(s => !s.k); if (em.length) { const s = em[Math.floor(Math.random() * em.length)], r = Math.random(); s.k = perakOnly ? (r < 0.5 ? 'perak' : 'tua') : r < 0.56 ? 'pucuk' : r < 0.8 ? 'tua' : 'ulat'; s.t = 0; s.life = 1.0 + Math.random() * 0.6 - Math.min(0.35, t * 0.02); } }
         for (const s of SL) if (s.k) { s.t += dt; if (s.t > s.life) s.k = null; }
-        if (t >= DUR) { over = true; setTimeout(finish, 600); } }
+        if (t >= DUR) { over = true; setTimeout(finish, 250); } }
       g.clearRect(0, 0, 760, 500); if (BG.complete && BG.naturalWidth) g.drawImage(BG, 0, 0, 760, 500); else { g.fillStyle = '#2f6b2a'; g.fillRect(0, 0, 760, 500); }
       SL.forEach((s, i) => { g.save(); g.fillStyle = 'rgba(0,40,0,.22)'; g.beginPath(); g.ellipse(s.x + 20, s.y + 22, 46, 14, 0, 0, 7); g.fill(); g.restore();
         if (s.k) { const im = IMG['kt_ik_' + (s.k === 'perak' ? 'perak' : s.k)], pop = Math.min(1, s.t / 0.15), fade = Math.min(1, (s.life - s.t) / 0.25), z = 108 * (0.6 + 0.4 * pop); g.save(); g.globalAlpha = fade; g.translate(s.x + 20, s.y + 14); { const hg = g.createRadialGradient(0, -z * 0.45, 4, 0, -z * 0.45, z * 0.62); hg.addColorStop(0, 'rgba(255,250,215,.85)'); hg.addColorStop(1, 'rgba(255,250,215,0)'); g.fillStyle = hg; g.fillRect(-z, -z * 1.1, z * 2, z * 1.3); g.fillStyle = 'rgba(0,30,0,.35)'; g.beginPath(); g.ellipse(4, 4, z * 0.34, z * 0.1, 0, 0, 7); g.fill(); } g.rotate(Math.sin(t * 3 + i) * 0.08); if (im && !im.ph) g.drawImage(im, -z / 2, -z, z, z); g.restore(); }
@@ -12800,7 +12800,7 @@ function ktPickAt(i) { const T = ktS();
   if (!T.basket) return toast('🧺 Butuh <b>keranjang pemetik</b>. Ngobrol dulu dengan <b>Ceu Iyah</b> di saung pemetik (kiri).', 3600);
   if (G.energy < 5) return toast('😩 Terlalu lelah untuk metik. Ngemil atau istirahat dulu.', 2600);
   const perak = ktPerakSpot() === i;
-  ktPickGame(perak, (n, good, bad) => { T.pick.s.push(i); energyAdd(-4); advanceTime(25); P.pose = { k: 'metik', t: 1.6 };
+  ktPickGame(perak, (n, good, bad) => { T.pick.s.push(i); energyAdd(-4); advanceTime(25); P.pose = { k: 'metik', t: 1.0 };
     if (perak) { T.perak = (T.perak || 0) + n; gainXp(20, 'pucuk perak'); statAdd('teh', n); toast(n ? `✨ Dapat <b>${n} pucuk perak</b>! Kuncup putih berbulu halus, cuma muncul subuh berkabut di musim hujan.` : 'Pucuk peraknya terlewat…', 4200); }
     else { if (n) { T.pucuk.push({ d: G.day, n }); statAdd('teh', n); } gainXp(4 + n, 'metik teh'); pickGot('assets/teh/ik_pucuk.webp', n, '🍃'); toast(n ? `🍃 <b>+${n} genggam</b> pucuk teh (${good} pucuk bagus${bad ? `, ${bad} salah petik` : ''}). Total di keranjang: ${ktPucuk()} genggam.` : '🍃 Belum dapat pucuk yang bagus. Pelan-pelan, pilih yang dua daun.', 3600); }
     save(); }); }
@@ -12821,7 +12821,7 @@ function ktOlahGame(kind, onDone) { let st = 0, t0 = 0, n = 0, lastK = '', heat 
     let last = performance.now(); t0 = last; st = 1; const PU = IMG.kt_ik_pucuk, leaves = Array.from({ length: 14 }, (_, i) => ({ a: i / 14 * 6.28, r: 40 + Math.random() * 70, s: 0.7 + Math.random() * 0.5 }));
     const loop = () => { if (!document.body.contains(cv)) { window.removeEventListener('keydown', kd, true); window.removeEventListener('keyup', ku, true); return; } const tn = performance.now(), dt = Math.min(0.05, (tn - last) / 1000); last = tn; const t = (tn - t0) / 1000;
       if (st === 1 && t > D1) { s1 = Math.min(1, n / 16); st = 2; t0 = tn; bL.style.display = bR.style.display = 'none'; bH.style.display = ''; }
-      if (st === 2 && !over) { heat += (holding ? 0.42 : -0.3) * dt; heat = clamp(heat, 0, 1); if (heat >= Z[0] && heat <= Z[1]) inZ += dt; if (t > D2) { over = true; setTimeout(finish, 500); } }
+      if (st === 2 && !over) { heat += (holding ? 0.42 : -0.3) * dt; heat = clamp(heat, 0, 1); if (heat >= Z[0] && heat <= Z[1]) inZ += dt; if (t > D2) { over = true; setTimeout(finish, 250); } }
       const g = cv.getContext('2d'); g.clearRect(0, 0, 640, 320); g.fillStyle = '#2c2117'; g.fillRect(0, 250, 640, 70);
       // tampah / wajan
       g.save(); g.translate(300, 175); g.fillStyle = st === 2 && kind === 'hijau' ? '#3a3a3e' : '#b48a4f'; g.beginPath(); g.ellipse(0, 0, 175, 70, 0, 0, 7); g.fill(); g.strokeStyle = st === 2 && kind === 'hijau' ? '#1d1d20' : '#7a5a2c'; g.lineWidth = 8; g.stroke();
@@ -12890,7 +12890,7 @@ function ktKabutCG() { const T = ktS(); if (T.cg === G.day) return; T.cg = G.day
     el('div', { class: 'big-actions' }, button('Hirup udaranya dalam-dalam', 'green', closeMenu))); }); }
 // ---------- update ----------
 function tehUpdate(dt) {
-  ambientUpdate(dt, 'teh'); windUpdate(dt, 'leaf'); if (P.pose) { P.pose.t -= dt; if (P.pose.t <= 0) P.pose = null; }
+  ambientUpdate(dt, 'teh'); windUpdate(dt, 'leaf'); if (P.pose) { P.pose.t -= dt; if (P.pose.t <= 0 || down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) P.pose = null; }
   if (menuOpen) return;
   if (ktSit) { ktSit.t += dt; advanceTime(dt * TIME_K * 3); santaiAdd(dt * 0.5); const m = G.minute % 1440;
     if (m >= 285 && m < 450 && ktSit.t > 2.5 && ktS().cg !== G.day && !isRaining()) { ktKabutCG(); return; }
@@ -12965,7 +12965,7 @@ function ktRumpun() { if (KT_RUMPUN) return KT_RUMPUN; const im = IMG.sw_ktrumpu
   const TT = PLANT_TINT.teh; KT_RUMPUN = { d: mk(null), s: mk(TT.sore), m: mk(TT.malam) }; return KT_RUMPUN; }
 function ktPlayerDraw() { const sc = ktSit && ktSit.in ? ktSeatSc() : ktScale(P.y);
   if (ktSit && ktSit.in) { drawPlayer(sc); ktTeaDraw(sc); return; }
-  if (P.pose && P.pose.k === 'metik' && IMG.kt_bambi && !IMG.kt_bambi.ph) { const q = sc / (SPR.idle.k || 1) * (253 / 250), f = P.pose.t > 1.1 ? 0 : P.pose.t > 0.6 ? 1 : P.pose.t > 0.3 ? 2 : 3, cf = charFilter(); shadow(P.x, P.y, 20 * sc);
+  if (P.pose && P.pose.k === 'metik' && IMG.kt_bambi && !IMG.kt_bambi.ph) { const q = sc / (SPR.idle.k || 1) * (253 / 250), f = P.pose.t > 0.75 ? 0 : P.pose.t > 0.5 ? 1 : P.pose.t > 0.25 ? 2 : 3, cf = charFilter(); shadow(P.x, P.y, 20 * sc);
     ctx.save(); if (cf) ctx.filter = cf; ctx.translate(px(P.x), px(P.y)); if (P.dir === 'left') ctx.scale(-1, 1); ctx.drawImage(IMG.kt_bambi, f * 200, 0, 200, 260, -100 * q, -258 * q, 200 * q, 260 * q); ctx.restore(); return; }
   drawPlayer(sc); }
 function ktTeaDraw(sc) { const I = IMG.kt_tehpoci, q = sc / 2.95, cf = charFilter(); if (!I || I.ph) return; const t = now;
