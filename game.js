@@ -661,7 +661,7 @@ function openMenu(title, render) {
   menuOpen = true; menuRefresh = () => { $('menu-body').innerHTML = ''; render($('menu-body')); updateHUD(); };
   $('menu-title').textContent = title; menuRefresh(); $('menu').classList.remove('hidden'); hint(null);
 }
-function closeMenu() { menuOpen = false; menuRefresh = null; $('menu').classList.add('hidden'); if (ujang.dlg) ujDialogClose(); save(); }
+function closeMenu() { menuOpen = false; menuRefresh = null; $('menu').classList.add('hidden'); $('menu').querySelectorAll('canvas').forEach(c => c.remove()); /* v503: kanvas mini-game dibuang → pengendali tombolnya ikut lepas */ if (ujang.dlg) ujDialogClose(); save(); }
 $('menu-close').onclick = closeMenu;
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -4964,7 +4964,7 @@ const PLANTS = {
   hutan: [['pinus', 70, 352, 330], ['pinus', 1645, 935, 400], ['pinus', 35, 735, 380], ['pakis', 230, 845, 110], ['pakis', 870, 805, 100], ['pakis', 1350, 470, 90]],
   bedul: [['bakau', 300, 935, 330], ['bakau', 2150, 265, 220], ['nipah', 540, 705, 170], ['nipah', 930, 535, 140], ['nipah', 2470, 435, 170], ['pakis', 1250, 905, 100], ['pakis', 2000, 932, 100]],
   sarangan: [['pinus', 2700, 448, 300], ['pinus', 3030, 505, 320], ['semak', 1250, 937, 100], ['semak', 2050, 940, 100], ['semak', 2700, 937, 100]],
-  camp: [['semak', 1226, 592, 90], ['semak', 420, 738, 90], ['pisang', 655, 472, 200], ['semak', 557, 1356, 95], ['semak', 1254, 1376, 95]],
+  camp: [['semak', 1226, 592, 90], ['semak', 420, 738, 90], ['pinus', 655, 474, 290], ['semak', 557, 1356, 95], ['semak', 1254, 1376, 95]],
 };
 // warna tanaman sore/malam disamakan dengan latar: per kanal (a·x + b), dihitung dari piksel daun latar siang→sore/malam (hasil_ai/tanaman_malam/fit2.py: per tanaman dari latar di sekitarnya, cadangan se-scene; padi & rumput Lembur punya sendiri)
 const PLANT_TINT = {"lembur":{"sore":[0.594,49.1,0.573,11.0,0.426,4.3],"malam":[0.377,2.0,0.47,-0.7,0.408,17.6],"p":[{"sore":[0.543,64.7,0.478,16.1,0.341,5.2],"malam":[0.323,2.4,0.405,5.4,0.421,24.9]},{"sore":[0.555,61.2,0.506,12.7,0.399,2.1],"malam":[0.382,0.4,0.455,1.0,0.411,24.7]},{"sore":[0.607,56.6,0.56,5.6,0.344,6.5],"malam":[0.448,-1.2,0.531,-5.0,0.461,22.1]},{"sore":[0.543,67.0,0.594,0.1,0.43,-1.3],"malam":[0.497,-5.1,0.599,-16.8,0.431,25.7]},{"sore":[0.593,51.5,0.575,7.9,0.422,3.6],"malam":[0.437,1.8,0.538,-3.3,0.426,21.5]},{"sore":[0.507,68.5,0.507,10.3,0.398,1.4],"malam":[0.376,0.8,0.45,1.1,0.361,33.2]},{"sore":[0.599,44.0,0.572,12.8,0.464,4.1],"malam":[0.316,2.9,0.382,2.1,0.343,13.1]},{"sore":[0.606,44.5,0.568,12.7,0.436,4.9],"malam":[0.306,3.1,0.373,2.4,0.305,14.1]},{"sore":[0.588,47.6,0.578,10.9,0.446,4.0],"malam":[0.311,2.1,0.385,0.2,0.311,14.8]}],"padi":{"sore":[0.551,56.1,0.582,9.2,0.417,4.3],"malam":[0.385,-1.2,0.496,-7.5,0.352,20.7]},"rumput":{"sore":[0.586,49.1,0.588,10.0,0.443,4.0],"malam":[0.364,0.8,0.472,-2.3,0.398,18.5]}},"susur":{"sore":[0.651,1.0,0.611,-3.0,0.756,-1.9],"malam":[0.466,-0.1,0.472,-2.1,0.621,-0.4],"p":[{"sore":[0.635,0.5,0.598,-1.6,0.69,-0.3],"malam":[0.458,-1.5,0.487,-7.0,0.441,2.3]},{"sore":[0.651,-4.1,0.641,-12.3,0.691,-0.7],"malam":[0.468,-4.9,0.496,-9.8,0.425,2.3]},{"sore":[0.649,-3.8,0.594,-4.6,0.682,-0.5],"malam":[0.436,-1.5,0.455,-3.9,0.436,2.1]},{"sore":[0.647,-2.9,0.584,-2.4,0.649,-0.3],"malam":[0.447,-2.0,0.466,-5.9,0.437,2.2]},{"sore":[0.62,0.4,0.561,1.2,0.692,-0.1],"malam":[0.423,0.4,0.449,-2.4,0.447,2.4]},{"sore":[0.636,-3.1,0.571,-2.2,0.639,0.0],"malam":[0.433,-0.8,0.455,-3.7,0.439,2.2]}]},"pantai":{"sore":[0.671,6.5,0.658,-4.4,0.693,2.4],"malam":[0.577,4.8,0.613,-1.3,0.684,4.4],"p":[{"sore":[0.801,3.7,0.813,-19.5,0.548,6.3],"malam":[0.509,9.2,0.637,-2.2,0.358,15.7]},{"sore":[0.825,-21.5,0.765,-21.4,0.558,4.1],"malam":[0.515,-12.9,0.648,-17.1,0.439,13.5]},{"sore":[0.743,6.2,0.752,-11.3,0.567,9.9],"malam":[0.604,12.9,0.681,0.4,0.428,14.8]}]},"hutan":{"sore":[0.863,29.4,0.83,-0.2,0.658,6.5],"malam":[0.327,-6.5,0.668,-15.8,0.557,78.0],"p":[{"sore":[0.967,26.6,0.89,-6.4,0.651,5.9],"malam":[0.369,-2.8,0.652,-19.8,0.447,64.0]},{"sore":[0.921,32.4,0.863,-2.0,0.619,9.0],"malam":[0.45,-4.6,0.688,-15.7,0.511,73.2]},{"sore":[0.947,28.5,0.875,-3.2,0.672,5.7],"malam":[0.382,-4.5,0.652,-17.7,0.586,63.5]},{"sore":[0.873,39.1,0.87,2.0,0.636,5.6],"malam":[0.398,-3.7,0.657,-11.7,0.652,58.0]},{"sore":[0.871,31.7,0.847,1.6,0.728,5.8],"malam":[0.427,-19.2,0.679,-15.6,0.743,72.9]},{"sore":[0.91,25.8,0.836,-4.7,0.632,6.4],"malam":[0.412,-6.5,0.698,-19.1,0.559,70.6]}]},"bedul":{"sore":[0.838,65.3,0.826,-1.4,0.664,3.7],"malam":[0.32,1.4,0.548,-15.0,0.707,37.3],"p":[{"sore":[0.936,67.2,0.855,-2.6,0.66,5.5],"malam":[0.336,2.4,0.613,-19.2,0.864,34.9]},{"sore":[0.915,49.0,0.809,-1.8,0.735,0.3],"malam":[0.302,0.7,0.469,-9.8,0.588,28.5]},null,{"sore":[0.966,45.4,0.834,-10.8,0.703,3.1],"malam":[0.308,-9.1,0.563,-22.3,0.565,52.3]},{"sore":[0.926,45.5,0.825,-5.2,0.746,0.9],"malam":[0.348,-2.4,0.492,-11.3,0.655,31.0]},{"sore":[0.929,47.6,0.846,-7.7,0.765,0.1],"malam":[0.36,-4.2,0.535,-17.2,0.732,31.3]},{"sore":[0.897,50.5,0.8,-1.3,0.707,1.5],"malam":[0.29,-0.1,0.478,-11.6,0.542,32.1]}]},"sarangan":{"sore":[0.925,17.9,0.807,2.2,0.639,-3.1],"malam":[0.274,2.3,0.336,2.3,0.483,9.2],"p":[{"sore":[0.922,20.3,0.789,3.6,0.635,-4.3],"malam":[0.26,-0.0,0.326,-0.7,0.401,11.6]},{"sore":[0.927,18.9,0.782,4.4,0.667,-1.9],"malam":[0.264,-0.1,0.314,1.0,0.428,7.4]},{"sore":[0.937,16.7,0.807,2.4,0.683,-2.8],"malam":[0.276,0.2,0.338,0.6,0.429,9.2]},{"sore":[0.939,16.3,0.798,3.3,0.646,-1.3],"malam":[0.281,-0.2,0.332,0.9,0.449,6.7]},{"sore":[0.946,14.9,0.794,3.7,0.624,-3.2],"malam":[0.268,0.7,0.331,0.7,0.429,8.1]}]},"camp":{"sore":[0.9,28.7,0.843,-4.6,0.682,0.9],"malam":[0.608,0.4,0.69,-18.1,0.477,28.2],"p":[{"sore":[0.754,52.2,0.809,5.5,0.576,1.6],"malam":[0.557,12.6,0.639,-1.8,0.501,32.1]},null,{"sore":[0.861,21.7,0.746,6.3,0.633,6.2],"malam":[0.603,10.7,0.653,-1.3,0.565,21.1]},{"sore":[0.888,32.2,0.842,-2.6,0.642,0.6],"malam":[0.579,4.1,0.666,-11.9,0.507,33.2]},{"sore":[0.892,29.8,0.847,-4.4,0.654,1.2],"malam":[0.596,1.7,0.67,-14.2,0.538,28.9]}]}};
@@ -12734,7 +12734,7 @@ PLANTS.situ = [['hanjuang', 182, 806, 112], ['alang', 708, 838, 118], ['rumput2'
 Object.assign(toLoad, { teh_siang: 'assets/bg/teh_siang.webp', teh_sore: 'assets/bg/teh_sore.webp', teh_malam: 'assets/bg/teh_malam.webp',
   tehjauh_siang: 'assets/bg/tehjauh_siang.webp', tehjauh_sore: 'assets/bg/tehjauh_sore.webp', tehjauh_malam: 'assets/bg/tehjauh_malam.webp',
   papan_teh: 'assets/extra/papan_teh.webp', kt_iyah: 'assets/npc/kt_iyah.webp', kt_wira: 'assets/npc/kt_wira.webp', kt_pemetik: 'assets/npc/kt_pemetik.webp', kt_bambi: 'assets/teh/bambi_metik.webp',
-  sw_ktpohon1: 'assets/teh/pohon1.webp', sw_ktpohon2: 'assets/teh/pohon2.webp', sw_ktrumpun: 'assets/teh/rumpun.webp', kt_ik_pucuk: 'assets/teh/ik_pucuk.webp', kt_ik_tua: 'assets/teh/ik_tua.webp', kt_ik_ulat: 'assets/teh/ik_ulat.webp', kt_ik_perak: 'assets/teh/ik_perak.webp' });
+  sw_ktpohon1: 'assets/teh/pohon1.webp', sw_ktpohon2: 'assets/teh/pohon2.webp', sw_ktrumpun: 'assets/teh/rumpun.webp', kt_ik_pucuk: 'assets/teh/ik_pucuk.webp', kt_ik_tua: 'assets/teh/ik_tua.webp', kt_ik_ulat: 'assets/teh/ik_ulat.webp', kt_ik_perak: 'assets/teh/ik_perak.webp', kt_tehpoci: 'assets/jajan/tehpoci.webp' });
 for (const b of ['pabrik', 'saung', 'gardu']) for (const t of ['siang', 'sore', 'malam']) toLoad[`kt_${b}_${t}`] = `assets/teh/${b}_${t}.webp`;
 SPR_LAZY.push([/^papan_teh$/, ['teh', 'situ']], [/^(kt_|sw_kt)/, ['teh']]);
 Object.assign(BG_SETS, { teh: /^teh(jauh)?_/ });
@@ -12876,11 +12876,14 @@ function ktWiraTalk() { const T = ktS(), n = ktPucuk();
 function ktGardu() { const T = ktS();
   openMenu('🛖 Gardu Pandang & Kedai Teh', body => {
     body.append(el('div', { class: 'sub', html: 'Kedai kecil kotak kejujuran: ambil sendiri, bayar di kaleng. Dari sini kebun teh, Situ, dan gunung kelihatan semua.' }));
-    const drink = (msg, en, sa) => { closeMenu(); P.x = KT_PT.gardu[0] * SS; P.y = KT_PT.gardu[1] * SS; dineStart('tehpoci', msg, 7); energyAdd(en); santaiAdd(sa, '🍵 Ngeteh di gardu pandang'); if (G.minute % 1440 < 9 * 60) (G.buff = G.buff || {}).segar = Math.max(G.buff.segar || 0, G.day); save(); };
+    const drink = (msg, en, sa) => { closeMenu(); ktSitIn(9); toast(msg, 3200); energyAdd(en); santaiAdd(sa, '🍵 Ngeteh di gardu pandang'); if (G.minute % 1440 < 9 * 60) (G.buff = G.buff || {}).segar = Math.max(G.buff.segar || 0, G.day); save(); };
     body.append(el('div', { class: 'big-actions' },
       button(`🍵 Seduh teh sendiri (${ktTeh()} bungkus)`, 'green', () => { const o = ktTakeTeh(); if (!o) return; drink(`🍵 Teh ${o.t === 'hijau' ? 'hijau' : 'hitam'} buatan sendiri, ${o.q >= 3 ? 'wanginya juara' : 'hangat dan sepet pas'}.`, 6 + o.q * 2, 8 + o.q * 4); }, !ktTeh()),
       button(`🫖 Teh poci kedai (${rp(6000)})`, 'orange', () => { if (G.money < 6000) return toast('💸 Uangnya kurang.', 1800); G.money -= 6000; sfx('coin'); updateHUD(); drink('🫖 Teh poci gula batu, diseruput pelan sambil lihat kabut.', 8, 10); }, G.money < 6000),
-      button('🪑 Duduk menikmati pemandangan', '', () => { closeMenu(); ktSit = { t: 0 }; P.x = (KT_PT.gardu[0] - 18) * SS; P.y = 603 * SS; P.dir = 'down'; P.moving = false; }))); }); }
+      button('🪑 Duduk di bangku gazebo', '', () => { closeMenu(); ktSitIn(0); }))); }); }
+const KT_SEAT = [3031, 493]; // bangku di dalam gazebo (piksel peta)
+const ktSeatSc = () => ktScale(600 * SS) * 0.95;
+function ktSitIn(drink) { ktSit = { t: 0, in: 1, drink, pot: drink > 0 }; const q = ktSeatSc() / 2.95; P.x = KT_SEAT[0] * SS; P.y = KT_SEAT[1] * SS + 80 * q; P.dir = 'down'; P.moving = false; }
 function ktKabutCG() { const T = ktS(); if (T.cg === G.day) return; T.cg = G.day; T.cgN = (T.cgN || 0) + 1; santaiAdd(25, '🌫️ Matahari terbit di kebun teh'); (G.buff = G.buff || {}).segar = Math.max(G.buff.segar || 0, G.day); gainXp(20, 'subuh di kebun teh'); save();
   openMenu('🌄 Subuh di Kebun Teh', body => { body.append(el('img', { src: 'assets/teh/cg_kabut.webp', style: 'width:100%;border-radius:12px;image-rendering:pixelated' }),
     el('div', { class: 'sub', style: 'margin-top:8px', html: '<i>Kabut mengalir pelan di sela barisan teh. Situ di bawah memantulkan langit jingga. Di kantor dulu, jam segini Bambi masih terjebak macet. Sekarang cuma ada suara burung dan teh hangat di tangan.</i>' }),
@@ -12891,8 +12894,8 @@ function tehUpdate(dt) {
   if (menuOpen) return;
   if (ktSit) { ktSit.t += dt; advanceTime(dt * TIME_K * 3); santaiAdd(dt * 0.5); const m = G.minute % 1440;
     if (m >= 285 && m < 450 && ktSit.t > 2.5 && ktS().cg !== G.day && !isRaining()) { ktKabutCG(); return; }
-    if (down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) { ktSit = null; P.y = 640 * SS; return; }
-    hint('🪑 Duduk di tangga gardu, menikmati pemandangan (waktu berjalan lebih cepat) · gerak untuk berdiri'); return; }
+    if (ktSit.drink > 0) ktSit.drink -= dt; if (down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) { ktSit = null; P.x = KT_PT.gardu[0] * SS; P.y = 640 * SS; return; }
+    hint((ktSit.drink > 0 ? '🍵 Menyeruput teh hangat… ' : '') + '🪑 Duduk di bangku gazebo, menikmati pemandangan (waktu berjalan lebih cepat) · gerak untuk berdiri'); return; }
   if (!P.pose && !DINE) walkUpdate(dt, keys['shift'] ? 170 : 150, ktStand, ktScale); advanceTime(dt * TIME_K);
   const ix = P.x / SS, near = (p, r) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS, T = ktS();
   if (ix < 44) { hint('<kbd>E</kbd> / terus ke kiri ← kembali ke <b>Situ Datar Buana</b>'); if (hit('e') || ix < 22) goto('situ', () => { advanceTime(10); P.x = 1540 * SS; P.y = 404 * SS; P.dir = 'left'; }); return; }
@@ -12908,12 +12911,18 @@ function tehUpdate(dt) {
   if (!T.basket && ix < 900) { hint('🧺 Ceu Iyah di saung pemetik bisa meminjamkan keranjang (06:30–15:00).'); return; }
   hint(null); }
 // ---------- gambar ----------
+let KT_FOGI = null; // gumpalan kabut putih (dibuat sekali, diwarnai lewat globalAlpha + 3 versi warna)
+function ktFogImg() { if (KT_FOGI) return KT_FOGI; KT_FOGI = ['245,250,255', '255,225,205', '190,205,230'].map(c => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96; const g = cv.getContext('2d'), gr = g.createRadialGradient(128, 48, 0, 128, 48, 128);
+  gr.addColorStop(0, `rgba(${c},1)`); gr.addColorStop(0.55, `rgba(${c},.45)`); gr.addColorStop(1, `rgba(${c},0)`); g.setTransform(1, 0, 0, 0.375, 0, 0); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return cv; }); return KT_FOGI; }
 function ktFog(front) { const t = tod(), m = G.minute % 1440, morn = m < 9 * 60 ? clamp(1 - (m - 7 * 60) / 120, 0, 1) : m > 17 * 60 ? clamp((m - 17 * 60) / 90, 0, 0.6) : 0, k = Math.max(morn, wxKabut() ? 0.85 : 0, 0.18);
-  ctx.save(); ctx.globalCompositeOperation = 'source-over';
-  const N = front ? 6 : 12; for (let i = 0; i < N; i++) { const sp = front ? 18 : 9, par = front ? 1.05 : 0.6, w = (front ? 620 : 900) * SS, x = ((i * 611 + now * sp * (i % 2 ? 1 : 0.7)) % (KT_W * SS + w)) - w / 2 + ktCam * (1 - par), y = (front ? 690 + (i % 2) * 40 : 330 + (i % 4) * 60) * SS + Math.sin(now * 0.3 + i) * 6;
-    const a = k * (front ? 0.24 : 0.5) * (0.7 + 0.3 * Math.sin(now * 0.2 + i * 1.7)), g = ctx.createRadialGradient(x, y, 0, x, y, w / 2), c = t.malam > 0.5 ? '190,205,230' : t.sore > 0.4 ? '255,225,205' : '245,250,255';
-    g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = g; ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.32); ctx.translate(-x, -y); ctx.fillRect(x - w / 2, y - w / 2, w, w); ctx.restore(); }
-  ctx.restore(); }
+  const F = ktFogImg(), im = t.malam > 0.5 ? F[2] : t.sore > 0.4 ? F[1] : F[0], N = front ? 5 : 9, Q = 0.25; // digambar di kanvas kecil ¼ layar lalu direntangkan 1× (hemat GPU)
+  const C = front ? (KT_FOGC2 = KT_FOGC2 || document.createElement('canvas')) : (KT_FOGC = KT_FOGC || document.createElement('canvas')); if (C.width !== Math.round(W * Q)) { C.width = Math.round(W * Q); C.height = Math.round(H * Q); }
+  const g = C.getContext('2d'); g.clearRect(0, 0, C.width, C.height);
+  for (let i = 0; i < N; i++) { const sp = front ? 18 : 9, par = front ? 1.05 : 0.6, w = (front ? 620 : 900) * SS, x = ((i * 611 + now * sp * (i % 2 ? 1 : 0.7)) % (KT_W * SS + w)) - w / 2 + ktCam * (1 - par), y = (front ? 690 + (i % 2) * 40 : 330 + (i % 4) * 60) * SS + Math.sin(now * 0.3 + i) * 6;
+    if (x + w / 2 < ktCam || x - w / 2 > ktCam + W) continue;
+    g.globalAlpha = Math.min(1, k * (front ? 0.24 : 0.5) * (0.7 + 0.3 * Math.sin(now * 0.2 + i * 1.7))); g.drawImage(im, (x - w / 2 - ktCam) * Q, (y - w * 0.1875) * Q, w * Q, w * 0.375 * Q); }
+  ctx.drawImage(C, front ? 0 : ktCam, 0, W, H); }
+let KT_FOGC = null, KT_FOGC2 = null;
 function ktBld(b, items) { const [cx, by, w] = KT_B[b], I = IMG[`kt_${b}_siang`]; if (!I || I.ph) return; const h = w * I.height / I.width, x = (cx - w / 2) * SS, y = (by - h) * SS;
   items.push({ y: by * SS, d: () => { drawTOD(`kt_${b}_siang`, `kt_${b}_sore`, `kt_${b}_malam`, 0, 0, I.width, I.height, x, y, w * SS, h * SS);
     const T = tod(); if (T.malam > 0.3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * T.malam * (0.92 + Math.sin(now * 3) * 0.08); const L = b === 'gardu' ? [[cx + w * 0.07, by - h * 0.62, 70]] : b === 'pabrik' ? [[cx - w * 0.22, by - h * 0.32, 60], [cx + w * 0.05, by - h * 0.3, 60]] : [[cx + w * 0.1, by - h * 0.5, 50]];
@@ -12940,16 +12949,32 @@ function tehDraw() {
   // rumpun siap dipetik: kilau (perak = putih)
   const pk = ktPerakSpot(); if (m >= 300 && m < 960) KT_PICK.forEach(([x, e], i) => { if (T.pick.s.includes(i) || x < v0 || x > v1) return; const y = (e === 'u' ? 592 : 742) * SS; items.push({ y: e === 'u' ? y : 2000, d: () => { if (i === pk) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + Math.sin(now * 4) * 0.25; const g = ctx.createRadialGradient(x * SS, y, 0, x * SS, y, 34); g.addColorStop(0, 'rgba(235,245,255,1)'); g.addColorStop(1, 'rgba(235,245,255,0)'); ctx.fillStyle = g; ctx.fillRect(x * SS - 34, y - 34, 68, 68); ctx.restore(); }
     drawKilau(x * SS - 14, y - 6, i, 22); drawKilau(x * SS + 12, y + 4, i + 2.5, 16); } }); });
-  items.push({ y: P.y, d: () => ktPlayerDraw() });
+  items.push({ y: ktSit && ktSit.in ? 601 * SS : P.y, d: () => ktPlayerDraw() });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   // rumpun teh latar depan (parallax 1,15) + kabut rendah
-  { const im = IMG.sw_ktrumpun; if (im && !im.ph) { ctx.save(); ctx.filter = 'brightness(0.78) saturate(1.1)'; const par = 0.15, h = 205 * SS, w = h * 439 / 209; for (let i = -1; i < 10; i++) { const x = i * 430 * SS - ktCam * par + (i % 2) * 60 * SS; if (x < ktCam - w || x > ktCam + W + w) continue; swBend('sw_ktrumpun', 'teh', 439, 209, x - w / 2, H - h * 0.5 + (i % 2) * 14 * SS, w, h, i + 20, 1.6 * SS, i * 97); } ctx.restore(); } }
+  { const R = ktRumpun(); if (R) { const T = tod(), par = 0.15, h = 205 * SS, w = h * 439 / 209; for (let i = -1; i < 10; i++) { const x = i * 430 * SS - ktCam * par + (i % 2) * 60 * SS; if (x < ktCam - w || x > ktCam + W + w) continue;
+      const y = H - h * 0.5 + (i % 2) * 14 * SS, sk = (Math.sin(now * 0.9 + i * 1.3) + 0.5 * Math.sin(now * 2.1 + i)) * 0.012 * (isRaining() ? 1.7 : 1);
+      ctx.save(); ctx.transform(1, 0, sk, 1, -sk * (y + h), 0); ctx.drawImage(R.d, x - w / 2, y, w, h);
+      if (T.sore > 0.02) { ctx.globalAlpha = T.sore; ctx.drawImage(R.s, x - w / 2, y, w, h); } if (T.malam > 0.02) { ctx.globalAlpha = T.malam; ctx.drawImage(R.m, x - w / 2, y, w, h); } ctx.restore(); } } }
   ctx.restore();
   ktFog(true); drawWind(); drawRain(); }
-function ktPlayerDraw() { const sc = ktScale(P.y);
+let KT_RUMPUN = null; // rumpun latar depan: dibuat sekali (gelap + versi sore/malam), digambar 1× drawImage per rumpun (v503: dulu swBend + filter tiap frame ±9 ms)
+function ktRumpun() { if (KT_RUMPUN) return KT_RUMPUN; const im = IMG.sw_ktrumpun; if (!im || im.ph || !im.width) return null; const w = im.width, h = im.height;
+  const mk = co => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.filter = 'brightness(0.78) saturate(1.1)'; g.drawImage(im, 0, 0); g.filter = 'none';
+    if (co) { const d = g.getImageData(0, 0, w, h), a = d.data; for (let k = 0; k < a.length; k += 4) for (let c2 = 0; c2 < 3; c2++) a[k + c2] = Math.max(0, Math.min(255, a[k + c2] * co[c2 * 2] + co[c2 * 2 + 1])); g.putImageData(d, 0, 0); } return c; };
+  const TT = PLANT_TINT.teh; KT_RUMPUN = { d: mk(null), s: mk(TT.sore), m: mk(TT.malam) }; return KT_RUMPUN; }
+function ktPlayerDraw() { const sc = ktSit && ktSit.in ? ktSeatSc() : ktScale(P.y);
+  if (ktSit && ktSit.in) { drawPlayer(sc); ktTeaDraw(sc); return; }
   if (P.pose && P.pose.k === 'metik' && IMG.kt_bambi && !IMG.kt_bambi.ph) { const q = sc / (SPR.idle.k || 1) * (253 / 250), f = P.pose.t > 1.1 ? 0 : P.pose.t > 0.6 ? 1 : P.pose.t > 0.3 ? 2 : 3, cf = charFilter(); shadow(P.x, P.y, 20 * sc);
     ctx.save(); if (cf) ctx.filter = cf; ctx.translate(px(P.x), px(P.y)); if (P.dir === 'left') ctx.scale(-1, 1); ctx.drawImage(IMG.kt_bambi, f * 200, 0, 200, 260, -100 * q, -258 * q, 200 * q, 260 * q); ctx.restore(); return; }
   drawPlayer(sc); }
+function ktTeaDraw(sc) { const I = IMG.kt_tehpoci, q = sc / 2.95, cf = charFilter(); if (!I || I.ph) return; const t = now;
+  ctx.save(); if (cf) ctx.filter = cf;
+  if (ktSit.pot) { const z = 64 * q, x = P.x + 62 * q, y = P.y - 80 * q; ctx.drawImage(I, 0, 0, 128, 128, x, y - z * 0.92, z, z); }
+  if (ktSit.drink > 0) { const ph = (t % 3.2) / 3.2, up = ph < 0.35 ? 0 : ph < 0.5 ? (ph - 0.35) / 0.15 : ph < 0.8 ? 1 : 1 - (ph - 0.8) / 0.2, cx = P.x - 4 * q, cy = P.y - (78 + up * 56) * q, z = 30 * q;
+    ctx.drawImage(I, 6, 76, 52, 48, cx - z / 2, cy - z * 0.6, z, z * 48 / 52);
+    if (up < 0.5) { ctx.filter = 'none'; ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2 * q; for (let k = 0; k < 2; k++) { ctx.beginPath(); for (let i = 0; i <= 8; i++) { const yy = cy - z * 0.6 - i * 3 * q, xx = cx - 4 * q + k * 8 * q + Math.sin(t * 3 + i * 0.7 + k) * 3 * q; i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); } } }
+  ctx.restore(); }
 // ---------- pintu masuk dari Situ ----------
 { const _su = situUpdate; situUpdate = function (dt) { if (!menuOpen && P.x / SS > 1530 && P.y / SS < 430) { hint('<kbd>E</kbd> / terus ke kanan ➜ <b>Kebun Teh Datar Buana</b> · metik teh, pabrik, gardu pandang'); if (hit('e') || P.x / SS > 1606) { ktEnter(); return; } } return _su(dt); }; }
 { const _sd2 = situDraw; situDraw = function () { const _dp = drawPlayer; drawPlayer = function (sc) { signPost(1585 * SS, 402 * SS, 'teh', 64); _dp(sc); }; try { _sd2(); } finally { drawPlayer = _dp; } }; }
