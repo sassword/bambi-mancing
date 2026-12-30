@@ -11299,7 +11299,7 @@ function pabrikUpdate(dt) { if (menuOpen) return;
   walkUpdate(dt, 150, pbStand, klScale); advanceTime(dt * TIME_K);
   const near = (p, r = 120) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS, B = pbS();
   if (P.y / SS > 712) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke pelabuhan'); if (hit('e') || P.y / SS > 790) pbExit(); return; }
-  for (const k in PB_MESIN) { const M = PB_MESIN[k]; if (near(M.pt, 105)) { const st = !B.m[k] ? ` · tempat kosong, beli ${rp(M.pr)}` : k === 'freezer' ? ` · ${B.fz.length}/${PB_FZ} ikan` : pbDone(k) ? ' · ✅ sudah jadi!' : pbBusy(k) ? ' · ⏳ sedang bekerja' : ' · kosong';
+  for (const k in PB_MESIN) { const M = PB_MESIN[k]; if (near(M.pt, 105)) { const st = !B.m[k] ? ` · tempat kosong, beli ${rp(M.pr)}` : k === 'freezer' ? ` · ${B.fz.length}/${PB_FZ} ikan` : pbDone(k) ? ' · ✅ sudah jadi!' : pbBusy(k) ? ' · ⏳ sedang bekerja' : ['vakum', 'kaleng'].includes(k) ? ' · siap dipakai' : ' · kosong';
     hint(`<kbd>E</kbd> 🧰 <b>${M.nm}</b>${st}`); if (hit('e')) pbMesinMenu(k); return; } }
   if (near(PB_PT.rak, 115)) { hint(`<kbd>E</kbd> 📦 <b>Rak gudang produk</b> · ${B.gd.length}/${PB_GD}`); if (hit('e')) pbRak(); return; }
   if (near(PB_PT.meja, 120)) { hint('<kbd>E</kbd> 📋 Meja kerja · status gudang & sewa'); if (hit('e')) pbMenu(); return; }
@@ -11322,6 +11322,169 @@ function pabrikDraw() { const I = IMG.pabrik_dalam, B = pbS(), t = tod(); if (I 
   items.push({ y: P.y, d: () => drawPlayer(klScale(P.y)) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d()); }
 Object.assign(LOCNAME, { pabrik: 'Rumah Produksi · Pelabuhan Sendang Biru' }); Object.assign(PLACE_NAME, { pabrik: 'Rumah Produksi' }); LOC_NEW.pabrik = 'laut';
+
+// =====================================================================
+//  RUMAH PRODUKSI "UD BAMBI MINA" — TAHAP 2B (v485, USULAN_PABRIK.md)
+//  Mesin baru di gudang: Panci Presto (RACKS.presto → Ikan Presto ×2,2, 2 jam), Vakum Sealer (olahan o.vak = harga ×1,15,
+//  bisa dititip jual di rak SerbaMart), Mesin Pengalengan (Sarden Kaleng ×2,5, mini-game ban berjalan `kalengGame`).
+//  Ikan baru lemuru (joran laut Sendang Biru + dijual Bu Tini). Merek sendiri `pbS().brand {nm, col}`.
+//  Gambar & skrip: hasil_ai/pabrik2/ (gen.sh, olah.py).
+// =====================================================================
+Object.assign(OLAH, { presto: { nm: 'Ikan Presto', jam: 2, k: 2.2, sun: 0 }, sarden: { nm: 'Sarden Kaleng', jam: 0, k: 2.5, sun: 0 } });
+Object.assign(toLoad, { pb_m_presto: 'assets/pabrik/m_presto.webp', pb_m_kaleng: 'assets/pabrik/m_kaleng.webp', pb_m_vakum: 'assets/pabrik/m_vakum.webp', f_lemuru: 'assets/fish/lemuru.webp',
+  pb_ol_presto: 'assets/olah/presto.webp', pb_ol_sarden: 'assets/olah/sarden.webp', pb_kl_kosong: 'assets/olah/kaleng_kosong.webp', pb_kl_isi: 'assets/olah/kaleng_isi.webp', pb_kl_tutup: 'assets/olah/kaleng_tutup.webp',
+  pb_kl_merah: 'assets/olah/sarden_merah.webp', pb_kl_biru: 'assets/olah/sarden_biru.webp', pb_kl_hijau: 'assets/olah/sarden_hijau.webp' });
+SPR_LAZY.push([/^pb_kl_/, ['pabrik']]);
+Object.assign(PB_MESIN, {
+  presto: { nm: 'Panci Presto', pr: 300000, ds: 'Ikan presto bertulang lunak (tongkol, lemuru, nila, mujair, ikan mas, bandeng-bandengan…) 2 jam, harga ×2,2. Muat 6. Ikan segar hari ini = ⭐⭐⭐.', pos: [103, 501, 262, 210], pt: [235, 560] },
+  vakum: { nm: 'Vakum Sealer', pr: 250000, ds: 'Kemas olahan kedap udara (Rp 1.000/bungkus): harga ×1,15 dan bisa dititip jual di rak SerbaMart.', pos: [464, 306, 194, 171], pt: [560, 612] },
+  kaleng: { nm: 'Mesin Pengalengan', pr: 900000, ds: 'Sarden kaleng dari lemuru/tongkol/cakalang + saus tomat (tomat kebun atau beli saus Rp 2.000). Harga ×2,5. Main di ban berjalan!', pos: [1180, 530, 468, 181], pt: [1400, 572] } });
+PB_BLK.push([110, 600, 360, 705], [1185, 610, 1648, 705]);
+RACKS.presto = { nm: 'Panci Presto UD Bambi', cap: 6 };
+const PB_PRESTO = ['tongkol', 'lemuru', 'nila', 'mujair', 'ikan_mas', 'belanak', 'cakalang', 'nilem', 'tawes', 'sunglir'], PB_KALENG = ['lemuru', 'tongkol', 'cakalang', 'sunglir', 'belanak'];
+const PB_COL = { merah: '#c0392b', biru: '#2e6fb5', hijau: '#3f9142' }, PB_BRANDS = ['UD Bambi Mina', 'Iwak Saguling', 'Lauk Bambi'];
+const pbBrandNm = () => (pbS().brand || {}).nm || 'UD Bambi Mina', pbCanIco = () => `assets/olah/sarden_${(pbS().brand || {}).col || 'merah'}.webp`;
+// ---- ikan lemuru
+FISH.lemuru = { name: 'Ikan Lemuru', rar: 'Umum', price: 5000, kg: [0.08, 0.25], str: 1.0, sta: 4, zone: [250, 650], w: 0 };
+FISH_LW.lemuru = 110; SB_ALL.lemuru = 1; SBF.joran.lemuru = 28;
+setTimeout(() => { ENSI.lemuru = ['Sardinella lemuru', 'Selat Bali & Samudra Hindia', 'Permukaan laut, bergerombol besar', 'Plankton', 'Sarden asli Indonesia. Hampir semua sarden kaleng buatan Jawa Timur memakai ikan lemuru dari Selat Bali dan pantai selatan.']; }, 0);
+// ---- harga: kemasan vakum ×1,15
+{ const _p = olPrice; olPrice = function (o, who) { const v = _p(o, who); return o && o.vak ? Math.round(v * 1.15 / 500) * 500 : v; }; }
+// ---- menu mesin baru
+{ const _m = pbMesinMenu; pbMesinMenu = function (k) { const B = pbS(); if (!['presto', 'vakum', 'kaleng'].includes(k) || !B.m[k]) { const r = _m(k); return r; }
+  if (k === 'presto') return pbPresto(); if (k === 'vakum') return pbVakum(); return pbKaleng(); }; }
+function pbPresto() { const R = olR('presto'), Rk = RACKS.presto;
+  openMenu('♨️ Panci Presto', body => {
+    body.append(el('div', { class: 'sub', html: 'Ikan dimasak dengan uap bertekanan 2 jam sampai <b>tulangnya lunak</b>, bisa dimakan utuh. Ikan yang ditangkap/dibeli <b>hari ini</b> jadi ⭐⭐⭐.' }));
+    if (R.items.length) { const done = R.items.every(olDone);
+      for (const it of R.items) { const left = Math.max(0, olDur(it) - it.g); body.append(el('div', { class: 'row' }, el('img', { src: olIco('presto') }), el('div', { class: 'grow', html: `<b>Ikan Presto</b> · ${FISH[it.f.type].name} ${it.f.kg.toFixed(1)} kg · ${olStar(olQual(R, it))}<div class="sub">${left <= 0 ? '✅ jadi' : `⏳ ±${Math.floor(left / 60)} jam ${Math.round(left % 60)} menit lagi`}</div>` }))); }
+      body.append(el('div', { class: 'big-actions' }, done ? button('🧺 Angkat ke tas', 'green', () => olCollect('presto')) : button('↩️ Batal, ambil ikan', '', () => { for (const it of R.items) G.cooler.push(it.f); R.items = []; menuRefresh && menuRefresh(); }), button('Tutup', 'orange', closeMenu))); return; }
+    const list = G.cooler.map((f, i) => [f, i]).filter(([f]) => PB_PRESTO.includes(f.type)), pick = [];
+    if (!list.length) body.append(el('div', { class: 'empty' }, 'Belum ada ikan yang cocok dipresto (tongkol, lemuru, nila, mujair, ikan mas, belanak…).'));
+    for (const [f, i] of list) { const cb = el('input', { type: 'checkbox' }); cb.onchange = () => { if (cb.checked) pick.push(i); else pick.splice(pick.indexOf(i), 1); };
+      body.append(el('label', { class: 'row' }, cb, el('img', { src: toLoad['f_' + f.type] }), el('div', { class: 'grow', html: `${FISH[f.type].name} ${f.kg.toFixed(1)} kg${f.d === G.day ? ' · <b>segar</b>' : ''} <span class="sub">→ ±${rp(olPrice({ p: 'presto', type: f.type, kg: f.kg, q: 2 }))}</span>` }))); }
+    body.append(el('div', { class: 'big-actions' }, button(`♨️ Mulai presto (muat ${Rk.cap})`, 'orange', () => { if (!pick.length) return toast('Centang ikannya dulu.'); if (pick.length > Rk.cap) return toast(`Muatnya cuma ${Rk.cap}.`);
+      const fresh = pick.every(i => G.cooler[i].d === G.day); R.items = pick.map(i => ({ f: G.cooler[i], p: 'presto', g: 0 })); R.hit = fresh ? 3 : 2; R.flip = 0; R.wet = 0; R.cov = 0; R.doneW = 0; R.last = absMin();
+      removeFish(pick); advanceTime(10); sfx('cast'); gainXp(4 + pick.length * 2, 'presto ikan'); closeMenu(); toast(`♨️ ${R.items.length} ikan masuk panci presto. Matang ±2 jam.`, 3000); save(); }, !list.length), button('Tutup', '', closeMenu))); }); }
+function pbVakum() { const B = olBag();
+  openMenu('🔒 Vakum Sealer', body => {
+    const ok = B.map((o, i) => [o, i]).filter(([o]) => !o.vak && o.p !== 'sarden');
+    body.append(el('div', { class: 'sub', html: `Kemasan kedap udara + stiker <b>${pbBrandNm()}</b>: harga ×1,15 dan bisa <b>dititip jual di SerbaMart</b> (rak gudang produk). Biaya plastik Rp 1.000/bungkus. Sarden kaleng tidak perlu divakum.` }));
+    if (!pbS().brand) body.append(el('div', { class: 'big-actions' }, button('🏷️ Pilih merek dulu', 'green', () => { closeMenu(); pbBrand(pbVakum); })));
+    if (!ok.length) body.append(el('div', { class: 'empty' }, 'Tidak ada olahan di tas yang belum dikemas.'));
+    const g = {}; for (const [o, i] of ok) (g[o.p + o.q] = g[o.p + o.q] || []).push(i);
+    for (const ix of Object.values(g)) { const o = B[ix[0]]; body.append(el('div', { class: 'row' }, el('img', { src: olIco(o.p) }), el('div', { class: 'grow', html: `<b>${OLAH[o.p].nm}</b> ${olStar(o.q)} ×${ix.length}` }))); }
+    body.append(el('div', { class: 'big-actions' }, button(`🔒 Kemas semua (${rp(ok.length * 1000)})`, 'orange', () => { if (G.money < ok.length * 1000) return toast('Uangnya kurang.');
+      G.money -= ok.length * 1000; for (const [o] of ok) o.vak = 1; advanceTime(Math.min(60, ok.length * 3)); updateHUD(); sfx('pop'); gainXp(3 + ok.length, 'kemas vakum'); statAdd('vakum', ok.length); toast(`🔒 ${ok.length} olahan dikemas vakum, berstiker ${pbBrandNm()}.`, 3000); closeMenu(); save(); }, !ok.length || !pbS().brand), button('Tutup', '', closeMenu))); }); }
+function pbBrand(after) { const B = pbS(), cur = B.brand || {}; let nm = cur.nm || PB_BRANDS[0], col = cur.col || 'merah';
+  openMenu('🏷️ Merek UD Bambi Mina', body => {
+    body.append(el('div', { class: 'sub', html: 'Nama & warna label untuk kemasan vakum dan sarden kaleng. Labelnya ikut tampil di rak SerbaMart. Bisa diganti kapan saja di meja kerja.' }));
+    const inp = el('input', { type: 'text', value: nm, maxlength: 22, style: 'width:100%;padding:6px;font-size:16px;border-radius:6px;border:2px solid #6b3d14' }); inp.oninput = () => { nm = inp.value.trim() || PB_BRANDS[0]; };
+    body.append(el('div', { class: 'big-actions' }, ...PB_BRANDS.map(n => button(n, '', () => { nm = n; inp.value = n; }))), inp);
+    const prev = el('div', { class: 'row', style: 'justify-content:center' });
+    const cols = el('div', { class: 'big-actions' }, ...Object.keys(PB_COL).map(c => button(`Label ${c}`, '', () => { col = c; draw(); })));
+    const draw = () => { prev.innerHTML = ''; prev.append(el('img', { src: `assets/olah/sarden_${col}.webp`, style: 'width:96px;height:96px' })); };
+    draw(); body.append(cols, prev, el('div', { class: 'big-actions' }, button('✅ Pakai merek ini', 'green', () => { B.brand = { nm: nm.slice(0, 22), col }; sfx('coin'); closeMenu(); toast(`🏷️ Merek <b>${B.brand.nm}</b> siap dipakai.`, 3000); save(); if (after) setTimeout(after, 120); }))); }); }
+// ---- pengalengan sarden + mini-game
+function pbTomat() { const C = campState(); return (C.items.tomat || 0) + (G.bahan.tomat || 0); }
+function pbTomatUse(n) { const C = campState(); let a = Math.min(n, C.items.tomat || 0); C.items.tomat = (C.items.tomat || 0) - a; n -= a; const b = Math.min(n, G.bahan.tomat || 0); G.bahan.tomat = (G.bahan.tomat || 0) - b; return n - b; }
+function pbKaleng() { const B = pbS();
+  if (!B.brand) return pbBrand(pbKaleng);
+  const pick = [];
+  const start = idx => { if (!idx.length) return toast('Centang ikannya dulu.'); if (idx.length > 12) return toast('Satu kali produksi maksimal 12 kaleng.');
+    const saus = Math.max(0, idx.length - pbTomat()) * 2000; if (G.money < saus) return toast('Uangnya kurang untuk saus botol.');
+    const fish = idx.map(i => G.cooler[i]); closeMenu();
+    setTimeout(() => kalengGame(fish.length, hit => { const left = pbTomatUse(fish.length); G.money -= left * 2000; G.cooler = G.cooler.filter(f => !fish.includes(f));
+      const q = hit >= 3 ? 3 : hit >= 1 ? 2 : 1; for (const f of fish) olBag().push({ p: 'sarden', type: f.type, kg: f.kg, q, brand: pbBrandNm() });
+      olS().n += fish.length; statAdd('olah', fish.length); statAdd('kaleng', fish.length); gainXp(8 + fish.length * 3, 'sarden kaleng'); advanceTime(20 + fish.length * 4); updateHUD(); sfx('catch');
+      toast(`🥫 ${fish.length} kaleng sarden <b>${pbBrandNm()}</b> ${olStar(q)} masuk tas${left ? ` (saus botol ${rp(left * 2000)})` : ''}.`, 4200); save(); }), 80); };
+  openMenu('🥫 Mesin Pengalengan', body => {
+    body.append(el('div', { class: 'row' }, el('img', { src: pbCanIco(), style: 'width:72px;height:72px' }), el('div', { class: 'grow', html: `Sarden kaleng <b>${pbBrandNm()}</b>: 1 ikan + 1 tomat (atau saus botol Rp 2.000) = 1 kaleng, harga ×2,5. Mutu dari mini-game ban berjalan.<div class="sub">🍅 Tomat punya: <b>${pbTomat()}</b> (kebun rumah / Toko Bumbu)</div>` })));
+    const list = G.cooler.map((f, i) => [f, i]).filter(([f]) => PB_KALENG.includes(f.type)); pick.length = 0;
+    if (!list.length) body.append(el('div', { class: 'empty' }, 'Belum ada ikan untuk sarden. Lemuru bisa dibeli di TPI (Bu Tini) atau dipancing di laut; tongkol & cakalang juga bisa.'));
+    for (const [f, i] of list) { const cb = el('input', { type: 'checkbox' }); cb.onchange = () => { if (cb.checked) pick.push(i); else pick.splice(pick.indexOf(i), 1); };
+      body.append(el('label', { class: 'row' }, cb, el('img', { src: toLoad['f_' + f.type] }), el('div', { class: 'grow', html: `${FISH[f.type].name} ${f.kg.toFixed(2)} kg <span class="sub">→ ±${rp(olPrice({ p: 'sarden', type: f.type, kg: f.kg, q: 2 }))}</span>` }))); }
+    const go = el('button', { class: 'btn orange' }, '🥫 Kalengkan yang dicentang'); go.onclick = () => { sfx('click'); start(pick.slice()); };
+    const all = el('button', { class: 'btn green' }, `🥫 Kalengkan semua (${Math.min(12, list.length)})`); all.onclick = () => { sfx('click'); start(list.slice(0, 12).map(x => x[1])); };
+    if (!list.length) go.disabled = all.disabled = true;
+    body.append(el('div', { class: 'big-actions' }, all, go, button('Tutup', '', closeMenu))); }); }
+function kalengGame(n, onDone) { let raf = 0, over = false, round = 0, ph = 'isi', fill = 0, hold = false, cx = 0, score = 0, msg = 'Tahan untuk mengisi saus', msgT = 0, sealT = 0, done = [], sok = false;
+  const R = 3, bg = new Image(); bg.src = 'assets/pabrik/mg_kaleng.webp';
+  openMenu('🥫 Ban Berjalan Sarden', body => {
+    body.append(el('div', { class: 'sub', html: '<b>1. Isi:</b> tahan <kbd>Spasi</kbd> / <kbd>E</kbd> / tombol, lepas saat saus di <b style="color:#7fd67f">garis hijau</b>. <b>2. Tutup:</b> tekan saat kaleng tepat di bawah mesin press. 3 kaleng contoh menentukan mutu semua kaleng.' }));
+    const cv = el('canvas', { width: 640, height: 427, style: 'width:100%;max-width:620px;height:auto;aspect-ratio:640/427;display:block;margin:8px auto;border-radius:10px;background:#ddd' }), info = el('div', { class: 'sub', style: 'text-align:center' }, '');
+    const b = el('button', { class: 'btn orange', style: 'user-select:none;touch-action:none' }, '👆 Tahan / Tekan'); body.append(cv, info, el('div', { class: 'big-actions' }, b));
+    const x2 = cv.getContext('2d'), K0 = IMG.pb_kl_kosong, K1 = IMG.pb_kl_isi, LID = IMG.pb_kl_tutup, CAN = IMG['pb_kl_' + ((pbS().brand || {}).col || 'merah')];
+    const NOZ = 0.155 * 640, PRESS = 0.535 * 640, BELT = 0.6 * 427;
+    const down = () => { if (over) return; if (ph === 'isi') hold = true; else if (ph === 'jalan' && !sealT) { sealT = 0.35; const ok = Math.abs(cx - PRESS) < 16; sok = ok; if (ok) { score++; msg = '✅ Tertutup rapat!'; sfx('coin'); ph = 'tutup'; } else { msg = cx < PRESS ? '❌ Kecepatan! Belum sampai' : '❌ Terlambat, tutupnya miring'; sfx('click'); ph = 'tutup'; } msgT = 1; } };
+    const up = () => { if (ph !== 'isi' || !hold) return; hold = false; const ok = fill >= 0.74 && fill <= 0.9; if (ok) { score++; msg = '✅ Takaran pas!'; sfx('pop'); } else { msg = fill < 0.74 ? '❌ Kurang penuh' : '❌ Tumpah!'; sfx('click'); } msgT = 1; ph = 'jalan'; };
+    b.onpointerdown = e => { e.preventDefault(); down(); }; b.onpointerup = b.onpointerleave = e => { e.preventDefault(); up(); };
+    cv.onpointerdown = e => { e.preventDefault(); down(); }; cv.onpointerup = e => { e.preventDefault(); up(); };
+    const kd = e => { if ((e.key === ' ' || e.key === 'e' || e.key === 'E') && document.body.contains(cv)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) down(); } };
+    const ku = e => { if ((e.key === ' ' || e.key === 'e' || e.key === 'E') && document.body.contains(cv)) { e.preventDefault(); e.stopPropagation(); up(); } };
+    window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true);
+    let last = performance.now(), belt = 0; cx = NOZ;
+    const loop = () => { if (!document.body.contains(cv)) { window.removeEventListener('keydown', kd, true); window.removeEventListener('keyup', ku, true); return; }
+      const tn = performance.now(), dt = Math.min(0.05, (tn - last) / 1000); last = tn;
+      if (!over) { if (ph === 'isi' && hold) { fill += dt * 0.55; if (fill > 1.05) up(); }
+        if (ph === 'jalan' || ph === 'tutup' || ph === 'keluar') { const v = 150 + round * 40; cx += v * dt; belt += v * dt; }
+        if (ph === 'jalan' && cx > PRESS + 40) { msg = '❌ Lewat! Kaleng tidak tertutup'; msgT = 1; ph = 'keluar'; sfx('click'); }
+        if (ph === 'tutup' && cx > PRESS + 30) ph = 'keluar';
+        if (sealT > 0) sealT -= dt;
+        if ((ph === 'keluar' || ph === 'tutup') && cx > 640 + 40) { done.push(1); round++; if (round >= R) { over = true; setTimeout(finish, 600); } else { ph = 'isi'; fill = 0; cx = NOZ; sok = false; msg = `Kaleng ${round + 1} dari ${R}`; msgT = 1; } }
+        if (msgT > 0) msgT -= dt * 0.6; }
+      x2.clearRect(0, 0, 640, 427); if (bg.complete && bg.naturalWidth) x2.drawImage(bg, 0, 0, 640, 427);
+      // ban berjalan bergerak: garis-garis melintas
+      x2.save(); x2.globalAlpha = 0.35; x2.fillStyle = '#222'; for (let i = 0; i < 24; i++) { const xx = ((i * 34 - belt) % 816 + 816) % 816 - 60; x2.fillRect(xx, BELT + 4, 3, 7); } x2.restore();
+      // tetesan saus saat mengisi
+      if (ph === 'isi' && hold) { x2.fillStyle = '#c0281c'; for (let i = 0; i < 3; i++) { const yy = 175 + ((tn / 6 + i * 22) % 60); x2.fillRect(NOZ - 2, yy, 4, 9); } }
+      // piston press
+      x2.save(); x2.fillStyle = 'rgba(80,90,100,.85)'; x2.fillRect(PRESS - 22, BELT - 120 + (sealT > 0 ? 50 * Math.sin(sealT / 0.35 * Math.PI) : 0), 44, 14); x2.restore();
+      // kaleng
+      const cw = 58, chh = 46, sealed = sok && (ph === 'tutup' || ph === 'keluar'), y0 = BELT - chh + 2;
+      if (sealed && CAN) x2.drawImage(CAN, cx - cw / 2, y0 - 4, cw, chh + 6);
+      else { const im = fill > 0.05 && K1 ? K1 : K0; if (im) x2.drawImage(im, cx - cw / 2, y0, cw, chh); if (ph === 'isi' && K1 && fill > 0.05) { x2.save(); x2.globalAlpha = Math.min(1, fill); x2.drawImage(K1, cx - cw / 2, y0, cw, chh); x2.restore(); } }
+      for (let i = 0; i < done.length; i++) if (CAN) x2.drawImage(CAN, 572 + (i % 3) * 18, 300 - Math.floor(i / 3) * 14, 26, 22);
+      // meter isi
+      if (ph === 'isi') { x2.fillStyle = 'rgba(0,0,0,.55)'; x2.fillRect(28, 120, 26, 200); x2.fillStyle = '#4caf50'; x2.fillRect(28, 120 + 200 * (1 - 0.9), 26, 200 * 0.16); x2.fillStyle = '#e74c3c'; x2.fillRect(28, 320 - 200 * Math.min(1, fill), 26, 200 * Math.min(1, fill)); x2.strokeStyle = '#ffe9b8'; x2.lineWidth = 2; x2.strokeRect(28, 120, 26, 200); }
+      if (ph === 'jalan') { x2.strokeStyle = '#7fd67f'; x2.lineWidth = 3; x2.setLineDash([6, 5]); x2.beginPath(); x2.moveTo(PRESS - 16, BELT - 60); x2.lineTo(PRESS - 16, BELT + 12); x2.moveTo(PRESS + 16, BELT - 60); x2.lineTo(PRESS + 16, BELT + 12); x2.stroke(); x2.setLineDash([]); }
+      x2.fillStyle = 'rgba(0,0,0,.55)'; x2.fillRect(0, 0, 640, 34); x2.fillStyle = '#ffe9b8'; x2.font = 'bold 18px sans-serif'; x2.textAlign = 'center';
+      x2.fillText(ph === 'isi' ? `Kaleng ${round + 1}/${R} · tahan untuk mengisi saus` : ph === 'jalan' ? 'Tekan saat kaleng di bawah press!' : (msg || ''), 320, 23);
+      if (msgT > 0 && msg) { x2.save(); x2.globalAlpha = Math.min(1, msgT); x2.fillStyle = 'rgba(0,0,0,.6)'; x2.fillRect(170, 60, 300, 36); x2.fillStyle = '#fff'; x2.fillText(msg, 320, 85); x2.restore(); }
+      info.textContent = `Nilai ${score}/${R * 2} · total ${n} kaleng`; raf = requestAnimationFrame(loop); };
+    const finish = () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', kd, true); window.removeEventListener('keyup', ku, true); const hit = score >= 6 ? 3 : score >= 4 ? 2 : score >= 2 ? 1 : 0; closeMenu(); onDone(hit); };
+    raf = requestAnimationFrame(loop); }); }
+// ---- titip jual di SerbaMart (rak "UD Bambi Mina")
+const PB_SM_CAP = 24, pbSmOk = o => o.vak || o.p === 'sarden';
+function pbSmTitip(from) { const B = pbS(); B.sm = B.sm || []; const src = from === 'gd' ? B.gd : olBag(); let n = 0;
+  for (let i = src.length - 1; i >= 0 && B.sm.length < PB_SM_CAP; i--) if (pbSmOk(src[i])) { B.sm.push(src.splice(i, 1)[0]); n++; }
+  save(); toast(n ? `🏪 ${n} produk ${pbBrandNm()} dipajang di rak SerbaMart. Laku sendiri tiap hari.` : '🏪 Tidak ada produk vakum / sarden untuk dititip.', 3200); return n; }
+setInterval(() => { try { if (!G || !G.day) return; const B = pbS(); if (!B.sm || !B.sm.length || B.smDay >= G.day || G.minute < 10 * 60) return; B.smDay = G.day;
+  const wk = [6, 7].includes(dow(G.day)), k = Math.min(B.sm.length, 2 + Math.floor(Math.random() * 3) + (wk ? 2 : 0)); let sum = 0;
+  for (let i = 0; i < k; i++) { const o = B.sm.splice(Math.floor(Math.random() * B.sm.length), 1)[0]; sum += Math.round(olPrice(o) * 1.05 / 500) * 500; }
+  G.money += sum; missionProgress('earn', null, sum); statAdd('smLaku', k); B.smLog = [G.day, k, sum]; updateHUD();
+  toast(`🏪 SerbaMart: ${k} produk <b>${pbBrandNm()}</b> laku terjual, +${rp(sum)}${B.sm.length ? ` (sisa ${B.sm.length} di rak)` : ' · rak kosong, isi lagi!'}.`, 5000); save(); } catch (e) { } }, 3000);
+{ const _r = rqRows; rqRows = function (body, where) { _r(body, where);
+  if (where === 'serba') { const B = pbS(); B.sm = B.sm || []; if (!B.m || !(B.m.vakum || B.m.kaleng)) return;
+    body.append(el('h3', {}, `🏷️ Rak ${pbBrandNm()} (${B.sm.length}/${PB_SM_CAP})`));
+    const okN = olBag().filter(pbSmOk).length;
+    body.append(el('div', { class: 'row' }, el('img', { src: pbCanIco() }), el('div', { class: 'grow', html: `Produk vakum & sarden kalengmu dijual di rak ini, laku 2–4 bungkus per hari (akhir pekan lebih ramai) dengan harga +5%.${B.smLog ? `<div class="sub">Terakhir: hari ${B.smLog[0]}, ${B.smLog[1]} laku, ${rp(B.smLog[2])}</div>` : ''}` }),
+      button(`Titip ${okN} dari tas`, 'green', () => { pbSmTitip('bag'); menuRefresh && menuRefresh(); }, !okN || B.sm.length >= PB_SM_CAP))); }
+  if (where === 'tini') { const S = pbS(), d = S.lmDay === G.day ? S.lmN : 0, left = 20 - d;
+    body.append(el('h3', {}, '🐟 Lemuru segar (bahan sarden)'));
+    const buy = n => { n = Math.min(n, left, coolerMax() - G.cooler.length); if (n <= 0) return toast('Cooler penuh atau stok habis.'); const pr = n * 4000; if (G.money < pr) return toast('Uangnya kurang.');
+      G.money -= pr; for (let i = 0; i < n; i++) G.cooler.push({ type: 'lemuru', kg: Math.round((0.1 + Math.random() * 0.13) * 100) / 100, d: G.day }); S.lmDay = G.day; S.lmN = d + n; updateHUD(); sfx('coin'); menuRefresh && menuRefresh(); save(); };
+    body.append(el('div', { class: 'row' }, el('img', { src: toLoad.f_lemuru }), el('div', { class: 'grow', html: `<i>"Lemuru seger saka nelayan selat, Mas. Cocok gawe sarden!"</i><div class="sub">Rp 4.000/ekor · sisa ${left} ekor hari ini</div>` }),
+      button('+5', '', () => buy(5), left <= 0), button('+10', 'green', () => buy(10), left <= 0))); } }; }
+menuSerba = rqWrap(menuSerba, 'serba');
+// ---- rak gudang: tombol titip SerbaMart · meja: merek · animasi presto
+{ const _o = openMenu; openMenu = function (title, render) { if (typeof title === 'string' && title.startsWith('📦 Rak Gudang Produk')) return _o(title, body => { render(body); const B = pbS(); if (!B.m || !B.m.vakum && !B.m.kaleng) return;
+    const n = (B.gd || []).filter(pbSmOk).length; body.insertBefore(el('div', { class: 'big-actions' }, button(`🏪 Titip ${n} produk vakum/sarden ke SerbaMart`, 'green', () => { pbSmTitip('gd'); closeMenu(); setTimeout(pbRak, 150); }, !n)), body.lastChild); });
+  if (typeof title === 'string' && title.startsWith('🏭 ') && pbRented() && (pbS().m.vakum || pbS().m.kaleng)) return _o(title, body => { render(body); body.insertBefore(el('div', { class: 'big-actions' }, button(`🏷️ Merek: ${pbBrandNm()}`, '', () => { closeMenu(); pbBrand(); })), body.lastChild); });
+  return _o(title, render); }; }
+{ const _d = pabrikDraw; pabrikDraw = function () { _d(); const B = pbS(), sx = W / 1672, sy = H / 941;
+  if (B.m.presto && pbBusy('presto')) { asapPuffs(195 * sx, 540 * sy, 2, sx * 0.55); if (now % 6 < 0.05) sfx('click'); }
+  if (B.m.kaleng) { const t = (now * 0.25) % 1; ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = '#fff'; ctx.fillRect((1300 + t * 220) * sx, 620 * sy, 3, 3); ctx.restore(); } }; }
 
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
