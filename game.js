@@ -12329,7 +12329,7 @@ setInterval(() => { try { if (!G || menuOpen) return; const S = bossS();
   for (const k in BOSS) { const B = BOSS[k]; if (S.know[k] || !B.sc.includes(scene) || G.lv < B.lv || (B.lock && !isUnlocked(B.lock))) continue;
     S.know[k] = G.day; save(); toast(`📜 <b>Rumor dari ${B.who}</b>: “${B.say}”<br><span style="opacity:.85">🐉 Penguasa Danau: ${B.condTxt} · umpan ${BAITS[B.bait].ic} ${BAITS[B.bait].name}</span>`, 11000); return; } } catch (e) {} }, 3000);
 function bossCard() { const S = bossS(), n = Object.keys(S.got).length;
-  return `<div style="flex:1"><b>🐉 Penguasa Danau · ${n}/${Object.keys(BOSS).length} ditaklukkan</b>` + Object.keys(BOSS).map(k => { const B = BOSS[k], got = S.got[k];
+  return `<div style="flex:1"><b>🐉 Penguasa Perairan · ${n}/${Object.keys(BOSS).length} ditaklukkan</b> <span class="sub">(klik untuk buka halaman Penguasa)</span>` + Object.keys(BOSS).map(k => { const B = BOSS[k], got = S.got[k];
     return `<div class="sub" style="margin-top:3px">${got ? `✅ <b>${FISH[k].name}</b> ${got.kg} kg (hari ${got.day})` : S.know[k] ? `❓ <b>${FISH[k].name}</b> · ${B.condTxt} · umpan ${BAITS[B.bait].ic} ${BAITS[B.bait].name}` : `🔒 ??? · rumornya belum terdengar (${B.who}, Lv ${B.lv})`}</div>`; }).join('') + '</div>'; }
 const BOSS_WALL = [[243, 142], [305, 142], [367, 142], [429, 142], [831, 142], [893, 142], [955, 142], [1017, 142], [1079, 142]]; // v421: 8 papan, 4 kiri + 4 kanan papan nama // papan pajangan di dinding warung (koordinat layar)
 function bossWall() { const S = bossS(); let i = 0;
@@ -15104,11 +15104,35 @@ function bmClose() { BM.open = false; const d = $('bm'); if (d) d.remove(); menu
 function bmRender() {
   let d = $('bm'); if (!d) { d = el('div', { id: 'bm' }); $('wrap').append(d); d.onclick = e => { if (e.target === d) bmClose(); }; }
   d.innerHTML = ''; const book = el('div', { class: 'bm-book' }), tabs = el('div', { class: 'bm-tabs' }), body = el('div', { class: 'bm-body' });
-  for (const [k, t] of [['status', '👤 Status'], ['teman', '💞 Teman'], ['peta', '🗺️ Peta Tokoh'], ['badge', '🏅 Pencapaian'], ['koleksi', '📚 Koleksi']]) { const b = el('div', { class: 'bm-tab' + (BM.tab === k ? ' on' : '') }, t); b.onclick = () => { BM.tab = k; sfx('pop'); bmRender(); }; tabs.append(b); }
+  for (const [k, t] of [['status', '👤 Status'], ['teman', '💞 Teman'], ['peta', '🗺️ Peta Tokoh'], ['badge', '🏅 Pencapaian'], ['koleksi', '📚 Koleksi'], ['bos', '🐉 Penguasa']]) { const b = el('div', { class: 'bm-tab' + (BM.tab === k ? ' on' : '') }, t); b.onclick = () => { BM.tab = k; sfx('pop'); bmRender(); }; tabs.append(b); }
   const x = el('div', { class: 'bm-x' }, '✕ Tutup (Tab)'); x.onclick = bmClose; tabs.append(x);
   book.append(tabs, body); d.append(book);
-  ({ status: bmStatus, teman: bmTeman, peta: bmPeta, badge: bmBadge, koleksi: bmKoleksi })[BM.tab](body);
+  ({ status: bmStatus, teman: bmTeman, peta: bmPeta, badge: bmBadge, koleksi: bmKoleksi, bos: bmBos })[BM.tab](body);
 }
+// v478: halaman khusus koleksi ikan monster (Penguasa)
+const BOS_LOC = { saguling: 'Waduk Saguling', situ: 'Situ Datar Buana', pantai: 'Pantai Ciletuh', sarangan: 'Telaga Sarangan', leuwi: 'Leuwi Hutan Pinus', bakau: 'Hutan Bakau Alas Purwo', laut: 'Laut Lepas Sendang Biru' };
+function bmBos(B) { const S = bossS(), ks = Object.keys(BOSS), n = ks.filter(k => S.got[k]).length, kn = ks.filter(k => S.know[k]).length;
+  if (!$('bos-css')) document.head.append(el('style', { id: 'bos-css', html: `.bos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:8px}
+  .bos-c{position:relative;border-radius:10px;padding:10px 12px;background:linear-gradient(160deg,#3b1f5c,#1c0f30);border:2px solid #8a6a3a;color:#f3e8ff;overflow:hidden}
+  .bos-c.got{border-color:#f0c050;box-shadow:0 0 0 1px #8a6a1a inset,0 0 16px rgba(240,192,80,.45);background:radial-gradient(ellipse at 50% 20%,#6a3a9a,#2a1248 70%)}
+  .bos-c.lock{background:linear-gradient(160deg,#2a1a3c,#140a20);border-color:#5a4a3a}
+  .bos-img{height:96px;display:flex;align-items:center;justify-content:center;margin:2px 0 6px;background:radial-gradient(ellipse at center,rgba(70,130,180,.35),rgba(0,0,0,0) 70%);border-radius:8px}
+  .bos-img img{max-width:92%;max-height:92px;image-rendering:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+  .bos-c.know .bos-img img{filter:brightness(0) opacity(.65)}
+  .bos-c.lock .bos-img img{filter:brightness(0) opacity(.25) blur(1px)}
+  .bos-nm{font-size:16px;font-weight:700;color:#ffe2a0}.bos-c.lock .bos-nm{color:#9a8a70}
+  .bos-sub{font-size:12px;color:#e2d4f5;margin-top:2px;line-height:1.35}
+  .bos-st{position:absolute;top:20px;right:-38px;transform:rotate(35deg);background:#b8322a;color:#fff;font-size:10px;font-weight:700;padding:2px 0;width:150px;text-align:center;letter-spacing:1px;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+  .bos-say{font-size:12px;font-style:italic;color:#d6c4ef;margin-top:5px;border-left:3px solid #b08a40;padding-left:6px;max-height:64px;overflow:auto}
+  .bos-hd{display:flex;gap:14px;align-items:center}.bos-hd .bar{flex:1}` }));
+  B.append(el('div', { class: 'bm-card', html: `<div style="flex:1"><div class="bos-hd"><div style="font-size:20px;font-weight:700">🐉 Penguasa Perairan</div><div class="sub">${n}/${ks.length} ditaklukkan · ${kn}/${ks.length} rumor terdengar</div></div><div class="bar" style="margin-top:6px"><i style="width:${n / ks.length * 100}%"></i></div><div class="sub" style="margin-top:4px">Ikan raksasa penguasa tiap perairan. Rumornya datang dari warga setempat; tangkap saat syaratnya pas dengan umpan kesukaannya. Yang tertangkap dipajang di dinding warung.</div></div>` }));
+  const g = el('div', { class: 'bos-grid' });
+  for (const k of ks) { const Bk = BOSS[k], F = FISH[k], got = S.got[k], know = S.know[k], cls = got ? 'got' : know ? 'know' : 'lock', loc = BOS_LOC[F.boss] || F.boss, bt = BAITS[Bk.bait];
+    const body = got ? `<div class="bos-sub">📍 ${loc}</div><div class="bos-sub">🐟 <b>${got.kg} kg</b> · ditaklukkan hari ke-${got.day}</div><div class="bos-sub">🎣 Umpan: ${bt ? bt.name : '-'} · ${Bk.condTxt}</div><div class="bos-say">“${(Bk.say || '').replace(/<[^>]+>/g, '')}” — ${Bk.who}</div>`
+      : know ? `<div class="bos-sub">📍 ${loc}</div><div class="bos-sub">⏰ ${Bk.condTxt}</div><div class="bos-sub">🎣 Umpan kesukaan: <b>${bt ? bt.name : '-'}</b></div><div class="bos-say">“${(Bk.say || '').replace(/<[^>]+>/g, '')}” — ${Bk.who}</div>`
+      : `<div class="bos-sub">📍 ${loc}</div><div class="bos-sub">🔒 Rumornya belum terdengar.</div><div class="bos-sub">Petunjuk: tanya <b>${Bk.who}</b> setelah Lv ${Bk.lv}.</div>`;
+    g.append(el('div', { class: 'bos-c ' + cls, html: `${got ? '<div class="bos-st">DITAKLUKKAN</div>' : ''}<div class="bos-img"><img src="assets/fish/${k}.webp" alt=""></div><div class="bos-nm">${got || know ? F.name : '???'}</div>${body}` })); }
+  B.append(g); }
 function bmStatus(B) {
   const S = statOf(), l = G.lv || 1, a = lvTotal(l), b = lvTotal(l + 1), pct = l >= LV_MAX ? 100 : ((G.xp || 0) - a) / (b - a) * 100, fr = Object.keys(FRIENDS), best = fr.reduce((p, q) => fHearts(q) > fHearts(p) ? q : p, fr[0]);
   B.append(el('div', { class: 'bm-card', html: `<div class="bm-face" style="background-image:url(assets/bambi_hd/bambi_potret.webp?v=3);width:96px;height:96px"></div><div style="flex:1"><div style="font-size:22px;font-weight:700">Bambi <span class="sub" style="font-size:14px">· arek Malang, cuti besar dari kantor</span></div>
@@ -15171,7 +15195,7 @@ function bmKoleksi(B) {
   const kol = ['bintang', 'cangkang', 'mutiara', 'botol', 'kerang', 'teripang', 'koin', 'sampah'].filter(k => SSB[k]);
   B.append(el('div', { class: 'bm-card', html: `<div style="flex:1"><b>🐚 Koleksi Pantai & Laut</b><div class="sub">${kol.map(k => `${SSB[k][1]} ${SSB[k][0]} ×${K[k] || 0}`).join(' · ')}</div></div>` }));
   B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: `<div style="flex:1"><b>✨ Rasi Bintang</b> ${Object.keys(R).length}/${RASI.length}<div class="sub">${RASI.map(r => R[r.id] ? '✨ ' + r.name : '❔ ???').join(' · ')}</div></div>` }));
-  B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: bossCard() })); B.append(pcCard()); B.append(festCard()); { const rc = recCard(); if (rc) B.append(...rc); }
+  { const c = el('div', { class: 'bm-card', style: 'margin-top:8px;cursor:pointer;background:linear-gradient(160deg,#3b1f5c,#1c0f30);border:2px solid #d8a840;color:#f3e8ff', html: bossCard() }); c.onclick = () => { BM.tab = 'bos'; sfx('pop'); bmRender(); }; B.append(c); } B.append(pcCard()); B.append(festCard()); { const rc = recCard(); if (rc) B.append(...rc); }
   { const BT = campState().botram || []; B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: `<div style="flex:1"><b>🍃 Album Botram</b> ${BT.length}×<div class="sub">${BT.length ? BT.slice(0, 6).map(b => `Hari ${b.day} · ${'★'.repeat(b.st)} · ${b.who.join(', ') || 'tetangga'} — ${b.lauk.slice(0, 5).join(', ')}`).join('<br>') : 'Belum pernah botram. Punya 2 alat masak + ajak teman ke api unggun.'}</div></div>` })); }
   B.append(el('div', { class: 'bm-card', style: 'margin-top:8px', html: `<div style="flex:1"><b>🍽️ Masakan Kemah</b> ${Object.keys(M).length}/${Object.keys(COOK).length}<div class="sub">${Object.keys(COOK).map(k => M[k] ? COOK[k].name : '???').join(' · ')}</div></div>` }));
 }
