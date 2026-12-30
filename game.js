@@ -12982,6 +12982,78 @@ exitList = (o => function () { const A = o(); if (scene === 'teh') A.push([62 * 
 // teh tawar warung memakai Teh Kebun Bambi (1 bungkus per shift → semua pelanggan +4 detik sabar)
 tehTawar = (o => function (c, S) { o(c, S); if (VENUE === 'kawi' || !G || !G.teh) return; if (S.tehK === undefined) { const t = ktTakeTeh(); S.tehK = t ? t.q : 0; if (t) toast(`🍵 Teh tawar hari ini pakai <b>Teh Kebun Bambi</b> ${'⭐'.repeat(t.q)}. Pelanggan lebih sabar!`, 3200); }
   if (S.tehK) { const k = 2 + S.tehK * 2; c.pat += k; c.patMax += k; } })(tehTawar);
+// ===================== IKAN KHAS DAERAH (v505) =====================
+// 14 ikan asli per daerah + 4 menu. Jam aktif = IKD_JAM (di luar jam itu tetap ada tapi jarang).
+Object.assign(FISH, {
+  genggehek: { name: 'Ikan Genggehek', rar: 'Umum', price: 7000, kg: [0.05, 0.25], str: 0.9, sta: 5, zone: [300, 640], w: 18, pat: 'licin', dif: 2 },
+  lika:      { name: 'Ikan Lika', rar: 'Langka', price: 78000, kg: [2, 12], str: 2.4, sta: 14, zone: [1000, 1320], w: 1.6, pat: 'ngotot', dif: 5 },
+  gurame:    { name: 'Ikan Gurame', rar: 'Sedang', price: 28000, kg: [0.5, 3.0], str: 1.5, sta: 9, zone: [450, 900], w: 0, pat: 'ngotot', dif: 3 },
+  sepat:     { name: 'Ikan Sepat', rar: 'Umum', price: 5000, kg: [0.05, 0.2], str: 0.7, sta: 4, zone: [290, 560], w: 0, pat: 'tenang', dif: 1 },
+  tambakan:  { name: 'Ikan Tambakan', rar: 'Umum', price: 8000, kg: [0.1, 0.6], str: 0.9, sta: 5, zone: [320, 700], w: 0, pat: 'sentak', dif: 2 },
+  jeler:     { name: 'Ikan Jeler', rar: 'Umum', price: 6000, kg: [0.02, 0.08], str: 0.7, sta: 4, zone: [450, 800], w: 0, pat: 'licin', dif: 1 },
+  kehkel:    { name: 'Ikan Kehkel', rar: 'Umum', price: 7500, kg: [0.03, 0.12], str: 0.9, sta: 5, zone: [600, 950], w: 0, pat: 'sentak', dif: 2 },
+  uceng:     { name: 'Ikan Uceng', rar: 'Umum', price: 8000, kg: [0.02, 0.08], str: 0.7, sta: 4, zone: [300, 620], w: 0, pat: 'licin', dif: 2 },
+  kembung:   { name: 'Ikan Kembung', rar: 'Umum', price: 12000, kg: [0.1, 0.35], str: 1.0, sta: 5, zone: [290, 600], w: 0, laut: 20, pat: 'kabur', dif: 1 },
+  tenggiri:  { name: 'Ikan Tenggiri', rar: 'Sedang', price: 38000, kg: [1.5, 10], str: 1.9, sta: 10, zone: [450, 950], w: 0, laut: 7, pat: 'kabur', dif: 4 },
+  sembilang: { name: 'Ikan Sembilang', rar: 'Sedang', price: 24000, kg: [0.5, 3.0], str: 1.6, sta: 9, zone: [700, 1150], w: 0, bakau: 1, pat: 'ngotot', dif: 3 },
+  kiper:     { name: 'Ikan Kiper', rar: 'Umum', price: 13000, kg: [0.1, 0.6], str: 1.1, sta: 6, zone: [300, 700], w: 0, bakau: 1, pat: 'sentak', dif: 2 },
+  albakora:  { name: 'Tuna Albakora', rar: 'Langka', price: 130000, kg: [8, 30], str: 2.5, sta: 14, zone: [800, 1300], w: 0, pat: 'ngotot', dif: 4 },
+  punten:    { name: 'Ikan Mas Punten', rar: 'Sedang', price: 24000, kg: [0.5, 2.2], str: 1.2, sta: 8, zone: [500, 950], w: 0, pat: 'tenang', dif: 2 },
+});
+const IKD = ['genggehek', 'lika', 'gurame', 'sepat', 'tambakan', 'jeler', 'kehkel', 'uceng', 'kembung', 'tenggiri', 'sembilang', 'kiper', 'albakora', 'punten'];
+for (const k of IKD) toLoad['f_' + k] = `assets/fish/${k}.webp`;
+Object.assign(FISH_LW, { genggehek: 84, lika: 168, gurame: 124, sepat: 82, tambakan: 98, jeler: 74, kehkel: 78, uceng: 74, kembung: 92, tenggiri: 148, sembilang: 128, kiper: 94, albakora: 156, punten: 112 });
+Object.assign(SITU_FISH, { gurame: 9, sepat: 16, tambakan: 13 });
+Object.assign(LEUWI_FISH, { jeler: 13, kehkel: 11 }); SAR_FISH.uceng = 14;
+Object.assign(KY_FISH.dangkal, { kiper: 22 }); Object.assign(KY_FISH.tengah, { kiper: 12, sembilang: 9 }); Object.assign(KY_FISH.lubuk, { sembilang: 18 });
+SBF.ulurDekat.albakora = 4; SBF.ulurJauh.albakora = 14; SBF.rawai.albakora = 10; SB_ALL.albakora = 1;
+// jam aktif: [[mulai, selesai] …], keterangan
+const IKD_JAM = { genggehek: [[[5, 9]], 'pagi 05–09'], lika: [[[18, 29]], 'malam 18–05'], gurame: [[[15, 19]], 'sore 15–19'], sepat: [[[10, 15]], 'siang 10–15'], tambakan: [[[6, 10]], 'pagi 06–10'],
+  jeler: [[[16, 21]], 'sore–malam 16–21'], kehkel: [[[18, 29]], 'malam 18–05'], uceng: [[[5, 10]], 'pagi 05–10'], kembung: [[[5, 10]], 'pagi 05–10'], tenggiri: [[[5, 8], [16, 19]], 'subuh 05–08 & senja 16–19'],
+  sembilang: [[[5, 8], [16, 19]], 'pagi 05–08 & senja 16–19'], kiper: [[[8, 14]], 'siang 08–14'], punten: [[[6, 11]], 'pagi 06–11'] };
+function ikdNow(k) { const J = IKD_JAM[k]; if (!J) return true; const h = (G.minute % 1440) / 60; return J[0].some(([a, b]) => (h >= a && h < b) || (h + 24 >= a && h + 24 < b)); }
+{ const _w = wxFishK; wxFishK = function (k) { const m = _w(k); return IKD_JAM[k] ? m * (ikdNow(k) ? 1.5 : 0.3) : m; }; }
+WX_PRED.push('tenggiri', 'lika', 'sembilang'); WX_DASAR.push('lika', 'sembilang', 'kehkel', 'jeler');
+BAITS.cacing.like.push('genggehek', 'jeler', 'kehkel', 'uceng', 'sepat', 'sembilang'); BAITS.pelet.like.push('gurame', 'tambakan', 'punten');
+BAITS.udang.like.push('lika', 'tenggiri', 'kembung', 'albakora', 'sembilang');
+Object.assign(SPOT_BOOST.keramba, { gurame: 1.5, punten: 1.4 }); Object.assign(SPOT_BOOST.tengah, { genggehek: 1.4, kembung: 1.5, tenggiri: 1.5 }); Object.assign(SPOT_BOOST.tepi, { sepat: 1.6, tambakan: 1.4, uceng: 1.5, kehkel: 1.4, jeler: 1.4 });
+for (const s of ['dermaga', 'saguling']) JUMP_POOL[s].push('genggehek'); for (const s of ['pantai', 'susur']) JUMP_POOL[s].push('kembung', 'tenggiri');
+OL_PINDANG.push('kembung'); PB_PRESTO.push('kembung'); PB_KALENG.push('albakora'); OL_TUNA.push('albakora');
+// ---- menu: Gurame Bakar & Pepes Genggehek (Warung), Otak-otak Tenggiri (Saung Ciletuh), Uceng Goreng (Penyetan Kawi)
+Object.assign(DISH, {
+  guramebakar:    { name: 'Gurame Bakar', mult: 2.5, fish: ['gurame'] },
+  pepesgenggehek: { name: 'Pepes Genggehek', mult: 2.6, fish: ['genggehek'] },
+  otakotak:       { name: 'Otak-otak Tenggiri', mult: 2.4, fish: ['tenggiri'], venue: 'kafe' },
+  ucenggoreng:    { name: 'Uceng Goreng', mult: 2.2, fish: ['uceng'], venue: 'kawi', tema: 'penyet' },
+});
+Object.assign(RESEP, { guramebakar: { bahan: ['kecap', 'jeruk', 'bawang_putih'], price: 40000 }, pepesgenggehek: { bahan: ['daun_pisang', 'kemangi', 'cabai'], price: 25000 }, otakotak: { bahan: ['daun_pisang', 'santan', 'bawang_putih'], price: 0 }, ucenggoreng: { bahan: ['bawang_putih', 'garam', 'cabai'], price: 0 } });
+Object.assign(DISH_BASE, { guramebakar: 26000, pepesgenggehek: 14000, otakotak: 24000, ucenggoreng: 14000 });
+Object.assign(DISH_SHORT, { guramebakar: 'Gurame', pepesgenggehek: 'Genggehek', otakotak: 'Otak-otak', ucenggoreng: 'Uceng' });
+KAFE_DISHES.push('otakotak'); KAWI_DISHES.push('ucenggoreng');
+toLoad.wh_f_guramebakar = 'assets/warung_hd/f_guramebakar.webp'; toLoad.wh_f_pepesgenggehek = 'assets/warung_hd/f_pepesgenggehek.webp'; toLoad.wh_f_otakotak = 'assets/kafe/menu_otakotak.webp'; toLoad.wh_f_ucenggoreng = 'assets/kawi/menu_ucenggoreng.webp';
+for (const [d, L] of Object.entries({ bakar: ['gurame', 'lika', 'punten', 'kembung', 'tenggiri', 'kiper', 'albakora', 'tambakan'], goreng: ['genggehek', 'sepat', 'tambakan', 'jeler', 'kehkel', 'uceng', 'gurame', 'punten', 'kembung'], pepes: ['jeler', 'kehkel', 'punten', 'kembung'],
+  asin: ['sepat', 'kembung', 'genggehek'], pindang: ['kembung', 'lika', 'sembilang'], asap: ['lika', 'sembilang', 'albakora'], pecak: ['gurame', 'punten'], kakapbakar: ['kiper', 'albakora'], tongkolbalado: ['kembung', 'tenggiri'], baronanggoreng: ['kiper', 'kembung'],
+  baksoikan: ['tenggiri'], siomayikan: ['tenggiri'], gulaikepala: ['sembilang'], pepesikan: ['punten'], rawonikan: ['punten'] })) DISH[d].fish.push(...L);
+// ---- ensiklopedia
+setTimeout(() => { AKBAR_FISH.punten = 18; BAITS.lumut.like.push('kiper', 'tambakan', 'gurame', 'sepat'); /* tabel ini baru ada di bawah file */
+  Object.assign(ENSI, {
+  genggehek: ['Mystacoleucus marginatus', 'Asli Asia Tenggara; ikan asli sungai Jawa Barat', 'Sungai, waduk & danau', 'Plankton & sisa tumbuhan', 'Di Jawa namanya banyak: genggehek, keprek, kapyah, sampai wader. Orang Sunda suka memepesnya bersama kemangi.'],
+  lika: ['Bagarius lica', 'Asli sungai besar Jawa & Sumatra', 'Dasar sungai berarus yang dalam', 'Ikan & udang', 'Ikan berkumis raksasa ini dulu dikenal di Citarum, tetapi penelitian tahun 2021 mencatatnya sudah hilang dari sana karena bendungan & pencemaran. Di sini, Bambi beruntung masih bisa bertemu.'],
+  gurame: ['Osphronemus goramy', 'Asli Asia Tenggara, sudah lama dipelihara di Jawa', 'Kolam, situ & rawa berair tenang', 'Daun talas, kangkung, pelet', 'Induk gurame membuat sarang dari serat tumbuhan lalu menjaga telurnya. Tumbuhnya lambat, karena itu harganya mahal.'],
+  sepat: ['Trichopodus pectoralis', 'Asli Asia Tenggara daratan, menyebar ke Indonesia', 'Rawa, sawah & situ yang banyak tanaman air', 'Plankton, lumut, serangga kecil', 'Sirip perutnya seperti benang panjang, dipakai meraba sekitar. Sepat asin adalah ikan asin favorit di banyak daerah.'],
+  tambakan: ['Helostoma temminckii', 'Asli Asia Tenggara', 'Situ, rawa & kolam berair tenang', 'Plankton & lumut', 'Di luar negeri disebut "kissing gourami" karena dua tambakan sering saling menempelkan bibir. Sebenarnya itu adu kekuatan!'],
+  jeler: ['Nemacheilus sp.', 'Asli sungai pegunungan Jawa Barat', 'Dasar sungai jernih berpasir & berkerikil', 'Jentik & serangga air', 'Kecil, berkumis, dan suka menempel di dasar sungai. Kalau kaget, jeler menyelinap ke bawah batu.'],
+  kehkel: ['Glyptothorax platypogon', 'Asli Jawa', 'Sungai berarus deras dengan batu & kerikil', 'Larva serangga air', 'Perutnya punya alat penempel berlipat-lipat, jadi kehkel bisa bertahan di batu walau arusnya deras.'],
+  uceng: ['Nemacheilus fasciatus', 'Asli Jawa & Sumatra', 'Sungai kecil jernih berbatu, berarus sedang sampai deras', 'Jentik & serangga air', 'Uceng goreng kering adalah kuliner khas Blitar. Karena mungil, ikannya digoreng utuh sampai renyah.'],
+  kembung: ['Rastrelliger sp.', 'Indo-Pasifik', 'Laut dekat pantai, bergerombol besar', 'Plankton', 'Murah tetapi bergizi: kandungan omega-3 ikan kembung tinggi, tidak kalah dari ikan impor.'],
+  tenggiri: ['Scomberomorus commerson', 'Indo-Pasifik', 'Laut pesisir & sekitar karang', 'Ikan kecil & cumi', 'Giginya setajam silet dan bisa memutus senar. Dagingnya bahan utama otak-otak, pempek, dan siomay.'],
+  sembilang: ['Plotosus canius', 'Indo-Pasifik', 'Muara berlumpur & hutan bakau', 'Udang, kepiting kecil, cacing', 'Ekornya menyatu seperti belut. Awas, duri di sirip punggung & dadanya berbisa, nelayan mematahkannya dulu.'],
+  kiper: ['Scatophagus argus', 'Indo-Pasifik', 'Air payau, muara & hutan bakau', 'Alga & sisa tumbuhan', 'Badannya bundar bertotol. Duri siripnya mengandung racun ringan yang membuat tangan nyut-nyutan kalau tertusuk.'],
+  albakora: ['Thunnus alalunga', 'Samudra di seluruh dunia', 'Laut lepas yang dalam & sejuk', 'Ikan kecil & cumi', 'Dikenali dari sirip dadanya yang sangat panjang. Pelabuhan Sendang Biru dikenal sebagai pusat pendaratan albakora di Jawa Timur.'],
+  punten: ['Cyprinus carpio (ras Punten)', 'Desa Punten, Kota Batu, Jawa Timur', 'Kolam berair sejuk', 'Pelet, cacing, biji-bijian', 'Ras ikan mas yang dikembangkan di Desa Punten sejak 1933: pendek, punggung tinggi, sisik hijau kehitaman, gerakannya lamban dan jinak.'],
+}); }, 0);
+{ const _e = ensiHtml; ensiHtml = function (k) { const h = _e(k); if (!h || !IKD_JAM[k] || !G.dex[k]) return h; return h.replace(/<\/div>\s*<\/div>$/, `<div>⏰ <b>Paling ramai:</b> ${IKD_JAM[k][1]}</div></div></div>`); }; }
+{ const _a = tbAtlas; tbAtlas = function (k) { return _a(k) + (IKD_JAM[k] ? `<div class="sub">⏰ Paling ramai: <b>${IKD_JAM[k][1]}</b></div>` : ''); }; }
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
@@ -18065,7 +18137,7 @@ function phoneShow(id, arg) {
     sc.append(g);
   } else if (id === 'fish') {
     const k = arg, F = FISH[k], d = G.dex[k];
-    const lok = F.rain ? (F.rain === 'situ' ? 'Situ Datar Buana' : 'Waduk Saguling') + ' · <b>hanya saat hujan</b> 🌧️' : [F.w ? 'Waduk Saguling' : '', SITU_FISH[k] || F.situW ? 'Situ Datar Buana' : '', SAR_FISH[k] || F.sar ? 'Telaga Sarangan' : '', LEUWI_FISH[k] ? 'Leuwi Hutan Pinus 🌲' : '', F.bakau ? 'Hutan Bakau Alas Purwo 🐊' : '', F.laut ? 'Laut Pantai Ciletuh 🌊' : '', GALA_FISH[k] ? 'Kolam Barokah (galatama) 🎣' : ''].filter(Boolean).join(' & ') + (F.season ? ` · <b>musiman</b>: ${musimTxt(F.season)}` : '');
+    const lok = F.rain ? (F.rain === 'situ' ? 'Situ Datar Buana' : 'Waduk Saguling') + ' · <b>hanya saat hujan</b> 🌧️' : [F.w ? 'Waduk Saguling' : '', SITU_FISH[k] || F.situW ? 'Situ Datar Buana' : '', SAR_FISH[k] || F.sar ? 'Telaga Sarangan' : '', LEUWI_FISH[k] ? 'Leuwi Hutan Pinus 🌲' : '', F.bakau ? 'Hutan Bakau Alas Purwo 🐊' : '', F.laut ? 'Laut Pantai Ciletuh 🌊' : '', GALA_FISH[k] ? 'Kolam Barokah (galatama) 🎣' : '', AKBAR_FISH[k] ? 'Kolam Sumber Rejeki, Malang 🎣' : '', SB_ALL[k] ? 'Laut Sendang Biru ⛵' : ''].filter(Boolean).join(' & ') + (F.season ? ` · <b>musiman</b>: ${musimTxt(F.season)}` : '');
     const dalam = F.zone[0] < 500 ? 'Dangkal' : F.zone[0] < 800 ? 'Sedang' : 'Dalam';
     h(d ? F.name : '??? (belum tertangkap)');
     sc.append(el('div', { class: 'ph-card ph-big' + (d ? '' : ' ph-fish'), html: `<div class="${d ? '' : 'unk'}"><img src="${toLoad['f_' + k]}"></div>
