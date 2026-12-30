@@ -11035,6 +11035,152 @@ setTimeout(() => BADGES.push(['tukangasap', 'Tukang Asap', 'Mengasap 30 ikan (iw
 toLoad.bd_tukangasap = 'assets/badge/tukangasap.webp';
 
 
+// =====================================================================
+//  KOH LIONG, PEMASOK LEGENDARIS (v483, USULAN_PEMASOK.md)
+//  Datang Selasa & Jumat 09:00–15:00 bergantian di Pasar Saguling / TPI Sendang Biru / Kampung Nelayan Ciletuh.
+//  Hanya membeli ikan Langka/Legenda/babon & olahan ⭐3 (maks 5 per kunjungan) dengan harga jauh di atas pasar.
+//  Pesanan mingguan (Senin), keakraban ★ (FRIENDS.liong): ★3 kurir via HP, ★5 kontrak olahan, ★7 info ikan bos, ★10 dapur hotel.
+//  Gambar & skrip: hasil_ai/koh_liong/ (gen.sh, olah.py).
+// =====================================================================
+Object.assign(toLoad, { np_liong: 'assets/npc/liong.webp', liong_meja: 'assets/extra/liong_meja.webp' });
+FRIENDS.liong = { name: 'Koh Liong', ic: '🧑‍💼', face: 'assets/npc/liong_potret.webp', role: 'Pemasok seafood restoran & hotel Surabaya–Jakarta', where: 'Selasa & Jumat 09:00–15:00, bergantian di Pasar Saguling, TPI Sendang Biru, Kampung Nelayan Ciletuh', day: 23 };
+SPK.kl = { name: 'Koh Liong', face: 'assets/npc/liong_potret.webp' };
+setTimeout(() => { CONTACTS.liong = { name: 'Koh Liong (pemasok)', ic: '🧑‍💼' }; if (typeof CH_V === 'object') CH_V.liong = ['Bambi', [' Salam dari Surabaya.', ' Hehe.', '']]; }, 0);
+GIFT_PREF.liong = it => it.k === 'fish' ? (FISH[it.key] && ['Langka', 'Legenda'].includes(FISH[it.key].rar) ? 3 : 1) : it.k === 'olah' ? 2 : ['kopi', 'kopisusu', 'wedang'].includes(it.key) ? 2 : 1;
+const lgS = () => { const L = (G.liong = G.liong || {}); L.sold = L.sold || {}; L.wk = L.wk || {}; return L; };
+const LG_MAX = 5, LG_PT = { hub: [740, 565], sendangbiru: [560, 604], pantai: [1790, 590] }, LG_LOCNM = { hub: 'Pasar Saguling', sendangbiru: 'TPI Sendang Biru', pantai: 'Kampung Nelayan Ciletuh' };
+const lgOpen = () => !!(G && G.lv >= 12 && (statOf().rare || 0) > 0);
+function lgWhere(d = G.day) { if (![2, 5].includes(dow(d))) return null; const av = ['hub', ...(PANTAI_EXT() ? ['pantai'] : []), ...(sbOpen() ? ['sendangbiru'] : [])];
+  const n = Math.floor((d - 1) / 7) * 2 + (dow(d) === 5 ? 1 : 0); return av[n % av.length]; }
+const lgOn = () => lgOpen() && lgWhere() === scene && G.minute >= 9 * 60 && G.minute < 15 * 60;
+const lgPos = () => { const p = LG_PT[scene]; if (!p) return null; return scene === 'hub' ? { x: p[0] * HS, y: p[1] * HS } : { x: p[0] * SS, y: p[1] * SS }; };
+const lgTall = y => scene === 'sendangbiru' ? 108 * sbScale(y) : ujTall(scene, y);
+// ---- gambar
+function lgDraw(items) { if (!lgOn()) return; const p = lgPos(), I = IMG.np_liong, M = IMG.liong_meja; if (!p || !I) return; const L = lgS(), tall = lgTall(p.y), k = tall / 176, cf = charFilter(), nr = dist(P.x, P.y, p.x, p.y) < 110 * (scene === 'hub' ? HS : SS);
+  const fr = L.thumbT > now ? 3 : nr ? (now % 5 < 2.2 ? 1 : 0) : [0, 0, 2, 0, 1, 0][Math.floor(now / 3.5) % 6];
+  const dm = () => { if (!M) return; const h = tall * 0.78, w = h * M.width / M.height; ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(M, p.x - tall * 0.42 - w / 2, p.y - h + 2, w, h); ctx.restore(); };
+  const dp = () => { shadow(p.x, p.y, tall * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, fr * 150, 0, 150, 184, p.x - 75 * k, p.y - 182 * k, 150 * k, 184 * k); ctx.restore();
+    if (nr) label('Koh Liong', p.x, p.y - tall - 8, 11, '#ffe9b8'); else if (now % 14 < 3) speech(p.x, p.y - tall - 14, ['Cari ikan bagus!', 'Langka? Saya beli!', 'Babon dihargai mahal!'][Math.floor(now / 14) % 3]);
+    friendMark && friendMark('liong', p.x, p.y - tall, nr); };
+  if (items) { items.push({ y: p.y - 4, d: dm }, { y: p.y, d: dp }); actMark(p.x, p.y - tall - 26, p.y, items); } else { dm(); dp(); actMark(p.x, p.y - tall - 26, p.y); } }
+function lgCheck() { if (!lgOn()) return false; const p = lgPos(); if (!p || dist(P.x, P.y, p.x, p.y) > 62 * (scene === 'hub' ? HS : SS)) return false;
+  hint('<kbd>E</kbd> 🧑‍💼 <b>Koh Liong</b> · pemasok legendaris'); if (hit('e')) lgTalk(); return true; }
+{ const _d = drawPedestrians; drawPedestrians = function (w) { _d(w); if (w === 'hub' && scene === 'hub') lgDraw(null); }; }
+{ const _u = ujangCheck; ujangCheck = function (o) { if (scene === 'hub' && lgCheck()) return true; return _u(o); }; }
+{ const _d = pasDraw; pasDraw = function (sc, items, cf) { _d(sc, items, cf); if (sc === 'pantai' && items) lgDraw(items); }; }
+{ const _c = pasCheck; pasCheck = function (sc) { if (sc === 'pantai' && lgCheck()) return true; return _c(sc); }; }
+{ const _d = lhDraw; lhDraw = function (items) { _d(items); lgDraw(items); }; }
+{ const _i = lhInteract; lhInteract = function () { if (lgCheck()) return true; return _i(); }; }
+{ const _f = friendNow; friendNow = function (id) { if (id !== 'liong') return _f(id); const w = lgWhere(), on = w && G.minute >= 9 * 60 && G.minute < 15 * 60;
+    return [w || 'kawi', on ? `Membeli ikan istimewa di ${LG_LOCNM[w]}` : w ? `Hari ini ke ${LG_LOCNM[w]} (09:00–15:00)` : 'Mengantar ikan ke restoran di Surabaya', !!on]; }; }
+// ---- harga istimewa
+function lgFishK(f) { const F = FISH[f.type]; if (!F || F.boss) return 0; let k = 0;
+  if (F.rar === 'Langka') k = 1.8; if (F.rar === 'Legenda') k = 2.5; if (f.babon || f.kg >= F.kg[1] * 0.8) k = Math.max(k, 2.2);
+  if (k && (f.babon || f.kg >= F.kg[1] * 0.8) && lgS().bonus) k *= 1.05; if (k && f.d != null && G.day - f.d >= 2) k *= 0.75; return k; }
+const lgFishWhy = f => { const F = FISH[f.type]; return [F.rar === 'Legenda' ? 'Legenda' : F.rar === 'Langka' ? 'Langka' : '', (f.babon || f.kg >= F.kg[1] * 0.8) ? 'babon' : '', f.d != null && G.day - f.d >= 2 ? 'kurang segar' : ''].filter(Boolean).join(' · '); };
+const lgFishPrice = f => Math.round(fishPrice(f) * lgFishK(f) / 500) * 500, lgOlPrice = o => Math.round(olPrice(o) * 1.6 / 500) * 500;
+const lgMax = () => (G.liong && G.liong.hotel) ? 8 : LG_MAX, lgLeft = () => lgMax() - (lgS().sold[G.day] || 0);
+function lgOffer(remote) { const L = lgS();
+  openMenu(remote ? '📦 Tawarkan ke Koh Liong (kurir)' : '🧑‍💼 Penawaran Koh Liong', body => {
+    body.append(el('div', { class: 'row' }, el('div', { style: 'width:80px;height:80px;flex:none;border-radius:50%;background:#e9dcc3 url(assets/npc/liong_potret.webp) 0 0/240px 80px no-repeat' }),
+      el('div', { class: 'grow', html: `<i>"Saya cuma ambil yang istimewa, Bambi: ikan <b>Langka</b>, <b>Legenda</b>, ikan <b>babon</b>, atau olahan <b>⭐⭐⭐</b>. Harganya saya bayar pantas."</i><div class="sub">Sisa kuota hari ini: <b>${lgLeft()}</b>/${lgMax()} ekor.${remote ? ' Lewat kurir: dipotong ongkos 10%.' : ''}</div>` })));
+    const fs = G.cooler.map((f, i) => [f, i]).filter(([f]) => lgFishK(f) > 0), os = olBag().map((o, i) => [o, i]).filter(([o]) => o.q >= 3), pick = [], pickO = [], cut = remote ? 0.9 : 1;
+    if (!fs.length && !os.length) body.append(el('div', { class: 'empty' }, 'Belum ada yang istimewa. Koh Liong menggeleng pelan: "Ikan biasa jual ke pasar saja, ya."'));
+    const go = button('', 'orange', () => { const n = pick.length + pickO.length; if (!n) return; if (n > lgLeft()) return toast(`Kuotanya tinggal ${lgLeft()}.`);
+      let sum = 0, bab = false; for (const i of pick) { sum += lgFishPrice(G.cooler[i]); if (G.cooler[i].babon || G.cooler[i].kg >= FISH[G.cooler[i].type].kg[1] * 0.8) bab = true; }
+      for (const i of pickO) sum += lgOlPrice(olBag()[i]); sum = Math.round(sum * cut / 500) * 500;
+      removeFish(pick); pickO.sort((a, b) => b - a).forEach(i => olBag().splice(i, 1));
+      G.money += sum; missionProgress('earn', null, sum); statAdd('liong', n); L.sold[G.day] = (L.sold[G.day] || 0) + n; L.n = (L.n || 0) + n;
+      if (L.fDay !== G.day) { L.fDay = G.day; fAdd('liong', 1); } gainXp(10 + n * 4, 'pemasok legendaris'); L.thumbT = now + 3; sfx('coin'); updateHUD();
+      closeMenu(); setTimeout(() => friendChat('liong', `${bab ? 'Wah, <b>babon</b>! Restoran pasti senang.' : 'Hmm… bagus ini, segar.'} Ini <b>${rp(sum)}</b>, Bambi. Terima kasih.`, 1), 60); save(); });
+    const upd = () => { const n = pick.length + pickO.length, s = Math.round((pick.reduce((a, i) => a + lgFishPrice(G.cooler[i]), 0) + pickO.reduce((a, i) => a + lgOlPrice(olBag()[i]), 0)) * cut / 500) * 500;
+      go.textContent = n ? `💰 Jual ${n} (${rp(s)})` : '💰 Centang yang mau dijual'; go.disabled = !n || n > lgLeft(); };
+    const row = (img, nm, why, mk, lg, arr, i) => { const cb = el('input', { type: 'checkbox' }); cb.onchange = () => { if (cb.checked) arr.push(i); else arr.splice(arr.indexOf(i), 1); upd(); };
+      body.append(el('label', { class: 'row' }, cb, el('img', { src: img }), el('div', { class: 'grow', html: `<b>${nm}</b> <span class="sub">${why}</span><div class="sub"><s>${rp(mk)}</s> → <b style="color:#2e8b3a">${rp(Math.round(lg * cut / 500) * 500)}</b></div>` }))); };
+    if (fs.length) body.append(el('h3', {}, '🐟 Ikan istimewa di cooler'));
+    for (const [f, i] of fs) row(toLoad['f_' + f.type], `${FISH[f.type].name} ${f.kg.toFixed(1)} kg`, lgFishWhy(f), fishPrice(f), lgFishPrice(f), pick, i);
+    if (os.length) body.append(el('h3', {}, '🧺 Olahan ⭐⭐⭐ di tas'));
+    for (const [o, i] of os) row(olIco(o.p), `${OLAH[o.p].nm} ⭐⭐⭐`, `${FISH[o.type] ? FISH[o.type].name : ''} ${o.kg.toFixed(1)} kg`, olPrice(o), lgOlPrice(o), pickO, i);
+    upd(); body.append(el('div', { class: 'big-actions' }, go, button('Tutup', '', closeMenu))); }); }
+// ---- pesanan mingguan (Senin) + kontrak olahan ★5
+const lgWeek = (d = G.day) => Math.floor((d - 1) / 7);
+function lgReqs() { const L = lgS(), w = lgWeek(); if (L.wk.w === w) { if (G.scenes && G.scenes.kl5 && !L.wk.list.some(q => q.k === 'kontrak')) L.wk.list.push({ k: 'kontrak', n: 4, reward: 0 }); return L.wk.list; }
+  const seen = Object.keys(G.dex || {}).filter(k => FISH[k] && !FISH[k].boss && ['Sedang', 'Langka'].includes(FISH[k].rar)), leg = Object.keys(G.dex || {}).some(k => FISH[k] && FISH[k].rar === 'Legenda' && !FISH[k].boss);
+  const r = hash01(w * 9.7 + 3), list = [];
+  if (leg && r < 0.2) list.push({ k: 'leg', reward: 600000 });
+  else if (r < 0.55 && seen.length) { const t = seen[Math.floor(hash01(w * 4.3) * seen.length)], F = FISH[t], kg = Math.round(F.kg[1] * 0.6 * 10) / 10; list.push({ k: 'fish', type: t, kg, reward: clamp(Math.round(F.price * kg * 1.2 / 10000) * 10000, 150000, 450000) }); }
+  else { const ps = ['asin', 'tongkolasap', ...(sbOpen() ? ['pe', 'jambal'] : []), 'leleasap']; const p = ps[Math.floor(hash01(w * 2.9) * ps.length)]; list.push({ k: 'olah', p, n: 3, reward: 180000 }); }
+  if (G.scenes && G.scenes.kl5) list.push({ k: 'kontrak', n: 4, reward: 0 });
+  L.wk = { w, list, done: [] }; return list; }
+const lgReqTxt = q => q.k === 'leg' ? 'Satu ikan <b>Legenda</b> apa saja' : q.k === 'fish' ? `<b>${FISH[q.type].name}</b> minimal <b>${q.kg} kg</b>` : q.k === 'olah' ? `<b>${q.n} ${OLAH[q.p].nm} ⭐⭐⭐</b>` : `Kontrak olahan: <b>${q.n} olahan ⭐⭐+</b> apa saja (dibayar ×1,4)`;
+function lgReqIdx(q) { if (q.k === 'leg') { const i = G.cooler.findIndex(f => FISH[f.type] && FISH[f.type].rar === 'Legenda' && !FISH[f.type].boss); return i < 0 ? null : [i]; }
+  if (q.k === 'fish') { const i = G.cooler.findIndex(f => f.type === q.type && f.kg >= q.kg); return i < 0 ? null : [i]; }
+  const B = olBag(), ok = B.map((o, i) => [o, i]).filter(([o]) => q.k === 'olah' ? o.p === q.p && o.q >= 3 : o.q >= 2).map(x => x[1]); return ok.length >= q.n ? ok.slice(0, q.n) : null; }
+function lgReqDo(q, j) { const L = lgS(), ix = lgReqIdx(q); if (!ix) return; let pay = q.reward;
+  if (q.k === 'kontrak') { pay = Math.round(ix.reduce((a, i) => a + olPrice(olBag()[i]), 0) * 1.4 / 1000) * 1000; }
+  if (q.k === 'leg' || q.k === 'fish') { if (q.k === 'leg') pay = Math.max(pay, lgFishPrice(G.cooler[ix[0]])); removeFish(ix); } else ix.sort((a, b) => b - a).forEach(i => olBag().splice(i, 1));
+  L.wk.done.push(j); G.money += pay; missionProgress('earn', null, pay); fAdd('liong', q.k === 'kontrak' ? 1 : 3); gainXp(q.k === 'kontrak' ? 20 : 60, 'pesanan Koh Liong'); statAdd('lgReq'); sfx('coin'); updateHUD();
+  toast(`📋 Pesanan Koh Liong beres! +${rp(pay)} · ${fIc('liong')} +${q.k === 'kontrak' ? 1 : 3}`, 4200); save(); }
+function lgReqMenu() { const L = lgS(), list = lgReqs();
+  openMenu('📋 Pesanan Minggu Ini · Koh Liong', body => {
+    body.append(el('div', { class: 'sub', html: `Pesanan berlaku sampai Minggu. Serahkan saat Koh Liong mampir${fHearts('liong') >= 3 ? ' atau kirim lewat kurir dari HP' : ''}. Gagal tidak apa-apa, minggu depan ada pesanan baru.` }));
+    list.forEach((q, j) => { const done = L.wk.done.includes(j), ok = !done && lgReqIdx(q);
+      body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `${done ? '✅ ' : ''}${lgReqTxt(q)}<div class="sub">${q.k === 'kontrak' ? 'Langganan tetap ★5' : 'Imbalan <b>' + rp(q.reward) + '</b>' + (q.k === 'leg' ? ' (atau harga istimewa kalau lebih tinggi)' : '')} · ${fIc('liong')} +${q.k === 'kontrak' ? 1 : 3}</div>` }),
+        button(done ? 'Selesai' : ok ? 'Serahkan' : 'Belum ada', ok ? 'green' : '', () => { lgReqDo(q, j); menuRefresh && menuRefresh(); }, !ok))); });
+    body.append(el('div', { class: 'big-actions' }, button('Tutup', '', closeMenu))); }); }
+// ---- obrolan
+const LG_TALK = ['Restoran di Surabaya sekarang cari kerapu besar. Kalau dapat, simpan buat saya ya.', 'Ikan bagus itu yang matanya masih bening, insangnya merah. Jangan kelamaan di cooler.', 'Dulu saya juga anak nelayan, Bambi. Tangan saya pernah kapalan narik jaring.', 'Iwak pe buatan Sendang Biru itu dicari orang Surabaya. Asapnya harus pakai sabut, jangan kayu sembarangan.', 'Pelanggan hotel itu rewel, tapi bayarnya bagus. Kualitas nomor satu.', 'Jangan jual babon ke tengkulak, sayang. Bawa ke saya saja.'];
+function lgTip() { const ks = Object.keys(BOSS).filter(k => !(G.boss && G.boss.got && G.boss.got[k])); if (!ks.length) return 'Semua penguasa perairan sudah kamu taklukkan. Hebat, Bambi!';
+  const k = ks[(G.day + lgS().tipN) % ks.length], B = BOSS[k]; return `Dari kenalan restoran: <b>${FISH[k].name}</b> pernah terlihat di ${(B.sc || []).map(s => LOCNAME[s] || s).join('/')}. Umpannya kabarnya <b>${BAITS[B.bait] ? BAITS[B.bait].name : B.bait || 'rahasia'}</b>. Tanya ${B.who || 'warga sekitar'} lebih lanjut.`; }
+function lgTalk() { const L = lgS();
+  if (!L.met) { L.met = G.day; fTalk('liong'); return friendChat('liong', 'Oh, kamu yang namanya Bambi? Mang Ujang cerita, katanya kamu jago mancing. Saya <b>Liong</b>, pemasok ikan untuk restoran dan hotel di Surabaya dan Jakarta. Saya cuma cari ikan <b>istimewa</b>: Langka, Legenda, babon, atau olahan ⭐⭐⭐. Harganya saya bayar jauh di atas pasar. Saya mampir <b>Selasa dan Jumat</b>, gantian tempat. Nanti saya kabari lewat HP.', 0, [['🐟 Tawarkan ikan', 'orange', () => lgOffer(false)], ['📋 Pesanan minggu ini', '', lgReqMenu]]); }
+  const s = sceneReady('liong'); if (s) return scenePlay('liong', s);
+  if (fHearts('liong') >= 10 && !L.hotel) return lgHotel();
+  const first = fTalk('liong'); let t = LG_TALK[(G.day + (L.talkN = (L.talkN || 0) + 1)) % LG_TALK.length];
+  if (fHearts('liong') >= 7 && L.tipDay !== G.day && first) { L.tipDay = G.day; L.tipN = (L.tipN || 0) + 1; t = '💡 ' + lgTip(); }
+  friendChat('liong', (first ? 'Bambi! ' : '') + t, first ? 0 : 2, [['🐟 Tawarkan ikan', 'orange', () => lgOffer(false)], ['📋 Pesanan minggu ini', '', lgReqMenu]]); }
+// ---- ★10: dapur hotel Surabaya
+function lgHotel() { const L = lgS();
+  loveCG('assets/extra/cg_liong.webp', '🍽️ Dapur Hotel di Surabaya', [
+    ['kl', 0, 'Bambi, ikut saya ke Surabaya malam ini. Ada yang mau saya tunjukkan.'],
+    ['b', 2, 'Wah… dapur hotel? Ramai banget, Koh.'],
+    ['kl', 1, 'Kerapu yang kamu tangkap minggu lalu jadi menu utama malam ini. Tamu-tamu memuji. Kokinya mau ketemu nelayannya.'],
+    ['b', 1, 'Dulu aku cuma mancing buat ngilangin capek kantor. Nggak nyangka ikannya sampai sini.'],
+    ['kl', 1, 'Mulai sekarang kamu <b>Pemasok Kepercayaan</b> saya. Saya ambil semua ikan istimewamu, kuota saya tambah.'],
+  ], () => { L.hotel = G.day; G.money += 100000; gainXp(150, 'pemasok kepercayaan'); toast('🏅 Gelar baru: <b>Pemasok Kepercayaan</b> · kuota Koh Liong 8 ekor · +Rp 100.000', 6000); save(); }); }
+// ---- adegan keakraban ★2/★5/★8
+SCENES.liong = [
+  { id: 'kl2', h: 2, title: 'Anak Nelayan Sendang Biru', hint: 'Koh Liong menatap perahu-perahu.', when: () => lgOn(),
+    lines: [['kl', 2, 'Kamu tahu, Bambi, saya lahir di Sendang Biru. Bapak saya nelayan, ibu saya jualan ikan asin di TPI.'],
+      ['b', 0, 'Serius, Koh? Kukira Koh Liong orang kota dari kecil.'],
+      ['kl', 0, 'Umur lima belas saya ikut paman ke Surabaya, angkat-angkat ikan di pasar. Lama-lama punya langganan restoran.'],
+      ['kl', 1, 'Makanya saya senang lihat kamu. Orang kota yang mau belajar laut itu jarang.']],
+    reward: () => { const L = lgS(); L.bonus = (L.bonus || 0) + 1; return '📒 Koh Liong menulis namamu di buku langganannya. Harga ikan babon darinya +5%.'; } },
+  { id: 'kl5', h: 5, title: 'Kontrak Langganan', hint: 'Koh Liong membuka buku catatannya.', when: () => lgOn(),
+    lines: [['kl', 0, 'Bambi, saya mau tawarkan kontrak. Tiap minggu saya ambil olahanmu, harga tetap, tidak naik-turun ikut pasar.'],
+      ['b', 1, 'Asin, asap, semua?'],
+      ['kl', 1, 'Yang ⭐⭐ ke atas. Restoran butuh pasokan yang pasti. Kamu juga jadi punya penghasilan tetap.'],
+      ['b', 2, 'Dari healing jadi punya kontrak… Ibu pasti kaget.']],
+    reward: () => '📋 <b>Kontrak olahan</b> terbuka: tiap minggu ada pesanan tetap 4 olahan ⭐⭐+ dibayar ×1,4.' },
+  { id: 'kl8', h: 8, title: 'Rahasia Para Juragan', hint: 'Koh Liong melambai, mengajak bicara pelan.', when: () => lgOn(),
+    lines: [['kl', 2, 'Ini rahasia, ya. Para juragan restoran saling tukar kabar soal ikan-ikan besar yang jarang muncul.'],
+      ['kl', 0, 'Mulai sekarang, tiap kita ngobrol, saya bocorkan kabar terbaru. Siapa tahu kamu yang beruntung.'],
+      ['b', 1, 'Wah, makasih Koh! Aku nggak bakal bocorin.'],
+      ['kl', 1, 'Hahaha. Yang penting ikannya ke saya dulu, bukan ke tengkulak.']],
+    reward: () => '💡 Setiap obrolan pertama hari itu, Koh Liong membocorkan kabar <b>ikan penguasa</b> yang belum kamu taklukkan.' },
+];
+// ---- kurir lewat HP (★3) & pesan
+function lgPhone(card, btn) { if (!lgOpen() || !lgS().met) return; const h = fHearts('liong'), w = lgWhere(), c = card(`${fFace('liong', 30)} <b>Koh Liong</b> <span class="sub">${heartStr(h, 'liong')}</span><div class="sub">${w ? `Hari ini mampir di <b>${LG_LOCNM[w]}</b> 09:00–15:00.` : 'Mampir tiap Selasa & Jumat.'} ${h >= 3 ? 'Bisa kirim lewat kurir (potong 10%).' : 'Kurir terbuka di ★3.'}</div>`);
+  c.append(btn('📋 Pesanan minggu ini', '', () => lgReqMenu())); if (h >= 3) c.append(btn('📦 Kirim lewat kurir', 'green', () => lgOffer(true))); }
+const lgMsg = text => { G.replyQ = G.replyQ || []; G.replyQ.push({ from: 'liong', text, at: absMin() + 1 }); };
+setInterval(() => { try { if (!G || !G.day || !lgOpen()) return; const L = lgS();
+  if (!L.intro) { L.intro = G.day; chPushMsg && chPushMsg('ujang', 'Nak, ada juragan dari kota, namanya Koh Liong. Dia suka cari ikan bagus: yang langka, yang babon. Harganya jauh di atas pasar. Selasa & Jumat dia keliling, coba temui.'); save(); }
+  const tm = lgWhere(G.day + 1); if (tm && G.minute >= 19 * 60 && L.ann !== G.day + 1) { L.ann = G.day + 1; lgMsg(`Bambi, besok saya mampir ke <b>${LG_LOCNM[tm]}</b> jam 9 sampai jam 3 sore. Kalau ada ikan istimewa, bawa ya.`); }
+  if (dow(G.day) === 1 && G.minute >= 8 * 60 && L.reqMsg !== G.day && L.met) { L.reqMsg = G.day; const q = lgReqs()[0]; lgMsg(`Pesanan minggu ini: ${lgReqTxt(q).replace(/<[^>]+>/g, '')}. Imbalan ${rp(q.reward)}. Berlaku sampai Minggu.`); }
+} catch (e) { } }, 3000);
+setTimeout(() => BADGES.push(['pemasok', 'Pemasok Kepercayaan', 'Diajak Koh Liong ke dapur hotel di Surabaya (★10)', () => (G.liong && G.liong.hotel) ? 1 : 0, 1, 100000]), 0);
+toLoad.bd_pemasok = 'assets/badge/pemasok.webp';
+
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
@@ -16160,6 +16306,7 @@ function phoneShow(id, arg) {
     for (const o of ordersToday().list) { const F = FRIENDS[o.who], ok = orderFishIdx(o) !== undefined;
       const c = card(`${fFace(o.who, 30)} <b>${F.name}</b>${o.done ? ' ✅' : ''}<div class="sub">Minta: ${o.olah ? `<b>${o.n} ${OLAH[o.olah].nm}</b> (punya ${olCount([o.olah])})` : `<b>${FISH[o.type].name}</b> minimal <b>${o.kg.toFixed(1)} kg</b>`} · imbalan <b>${rp(o.reward)}</b></div>`);
       if (!o.done) c.append(btn(ok ? '📦 Kirim' : 'Belum punya ikannya', ok ? 'green' : '', () => { orderDeliver(o); phoneShow('pesanan'); }, !ok)); }
+    if (typeof lgPhone === 'function') lgPhone(card, btn); // v483 Koh Liong
     const T = G.tour, sat = dow(G.day) === 6;
     card(`🏆 <b>Turnamen Sabtu</b><div class="sub">${T && T.day === G.day ? (T.active ? 'Sedang berlangsung di Waduk Saguling!' : `Hari ini selesai — peringkat ${T.rank}.`) : sat && G.minute < 10 * 60 ? 'HARI INI 07:00–10:00 di Waduk Saguling — naik perahu untuk mendaftar!' : `Setiap Sabtu 07:00–10:00 di Waduk Saguling. ${sat ? 'Pendaftaran sudah tutup.' : `Sabtu berikutnya: hari ke-${G.day + ((6 - dow(G.day) + 7) % 7 || 7)}.`}`}</div>`);
 
