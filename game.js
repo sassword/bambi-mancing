@@ -860,7 +860,7 @@ function drawPicks(scale) {
 }
 function drawPlayer(scale) {
   if (boardHide()) return; // sudah naik bus
-  const benchSit = (ssSit && scene === 'susur') || (stSit && scene === 'stasiun') || (kkSit && scene === 'kawung') || (tbSit && scene === 'tokobuku');
+  const benchSit = (ssSit && scene === 'susur') || (stSit && scene === 'stasiun') || (kkSit && scene === 'kawung') || (tbSit && scene === 'tokobuku') || (typeof ktSit !== 'undefined' && ktSit && scene === 'teh');
   if (!benchSit) shadow(P.x, P.y, 20 * scale); drawPicks(scale);
   if (EAT) { drawEat.sc = scale; drawEat(); return; }
   if (DINE && DINE.scene === scene && drawDine(scale)) return; // v451 makan duduk
@@ -9414,6 +9414,7 @@ function frame(ts) {
       else if (scene === 'tokopancing') tokoUpdate(dt);
       else if (scene === 'tokobuku') tbUpdate(dt);
       else if (scene === 'distro') djUpdate(dt);
+      else if (scene === 'teh') tehUpdate(dt);
       else if (scene === 'showroom') showroomUpdate(dt);
       else if (scene === 'pabrik') pabrikUpdate(dt);
       else if (scene === 'minimarket') mmUpdate(dt);
@@ -9457,6 +9458,7 @@ function frame(ts) {
     else if (scene === 'tokopancing') tokoDraw();
     else if (scene === 'tokobuku') tbDraw();
     else if (scene === 'distro') djDraw();
+    else if (scene === 'teh') tehDraw();
     else if (scene === 'showroom') showroomDraw();
     else if (scene === 'pabrik') pabrikDraw();
     else if (scene === 'minimarket') mmDraw();
@@ -9528,6 +9530,7 @@ function start(g) {
   else if (G.scene === 'akbar') { scene = 'akbar'; P.x = 700 * SS; P.y = 700 * SS; }
   else if (G.scene === 'lembur') { scene = 'lembur'; P.x = (LB_W - 90) * SS; P.y = 660 * SS; }
   else if (G.scene === 'lebak') { scene = 'lebak'; P.x = 90 * SS; P.y = 665 * SS; }
+  else if (G.scene === 'teh') { scene = 'teh'; P.x = 90 * SS; P.y = 665 * SS; }
   else if (G.scene === 'kawung') { scene = 'kawung'; P.x = 120 * SS; P.y = 655 * SS; }
   else if (G.scene === 'klinik') { scene = 'klinik'; P.x = 843 * SS; P.y = 720 * SS; }
   else if (G.scene === 'kos') { scene = 'kos'; P.x = 440 * SS; P.y = 540 * SS; }
@@ -12720,6 +12723,240 @@ PLANTS.situ = [['hanjuang', 182, 806, 112], ['alang', 708, 838, 118], ['rumput2'
 { const _sd = situDraw; situDraw = function () { const _dp = drawPlayer, items = []; drawPlants(items, 'situ'); items.sort((a, b) => a.y - b.y);
   drawPlayer = function (sc) { for (const i of items) if (i.y <= P.y) i.d(); _dp(sc); for (const i of items) if (i.y > P.y) i.d(); };
   try { _sd(); } finally { drawPlayer = _dp; } }; }
+// =====================================================================
+//  KEBUN TEH DATAR BUANA (v502, USULAN_KEBUN_TEH.md) — di atas Situ Datar Buana
+// =====================================================================
+// Latar berlapis: gunung jauh (tehjauh_*, parallax 0,3) → peta kebun berundak tanpa langit (teh_*, RGBA 3294×941) → kabut mengalir (kode)
+// → bangunan sprite (saung pemetik, pabrik teh tua, gardu pandang; assets/teh/*_{siang,sore,malam}) + pohon pelindung bergoyang (PLANTS.teh)
+// → orang → rumpun teh latar depan (parallax 1,15). Masuk dari ujung kanan jalan tepi belakang Situ (x>1560, y<425).
+// Metik pucuk (mini-game petik dua daun, Ceu Iyah) → setor di saung (Rp/genggam) atau olah di pabrik bersama Abah Wira (teh hijau / hitam ⭐1–3)
+// → ngeteh di gardu pandang (subuh berkabut = adegan), jual ke Abah Wira, teh tawar warung pakai Teh Kebun Bambi.
+Object.assign(toLoad, { teh_siang: 'assets/bg/teh_siang.webp', teh_sore: 'assets/bg/teh_sore.webp', teh_malam: 'assets/bg/teh_malam.webp',
+  tehjauh_siang: 'assets/bg/tehjauh_siang.webp', tehjauh_sore: 'assets/bg/tehjauh_sore.webp', tehjauh_malam: 'assets/bg/tehjauh_malam.webp',
+  papan_teh: 'assets/extra/papan_teh.webp', kt_iyah: 'assets/npc/kt_iyah.webp', kt_wira: 'assets/npc/kt_wira.webp', kt_pemetik: 'assets/npc/kt_pemetik.webp', kt_bambi: 'assets/teh/bambi_metik.webp',
+  sw_ktpohon1: 'assets/teh/pohon1.webp', sw_ktpohon2: 'assets/teh/pohon2.webp', sw_ktrumpun: 'assets/teh/rumpun.webp', kt_ik_pucuk: 'assets/teh/ik_pucuk.webp', kt_ik_tua: 'assets/teh/ik_tua.webp', kt_ik_ulat: 'assets/teh/ik_ulat.webp', kt_ik_perak: 'assets/teh/ik_perak.webp' });
+for (const b of ['pabrik', 'saung', 'gardu']) for (const t of ['siang', 'sore', 'malam']) toLoad[`kt_${b}_${t}`] = `assets/teh/${b}_${t}.webp`;
+SPR_LAZY.push([/^papan_teh$/, ['teh', 'situ']], [/^(kt_|sw_kt)/, ['teh']]);
+Object.assign(BG_SETS, { teh: /^teh(jauh)?_/ });
+{ const _b = bgNeedRe; bgNeedRe = function (sc) { return sc === 'teh' ? /^teh(jauh)?_/ : _b(sc); }; }
+Object.assign(LOCNAME, { teh: 'Kebun Teh Datar Buana' }); Object.assign(PLACE_NAME, { teh: 'Kebun Teh' }); LOC_NEW.teh = 'hutan'; CAT_GO.add('teh'); setTimeout(() => FAINT_NEAR.push('teh'), 0);
+Object.assign(SW_DIM, { ktpohon1: [473, 484], ktpohon2: [366, 473], ktrumpun: [439, 209] }); Object.assign(SW_AMP, { ktpohon1: 3, ktpohon2: 3, ktrumpun: 1.4 });
+PLANT_TINT.teh = {"sore": [0.536, 59.4, 0.58, 4.6, 0.357, 7.2], "malam": [0.426, -2.5, 0.469, -5.0, 0.394, 22.6]};
+PLANTS.teh = [['ktpohon1', 150, 575, 330], ['ktpohon1', 640, 440, 290], ['ktpohon2', 1080, 395, 250], ['ktpohon2', 2240, 430, 270], ['ktpohon1', 2560, 380, 240], ['ktpohon2', 2780, 520, 300]];
+JAJAN_DRINK.tehpoci = 1;
+setTimeout(() => { PCARD.teh = ['Kebun Teh Datar Buana', 'teh_siang']; }, 0);
+const KT_W = 3294; let ktCam = 0, ktSit = null;
+const ktWW = () => KT_W * SS, ktScale = y => campObjScale(y) * 0.72 * 0.95;
+const ktStand = (x, y) => { const ix = x / SS, iy = y / SS; return ix > 14 && ix < KT_W - 14 && iy > 612 && iy < 724; };
+const KT_B = { saung: [330, 438, 330], pabrik: [1740, 596, 760], gardu: [3065, 600, 400] }; // [x tengah, y dasar, lebar] piksel peta
+const KT_PT = { iyah: [480, 606], wira: [1640, 610], saung: [330, 615], gardu: [3065, 616], situ: 40 };
+const KT_PICK = [[260, 'u'], [620, 'u'], [930, 'd'], [1180, 'u'], [1520, 'd'], [1960, 'd'], [2250, 'u'], [2500, 'd'], [2700, 'u'], [2930, 'd']];
+const KT_PEM = [[720, 478], [890, 530], [1190, 462], [2330, 505], [2470, 455], [2660, 545]];
+const KT_KAWIH = ['Isuk-isuk ka kebon, metik pucuk dua daun~', 'Kabut ngahiliwir, haté tingtrim~', 'Leungeun lincah, karanjang pinuh~', 'Panonpoé nyérangkeun, teh hejo ngagelar~'];
+const KT_QK = { 1: 0.8, 2: 1, 3: 1.35 }, KT_PRICE = { hijau: 15000, hitam: 18000 }, KT_SETOR = 1200, KT_PERAK = 30000;
+const ktS = () => { if (!G) return {}; const T = (G.teh = G.teh || {}); T.pucuk = T.pucuk || []; T.inv = T.inv || []; T.ferm = T.ferm || []; if (!T.pick || T.pick.d !== G.day) T.pick = { d: G.day, s: [] }; return T; };
+function ktPucuk() { const T = ktS(), old = T.pucuk.filter(p => p.d < G.day - 1); if (old.length) { T.pucuk = T.pucuk.filter(p => p.d >= G.day - 1); toast(`🍂 ${old.reduce((a, p) => a + p.n, 0)} genggam pucuk teh layu karena kelamaan disimpan.`, 3200); }
+  return T.pucuk.reduce((a, p) => a + p.n, 0); }
+function ktUsePucuk(n) { const T = ktS(); T.pucuk.sort((a, b) => a.d - b.d); while (n > 0 && T.pucuk.length) { const p = T.pucuk[0], k = Math.min(n, p.n); p.n -= k; n -= k; if (!p.n) T.pucuk.shift(); } }
+const ktTeh = t => ktS().inv.filter(o => !t || o.t === t).length;
+const ktWork = () => { const m = G.minute % 1440; return m >= 390 && m < 870 && !(isRaining() && rainLevel > 0.75); };
+const ktIyahOn = () => { const m = G.minute % 1440; return m >= 390 && m < 900; }, ktWiraOn = () => { const m = G.minute % 1440; return m >= 420 && m < 960; };
+const ktPerakSpot = () => { if (musim() !== 'ngijih') return -1; const m = G.minute % 1440; if (m < 300 || m > 480) return -1; if (!(wxKabut() || hash01(G.day * 7.31) < 0.4)) return -1; return G.day % KT_PICK.length; };
+const ktFace = (f, fr) => `<div style="width:80px;height:80px;flex:none;border-radius:10px;border:2px solid #8a5a2b;background:#f3e2c0 url(assets/npc/${f}_potret.webp) ${-fr * 80}px 0/240px 80px no-repeat;image-rendering:pixelated"></div>`;
+const ktIco = (n, z = 40) => `<img src="assets/teh/ik_${n}.webp" style="width:${z}px;height:${z}px;vertical-align:middle;image-rendering:pixelated">`;
+function ktEnter() { goto('teh', () => { P.x = 90 * SS; P.y = 665 * SS; P.dir = 'right'; ktCam = 0; ktSit = null; const T = ktS();
+  if (!T.seen) { T.seen = G.day; setTimeout(() => toast('🍃 <b>Kebun Teh Datar Buana</b>. Barisan teh berundak sampai ke kaki gunung, ibu-ibu pemetik bercaping sudah mulai kerja. Udaranya dingin dan wangi.', 5200), 900); } }); }
+// ---------- mini-game petik pucuk ----------
+function ktPickGame(perakOnly, onDone) { let over = false, t0 = 0, good = 0, bad = 0, sel = 0, msg = '', msgT = 0, fx = [], spawnT = 0;
+  const DUR = 18, SL = [[140, 232], [290, 205], [440, 236], [590, 212], [180, 365], [330, 388], [480, 360], [620, 382]].map(([x, y]) => ({ x, y, k: null, t: 0, life: 1 }));
+  const pick = i => { if (over) return; const s = SL[i]; sel = i; if (!s.k) return; if (s.k === 'pucuk') { good++; sfx('coin'); fx.push({ x: s.x, y: s.y, t: 0, s: '+1' }); } else { bad++; sfx('click'); msg = s.k === 'tua' ? 'Ceu Iyah: "Éta mah daun kolot, Kang!"' : 'Ceu Iyah: "Duh, éta mah bolong ku hileud!"'; msgT = 1.6; fx.push({ x: s.x, y: s.y, t: 0, s: '✗' }); } s.k = null; };
+  openMenu('🍃 Metik Pucuk Teh', body => {
+    body.append(el('div', { class: 'sub', html: `Petik hanya <b>pucuk dua daun</b> ${ktIco('pucuk', 26)} (daun muda hijau terang). Jangan petik <b>daun tua</b> ${ktIco('tua', 26)} atau <b>daun bolong ulat</b> ${ktIco('ulat', 26)}. <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> pilih, <kbd>Spasi</kbd>/<kbd>E</kbd> petik, atau ketuk daunnya langsung.` }));
+    const cv = el('canvas', { width: 760, height: 500, style: 'width:100%;max-width:620px;height:auto;aspect-ratio:760/500;display:block;margin:8px auto;border-radius:12px;touch-action:none' }); body.append(cv);
+    const g = cv.getContext('2d'), BG = new Image(); BG.src = 'assets/teh/mg_teh.webp';
+    cv.onpointerdown = e => { e.preventDefault(); const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * 760 / r.width, y = (e.clientY - r.top) * 500 / r.height; let bi = -1, bd = 70; SL.forEach((s, i) => { const d = Math.hypot(s.x + 20 - x, s.y - 20 - y); if (d < bd) { bd = d; bi = i; } }); if (bi >= 0) pick(bi); };
+    const key = e => { if (!document.body.contains(cv)) return; const k = e.key; let hnd = true;
+      if (k === 'ArrowLeft' || k === 'a') sel = sel % 4 ? sel - 1 : sel; else if (k === 'ArrowRight' || k === 'd') sel = sel % 4 < 3 ? sel + 1 : sel; else if (k === 'ArrowUp' || k === 'w') sel = sel >= 4 ? sel - 4 : sel; else if (k === 'ArrowDown' || k === 's') sel = sel < 4 ? sel + 4 : sel;
+      else if (k === ' ' || k === 'e' || k === 'E') pick(sel); else hnd = false; if (hnd) { e.preventDefault(); e.stopPropagation(); } };
+    window.addEventListener('keydown', key, true);
+    let last = performance.now(); t0 = last;
+    const loop = () => { if (!document.body.contains(cv)) { window.removeEventListener('keydown', key, true); return; } const tn = performance.now(), dt = Math.min(0.05, (tn - last) / 1000); last = tn; const t = (tn - t0) / 1000;
+      if (!over) { spawnT -= dt; if (spawnT <= 0) { spawnT = perakOnly ? 0.9 : 0.32 + Math.random() * 0.2; const em = SL.filter(s => !s.k); if (em.length) { const s = em[Math.floor(Math.random() * em.length)], r = Math.random(); s.k = perakOnly ? (r < 0.5 ? 'perak' : 'tua') : r < 0.56 ? 'pucuk' : r < 0.8 ? 'tua' : 'ulat'; s.t = 0; s.life = 1.0 + Math.random() * 0.6 - Math.min(0.35, t * 0.02); } }
+        for (const s of SL) if (s.k) { s.t += dt; if (s.t > s.life) s.k = null; }
+        if (t >= DUR) { over = true; setTimeout(finish, 600); } }
+      g.clearRect(0, 0, 760, 500); if (BG.complete && BG.naturalWidth) g.drawImage(BG, 0, 0, 760, 500); else { g.fillStyle = '#2f6b2a'; g.fillRect(0, 0, 760, 500); }
+      SL.forEach((s, i) => { g.save(); g.fillStyle = 'rgba(0,40,0,.22)'; g.beginPath(); g.ellipse(s.x + 20, s.y + 22, 46, 14, 0, 0, 7); g.fill(); g.restore();
+        if (s.k) { const im = IMG['kt_ik_' + (s.k === 'perak' ? 'perak' : s.k)], pop = Math.min(1, s.t / 0.15), fade = Math.min(1, (s.life - s.t) / 0.25), z = 108 * (0.6 + 0.4 * pop); g.save(); g.globalAlpha = fade; g.translate(s.x + 20, s.y + 14); { const hg = g.createRadialGradient(0, -z * 0.45, 4, 0, -z * 0.45, z * 0.62); hg.addColorStop(0, 'rgba(255,250,215,.85)'); hg.addColorStop(1, 'rgba(255,250,215,0)'); g.fillStyle = hg; g.fillRect(-z, -z * 1.1, z * 2, z * 1.3); g.fillStyle = 'rgba(0,30,0,.35)'; g.beginPath(); g.ellipse(4, 4, z * 0.34, z * 0.1, 0, 0, 7); g.fill(); } g.rotate(Math.sin(t * 3 + i) * 0.08); if (im && !im.ph) g.drawImage(im, -z / 2, -z, z, z); g.restore(); }
+        if (i === sel && !over) { g.save(); g.strokeStyle = '#ffe28a'; g.lineWidth = 4; g.shadowColor = '#ffd24a'; g.shadowBlur = 12; g.beginPath(); g.ellipse(s.x + 20, s.y - 26, 54, 58, 0, 0, 7); g.stroke(); g.restore(); } });
+      for (const f of fx) f.t += dt; fx = fx.filter(f => f.t < 0.8); for (const f of fx) { g.save(); g.globalAlpha = 1 - f.t / 0.8; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.fillStyle = f.s === '✗' ? '#ff6b5a' : '#fff6a8'; g.strokeStyle = '#2a1a08'; g.lineWidth = 4; g.strokeText(f.s, f.x + 20, f.y - 60 - f.t * 40); g.fillText(f.s, f.x + 20, f.y - 60 - f.t * 40); g.restore(); }
+      g.fillStyle = 'rgba(20,12,4,.62)'; g.fillRect(0, 0, 760, 40); g.font = 'bold 19px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffe9b8';
+      g.fillText(over ? 'Selesai!' : `${perakOnly ? 'Pucuk perak' : 'Pucuk bagus'}: ${good}   ·   salah petik: ${bad}   ·   ${Math.max(0, DUR - t).toFixed(1)} dtk`, 380, 27);
+      if (msgT > 0) { msgT -= dt; g.fillStyle = 'rgba(20,12,4,.7)'; g.fillRect(120, 446, 520, 36); g.fillStyle = '#ffd79a'; g.font = 'bold 17px sans-serif'; g.fillText(msg, 380, 470); }
+      requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+    const finish = () => { closeMenu(); const sc = Math.max(0, good - bad); onDone(perakOnly ? Math.min(3, Math.max(good > 0 ? 1 : 0, Math.round(sc / 2))) : Math.round(sc / 2), good, bad); };
+  }); }
+function ktPickAt(i) { const T = ktS();
+  if (!T.basket) return toast('🧺 Butuh <b>keranjang pemetik</b>. Ngobrol dulu dengan <b>Ceu Iyah</b> di saung pemetik (kiri).', 3600);
+  if (G.energy < 5) return toast('😩 Terlalu lelah untuk metik. Ngemil atau istirahat dulu.', 2600);
+  const perak = ktPerakSpot() === i;
+  ktPickGame(perak, (n, good, bad) => { T.pick.s.push(i); energyAdd(-4); advanceTime(25); P.pose = { k: 'metik', t: 1.6 };
+    if (perak) { T.perak = (T.perak || 0) + n; gainXp(20, 'pucuk perak'); statAdd('teh', n); toast(n ? `✨ Dapat <b>${n} pucuk perak</b>! Kuncup putih berbulu halus, cuma muncul subuh berkabut di musim hujan.` : 'Pucuk peraknya terlewat…', 4200); }
+    else { if (n) { T.pucuk.push({ d: G.day, n }); statAdd('teh', n); } gainXp(4 + n, 'metik teh'); pickGot('assets/teh/ik_pucuk.webp', n, '🍃'); toast(n ? `🍃 <b>+${n} genggam</b> pucuk teh (${good} pucuk bagus${bad ? `, ${bad} salah petik` : ''}). Total di keranjang: ${ktPucuk()} genggam.` : '🍃 Belum dapat pucuk yang bagus. Pelan-pelan, pilih yang dua daun.', 3600); }
+    save(); }); }
+// ---------- olah teh di pabrik ----------
+function ktOlahGame(kind, onDone) { let st = 0, t0 = 0, n = 0, lastK = '', heat = 0.3, inZ = 0, over = false, holding = false, s1 = 0;
+  const D1 = 4.5, D2 = 5.5, Z = kind === 'hijau' ? [0.5, 0.75] : [0.38, 0.62];
+  openMenu(kind === 'hijau' ? '🍵 Olah Teh Hijau' : '🫖 Olah Teh Hitam', body => {
+    const info = el('div', { class: 'sub', style: 'text-align:center' }); body.append(info);
+    const cv = el('canvas', { width: 640, height: 320, style: 'width:100%;max-width:580px;height:auto;aspect-ratio:640/320;display:block;margin:8px auto;border-radius:12px;background:#3a2a1c;touch-action:none' });
+    const bL = el('button', { class: 'btn', style: 'user-select:none;touch-action:none' }, '← Gulung'), bR = el('button', { class: 'btn', style: 'user-select:none;touch-action:none' }, 'Gulung →'), bH = el('button', { class: 'btn orange', style: 'user-select:none;touch-action:none;display:none' }, kind === 'hijau' ? '🔥 Tahan: besarkan api' : '🌬️ Tahan: aduk & angin-anginkan');
+    body.append(cv, el('div', { class: 'big-actions' }, bL, bH, bR));
+    const roll = k => { if (st !== 1 || k === lastK) return; lastK = k; n++; sfx('click'); };
+    bL.onpointerdown = e => { e.preventDefault(); roll('L'); }; bR.onpointerdown = e => { e.preventDefault(); roll('R'); };
+    bH.onpointerdown = e => { e.preventDefault(); holding = true; }; bH.onpointerup = bH.onpointerleave = () => { holding = false; };
+    const kd = e => { if (!document.body.contains(cv)) return; const k = e.key; if (k === 'ArrowLeft' || k === 'a') roll('L'); else if (k === 'ArrowRight' || k === 'd') roll('R'); else if (k === ' ' || k === 'e' || k === 'E') holding = true; else return; e.preventDefault(); e.stopPropagation(); };
+    const ku = e => { if (e.key === ' ' || e.key === 'e' || e.key === 'E') holding = false; };
+    window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true);
+    let last = performance.now(); t0 = last; st = 1; const PU = IMG.kt_ik_pucuk, leaves = Array.from({ length: 14 }, (_, i) => ({ a: i / 14 * 6.28, r: 40 + Math.random() * 70, s: 0.7 + Math.random() * 0.5 }));
+    const loop = () => { if (!document.body.contains(cv)) { window.removeEventListener('keydown', kd, true); window.removeEventListener('keyup', ku, true); return; } const tn = performance.now(), dt = Math.min(0.05, (tn - last) / 1000); last = tn; const t = (tn - t0) / 1000;
+      if (st === 1 && t > D1) { s1 = Math.min(1, n / 16); st = 2; t0 = tn; bL.style.display = bR.style.display = 'none'; bH.style.display = ''; }
+      if (st === 2 && !over) { heat += (holding ? 0.42 : -0.3) * dt; heat = clamp(heat, 0, 1); if (heat >= Z[0] && heat <= Z[1]) inZ += dt; if (t > D2) { over = true; setTimeout(finish, 500); } }
+      const g = cv.getContext('2d'); g.clearRect(0, 0, 640, 320); g.fillStyle = '#2c2117'; g.fillRect(0, 250, 640, 70);
+      // tampah / wajan
+      g.save(); g.translate(300, 175); g.fillStyle = st === 2 && kind === 'hijau' ? '#3a3a3e' : '#b48a4f'; g.beginPath(); g.ellipse(0, 0, 175, 70, 0, 0, 7); g.fill(); g.strokeStyle = st === 2 && kind === 'hijau' ? '#1d1d20' : '#7a5a2c'; g.lineWidth = 8; g.stroke();
+      if (!(st === 2 && kind === 'hijau')) { g.strokeStyle = 'rgba(122,90,44,.5)'; g.lineWidth = 2; for (let i = -150; i < 160; i += 18) { g.beginPath(); g.moveTo(i, -60); g.lineTo(i + 30, 60); g.stroke(); } }
+      const dark = st === 2 ? Math.min(1, (t / D2)) * (kind === 'hijau' ? 0.25 : 0.6) : 0;
+      for (const L of leaves) { const sp = st === 1 ? (n % 2 ? 1 : -1) * 0.06 : 0.02; L.a += sp * (st === 1 ? 1 : 0.5); const x = Math.cos(L.a) * L.r, y = Math.sin(L.a) * L.r * 0.36, z = 46 * L.s * (st === 1 ? 1 - s1 * 0.2 : 0.75);
+        g.save(); g.translate(x, y); g.rotate(L.a); if (PU && !PU.ph) { g.filter = dark ? `brightness(${1 - dark * 0.7}) sepia(${dark})` : 'none'; g.drawImage(PU, -z / 2, -z / 2, z, z); } g.restore(); }
+      g.restore();
+      if (st === 2 && kind === 'hijau' && IMG.fx_api) { const A = IMG.fx_api, f = Math.floor(t * 10) % 4, aw = A.width / 4, s = 60 + heat * 70; for (const dx of [-90, 0, 90]) g.drawImage(A, f * aw, 0, aw, A.height, 300 + dx - s / 2, 262 - s, s, s * A.height / aw); }
+      if (st === 2) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(585, 40, 30, 200); g.fillStyle = '#4caf50'; g.fillRect(585, 40 + 200 * (1 - Z[1]), 30, 200 * (Z[1] - Z[0])); g.fillStyle = '#c0392b'; g.fillRect(585, 40, 30, 200 * 0.12); g.fillStyle = '#ffe9b8'; g.fillRect(579, 40 + 200 * (1 - heat) - 3, 42, 6); }
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, 640, 34); g.fillStyle = '#ffe9b8'; g.font = 'bold 18px sans-serif'; g.textAlign = 'center';
+      g.fillText(st === 1 ? `1/2 Gulung daun: ← → bergantian (${n}×) · ${Math.max(0, D1 - t).toFixed(1)} dtk` : over ? 'Selesai!' : `2/2 ${kind === 'hijau' ? 'Sangrai: jaga panas' : 'Oksidasi: jaga suhu'} di zona hijau (tahan Spasi) · ${Math.max(0, D2 - t).toFixed(1)} dtk`, 320, 23);
+      info.innerHTML = st === 1 ? 'Gulung daun teh di tampah supaya getahnya keluar.' : kind === 'hijau' ? 'Sangrai sebentar di wajan supaya tetap hijau & wangi.' : 'Biarkan daun berubah warna jadi tembaga, jangan sampai terlalu panas.';
+      requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+    const finish = () => { closeMenu(); const sc = s1 + Math.min(1, inZ / (D2 * 0.7)); onDone(sc >= 1.6 ? 3 : sc >= 1.0 ? 2 : 1); };
+  }); }
+function ktOlah(kind) { const T = ktS(); if (ktPucuk() < 10) return toast('🍃 Butuh <b>10 genggam pucuk</b> segar untuk 1 bungkus teh.', 2600);
+  ktOlahGame(kind, q => { ktUsePucuk(10); advanceTime(30); gainXp(15, 'olah teh'); statAdd('olahteh', 1);
+    if (kind === 'hijau') { T.inv.push({ t: 'hijau', q }); toast(`🍵 Jadi <b>1 bungkus Teh Hijau</b> ${'⭐'.repeat(q)}! Wangi daun segar.`, 3600); }
+    else { T.ferm.push({ q, at: G.day * 1440 + G.minute % 1440 + 180 }); toast(`🫖 Daun teh hitam sedang <b>dioksidasi & dikeringkan</b> (±3 jam). Ambil di Abah Wira nanti. ${'⭐'.repeat(q)}`, 3800); }
+    save(); }); }
+function ktFermTick() { if (!G || !G.teh || !G.teh.ferm || !G.teh.ferm.length) return; const T = G.teh, nowM = G.day * 1440 + G.minute % 1440, done = T.ferm.filter(f => f.at <= nowM); if (!done.length) return;
+  T.ferm = T.ferm.filter(f => f.at > nowM); for (const f of done) T.inv.push({ t: 'hitam', q: f.q }); if (scene === 'teh') toast(`🫖 <b>${done.length} bungkus Teh Hitam</b> sudah jadi, wangi seperti madu.`, 3200); }
+setInterval(ktFermTick, 3000);
+const ktVal = o => Math.round(KT_PRICE[o.t] * KT_QK[o.q] / 500) * 500;
+function ktTakeTeh() { const T = ktS(); if (!T.inv.length) return null; T.inv.sort((a, b) => a.q - b.q); return T.inv.shift(); }
+const KT_WIRA_SAY = ['Kebon ieu umurna leuwih ti saratus taun, Jang. Pabrikna ogé titinggal jaman Walanda.', 'Teh hejo mah disangray gancang, teh hideung mah diantep heula nepi ka warnana jiga tambaga.', 'Pucuk nu alus mah dua daun jeung hiji kuncup. Nu kolot mah pait.',
+  'Upami usum hujan, subuh-subuh sok aya pucuk pérak. Mahal pisan, Jang.', 'Ngopi mah di kota, di dieu mah urang ngeteh, hehe.'];
+const KT_IYAH_SAY = ['Kang, metikna ku ramo, ulah dicabut. Pucukna dua daun wungkul.', 'Abdi mah ti budak geus metik di dieu, ngiring indung.', 'Engké sonten mah kabutna turun deui, éndah pisan ti gardu.', 'Sok setor ka abdi, engké ditimbang dina dacin.'];
+function ktIyahTalk() { const T = ktS(), n = ktPucuk(), fr = T.basket ? 0 : 2;
+  openMenu('🍃 Ceu Iyah, pemetik teh', body => {
+    body.append(el('div', { class: 'row', style: 'align-items:center;gap:10px' }, el('div', { html: ktFace('kt_iyah', fr) }), el('div', { class: 'grow', html: `<b>Ceu Iyah:</b> <i>"${!T.basket ? 'Kang, ti mana? Hayu ngiring metik teh! Ieu karanjangna, nganggo wé.' : KT_IYAH_SAY[G.day % KT_IYAH_SAY.length]}"</i>` })));
+    if (!T.basket) { body.append(el('div', { class: 'big-actions' }, button('🧺 Ikut metik (pinjam keranjang)', 'green', () => { T.basket = G.day; sfx('coin'); toast('🧺 Dapat <b>keranjang pemetik</b>! Cari rumpun teh yang <b>berkilau</b> di pinggir jalan, lalu <kbd>E</kbd>.', 4200); save(); menuRefresh && menuRefresh(); })));
+      body.append(el('div', { class: 'sub', html: 'Rombongan pemetik kerja 06:30–14:30. Metik paling enak pagi, pucuk masih segar.' })); return; }
+    body.append(el('div', { class: 'row', html: `${ktIco('keranjang')} <div class="grow">Pucuk di keranjang: <b>${n} genggam</b><div class="sub">Pucuk tahan sampai besok, lewat itu layu.</div></div>` }));
+    body.append(el('div', { class: 'big-actions' }, button(`⚖️ Setor ke dacin (${rp(n * KT_SETOR)})`, 'orange', () => { const k = ktPucuk(); ktUsePucuk(k); G.money += k * KT_SETOR; T.setor = (T.setor || 0) + k; sfx('coin'); toast(`⚖️ Ditimbang Ceu Iyah: <b>${k} genggam</b> → ${rp(k * KT_SETOR)}.`, 3000); updateHUD(); save(); menuRefresh && menuRefresh(); }, !n)));
+    body.append(el('div', { class: 'sub', html: '💡 Mau untung lebih? Olah sendiri jadi teh di <b>pabrik</b> bersama Abah Wira (10 genggam = 1 bungkus).' })); }); }
+function ktWiraTalk() { const T = ktS(), n = ktPucuk();
+  openMenu('🏭 Pabrik Teh · Abah Wira', body => {
+    body.append(el('div', { class: 'row', style: 'align-items:center;gap:10px' }, el('div', { html: ktFace('kt_wira', 0) }), el('div', { class: 'grow', html: `<b>Abah Wira (mandor):</b> <i>"${KT_WIRA_SAY[G.day % KT_WIRA_SAY.length]}"</i>` })));
+    body.append(el('h3', {}, '🍵 Olah pucuk jadi teh'), el('div', { class: 'sub', html: `Pucuk segar: <b>${n} genggam</b> (butuh 10 per bungkus). Alat pabrik dipinjamkan Abah.` }));
+    body.append(el('div', { class: 'big-actions' }, button('🍵 Teh Hijau (langsung jadi)', 'green', () => { closeMenu(); setTimeout(() => ktOlah('hijau'), 60); }, n < 10), button('🫖 Teh Hitam (jadi ±3 jam)', 'orange', () => { closeMenu(); setTimeout(() => ktOlah('hitam'), 60); }, n < 10)));
+    if (T.ferm.length) body.append(el('div', { class: 'sub', html: `🫖 Sedang dioksidasi: ${T.ferm.length} bungkus, jadi sekitar jam ${clockStr(Math.max(...T.ferm.map(f => f.at)))}.` }));
+    body.append(el('h3', {}, '🛍️ Teh milikmu'));
+    if (!T.inv.length && !T.perak) body.append(el('div', { class: 'sub' }, 'Belum ada teh. Olah dulu pucuknya.'));
+    for (const t of ['hijau', 'hitam']) for (const q of [3, 2, 1]) { const c = T.inv.filter(o => o.t === t && o.q === q).length; if (!c) continue; const v = ktVal({ t, q });
+      body.append(el('div', { class: 'row' }, el('div', { html: ktIco(t) }), el('div', { class: 'grow', html: `<b>Teh ${t === 'hijau' ? 'Hijau' : 'Hitam'}</b> ${'⭐'.repeat(q)} ×${c}<div class="sub">Dibeli Abah ${rp(v)} / bungkus</div>` }),
+        button('Jual 1', 'orange', () => { const i = T.inv.findIndex(o => o.t === t && o.q === q); if (i < 0) return; T.inv.splice(i, 1); G.money += v; sfx('coin'); updateHUD(); save(); menuRefresh && menuRefresh(); }))); }
+    if (T.perak) body.append(el('div', { class: 'row' }, el('div', { html: ktIco('perak') }), el('div', { class: 'grow', html: `<b>Pucuk Perak</b> ×${T.perak}<div class="sub">Teh putih langka, Abah beli ${rp(KT_PERAK)}</div>` }), button('Jual 1', 'orange', () => { T.perak--; G.money += KT_PERAK; sfx('coin'); updateHUD(); save(); menuRefresh && menuRefresh(); })));
+    body.append(el('div', { class: 'sub', html: '🍵 Teh juga bisa diseduh di <b>gardu pandang</b> (ujung kanan), dan otomatis dipakai jadi <b>teh tawar warung</b> (pelanggan lebih sabar).' })); }); }
+function ktGardu() { const T = ktS();
+  openMenu('🛖 Gardu Pandang & Kedai Teh', body => {
+    body.append(el('div', { class: 'sub', html: 'Kedai kecil kotak kejujuran: ambil sendiri, bayar di kaleng. Dari sini kebun teh, Situ, dan gunung kelihatan semua.' }));
+    const drink = (msg, en, sa) => { closeMenu(); P.x = KT_PT.gardu[0] * SS; P.y = KT_PT.gardu[1] * SS; dineStart('tehpoci', msg, 7); energyAdd(en); santaiAdd(sa, '🍵 Ngeteh di gardu pandang'); if (G.minute % 1440 < 9 * 60) (G.buff = G.buff || {}).segar = Math.max(G.buff.segar || 0, G.day); save(); };
+    body.append(el('div', { class: 'big-actions' },
+      button(`🍵 Seduh teh sendiri (${ktTeh()} bungkus)`, 'green', () => { const o = ktTakeTeh(); if (!o) return; drink(`🍵 Teh ${o.t === 'hijau' ? 'hijau' : 'hitam'} buatan sendiri, ${o.q >= 3 ? 'wanginya juara' : 'hangat dan sepet pas'}.`, 6 + o.q * 2, 8 + o.q * 4); }, !ktTeh()),
+      button(`🫖 Teh poci kedai (${rp(6000)})`, 'orange', () => { if (G.money < 6000) return toast('💸 Uangnya kurang.', 1800); G.money -= 6000; sfx('coin'); updateHUD(); drink('🫖 Teh poci gula batu, diseruput pelan sambil lihat kabut.', 8, 10); }, G.money < 6000),
+      button('🪑 Duduk menikmati pemandangan', '', () => { closeMenu(); ktSit = { t: 0 }; P.x = (KT_PT.gardu[0] - 18) * SS; P.y = 603 * SS; P.dir = 'down'; P.moving = false; }))); }); }
+function ktKabutCG() { const T = ktS(); if (T.cg === G.day) return; T.cg = G.day; T.cgN = (T.cgN || 0) + 1; santaiAdd(25, '🌫️ Matahari terbit di kebun teh'); (G.buff = G.buff || {}).segar = Math.max(G.buff.segar || 0, G.day); gainXp(20, 'subuh di kebun teh'); save();
+  openMenu('🌄 Subuh di Kebun Teh', body => { body.append(el('img', { src: 'assets/teh/cg_kabut.webp', style: 'width:100%;border-radius:12px;image-rendering:pixelated' }),
+    el('div', { class: 'sub', style: 'margin-top:8px', html: '<i>Kabut mengalir pelan di sela barisan teh. Situ di bawah memantulkan langit jingga. Di kantor dulu, jam segini Bambi masih terjebak macet. Sekarang cuma ada suara burung dan teh hangat di tangan.</i>' }),
+    el('div', { class: 'big-actions' }, button('Hirup udaranya dalam-dalam', 'green', closeMenu))); }); }
+// ---------- update ----------
+function tehUpdate(dt) {
+  ambientUpdate(dt, 'teh'); windUpdate(dt, 'leaf'); if (P.pose) { P.pose.t -= dt; if (P.pose.t <= 0) P.pose = null; }
+  if (menuOpen) return;
+  if (ktSit) { ktSit.t += dt; advanceTime(dt * TIME_K * 3); santaiAdd(dt * 0.5); const m = G.minute % 1440;
+    if (m >= 285 && m < 450 && ktSit.t > 2.5 && ktS().cg !== G.day && !isRaining()) { ktKabutCG(); return; }
+    if (down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) { ktSit = null; P.y = 640 * SS; return; }
+    hint('🪑 Duduk di tangga gardu, menikmati pemandangan (waktu berjalan lebih cepat) · gerak untuk berdiri'); return; }
+  if (!P.pose && !DINE) walkUpdate(dt, keys['shift'] ? 170 : 150, ktStand, ktScale); advanceTime(dt * TIME_K);
+  const ix = P.x / SS, near = (p, r) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS, T = ktS();
+  if (ix < 44) { hint('<kbd>E</kbd> / terus ke kiri ← kembali ke <b>Situ Datar Buana</b>'); if (hit('e') || ix < 22) goto('situ', () => { advanceTime(10); P.x = 1540 * SS; P.y = 404 * SS; P.dir = 'left'; }); return; }
+  if (ktIyahOn() && near(KT_PT.iyah, 70)) { hint('<kbd>E</kbd> 🍃 Ngobrol dengan <b>Ceu Iyah</b> · keranjang, setor pucuk'); if (hit('e')) ktIyahTalk(); return; }
+  if (near(KT_PT.saung, 90) && !ktIyahOn()) { hint('🛖 Saung pemetik sepi. Ceu Iyah datang lagi besok pagi (06:30).'); return; }
+  if (near(KT_PT.wira, 90)) { if (ktWiraOn()) { hint('<kbd>E</kbd> 🏭 <b>Abah Wira</b> · olah pucuk jadi teh, jual teh'); if (hit('e')) ktWiraTalk(); } else hint('🏭 Pabrik teh tutup (buka 07:00–16:00).'); return; }
+  if (near(KT_PT.gardu, 110)) { hint('<kbd>E</kbd> 🛖 Gardu pandang & kedai teh · ngeteh, duduk menikmati pemandangan'); if (hit('e')) ktGardu(); return; }
+  const m = G.minute % 1440, pk = ktPerakSpot();
+  for (let i = 0; i < KT_PICK.length; i++) { const [x, e] = KT_PICK[i], py = e === 'u' ? 616 : 720; if (Math.abs(ix - x) < 70 && Math.abs(P.y / SS - py) < 34) {
+    if (T.pick.s.includes(i)) { hint('🍃 Rumpun ini sudah dipetik hari ini. Pucuknya tumbuh lagi besok.'); return; }
+    if (m < 300 || m >= 960) { hint('🌙 Sudah gelap, pucuk teh tidak kelihatan. Metik lagi besok pagi.'); return; }
+    hint(i === pk ? '<kbd>E</kbd> ✨ Ada <b>pucuk perak</b> berkilau di rumpun ini!' : `<kbd>E</kbd> 🍃 Petik pucuk teh di rumpun ini${m > 11 * 60 ? ' (sudah siang, pucuk agak layu)' : ''}`); if (hit('e')) ktPickAt(i); return; } }
+  if (!T.basket && ix < 900) { hint('🧺 Ceu Iyah di saung pemetik bisa meminjamkan keranjang (06:30–15:00).'); return; }
+  hint(null); }
+// ---------- gambar ----------
+function ktFog(front) { const t = tod(), m = G.minute % 1440, morn = m < 9 * 60 ? clamp(1 - (m - 7 * 60) / 120, 0, 1) : m > 17 * 60 ? clamp((m - 17 * 60) / 90, 0, 0.6) : 0, k = Math.max(morn, wxKabut() ? 0.85 : 0, 0.18);
+  ctx.save(); ctx.globalCompositeOperation = 'source-over';
+  const N = front ? 6 : 12; for (let i = 0; i < N; i++) { const sp = front ? 18 : 9, par = front ? 1.05 : 0.6, w = (front ? 620 : 900) * SS, x = ((i * 611 + now * sp * (i % 2 ? 1 : 0.7)) % (KT_W * SS + w)) - w / 2 + ktCam * (1 - par), y = (front ? 690 + (i % 2) * 40 : 330 + (i % 4) * 60) * SS + Math.sin(now * 0.3 + i) * 6;
+    const a = k * (front ? 0.24 : 0.5) * (0.7 + 0.3 * Math.sin(now * 0.2 + i * 1.7)), g = ctx.createRadialGradient(x, y, 0, x, y, w / 2), c = t.malam > 0.5 ? '190,205,230' : t.sore > 0.4 ? '255,225,205' : '245,250,255';
+    g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = g; ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.32); ctx.translate(-x, -y); ctx.fillRect(x - w / 2, y - w / 2, w, w); ctx.restore(); }
+  ctx.restore(); }
+function ktBld(b, items) { const [cx, by, w] = KT_B[b], I = IMG[`kt_${b}_siang`]; if (!I || I.ph) return; const h = w * I.height / I.width, x = (cx - w / 2) * SS, y = (by - h) * SS;
+  items.push({ y: by * SS, d: () => { drawTOD(`kt_${b}_siang`, `kt_${b}_sore`, `kt_${b}_malam`, 0, 0, I.width, I.height, x, y, w * SS, h * SS);
+    const T = tod(); if (T.malam > 0.3) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * T.malam * (0.92 + Math.sin(now * 3) * 0.08); const L = b === 'gardu' ? [[cx + w * 0.07, by - h * 0.62, 70]] : b === 'pabrik' ? [[cx - w * 0.22, by - h * 0.32, 60], [cx + w * 0.05, by - h * 0.3, 60]] : [[cx + w * 0.1, by - h * 0.5, 50]];
+      for (const [lx, ly, r] of L) { const g = ctx.createRadialGradient(lx * SS, ly * SS, 2, lx * SS, ly * SS, r * SS); g.addColorStop(0, 'rgba(255,205,120,1)'); g.addColorStop(1, 'rgba(255,205,120,0)'); ctx.fillStyle = g; ctx.fillRect((lx - r) * SS, (ly - r) * SS, r * 2 * SS, r * 2 * SS); } ctx.restore(); } } }); }
+function ktNpc(img, x, y, fr, fw, items, name, say) { const I = IMG[img]; if (!I || I.ph) return; const sc = ktScale(y * SS), tall = 112 * sc * 0.93, k = tall / 184, X = x * SS, Y = y * SS, cf = charFilter();
+  items.push({ y: Y, d: () => { shadow(X, Y, tall * 0.15); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, fr * fw, 0, fw, 184, X - fw / 2 * k, Y - 184 * k, fw * k, 184 * k); ctx.restore();
+    if (name && dist(P.x, P.y, X, Y) < 120 * SS) label(name, X, Y - tall - 8, 11, '#ffe9b8'); else if (say) speech(X, Y - tall - 12, say); } }); }
+function tehDraw() {
+  { const tg = clamp(P.x - W / 2, 0, ktWW() - W); ktCam = Math.abs(tg - ktCam) > 400 ? tg : ktCam + (tg - ktCam) * 0.12; }
+  ctx.fillStyle = '#9fcdea'; ctx.fillRect(0, 0, W, H);
+  { const F = IMG.tehjauh_siang; if (F && !F.ph) { const k2 = F.height / 941, fw = 2164 * SS, fh = 866 * SS, par = (fw - W) / Math.max(1, ktWW() - W), fx = -ktCam * par, sx = (-fx) / fw * F.width;
+    drawTOD('tehjauh_siang', 'tehjauh_sore', 'tehjauh_malam', sx, 0, W / fw * F.width, F.height, 0, -300 * SS, W, fh); } }
+  if (tod().malam > 0.5 && typeof drawStars === 'function') { try { drawStars(); } catch (e) {} }
+  ctx.save(); ctx.translate(-Math.round(ktCam * RES) / RES, 0);
+  { const I = IMG.teh_siang, k2 = I && !I.ph ? I.height / 941 : 1, a = ktCam / SS; drawTOD('teh_siang', 'teh_sore', 'teh_malam', a * k2, 0, W / SS * k2, 941 * k2, ktCam, 0, W, H); }
+  ktFog(false); if (tod().malam < 0.5 && !isRaining()) drawBirds();
+  const items = [], m = G.minute % 1440, T = ktS(), v0 = ktCam / SS - 300, v1 = (ktCam + W) / SS + 300;
+  drawPlants(items, 'teh', v0, v1); for (const b in KT_B) ktBld(b, items);
+  // pemetik di petak berundak
+  if (ktWork()) KT_PEM.forEach(([x, y], i) => { if (x < v0 || x > v1) return; const c = (now * 0.9 + i * 1.7) % 9, fr = c < 7 ? Math.floor(now * 1.6 + i) % 2 : c < 8 ? 2 : 3, say = (Math.floor(now / 12) + i) % 6 === 0 && (now % 12) < 3.5 ? KT_KAWIH[(i + Math.floor(now / 12)) % KT_KAWIH.length] : null; ktNpc('kt_pemetik', x, y, fr, 150, items, null, say); });
+  if (ktIyahOn()) { const nr = dist(P.x, P.y, KT_PT.iyah[0] * SS, KT_PT.iyah[1] * SS) < 140 * SS, fr = nr ? (now % 4 < 1.4 ? 2 : 0) : (now % 6 < 2 ? 3 : (now + 1.1) % 4 < 0.15 ? 1 : 0); ktNpc('kt_iyah', KT_PT.iyah[0], KT_PT.iyah[1], fr, 112, items, 'Ceu Iyah'); actMark(KT_PT.iyah[0] * SS, (KT_PT.iyah[1] - 120) * SS, KT_PT.iyah[1] * SS, items); }
+  if (ktWiraOn()) { const nr = dist(P.x, P.y, KT_PT.wira[0] * SS, KT_PT.wira[1] * SS) < 140 * SS, fr = nr ? (now % 4 < 1.4 ? 2 : 0) : (now % 7 < 3 ? 3 : (now + 1.1) % 4 < 0.15 ? 1 : 0); ktNpc('kt_wira', KT_PT.wira[0], KT_PT.wira[1], fr, 112, items, 'Abah Wira'); actMark(KT_PT.wira[0] * SS, (KT_PT.wira[1] - 120) * SS, KT_PT.wira[1] * SS, items); }
+  actMark(KT_PT.gardu[0] * SS, (KT_PT.gardu[1] - 150) * SS, KT_PT.gardu[1] * SS, items);
+  // rumpun siap dipetik: kilau (perak = putih)
+  const pk = ktPerakSpot(); if (m >= 300 && m < 960) KT_PICK.forEach(([x, e], i) => { if (T.pick.s.includes(i) || x < v0 || x > v1) return; const y = (e === 'u' ? 592 : 742) * SS; items.push({ y: e === 'u' ? y : 2000, d: () => { if (i === pk) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + Math.sin(now * 4) * 0.25; const g = ctx.createRadialGradient(x * SS, y, 0, x * SS, y, 34); g.addColorStop(0, 'rgba(235,245,255,1)'); g.addColorStop(1, 'rgba(235,245,255,0)'); ctx.fillStyle = g; ctx.fillRect(x * SS - 34, y - 34, 68, 68); ctx.restore(); }
+    drawKilau(x * SS - 14, y - 6, i, 22); drawKilau(x * SS + 12, y + 4, i + 2.5, 16); } }); });
+  items.push({ y: P.y, d: () => ktPlayerDraw() });
+  items.sort((a, b) => a.y - b.y).forEach(i => i.d());
+  // rumpun teh latar depan (parallax 1,15) + kabut rendah
+  { const im = IMG.sw_ktrumpun; if (im && !im.ph) { ctx.save(); ctx.filter = 'brightness(0.78) saturate(1.1)'; const par = 0.15, h = 205 * SS, w = h * 439 / 209; for (let i = -1; i < 10; i++) { const x = i * 430 * SS - ktCam * par + (i % 2) * 60 * SS; if (x < ktCam - w || x > ktCam + W + w) continue; swBend('sw_ktrumpun', 'teh', 439, 209, x - w / 2, H - h * 0.5 + (i % 2) * 14 * SS, w, h, i + 20, 1.6 * SS, i * 97); } ctx.restore(); } }
+  ctx.restore();
+  ktFog(true); drawWind(); drawRain(); }
+function ktPlayerDraw() { const sc = ktScale(P.y);
+  if (P.pose && P.pose.k === 'metik' && IMG.kt_bambi && !IMG.kt_bambi.ph) { const q = sc / (SPR.idle.k || 1) * (253 / 250), f = P.pose.t > 1.1 ? 0 : P.pose.t > 0.6 ? 1 : P.pose.t > 0.3 ? 2 : 3, cf = charFilter(); shadow(P.x, P.y, 20 * sc);
+    ctx.save(); if (cf) ctx.filter = cf; ctx.translate(px(P.x), px(P.y)); if (P.dir === 'left') ctx.scale(-1, 1); ctx.drawImage(IMG.kt_bambi, f * 200, 0, 200, 260, -100 * q, -258 * q, 200 * q, 260 * q); ctx.restore(); return; }
+  drawPlayer(sc); }
+// ---------- pintu masuk dari Situ ----------
+{ const _su = situUpdate; situUpdate = function (dt) { if (!menuOpen && P.x / SS > 1530 && P.y / SS < 430) { hint('<kbd>E</kbd> / terus ke kanan ➜ <b>Kebun Teh Datar Buana</b> · metik teh, pabrik, gardu pandang'); if (hit('e') || P.x / SS > 1606) { ktEnter(); return; } } return _su(dt); }; }
+{ const _sd2 = situDraw; situDraw = function () { const _dp = drawPlayer; drawPlayer = function (sc) { signPost(1585 * SS, 402 * SS, 'teh', 64); _dp(sc); }; try { _sd2(); } finally { drawPlayer = _dp; } }; }
+exitList = (o => function () { const A = o(); if (scene === 'teh') A.push([62 * SS, 668 * SS, Math.PI, ktCam, 0]); if (scene === 'situ') A.push([1590 * SS, 392 * SS, -Math.PI / 5, 0, 0]); return A; })(exitList);
+// teh tawar warung memakai Teh Kebun Bambi (1 bungkus per shift → semua pelanggan +4 detik sabar)
+tehTawar = (o => function (c, S) { o(c, S); if (VENUE === 'kawi' || !G || !G.teh) return; if (S.tehK === undefined) { const t = ktTakeTeh(); S.tehK = t ? t.q : 0; if (t) toast(`🍵 Teh tawar hari ini pakai <b>Teh Kebun Bambi</b> ${'⭐'.repeat(t.q)}. Pelanggan lebih sabar!`, 3200); }
+  if (S.tehK) { const k = 2 + S.tehK * 2; c.pat += k; c.patMax += k; } })(tehTawar);
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
