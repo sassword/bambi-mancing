@@ -1,4 +1,4 @@
-# Bambi: Mancing di Saguling
+# Camp & Catch
 
 Game mancing pixel-art di browser (HTML5 Canvas, tanpa library).
 
@@ -18,7 +18,7 @@ Lalu buka http://localhost:8765
 | **Lokasi 1 — Di Atas Perahu** | `bg/perahu_noboat.png` + `bg/boat.png` + `bg/dalam.png` | Perahu bisa dijalankan kiri/kanan (A/D). Mancing: kamera ikut umpan ke bawah air, makin dalam makin langka. |
 | **Lokasi 3 — Halte, Pasar & Warung** | `bg/hub_siang.png` / `bg/hub_malam.png` | Lapak Ikan Segar (jual mentah), **Toko Bumbu & Resep** (lapak kanan: beli bahan khas Indonesia & resep), pintu Warung, Halte (lokasi berikutnya — segera hadir). Jalan ke kiri = kembali ke dermaga. |
 | **Lokasi 4 — Situ Datar Buana** | `bg/situ_siang|sore|malam.png` | Naik bus dari halte pasar (Rp 5.000, 45 menit, terakhir 17:00). Jalan setapak tepi situ, titik naik perahu, halte pulang (terakhir 22:00). Ikan khas: nila, mas, nilem, tawes, betok, gabus, patin. |
-| **Dalam Warung** | `assets/warung/*` (dari Warung_Sambelan_Sunda_Game_Assets) | Restoran prasmanan: koki memasak ikan hasil tangkapan di kompor lalu menaruhnya ke 5 panci (= menu yang dijual). Buka jam 17:00, Bambi menyendok & mengantar ke 4 meja lesehan; pelanggan puas jalan ke kasir untuk bayar, lalu keluar. Sprite staf/pelanggan/dapur dari `assets/warung2` (Riku_Warung_Sambelan_Sunda_Complete_Asset_Pack). |
+| **Dalam Warung** | `assets/warung/*` (dari Warung_Sambelan_Sunda_Game_Assets) | Restoran prasmanan: koki memasak ikan hasil tangkapan di kompor lalu menaruhnya ke 5 panci (= menu yang dijual). Buka jam 17:00, Dambi menyendok & mengantar ke 4 meja lesehan; pelanggan puas jalan ke kasir untuk bayar, lalu keluar. Sprite staf/pelanggan/dapur dari `assets/warung2` (Riku_Warung_Sambelan_Sunda_Complete_Asset_Pack). |
 
 ## Alur satu hari
 1. **06:00–17:00** mancing di waduk.
@@ -38,7 +38,7 @@ Lalu buka http://localhost:8765
 Progres tersimpan otomatis di localStorage browser.
 
 ## Aset
-- `assets/bambi/`: sprite karakter (dari paket "Riku", nama karakter diganti jadi Bambi), dipotong ulang jadi frame yang seragam.
+- `assets/bambi/`: sprite karakter (dari paket "Riku", nama karakter diganti jadi Dambi), dipotong ulang jadi frame yang seragam.
 - `assets/fish/`: 10 ikan Waduk Saguling, latar sudah dihapus.
 - `assets/fx/`: cipratan & riak air.
 
