@@ -601,7 +601,7 @@ const EMO_CAT = {
   hewan: '🦦🐢🦌🐱🐴🐸🐌🐚🪸🦔🐄🐃🦢🕊️😺🐛🦋🐦🪶', hadiah: '🎁📦🎀🍾🧧📤📮', piala: '🏆🥇🥈🥉🏁🎯', medali: '🏅🎖️⭐✨🌟💫🎗️', penguasa: '🐉👑',
   rumah: '🏠🏡🛖🏘️🏚️🏢🏗️🚪🔑🪑🛋️🏥🏬', toko: '🏪🛒🛍️', kendaraan: '🚐🚌🚗🛵🚆🚉🚤🛶⛵🚙🛻🚚⛽🅿️🚏🚀🚂🚃',
   makan: '🍳🍲😋🍽️🍚🍜🍱🍢🍛🍙🥞🍌🌽🍠🥤🍵🧋🥥🍅🥬🌶️🍄🧄🫚🍤🍡🥗🍦🍯🥭🍈🍋🍍🥕🥚🥜🧈🍰🥣🍘🥒🫖🍮🥘🥢🧅',
-  api: '🔥🏕️⛺🏮♨️🪵', tanaman: '🌿🍃🌾🎋🌲🍂🌱🌳🌼🌺💐🌸🏔️⛰️🏞️🎍🌏🪨', hati: '❤️💞💑💍💖💕💌💒😍🥰💚💔', surat: '💬📩✉️📧📱💭🗣️',
+  api: '🔥🏕️⛺🏮♨️🪵', tanaman: '🌿🍃🌾🎋🌲🍂🌱🌳🌼🌺💐🌸🏔️⛰️🏞️🎍🌏🪨', hati: '❤️💝🥺💞💑💍💖💕💌💒😍🥰💚💔', surat: '💬📁📄📩✉️📧📱💭🗣️',
   alat: '🔨🪜🧰🪤🕸️🧺🔧🛠️⚙️✂️🔪🪣🧽🎒🧢🔭🎚️🧪🧴👒🔋🧭🧵🪡', teman: '🤝👋🙏👥🤲👍💁🧕👨‍🍳🧑‍🌾👨‍🌾👩‍🍳👩‍💼👮🧓👵🧔👦👧👩👤🙂😊😄😆😂😌😎😅🫡👀🤩🥲🥹✋🖐️👉👆',
   energi: '⚡💪', pesta: '🎉🎆🎭🎪🥁🪁🎬🎥🎠🎵🎶🎊', kunci: '🔒🔓', naik: '⬆️🎓📈🔝', angin: '💨🚶🥾🏃', jam: '⏰⌛⏳⏱️🕒⏩🕐🕰️⏭️⏹️🔁🔄',
   tiket: '🪪🎫💺', oke: '✅✔️🟢', kepiting: '🦀', foto: '📷📸🖼️', kopi: '☕', pelampung: '🛟🤿⚓',
@@ -2889,7 +2889,7 @@ function campInteract() {
   const n = campNearest(); if (!n || n.d > 58) return false;
   if (n.k === 'halte') { const hk = scene === 'pantai' ? 'pantai' : 'situ'; hint(`<kbd>E</kbd> Halte — jadwal bus ke pasar${busNext(hk) ? ' · berikutnya ' + clock(busNext(hk).t) : ' · sudah habis'}`); if (hit('e')) menuBus(hk); return true; }
   if (n.k === 'stall') { if (scene === 'pantai') { hint('<kbd>E</kbd> 🐟 Saung Seafood Ciletuh — jual ikan & perlengkapan camping'); if (hit('e')) menuSaungPantai(); return true; }
-    { const K = KIOSK[scene]; hint(K ? `<kbd>E</kbd> 🛒 ${K.name} (${K.role}) — tenda, perlengkapan & bahan masak` : '<kbd>E</kbd> 🏕️ Pos Jaga — tenda & bahan masak'); if (hit('e')) menuCampShop(); return true; } }
+    { const K = KIOSK[scene]; hint(K ? kioskHint() : '<kbd>E</kbd> 🏕️ Pos Jaga — tenda & bahan masak'); if (hit('e')) menuCampShop(); return true; } }
   if (n.k === 'seat') { hint(`<kbd>E</kbd> Duduk di api unggun & masak${campFireLit() ? '' : ' (nyalakan api)'}`); if (hit('e')) { camp.sit = true; camp.seatAt = null; P.x = CP('seatB').x; P.y = CP('seatB').y; menuCampCook(); } return true; }
   if (n.k === 'spot') {
     const occ = campOcc(n.s.id), C = campState();
@@ -3378,7 +3378,7 @@ function hutanUpdate(dt) {
   if (deerInteract()) return;
   { const n = npcNear(); if (n) { hint(`<kbd>E</kbd> Ngobrol sama <b>${NPCS[n.id].name}</b>`); if (hit('e')) npcTalk(n.id); return; } }
   if (Math.hypot(px - LEUWI_PT[0], py - LEUWI_PT[1]) < 55) { hint('<kbd>E</kbd> 🎣 <b>Mancing di pinggir sungai</b> (Leuwi)'); if (hit('e')) { fishing.loc = 'leuwi'; goto('perahu'); } return; }
-  if (dist(P.x, P.y, CP('stall').x, CP('stall').y) < 60) { { const K = KIOSK[scene]; hint(K ? `<kbd>E</kbd> 🛒 ${K.name} (${K.role}) — tenda, perlengkapan & bahan masak` : '<kbd>E</kbd> 🪧 Papan Ranger — tenda, bahan & perlengkapan'); } if (hit('e')) menuCampShop(); return; }
+  if (dist(P.x, P.y, CP('stall').x, CP('stall').y) < 60) { { const K = KIOSK[scene]; hint(K ? kioskHint() : '<kbd>E</kbd> 🪧 Papan Ranger — tenda, bahan & perlengkapan'); } if (hit('e')) menuCampShop(); return; }
   if (campInteract()) return;
   if (py > 860 && Math.abs(px - ex.camp[0]) < 110) hint('⬇ Jalan setapak → <b>Area Camping Situ Datar Buana</b>');
   else if (py < 190 && Math.abs(px - ex.puncak[0]) < 90) hint('⬆ Jalur pendakian → <b>Puncak Bukit</b> (35 menit)');
@@ -3535,7 +3535,7 @@ function drawPuncakFriends(items) {
 function menuCampShop() {
   const C = campState();
   openMenu(KIOSK[scene] ? `🛒 Warung ${KIOSK[scene].name}` : '🏕️ Pos Jaga Area Camping', body => {
-    if (KIOSK[scene]) body.append(el('div', { class: 'sub', html: `<b>${KIOSK[scene].name}:</b> “${KIOSK[scene].say[G.day % KIOSK[scene].say.length]}”` }));
+    if (KIOSK[scene]) body.append(el('div', { class: 'sub', html: kioskSay() }));
     body.append(el('div', { class: 'sub', html: 'Beli tenda sekali, bisa dipasang berkali-kali di petak ▼. Tenda ✨ mewah: tidur lebih nyenyak (bonus 💡 Ilham).' }));
     body.append(el('h3', {}, '🔥 Bahan masak api unggun'));
     sewaKastrolRow(body);
@@ -3780,7 +3780,7 @@ function drawKiosk(items) {
   const K = KIOSK[scene]; if (!K) return false; const im = IMG[K.img], ws = IMG['pj_' + K.npc];
   if (im) { const w = K.w * SS, h = w * im.height / im.width, x = K.x * SS, y = K.y * SS; CAMP_BLK.push([x - w * 0.42, y - h * 0.45, x + w * 0.42, y - 3]);
     items.push({ y, d: () => { const cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, x - w / 2, y - h, w, h); ctx.restore(); } }); }
-  if (ws) { const x = K.nx * SS, y = K.ny * SS, tall = 110 * campScale(y), kk = tall / 184, near = dist(P.x, P.y, x, y) < 90 * SS / 0.7655;
+  if (ws && kioskJaga()) { const x = K.nx * SS, y = K.ny * SS, tall = 110 * campScale(y), kk = tall / 184, near = dist(P.x, P.y, x, y) < 90 * SS / 0.7655;
     const t = now % 15, fr = near ? (now % 3 < 1.2 ? 2 : 0) : t > 11 && t < 13 ? 3 : (now % 4 < 0.15 ? 1 : 0);
     items.push({ y, d: () => { const cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(ws, fr * 112, 0, 112, 184, x - 56 * kk, y - 184 * kk + Math.sin(now * 1.6) * 0.6, 112 * kk, 184 * kk); ctx.restore();
       actMark(x, y - tall - 10, y);
@@ -5809,7 +5809,7 @@ const BEDUL_OBST = [[1717, 497, 80, 38], [1640, 442, 42, 14], [1798, 444, 42, 14
 const bedulStand = (x, y) => { const ix = x / SS, iy = y / SS; return !campBlk(x, y) && (inPoly(ix, iy, BEDUL_ZONE) || ctInMud(ix, iy)) && !BEDUL_OBST.some(([cx, cy, rx, ry]) => Math.hypot((ix - cx) / rx, (iy - cy) / ry) < 1); };
 const BEDUL_WOOD = [[960, 520], [1460, 470], [1560, 600], [1900, 520], [2000, 380], [2350, 540], [1500, 330], [1050, 560]];
 const BEDUL_PT = { kayak: [215, 398], slamet: [792, 468], anco: [560, 478], halte: [1090, 905], kura: [775, 742] };
-const slametHere = () => G.minute >= 5 * 60 && G.minute < 21 * 60;
+const slametHere = () => G.minute >= 5 * 60 && G.minute < 21 * 60 && !jwOut('slamet');
 const kayakOpen = () => G.minute >= 5 * 60 && G.minute < 19 * 60;
 const tukikOk = () => G.day % 2 === 0 && G.minute >= 16 * 60 && G.minute < 18 * 60 && bakau().tukikDay !== G.day;
 const ancoOk = () => G.minute >= 19 * 60 && G.minute < 23 * 60;
@@ -5935,7 +5935,7 @@ function bedulUpdate(dt) {
   if (slametHere() && near(BEDUL_PT.slamet, 62)) { hint(`<kbd>E</kbd> Ngobrol sama <b>Pak Slamet</b>${tukikOk() ? ' · 🐢 ada pelepasan tukik sore ini!' : ''}`); if (hit('e')) slametTalk(); return; }
   if (near(BEDUL_PT.kayak, 70)) { hint(kayakOpen() ? '<kbd>E</kbd> 🛶 Naik kayak → <b>susur hutan bakau</b>' : '🛶 Kayak tidak disewakan malam hari (buaya sedang aktif) · buka 05:00'); if (hit('e') && kayakOpen()) menuKayak(); return; }
   if (ancoOk() && near(BEDUL_PT.anco, 60)) { hint('<kbd>E</kbd> 🏮 Pasang anco (jaring angkat) di bawah lentera'); if (hit('e')) ancoGo(); return; }
-  if (dist(P.x, P.y, CP('stall').x, CP('stall').y) < 60) { { const K = KIOSK[scene]; hint(K ? `<kbd>E</kbd> 🛒 ${K.name} (${K.role}) — tenda, perlengkapan & bahan masak` : '<kbd>E</kbd> 🪧 Papan Ranger — tenda, bahan & perlengkapan'); } if (hit('e')) menuCampShop(); return; }
+  if (dist(P.x, P.y, CP('stall').x, CP('stall').y) < 60) { { const K = KIOSK[scene]; hint(K ? kioskHint() : '<kbd>E</kbd> 🪧 Papan Ranger — tenda, bahan & perlengkapan'); } if (hit('e')) menuCampShop(); return; }
   if (near(BEDUL_PT.kura, 120) && kuraBask()) hint('🐢 Seekor kura-kura ambon berjemur di batu tepi sungai…');
   if (ctBedulInteract()) return; // v454 glodok di lumpur surut
   if (campInteract()) return;
@@ -7882,8 +7882,9 @@ function warungUpdate(dt) {
   if (VENUE === 'kawi' && dist(R.x, R.y, STOVE.x, STOVE.y) < 72) { const n = kwQ().length; hint(n ? `<kbd>E</kbd> 🍳 Masak penyetan (${n} porsi antre)` : '<kbd>E</kbd> 🍳 Kompor — antrean kosong, isi panci dulu'); if (hit('e')) { if (R.carry.length) toast('Tangan masih penuh — antar dulu pesanannya'); else pgStart(); } }
   else if (dist(R.x, R.y, WR.door.x, WR.door.y) < 45 || R.y > 708) { const kafe = VENUE === 'kafe', kw = VENUE === 'kawi'; hint(kafe ? '<kbd>E</kbd> Keluar ke pantai' : kw ? '<kbd>E</kbd> Keluar ke Jalan Kawi' : '<kbd>E</kbd> Keluar ke pasar');
     if (hit('e') || R.y > 708) { if (kw) goto('kawi', () => { P.x = KW_RUKO.cx * SS; P.y = 712 * SS; P.dir = 'down'; R.y = 680; }); else if (kafe) goto('pantai', () => { const sp = CP('stall'); P.x = sp.x; P.y = sp.y + 6; P.dir = 'down'; R.y = 680; }); else goto('hub', () => { P.x = HUB_SPOTS.warung.x; P.y = HUB_SPOTS.warung.y + 8; P.dir = 'down'; R.y = 680; }); } }
+  else if (jwSub() && dist(R.x, R.y, CHEF.x, CHEF.y) < 78) { hint(`<kbd>E</kbd> Ngobrol sama <b>${jwSub()[0]}</b> (pengganti ${FRIENDS[jwSub()[2]].name})`); if (hit('e')) jwSubMenu(); }
   else if (!LY.noChef && dist(R.x, R.y, CHEF.x, CHEF.y) < 78) { const k = VENUE === 'kafe' ? 'kafe' : 'warung', m = (G.mitra || {})[k]; hint(`<kbd>E</kbd> Ngobrol sama <b>${MITRA[k].chef}</b>${k === 'warung' && !G.warungOk ? ' — ❗ ada tawaran' : ''}${m && m.active ? (m.order ? ' — kirim pesanan' : '') : MITRA[k].ok() ? ' — 🤝 ajakan kerja sama' : ''}`); if (hit('e')) { const sc = k === 'warung' && G.warungOk && sceneReady('dadang'); if (k === 'warung' && !G.warungOk) dadangStep(0); else if (sc) scenePlay('dadang', sc); else if (k === 'kafe' && sceneReady('odo')) scenePlay('odo', sceneReady('odo')); else chefTalk(); } }
-  else if (VENUE === 'warung' && G.warungOk && dist(R.x, R.y, LY.pay.x, LY.pay.y) < 62) { hint(sceneReady('euis') ? '<kbd>E</kbd> ✨ Ceu Euis ingin bercerita…' : '<kbd>E</kbd> Ngobrol sama <b>Ceu Euis</b> (kasir)'); if (hit('e')) euisTalk(); }
+  else if (VENUE === 'warung' && G.warungOk && !jwOut('euis') && dist(R.x, R.y, LY.pay.x, LY.pay.y) < 62) { hint(sceneReady('euis') ? '<kbd>E</kbd> ✨ Ceu Euis ingin bercerita…' : '<kbd>E</kbd> Ngobrol sama <b>Ceu Euis</b> (kasir)'); if (hit('e')) euisTalk(); }
   else if (VENUE === 'warung' && !G.warungOk && (pot || dist(R.x, R.y, WR.board.x, WR.board.y) < 70)) hint('🔒 Ngobrol dulu sama <b>Mang Dadang</b> (koki) sebelum boleh masak & jualan di warung');
   else if (pot) { hint('<kbd>E</kbd> Isi panci menu dengan masakan hasil tangkapan'); if (hit('e')) menuPapan(); }
   else if (dist(R.x, R.y, WR.board.x, WR.board.y) < 70) { hint(VENUE === 'kawi' ? '<kbd>E</kbd> Papan Menu — rencanakan menu & buka Penyetan' : VENUE === 'kafe' ? '<kbd>E</kbd> Papan Menu — masak seafood & buka Saung' : '<kbd>E</kbd> Papan Warung — upgrade & buka warung'); if (hit('e')) menuPapan(); }
@@ -8012,8 +8013,8 @@ function cookUpdate(dt) { // porsi yang direncanakan baru dimasak saat shift dib
 }
 function drawKitchen() {
   const cooking = cookLive(), k = STOVE;
-  const atHawu = cooking && VENUE === 'warung' && IMG.dadang_hawu && IMG.wajan_aduk && LY.fires;
-  const atGrill = cooking && VENUE === 'kafe' && IMG.odo_bakar;
+  const sub = jwSub(), atHawu = !sub && cooking && VENUE === 'warung' && IMG.dadang_hawu && IMG.wajan_aduk && LY.fires;
+  const atGrill = !sub && cooking && VENUE === 'kafe' && IMG.odo_bakar;
   if (cooking && !atHawu && !atGrill) wdraw('uap' + (1 + Math.floor(now * 5) % 3), k.x - 4, k.y - 78, 0.9, false, 0.7);
   if (cooking) {
     // progres masak
@@ -8035,10 +8036,11 @@ function drawKitchen() {
   else if (atGrill) { // Abah Odo berdiri di ujung kiri panggangan, mengipas bara & membalik ikan (sinkron dengan api panggangan)
     const oi = IMG.odo_bakar, of = [0, 1, 0, 1, 2, 2, 3, 1][Math.floor(now * 5) % 8], oh = chH * 1.05, ow = oh * (oi.width / 4) / oi.height, ox = 280, oy = 428;
     shadow(ox + 30, oy, 22); ctx.drawImage(oi, of * oi.width / 4, 0, oi.width / 4, oi.height, px(ox - ow * 40 / 260), px(oy - oh), ow, oh); }
+  else if (sub) { const im = IMG[sub[1]]; if (im) { const sh = chH * 0.95, sw = sh * 112 / 184; ctx.drawImage(im, (cooking ? Math.floor(now * 4) % 4 : 0) * 112, 0, 112, 184, px(CHEF.x - sw / 2), px(CHEF.y - sh), sw, sh); label(sub[0], CHEF.x, CHEF.y - sh - 6, 11, '#ffe9b8'); } }
   else if (!LY.noChef) drawWarungChar(LY.chefSprite || 'dadang', fr, 4, CHEF.x, CHEF.y + (cooking ? Math.abs(Math.sin(now * 8)) * -1.5 : Math.sin(now * 1.6) * 0.5), chH);
-  if (!resto.active && !LY.noChef) friendMark(VENUE === 'kafe' ? 'odo' : 'dadang', CHEF.x, CHEF.y - chH, 150);
+  if (!resto.active && !LY.noChef && !sub) friendMark(VENUE === 'kafe' ? 'odo' : 'dadang', CHEF.x, CHEF.y - chH, 150);
   { const CL = LY.chefLines, L = cooking ? (CL ? CL[0] : ['Sebentar, sebentar lagi matang!', 'Wangi sekali ini!', 'Sambalnya dijamin pedas!']) : (CL ? CL[1] : ['Ayo, Nak, ada pesanan?', 'Ikan apa hari ini?']);
-    const t = now % 12; if (!LY.noChef && t < 2.6 && (cooking || now % 24 < 12)) speech(CHEF.x + 10, CHEF.y - chH - 6, L[Math.floor(now / 12) % L.length]); }
+    const t = now % 12; if (!LY.noChef && !sub && t < 2.6 && (cooking || now % 24 < 12)) speech(CHEF.x + 10, CHEF.y - chH - 6, L[Math.floor(now / 12) % L.length]); }
   if (cooking) { const it = G.cookQ.find(o => dishVenue(o.dish) === VENUE); if (it) label(`🍳 ${DISH[it.dish].name}`, k.x, k.y - 126, 11, '#ffe9b8'); }
 }
 function drawCookFx() {
@@ -8104,7 +8106,7 @@ function drawKasir() {
   // Ceu Euis (kebaya + kerudung): 0 kipas-kipas, 1 ngitung duit / kembalian saat ada yang bayar
   const busy = resto.active && S && S.kasirT > 0;
   if (LY.noKasir) { if (VENUE === 'kafe') kafeBoard(); return; } // Saung: bayar langsung di meja; v469: nama & harga ditulis di papan
-  drawWarungChar('euis', busy ? 1 : 0, 2, WR.kasir.x, WR.kasir.y + 4 + (busy ? 0 : Math.sin(now * 2) * 0.6), 77 * DS(WR.kasir.y)); if (!resto.active) friendMark('euis', WR.kasir.x, WR.kasir.y - 77 * DS(WR.kasir.y) + 6, 150); // setengah badan di balik meja kasir yang kini setinggi pinggang; kepala ≈ kepala Dambi
+  if (!jwOut('euis')) { drawWarungChar('euis', busy ? 1 : 0, 2, WR.kasir.x, WR.kasir.y + 4 + (busy ? 0 : Math.sin(now * 2) * 0.6), 77 * DS(WR.kasir.y)); if (!resto.active) friendMark('euis', WR.kasir.x, WR.kasir.y - 77 * DS(WR.kasir.y) + 6, 150); } // setengah badan di balik meja kasir yang kini setinggi pinggang; kepala ≈ kepala Dambi
   { const bg = IMG[LY.bg], k = bg ? bg.width / W : 1; // meja kasir & mesin kas (dari latar) digambar ulang di depan Ceu Euis
     if (bg) for (const [x, y, w, h] of LY.kasirRects) ctx.drawImage(bg, x * k, y * k, w * k, h * k, x, y, w, h); }
   const kafe = VENUE === 'kafe';
@@ -13186,7 +13188,7 @@ Object.assign(toLoad, { bj_k_nelayan: 'assets/baju/nelayan.webp', wh_f_sambalpus
 Object.assign(SPK, { kr: { name: 'Abah Karta', face: null, ic: '🌾' }, hn: { name: 'dr. Hendri', face: null, ic: '🩺' }, eg: { name: 'Mang Engkos', face: 'assets/npc/lb_engkos_potret.webp' }, rn: { name: 'Mbak Rina', face: 'assets/npc/sm_rina_potret.webp' }, dk: { name: 'Mas Dodik', face: 'assets/npc/sm_dodik_potret.webp' } });
 const KIS_CG = {}; // adegan → gambar, mis. uj10k: 'assets/extra/cg_kisah_ujang.webp' (isi kalau gambarnya sudah dibuat)
 const KIS_Q = { // langkah tugas: [kunci, jumlah, keterangan]
-  ujang: { nm: 'Mata Mang Ujang', sad: 'Mang Ujang mengucek matanya, lalu buru-buru tersenyum.', q: [['dok', 1, 'Tanya <b>dr. Hendri</b> di Klinik Sehat Waluya (Kebon Kawung, depan Stasiun Bandung)'], ['ikan', 3, 'Tangkap <b>3 ikan</b> di Waduk Saguling, mulai jam 15:00']] },
+  ujang: { nm: 'Mata Mang Ujang', sad: 'Mang Ujang mengucek matanya, lalu buru-buru tersenyum.', q: [['dok', 1, 'Tanya <b>dr. Hendri</b> di Klinik Sehat Waluya (Kebon Kawung, 08:00–20:00; Sabtu sore ia mancing di Dermaga)'], ['ikan', 3, 'Tangkap <b>3 ikan</b> di Waduk Saguling, mulai jam 15:00']] },
   dadang: { nm: 'Warung Sebelah', sad: 'Mang Dadang melirik warung sebelah yang ramai, lalu menghela napas.', q: [['euis', 1, 'Dengarkan pendapat <b>Ceu Euis</b> di meja kasir warung'], ['puas', 10, 'Buat <b>10 pelanggan puas</b> di warung dengan bahan segar']] },
   euis: { nm: 'Halaman Terakhir Buku Kas', sad: 'Ceu Euis cepat-cepat menutup buku kasnya.', q: [['karta', 1, 'Temui <b>Abah Karta</b> di Lembur Saguling (siang)'], ['engkos', 1, 'Temui <b>Mang Engkos</b> di Sawah Lebak (di bawah jalan sawah Lembur)']] },
   asep: { nm: 'Tuduhan di Grup Warga', sad: 'Gerobak Kang Asep sepi. Ia membolak-balik ikan yang belum laku.', q: [['es', 1, 'Cari es yang bagus: tanya kasir <b>SerbaMart</b> (Situ atau Jalan Kawi)'], ['segar', 3, 'Bawa <b>3 ikan tangkapan hari ini</b> di cooler, lalu temui Kang Asep']] },
@@ -13369,7 +13371,7 @@ SCENES.euis.find(s => s.id === 'eu7b').reward = () => { G.lebak && (G.cooler.len
     ['b', 1, 'Mang Engkos, anaknya sudah sehat?'], ['eg', 1, 'Alhamdulillah, geus lulumpatan deui! Eh… ti mana Jang Dambi nyaho?'],
     ['eg', 0, 'Peuting éta apotek geus rék tutup, duit euweuh. Ceu Euis nu mangmeulikeun ubar.'],
     ['eg', 1, 'Bawa ieu belut saember ka warung. Engké sésana ku Mamang dicicil. Hatur nuhun geus nengok.']], () => kisStep('euis', 'engkos')); }; }
-{ const _f = menuSerba; menuSerba = function (pl, cat) { if (!kisNeed('asep', 'es') || !SM_PLACE[pl] || !smOpen(pl)) return _f(pl, cat); const w = SM_PLACE[pl].who === 'rina' ? 'rn' : 'dk';
+{ const _f = menuSerba; menuSerba = function (pl, cat) { if (!kisNeed('asep', 'es') || !SM_PLACE[pl] || !smOpen(pl)) return _f(pl, cat); const w = { rina: 'rn', dodik: 'dk', tiwi: 'tw' }[SM_PLACE[pl].who];
     narrate('📖 Tuduhan di Grup Warga', [['b', 0, 'Kak, di sini ada es yang tahan lama? Buat gerobak ikan.'], [w, 1, 'Es kristal, Kak! Padat, jadi cairnya jauh lebih lama daripada es serut.'],
       [w, 1, 'Buat Kang Asep, ya? Aku baca pesannya. Aku sering beli di dia, ikannya bagus kok. Nanti es kristalnya aku kirim tiap pagi, harga langganan.'], ['b', 1, 'Wah, makasih! Kang Asep pasti lega.']], () => kisStep('asep', 'es')); }; }
 function kisMood(id, f) { const was = $('dlg').classList.contains('hidden'); f(); if (was && kisOn(id) && !document.body.classList.contains('scene-mode') && !$('dlg').classList.contains('hidden'))
@@ -13402,6 +13404,90 @@ function kisPage(B, id) { const F = FRIENDS[id], h = fHearts(id), L = SCENES[id]
 { const _t = bmTeman; bmTeman = function (B) { if (BM.kis) return kisPage(B, BM.kis); _t(B); const ids = Object.keys(FRIENDS), C = B.querySelectorAll('.bm-grid > .bm-card');
     ids.forEach((id, i) => { const a = C[i] && C[i].querySelector('.bm-acts'); if (!a || !SCENES[id]) return; const b = el('button', { class: 'btn', style: 'font-size:12px;padding:4px 9px;margin:4px 4px 0 0' }, kisOn(id) ? '📖 Kisah · 📌 ada tugas' : '📖 Kisah'); b.onclick = () => { BM.kis = id; bmRender(); B.scrollTop = 0; }; a.append(b); }); }; }
 { const _o = bmOpen; bmOpen = function (t) { BM.kis = null; return _o(t); }; }
+
+// =====================================================================
+//  JADWAL WARGA (v519, USULAN_JADWAL_WARGA.md, Tahap 1): tidak ada lagi yang jaga tempat 24 jam, dan 8 tokoh punya waktu jalan-jalan.
+//  JW[id] = {d: hari (1 Senin … 7 Minggu), from, to (jam), sc, at: [x, y] koordinat P, key sprite, n jumlah frame, wave: frame saat didekati, act, say}.
+//  jwOut(id) = sedang jalan-jalan. Tempat kerjanya tetap bisa dipakai lewat pengganti / kotak kejujuran.
+// =====================================================================
+Object.assign(toLoad, { np_euis_jalan: 'assets/npc/euis_jalan.webp', ka_karin: 'assets/npc/karin.webp', sm_tiwi: 'assets/npc/sm_tiwi.webp', bj_k_kembar: 'assets/baju/kembar.webp' });
+SPR_LAZY.unshift([/^np_euis_jalan$/, ['hub', 'dermaga']], [/^ka_karin$/, ['camp']], [/^sm_tiwi$/, ['minimarket']], [/^pj_imas$/, ['hutan', 'teh']], [/^kl_hendri$/, ['klinik', 'dermaga']], [/^kl_nisa$/, ['klinik', 'kawung']], [/^kos_rini$/, ['kawung', 'kos', 'klinik']]);
+SPK.hn.face = 'assets/npc/kl_hendri_potret.webp';
+Object.assign(SPK, { rt: { name: 'Teh Ratna', face: 'assets/npc/imas_potret.webp' }, ms: { name: 'Mbok Sum', face: 'assets/npc/sum_potret.webp' }, ns: { name: 'Suster Nisa', face: 'assets/npc/kl_nisa_potret.webp' }, ka: { name: 'Karin', face: 'assets/npc/karin_potret.webp' }, hk: { name: 'Pak Hendra', face: null, ic: '👔' } });
+const JW = {
+  dadang: { d: 1, from: 15, to: 16.75, sc: 'dermaga', at: [700, 652], key: 'wc_dadang', n: 4, wave: 3, ok: () => !!G.warungOk, act: 'Mancing sore di Dermaga, warung dijaga keponakannya', say: [
+    'Kalau di dapur, Mamang yang nunggu air mendidih. Di sini, ikan yang nunggu Mamang lengah. Hahaha!', 'Celemeknya lupa dilepas. Biarin, biar ikannya tahu mau dimasak siapa.',
+    'Mang Ujang itu kalau mancing diam. Mamang nggak kuat diam. Makanya nggak pernah dapat ikan, hehe.', 'Euis yang nyuruh. Katanya, "Kang, sesekali lihat air yang nggak mendidih."' ] },
+  euis: { d: 7, from: 14.25, to: 16.5, sc: () => G.minute < 15.25 * 60 ? 'hub' : 'dermaga', at: () => G.minute < 15.25 * 60 ? [640 * HS, 396 * HS] : [660, 640], key: 'np_euis_jalan', n: 16, wave: 0, stroll: 90, ok: () => !!G.warungOk, act: () => G.minute < 15.25 * 60 ? 'Belanja kain di Pasar, warung lagi jeda' : 'Jalan sore di Dermaga', say: [
+    'Hari Minggu mah Ceu Euis nggak mau lihat buku kas. Mau lihat orang lewat saja.', 'Tadi nawar kain dari lima puluh jadi tiga puluh lima. Masih jago, kan?',
+    'Kang Dadang di warung sendirian. Biar tahu rasanya nyari uang kembalian, hihi.', 'Di sini dulu Kang Dadang ngajak Ceu Euis jalan pertama kali. Bawanya bukan bunga, ikan asin.' ] },
+  odo: { d: 2, from: 6, to: 9, sc: 'susur', at: [820 * SS, 640 * SS], key: 'wc_abah_odo', n: 4, wave: 3, ok: () => isUnlocked('pantai'), act: 'Jalan pagi menyusuri Susur Pantai', say: [
+    'Umur segini kaki harus diajak jalan, Nak. Kalau tidak, dia lupa caranya.', 'Dulu Abah melaut dari sini. Perahunya sudah tidak ada, tapi lautnya masih yang itu juga.',
+    'Dengar camarnya? Kalau ribut di timur, siangnya ikan merapat.', 'Pagi begini Abah tidak bakar ikan. Hidung Abah juga perlu libur dari asap, hehehe.' ] },
+  slamet: { d: 4, from: 8, to: 13, sc: 'kawi', at: [1215 * SS, 692 * SS], key: 'np_slamet_pose', n: 4, wave: 2, ok: () => isUnlocked('bedul') && isUnlocked('kawi'), act: 'Setor laporan ke Malang, lalu ngopi di Jalan Kawi', say: [
+    'Lho, Mas Dambi! Saya habis setor laporan. Di sini yang mengintai bukan buaya, tapi tukang parkir.', 'Saya ini tiap hari lihat bakau. Sekali-sekali lihat lampu merah, ya senang juga.',
+    'Pondok dijaga adik-adik magang hari ini. Buayanya sudah saya pamiti.', 'Kopi tubruknya mantap. Kalau di pondok, kopinya campur suara monyet.' ] },
+  ratna: { nm: 'Teh Ratna', spk: 'rt', d: 3, from: 9, to: 14, sc: 'teh', at: [1290 * SS, 662 * SS], key: 'pj_imas', n: 4, wave: 2, act: 'Main ke Kebun Teh', gift: 'madu', say: [
+    'Eh, Kang Dambi! Teteh libur, kiosnya pakai kotak kejujuran. Sok percaya wé ka pekemah mah.', 'Tiap hari lihat pinus, sekarang lihat teh. Sama-sama hijau, tapi yang ini bisa diminum.',
+    'Ceu Iyah téh saudara jauh Teteh. Kalau metik bareng, gosipnya lebih banyak dari pucuknya.' ] },
+  sum: { nm: 'Mbok Sum', spk: 'ms', d: 5, from: 11, to: 14, sc: 'bedul', at: [640 * SS, 500 * SS], key: 'pj_sum', n: 4, wave: 2, ok: () => isUnlocked('bedul'), act: 'Leyeh-leyeh di dermaga', gift: 'kelapa', say: [
+    'Mbok ngadem dulu, Le. Warunge tak tinggal, ono kotak kejujuran.', 'Kalau hari Jumat, kayak e sepi. Enak buat dengar banyu.', 'Mbiyen Mbok iso dayung sampai muara. Saiki dayunge abot, awake yo abot, hahaha.' ] },
+  nisa: { nm: 'Suster Nisa', spk: 'ns', d: 7, from: 9, to: 13, sc: 'kawung', at: [1395 * SS, 656 * SS], key: 'kl_nisa', n: 4, wave: 2, act: 'Libur, jalan-jalan di Kebon Kawung', en: 6, say: [
+    'Lagi libur, Mas. Tapi tetap mau tanya: hari ini sudah makan belum?', 'Niatnya mau beli novel, eh toko bukunya tutup hari Minggu. Ya sudah, jajan saja.', 'Seragamnya belum sempat diganti. Baru ingat libur waktu sudah sampai klinik, hehe.' ] },
+  hendri: { nm: 'dr. Hendri', spk: 'hn', d: 6, from: 14, to: 17, sc: 'dermaga', at: [700, 660], key: 'kl_hendri', n: 4, wave: 2, act: 'Mancing di Dermaga', say: [
+    'Resep dokter untuk dokter: dua jam di tepi air, tanpa telepon.', 'Belum dapat ikan. Tapi tensi saya turun, jadi tetap untung.', 'Pasien saya tanya, obat stres apa yang bagus. Saya jawab: pelampung.' ] },
+};
+const jwV = v => typeof v === 'function' ? v() : v;
+const jwNm = id => JW[id].nm || FRIENDS[id].name;
+const jwDay = (id, day = G.day) => { const J = JW[id]; return dow(day) === J.d && (!J.ok || J.ok()); };
+function jwOut(id) { if (!G || !JW[id] || !jwDay(id)) return false; const J = JW[id], m = G.minute; return m >= J.from * 60 && m < J.to * 60 && !isRaining() && !(resto.active && (id === 'dadang' || id === 'euis' || id === 'odo')); }
+const jwHere = sc => Object.keys(JW).filter(id => jwOut(id) && jwV(JW[id].sc) === sc);
+const JW_SC = { dermaga: y => dermagaScale(y), hub: () => HUB_K, susur: y => ssScale(y), kawi: y => kwScale(y), teh: y => ktScale(y), kawung: y => kkScale(y), bedul: y => campScale(y) };
+function jwPos(id) { const J = JW[id], [x, y] = jwV(J.at); if (!J.stroll) return { x, y, dir: 0, mv: false }; // mondar-mandir pelan; berhenti saat Dambi dekat
+  const S = J.st = J.st || { o: 0, v: 1, w: 2, t: now }; const dt = Math.min(0.1, Math.max(0, now - S.t)); S.t = now; const near = dist(P.x, P.y, x + S.o, y) < 95;
+  if (near) return { x: x + S.o, y, dir: 0, mv: false };
+  if (S.w > 0) { S.w -= dt; return { x: x + S.o, y, dir: 0, mv: false }; }
+  S.o += S.v * 34 * dt; if (Math.abs(S.o) > J.stroll) { S.o = Math.sign(S.o) * J.stroll; S.v = -S.v; S.w = 3; }
+  return { x: x + S.o, y, dir: S.v > 0 ? 2 : 1, mv: true }; }
+function jwDrawOne(id, cf) { const J = JW[id], I = IMG[J.key]; if (!I || I.ph) return; const p = jwPos(id), fw = I.width / J.n, tall = 100 * JW_SC[scene](p.y), k = tall / I.height, near = dist(P.x, P.y, p.x, p.y) < 110;
+  const fr = J.n === 16 ? p.dir * 4 + (p.mv ? Math.floor(now * 6) % 4 : 0) : near ? (now % 4 < 1.6 ? J.wave : 0) : J.n === 4 && J.wave === 2 && now % 4.3 < 0.15 ? 1 : 0;
+  shadow(p.x, p.y, tall * 0.17); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, fr * fw, 0, fw, I.height, p.x - fw * k / 2, p.y - tall, fw * k, tall); ctx.restore();
+  if (FRIENDS[id]) friendMark(id, p.x, p.y - tall, 110, FRIENDS[id].name); else { actMark(p.x, p.y - tall - 8, p.y); if (near && !menuOpen) label(J.nm, p.x, p.y - tall - 20, 12, '#ffe9b8'); }
+  if (!menuOpen && !near && now % 13 < 2.6) { const T = { dadang: 'Ayo… sambar atuh…', odo: 'Hmm, wangi laut.', hendri: 'Tarik napas… buang…', euis: 'Bagus ya, kainnya.', slamet: 'Rame tenan, Malang.' }[id]; if (T) speech(p.x, p.y - tall - 30, T); } }
+const JW_ITEMS = new Set(['susur', 'kawi', 'bedul']); // scene berdaftar kedalaman (lewat pasDraw); lainnya digambar di sekitar Dambi
+{ const _p = pasDraw; pasDraw = function (sc, items, cf) { _p(sc, items, cf); if (items && JW_ITEMS.has(sc)) for (const id of jwHere(sc)) items.push({ y: jwPos(id).y, d: () => jwDrawOne(id, cf) }); }; }
+{ const _d = drawPlayer; drawPlayer = function (s) { if (!JW_SC[scene] || JW_ITEMS.has(scene)) return _d(s); const L = jwHere(scene).sort((a, b) => jwPos(a).y - jwPos(b).y), cf = L.length ? charFilter() : null;
+    for (const id of L) if (jwPos(id).y <= P.y) jwDrawOne(id, cf); _d(s); for (const id of L) if (jwPos(id).y > P.y) jwDrawOne(id, cf); }; }
+function jwLine(id) { const L = JW[id].say, D = (G.jw = G.jw || {}); D[id] = (D[id] || 0) + 1; return L[(D[id] + G.day) % L.length]; }
+function jwTalk(id) { const J = JW[id], t = (G.jwDay = G.jwDay || {}), first = t[id] !== G.day; t[id] = G.day;
+  if (id === 'hendri' && kisNeed('ujang', 'dok')) return klHendri();
+  if (FRIENDS[id]) { fTalk(id); if (first) fAdd(id, 1); return friendChat(id, jwLine(id) + (first ? `<div class="dlg-req">🌿 Ketemu di waktu santainya · ${fIcS(id)} +1</div>` : ''), 1); }
+  let g = ''; if (first) { if (J.gift) { const C = campState(); C.items[J.gift] = (C.items[J.gift] || 0) + 1; g = `<div class="dlg-perk">🎁 ${J.nm} memberi 1 ${SNACK[J.gift][0]}.</div>`; } else if (J.en) { energyAdd(J.en); g = `<div class="dlg-perk">💊 Dikasih vitamin C · ⚡ +${J.en}</div>`; } santaiAdd(6); }
+  const b = el('button', { class: 'btn' }, 'Oke 👋 (E)'); b.onclick = ujDialogClose; sceneShow(J.spk, 1, jwLine(id) + g, [b]); ujang.next = ujDialogClose; save(); }
+function jwWrap(fn) { return function (dt) { let n = null; if (!menuOpen && !(typeof ANG !== 'undefined' && ANG) && !BOARD) for (const id of jwHere(scene)) { const p = jwPos(id); if (dist(P.x, P.y, p.x, p.y) < 58) n = id; }
+  if (n && hit('e')) { pressed.e = false; jwTalk(n); }
+  fn(dt); if (n && !menuOpen && !fadeTo) hint(`<kbd>E</kbd> 💬 Sapa <b>${jwNm(n)}</b> yang lagi santai`); }; }
+dermagaUpdate = jwWrap(dermagaUpdate); hubUpdate = jwWrap(hubUpdate); susurUpdate = jwWrap(susurUpdate); kawiUpdate = jwWrap(kawiUpdate); tehUpdate = jwWrap(tehUpdate); kawungUpdate = jwWrap(kawungUpdate); bedulUpdate = jwWrap(bedulUpdate);
+{ const _f = friendNow; friendNow = function (id) { return jwOut(id) ? [jwV(JW[id].sc), jwV(JW[id].act), true] : _f(id); }; }
+{ const _t = todayInfo; todayInfo = function () { const L = _t(); for (const id in JW) if (jwDay(id)) L.push(`🌿 <b>${jwNm(id)}</b> ${clock(JW[id].from * 60)}–${clock(JW[id].to * 60)}: ${jwV(JW[id].act).replace(/^./, c => c.toLowerCase())}`); return L; }; }
+// ---- pengganti di dapur warung & saung
+const JW_SUB = { warung: ['Kang Dede', 'wh_walk_blue', 'dadang', 'keponakan Mang Dadang'], kafe: ['Kang Ujo', 'wh_walk_topi', 'odo', 'anak buah Abah Odo'] };
+const jwSub = () => { const S = JW_SUB[VENUE]; return S && jwOut(S[2]) ? S : null; };
+function jwSubMenu() { const S = jwSub(), M = MITRA[VENUE], F = FRIENDS[S[2]].name; openMenu(`👨‍🍳 ${S[0]}`, b => { b.append(el('div', { html: `<i>"${F} lagi keluar sampai jam ${clock(JW[S[2]].to * 60)}. Saya ${S[3]}, dapur aman kok. Masak tetap jalan."</i><div class="sub">${jwV(JW[S[2]].act)}.</div>` }));
+    if (M && M.ok()) b.append(el('div', { class: 'big-actions' }, button('🤝 Kemitraan & pesanan', 'green', () => { closeMenu(); menuChef(); }))); }); }
+// ---- kios kemah: jam jaga, selebihnya kotak kejujuran
+const KIOSK_JAGA = { hutan: ['ratna', 6, 20], bedul: ['sum', 5, 20.5] };
+const kioskJaga = () => { const K = KIOSK_JAGA[scene]; if (!K) return true; const h = G.minute % 1440 / 60; return h >= K[1] && h < K[2] && !jwOut(K[0]); };
+const kioskHint = () => kioskJaga() ? `<kbd>E</kbd> 🛒 ${KIOSK[scene].name} (${KIOSK[scene].role}) — tenda, perlengkapan & bahan masak` : `<kbd>E</kbd> 🛒 Kotak kejujuran ${KIOSK[scene].name} — ambil sendiri, bayar pas`;
+const kioskSay = () => { const K = KIOSK[scene]; if (kioskJaga()) return `<b>${K.name}:</b> “${K.say[G.day % K.say.length]}”`; const J = KIOSK_JAGA[scene]; return `📝 Tertulis di kotak: “${jwOut(J[0]) ? `Lagi ${jwV(JW[J[0]].act).toLowerCase()}` : 'Sudah pulang'}. Ambil sendiri, uangnya masukkan kotak ya. — ${K.name}”`; };
+// ---- klinik: Suster Nisa & Teh Rini bergantian, dr. Hendri 08:00–20:00
+const klRini = () => { const h = G.minute % 1440 / 60; return h < 6 || h >= 22 || (dow(G.day) === 7 && h >= 7.5 && h < 19); };
+const klDokter = () => { const h = G.minute % 1440 / 60; return h >= 8 && h < 20 && !jwOut('hendri'); };
+// ---- SerbaMart Jalan Kawi: Mas Dodik siang, Mbak Tiwi malam
+SM_WHO.tiwi = { nm: 'Mbak Tiwi', say: ['Sif malam, Mas. Sing teko mung sopir karo arek begadang.', 'Roti diskon jam sewengi, eman nek ora dituku.', 'Kopi panas onok, Mas. Ojo ngantuk nang dalan.', 'Mas Dodik muleh jam enem. Saiki giliranku.'] };
+Object.defineProperty(SM_PLACE.kawi, 'who', { get: () => { const h = G ? G.minute % 1440 / 60 : 12; return h >= 6 && h < 18 ? 'dodik' : 'tiwi'; } });
+SPK.tw = { name: 'Mbak Tiwi', face: 'assets/npc/sm_tiwi_potret.webp' };
+const smKasir = () => SM_WHO[SM_PLACE.kawi.who].nm;
 
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
@@ -17272,22 +17358,22 @@ function klinikUpdate(dt) {
   walkUpdate(dt, 150, klStand, klScale); advanceTime(dt * TIME_K);
   const near = (p, r = 90) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
   if (P.y / SS > 765) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke Kebon Kawung'); if (hit('e') || P.y / SS > 790) goto('kawung', () => { P.x = KK_PT.klinik[0] * SS; P.y = 660 * SS; P.dir = 'down'; kkCam = clamp(P.x - W / 2, 0, kkWW() - W); }); return; }
-  if (near(KL_PT.nisa, 100)) { hint('<kbd>E</kbd> 💁 <b>Suster Nisa</b> · cek kesehatan, vitamin, ngobrol'); if (hit('e')) klNisa(); return; }
-  if (near(KL_PT.hendri, 90)) { hint('<kbd>E</kbd> 🩺 Ngobrol dengan <b>dr. Hendri</b>'); if (hit('e')) klHendri(); return; }
+  if (near(KL_PT.nisa, 100)) { hint(`<kbd>E</kbd> 💁 <b>${klRini() ? 'Teh Rini' : 'Suster Nisa'}</b> · cek kesehatan, vitamin, ngobrol`); if (hit('e')) klNisa(); return; }
+  if (klDokter() && near(KL_PT.hendri, 90)) { hint('<kbd>E</kbd> 🩺 Ngobrol dengan <b>dr. Hendri</b>'); if (hit('e')) klHendri(); return; }
   if (near(KL_PT.bed, 110)) { hint('<kbd>E</kbd> 🛏️ Rebahan sebentar di ranjang'); if (hit('e')) menuNap(); return; }
   hint(null);
 }
 const KL_FACE = (k, fr) => `<span style="display:inline-block;width:56px;height:92px;background:url(assets/npc/${k}.webp) ${-fr * 56}px 0/224px 92px;vertical-align:middle;margin-right:8px;image-rendering:pixelated"></span>`;
 function klNisa() { const K = (G.kk = G.kk || {}); klTalkT = now + 4;
   const say = ['Jangan lupa makan tepat waktu ya, Mas. Energi habis itu bahaya, bisa pingsan.', 'Kalau mancing seharian, bawa camilan & air minum. Kepala pusing = tanda harus istirahat.', 'Gigitan ular jangan disedot atau diikat kencang, langsung ke klinik ya!', 'Tidur jangan lewat tengah malam, nanti bangunnya lemas.', 'Kopi boleh, tapi jangan jadi pengganti makan. Hehe.'];
-  openMenu('💁 Suster Nisa', body => {
-    body.append(el('div', { html: `${KL_FACE('kl_nisa', 2)}<i>"${say[(G.day + (K.talk || 0)) % say.length]}"</i>` }));
+  openMenu(klRini() ? '💁 Teh Rini' : '💁 Suster Nisa', body => {
+    body.append(el('div', { html: `${KL_FACE(klRini() ? 'kos_rini' : 'kl_nisa', 2)}<i>"${say[(G.day + (K.talk || 0)) % say.length]}"</i>` }));
     const acts = [];
     if (K.cek !== G.day) acts.push(button('🩺 Cek kesehatan (Rp 20.000) · hilangkan lemas & ngantuk, ⚡ +20', 'green', () => { if (G.money < 20000) return toast('💸 Uangnya kurang. Tidak apa, istirahat di ranjang juga boleh.', 3000);
       G.money -= 20000; K.cek = G.day; G.buff = G.buff || {}; G.buff.lemas = 0; G.buff.ngantuk = 0; G.pusing = null; energyAdd(20); santaiAdd(5); sfx('sparkle'); updateHUD(); closeMenu(); toast('🩺 Tensi normal, badan segar lagi! ⚡ +20 · lemas & ngantuk hilang.', 3600); }));
     else acts.push(button('✅ Sudah cek kesehatan hari ini', '', () => {}, true));
     if (K.vit !== G.day) acts.push(button('💊 Vitamin C (Rp 8.000) · ⚡ +6, santai +5', 'blue', () => { if (G.money < 8000) return toast('💸 Uangnya kurang.', 2000); G.money -= 8000; K.vit = G.day; energyAdd(6); santaiAdd(5); updateHUD(); closeMenu(); toast('💊 Vitamin C diminum. Segar!', 2400); }));
-    acts.push(button('💬 Ngobrol', 'orange', () => { K.talk = (K.talk || 0) + 1; closeMenu(); toast(`💁 <b>Suster Nisa:</b> ${['Saya jaga sif pagi sama malam bergantian, Mas. Capek, tapi senang bisa bantu orang.', 'Mas Dambi suka mancing ya? Bapak saya juga dulu suka mancing di Saguling!', 'Kalau lewat sini, mampir aja. Nanti saya ingatkan minum air putih. 😊', 'Roti bakar di warung sebelah enak, lho. Saya suka yang keju-coklat.'][K.talk % 4]}`, 5200); }));
+    acts.push(button('💬 Ngobrol', 'orange', () => { K.talk = (K.talk || 0) + 1; closeMenu(); toast(`💁 <b>${klRini() ? 'Teh Rini' : 'Suster Nisa'}:</b> ${klRini() ? RINI_SAY[(G.day + K.talk) % RINI_SAY.length] : ['Saya jaga sif pagi sama malam bergantian, Mas. Capek, tapi senang bisa bantu orang.', 'Mas Dambi suka mancing ya? Bapak saya juga dulu suka mancing di Saguling!', 'Kalau lewat sini, mampir aja. Nanti saya ingatkan minum air putih. 😊', 'Roti bakar di warung sebelah enak, lho. Saya suka yang keju-coklat.'][K.talk % 4]}`, 5200); }));
     body.append(el('div', { class: 'big-actions' }, ...acts));
   }); }
 function klHendri() { const tips = ['Energi Dambi itu bensin. Kalau habis, tubuh memaksa berhenti: pusing dulu, lalu pingsan kalau dibiarkan sejam.', 'Ular weling keluar malam dan sangat berbisa. Serum antibisa hanya ada di fasilitas kesehatan.', 'Makan di jam makan (pagi, siang, malam) bikin energi lebih awet. Masakan olahan lebih bergizi dari camilan.', 'Kalau pingsan di daerah jauh, warga biasanya membawa ke puskesmas terdekat. Tenang, isi tas aman.'];
@@ -17296,8 +17382,8 @@ function klinikDraw() {
   const t = tod(); if (IMG.klinik_dalam) ctx.drawImage(IMG.klinik_dalam, 0, 0, W, H);
   if (t.malam > 0 || t.sore > 0) { ctx.save(); ctx.fillStyle = `rgba(20,24,60,${0.25 * t.malam + 0.08 * t.sore * (1 - t.malam)})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   const items = [], blink = o => (now + o) % 4 < 0.15 ? 1 : 0, nearP = (p, r = 130) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
-  kwNpc('kl_nisa', ...KL_PT.nisa, 270, klTalkT > now ? 2 : nearP(KL_PT.nisa) ? (now % 4 < 1.6 ? 0 : 3) : blink(0.3), false, null, items, 'Suster Nisa', nearP(KL_PT.nisa));
-  kwNpc('kl_hendri', ...KL_PT.hendri, 290, nearP(KL_PT.hendri) ? (now % 3 < 1.2 ? 2 : 0) : (now % 9 < 4 ? 3 : blink(1.7)), false, null, items, 'dr. Hendri', nearP(KL_PT.hendri));
+  kwNpc(klRini() ? 'kos_rini' : 'kl_nisa', ...KL_PT.nisa, 270, klTalkT > now ? 2 : nearP(KL_PT.nisa) ? (now % 4 < 1.6 ? 0 : 3) : blink(0.3), false, null, items, klRini() ? 'Teh Rini' : 'Suster Nisa', nearP(KL_PT.nisa));
+  if (klDokter()) kwNpc('kl_hendri', ...KL_PT.hendri, 290, nearP(KL_PT.hendri) ? (now % 3 < 1.2 ? 2 : 0) : (now % 9 < 4 ? 3 : blink(1.7)), false, null, items, 'dr. Hendri', nearP(KL_PT.hendri));
   actMark(KL_PT.nisa[0] * SS, (KL_PT.nisa[1] - 280) * SS, KL_PT.nisa[1] * SS, items);
   items.push({ y: P.y, d: () => drawPlayer(klScale(P.y)) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
@@ -17602,15 +17688,15 @@ function mmDoorDraw() { const I = IMG.minimarket_dalam; if (!I) return; const dt
   const sx = I.width / 1672, sy = I.height / 941;
   slideDoor((x, y, w, h, dx, dy, dw, dh) => ctx.drawImage(I, x * sx, y * sy, w * sx, h * sy, dx, dy, dw, dh), MM_DOOR, mmDoorK, (x, y) => [x * SS, y * SS]); }
 function mmEnter() { if (!smOpen('kawi')) return; doorT0 = now; smDoorK = 1; goto('minimarket', () => { doorT0 = now; mmDoorK = 1; P.x = 843 * SS; P.y = 735 * SS; P.dir = 'up'; mmTalkT = now + 2.5; sfx('bell'); setTimeout(() => sfx('bell'), 260);
-  toast(`🏪 <i>Ting-tong!</i> <b>Mas Dodik:</b> "Sugeng rawuh nang SerbaMart, Mas! Promo dino iki: <b>${SNACK[smPromo()][0]}</b> diskon 20%."`, 4200); }); }
+  toast(`🏪 <i>Ting-tong!</i> <b>${smKasir()}:</b> "Sugeng rawuh nang SerbaMart, Mas! Promo dino iki: <b>${SNACK[smPromo()][0]}</b> diskon 20%."`, 4200); }); }
 function mmUpdate(dt) {
   mmFridge = Math.max(0, mmFridge - dt);
   if (menuOpen) return;
   walkUpdate(dt, 150, mmStand, klScale); advanceTime(dt * TIME_K);
   if (P.y / SS > 760) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke Jalan Kawi'); if (hit('e') || P.y / SS > 795) goto('kawi', () => { doorT0 = now; smDoorK = 1; sfx('bell'); P.x = SM_KAWI.pt[0] * SS; P.y = SM_KAWI.pt[1] * SS; P.dir = 'down'; kwCam = clamp(P.x - W / 2, 0, kwWW() - W); }); return; }
   const near = (p, r) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
-  if (near(MM_PT.disp, 95)) { hint('<kbd>E</kbd> ♨️ Dispenser air panas · minta Mas Dodik seduhkan mi cup / kopi'); if (hit('e')) mmSeduh(); return; }
-  if (near(MM_PT.kasir, 140)) { hint('<kbd>E</kbd> 🏪 Kasir <b>Mas Dodik</b> · belanja semua barang & promo hari ini'); if (hit('e')) { mmTalkT = now + 3; menuSerba('kawi'); } return; }
+  if (near(MM_PT.disp, 95)) { hint(`<kbd>E</kbd> ♨️ Dispenser air panas · minta ${smKasir()} seduhkan mi cup / kopi`); if (hit('e')) mmSeduh(); return; }
+  if (near(MM_PT.kasir, 140)) { hint(`<kbd>E</kbd> 🏪 Kasir <b>${smKasir()}</b> · belanja semua barang & promo hari ini`); if (hit('e')) { mmTalkT = now + 3; menuSerba('kawi'); } return; }
   if (near(MM_PT.kulkas, 200)) { hint('<kbd>E</kbd> 🧊 Kulkas minuman · teh botol, air mineral, susu, es krim'); if (hit('e')) { mmFridge = 2.5; sfx('pop'); menuSerba('kawi', 'minum'); } return; }
   if (near(MM_PT.makan, 170)) { hint('<kbd>E</kbd> 🍜 Rak makanan · mi cup, roti, lemper, arem-arem, risol'); if (hit('e')) menuSerba('kawi', 'makan'); return; }
   if (near(MM_PT.rak1, 110) || near(MM_PT.rak2, 110)) { hint('<kbd>E</kbd> 🔦 Rak kebutuhan · baterai senter, kantong sampah'); if (hit('e')) menuSerba('kawi', 'butuh'); return; }
@@ -17618,7 +17704,7 @@ function mmUpdate(dt) {
   hint(null);
 }
 function mmSeduh() { openMenu('♨️ Dispenser air panas', body => {
-  body.append(el('div', { class: 'sub', html: 'Mas Dodik: “Diseduh langsung, Mas? Iso maem nang meja jendela.”' }));
+  body.append(el('div', { class: 'sub', html: smKasir() + ': “Diseduh langsung, Mas? Iso maem nang meja jendela.”' }));
   for (const k of SM_HOT) { const pr = smPrice(k), [nm, , im, en] = SNACK[k];
     body.append(el('div', { class: 'row' }, el('img', { src: `assets/camp/${im}.webp` }), el('div', { class: 'grow', html: `<b>${nm}</b> — ${rp(pr)} · ⚡+${en}` }),
       button('♨️ Seduh & makan', 'orange', () => { G.money -= pr; (G.snack = G.snack || {})[k] = (G.snack[k] || 0) + 1; updateHUD(); closeMenu(); snackEat(k); }, G.money < pr))); }
@@ -17636,10 +17722,10 @@ function mmDraw() {
   { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const a = 0.05 + 0.03 * Math.sin(now * 2.3) + (mmFridge > 0 ? 0.16 : 0); ctx.fillStyle = `rgba(150,210,255,${a})`; ctx.fillRect(751 * SS, 70 * SS, 762 * SS, 130 * SS); // kilau dingin kulkas, makin terang saat pintunya dibuka
     if (mmFridge > 0) for (let i = 0; i < 6; i++) { const k = (now * 0.6 + i / 6) % 1; ctx.globalAlpha = 0.25 * (1 - k); ctx.fillStyle = '#e8f6ff'; ctx.beginPath(); ctx.arc((1060 + i * 30) * SS, (205 + k * 40) * SS, (8 + k * 14) * SS, 0, 7); ctx.fill(); } ctx.restore(); }
   const items = [];
-  if (IMG.sm_dodik) { const nr = dist(P.x, P.y, MM_PT.kasir[0] * SS, MM_PT.kasir[1] * SS) < 200 * SS, fr = mmTalkT > now ? 2 : nr ? (now % 3 < 1.4 ? 2 : 0) : now % 15 > 11 && now % 15 < 13 ? 3 : (now + 0.4) % 4 < 0.15 ? 1 : 0;
-    const a = MM_PT.dodik, tall = 225 * SS, k = tall / 184, x = a[0] * SS, y = a[1] * SS; ctx.drawImage(IMG.sm_dodik, fr * 112, 0, 112, 184, x - 56 * k, y - 184 * k, 112 * k, 184 * k);
+  const kasirI = IMG['sm_' + SM_PLACE.kawi.who]; if (kasirI) { const nr = dist(P.x, P.y, MM_PT.kasir[0] * SS, MM_PT.kasir[1] * SS) < 200 * SS, fr = mmTalkT > now ? 2 : nr ? (now % 3 < 1.4 ? 2 : 0) : now % 15 > 11 && now % 15 < 13 ? 3 : (now + 0.4) % 4 < 0.15 ? 1 : 0;
+    const a = MM_PT.dodik, tall = 225 * SS, k = tall / 184, x = a[0] * SS, y = a[1] * SS; ctx.drawImage(kasirI, fr * 112, 0, 112, 184, x - 56 * k, y - 184 * k, 112 * k, 184 * k);
     if (I) { const sx = I.width / 1672, sy = I.height / 941; ctx.drawImage(I, 20 * sx, 408 * sy, 480 * sx, 212 * sy, 20 * SS, 408 * SS, 480 * SS, 212 * SS); } // meja kasir di depan Mas Dodik (setengah badan di balik meja)
-    if (nr) label('Mas Dodik', x, y - 184 * k - 8, 13); }
+    if (nr) label(smKasir(), x, y - 184 * k - 8, 13); }
   actMark(MM_PT.kasir[0] * SS, 380 * SS, MM_PT.kasir[1] * SS, items); actMark(MM_PT.kulkas[0] * SS, 120 * SS, MM_PT.kulkas[1] * SS, items);
   for (const o of mmShop()) { const ws = WALKSHEET[o.look]; if (!ws || !IMG[ws[0]]) continue; const w = mmWalker(o); items.push({ y: w.y * SS, d: () => { const kk = klScale(w.y * SS) * 0.55, row = { d: 0, l: 1, r: 2, u: 3 }[w.dir], f = w.moving ? Math.floor(now * 7) % 4 : 0;
     shadow(w.x * SS, w.y * SS, 14); ctx.drawImage(IMG[ws[0]], (row * 4 + f) * 112, 0, 112, 184, w.x * SS - 56 * kk, w.y * SS - 184 * kk, 112 * kk, 184 * kk); } }); }
@@ -18298,6 +18384,165 @@ function chatPage(sc, arg, card, btn, h) { chSync(); const msgs = G.msgs || [];
   storyTick(); updateHUD(); setTimeout(() => sc.scrollTop = sc.scrollHeight, 30);
   const n0 = msgs.length, q0 = pend.length; const iv = setInterval(() => { const top = phone.stack[phone.stack.length - 1]; if (!phone.open || !top || top.id !== 'pesan' || top.arg !== arg) return clearInterval(iv);
     if ((G.msgs || []).length !== n0 || (G.replyQ || []).filter(r => r.from === arg && r.chat).length !== q0) { clearInterval(iv); phone.stack.pop(); phoneShow('pesan', arg); } }, 800); }
+// =====================================================================
+//  MAKIN AKRAB (v519, USULAN_MAKIN_AKRAB.md, Tahap 1): obrolan 4 calon pasangan berubah menurut kedekatan.
+//  rmStage: 0 kenalan (♥0–2) · 1 teman (3–5) · 2 dekat (6–7) · 3 saling suka (8–10) · 4 pacar/istri. Kalau Dambi sudah punya pasangan lain: paling tinggi 1 (teman); hati tidak turun.
+//  RM_L[id][tahap] = [[teks, wajah, syarat?]]; syarat: h hujan, p pagi, s sore, m malam, i ikan besar baru, w sudah menikah, c masih pacaran.
+// =====================================================================
+function rmStage(id) { const L = lovePartner(), h = fHearts(id), s = h >= 8 ? 3 : h >= 6 ? 2 : h >= 3 ? 1 : 0; return L === id ? 4 : L ? Math.min(1, s) : s; }
+const RM_C = { h: () => isRaining(), p: () => G.minute % 1440 < 10 * 60, s: () => { const m = G.minute % 1440; return m >= 16 * 60 && m < 18.5 * 60; }, m: () => { const m = G.minute % 1440; return m >= 18.5 * 60 || m < 4 * 60; }, i: () => { const c = chLastCatch(); return !!c && c.day >= G.day - 1; }, w: () => !!(G.love && G.love.wed), c: () => !(G.love && G.love.wed) };
+const RM_L = {
+  rani: [
+    [...PAS_LINES.rani, ['Kalau di kantor, jam segini aku lagi nyari colokan. Di sini nyari sinyal. Tapi kok lebih senang, ya.', 1]],
+    [['Aku masih ingat kopi kamu: hitam, gulanya satu, dan selalu lupa diminum sampai dingin.', 1], ['Anak-anak kantor titip salam. Kursimu sekarang ditempati tanaman hias. Lebih rajin dari kamu, katanya.', 1], ['Aku bikin folder khusus foto kirimanmu. Namanya "Obat Rapat".', 0], ['Hujan, Dam. Dulu kita nunggu reda di lobi kantor sambil makan gorengan, ingat?', 0, 'h'], ['Dapat {ikan}?! Tunjukin! Aku mau pamer ke grup kantor.', 2, 'i']],
+    [['Rambutku berantakan kena angin, ya? …Jangan dilihatin terus, Dam. Aku jadi salah tingkah.', 2], ['Tadi aku datang kepagian. Bukan nungguin kamu, kok. Kebetulan aja.', 2], ['Kamu tuh kalau lagi serius lihat pelampung, mukanya… ah, nggak jadi.', 1], ['Hujan, Dam. Untung aku bawa payung dua. Kebetulan. Iya, kebetulan.', 1, 'h'], ['Kalau malam di Jakarta aku susah tidur. Di sini, dengar kamu cerita ikan saja aku ngantuk. Itu pujian, lho.', 0, 'm']],
+    [['Senin sampai Jumat rasanya panjang. Terus Sabtu datang, aku lihat topimu dari jauh, dan rasanya pendek lagi.', 1], ['Aku tadi latihan ngomong di depan kaca. Sekarang lupa semua. Kamu sih, senyum duluan.', 2], ['Mama tanya kenapa aku sering ke Bandung. Aku jawab, udaranya. Mama ketawa.', 1], ['Bintangnya banyak banget. Tapi dari tadi aku lihatnya ke arah sini… eh, itu, ke arah apinya.', 2, 'm'], ['Dam, kalau suatu hari kamu berhenti mancing, aku tetap mau duduk di sebelahmu. Bawa bekal, tentu saja.', 1]],
+    [['Dambi sayang, topimu ketinggalan lagi. Untung aku hafal kebiasaanmu. Sekarang boleh pergi mancing.', 1], ['Aku sudah pasang fotomu jadi layar kunci. Yang lagi megang ikan. Ikannya kupotong, hehe.', 1], ['Kangen. Udah, itu aja. Aku nggak punya alasan lain.', 2, 'c'], ['Kalau hujan begini, kamu nggak usah ke mana-mana. Aku seduh teh dua gelas, kita dengar hujan saja.', 1, 'h'], ['Nanti kita punya rak khusus: atasnya buku resepmu, bawahnya kameraku. Tengahnya foto kita.', 0], ['Dambi sayang, malam ini aku yang jaga api, kamu yang bakar ikannya. Tim paling kompak sedunia.', 1, 'w']],
+  ],
+  nirmala: [
+    [...PAS_LINES.nirmala, ['Punten, A, suaranya jangan keras-keras. Itu burungnya baru hinggap. Sok, bisik-bisik saja.', 0]],
+    [['Tadi murid Teteh menggambar "orang yang suka duduk di dermaga". Topinya mirip pisan sama punya A Dambi.', 1], ['Teteh bawa pisang goreng dua. Kebiasaan sekarang, bawanya selalu dua.', 1], ['A Dambi téh kalau cerita ikan, tangannya ikut bergerak. Teteh jadi hafal ukuran ikannya.', 1], ['Pagi-pagi sudah di sini, A? Teteh kira cuma Teteh yang suka sepi.', 0, 'p'], ['Dapat {ikan}, A? Boleh Teteh ceritakan ke murid-murid besok?', 2, 'i']],
+    [['Buku ini sudah tiga hari di halaman yang sama, A. Teteh… lebih sering lihat ke jalan setapak.', 2], ['Aa… eh, A Dambi. Aduh, punten, kabiasaan. Tapi enak ya, dipanggil begitu?', 2], ['Kalau Aa datang, suara perahunya beda. Teteh juga nggak tahu kenapa bisa begitu.', 0], ['Cahaya sorenya jatuh di pundak Aa. Bagus pisan. Maksud Teteh, cahayanya.', 2, 's'], ['Teteh menulis puisi pendek. Belum boleh dibaca. Ada nama ikannya, dan ada nama… sudah, ah.', 1]],
+    [['Ibu di rumah tanya, "Saha nu sok dicaritakeun téh?" Teteh cuma bisa senyum, A.', 1], ['Teteh menyimpan daun yang jatuh di buku waktu Aa pertama kali duduk di sini. Masih ada.', 0], ['Kalau Aa belum datang, Teteh baca. Kalau Aa sudah datang, Teteh pura-pura baca.', 2], ['Sore ini rasanya jangan cepat-cepat habis, nya, A.', 1, 's'], ['Aa sudah makan? Teteh masak lebih. Sengaja, A. Sekarang Teteh berani bilang sengaja.', 1]],
+    [['Aa, tangannya pasti dingin. Ini Teteh rajutkan sarung tangan, biar hangat pegang jorannya.', 1], ['Aa téh halaman yang nggak mau Teteh lewati cepat-cepat.', 1], ['Murid-murid tanya kenapa Bu Guru sekarang sering senyum. Teteh suruh mereka mengerjakan matematika.', 1], ['Teteh sono, Aa. Seharian baca, tapi yang kebaca cuma nama Aa.', 2, 'c'], ['Kapan-kapan bacakan buku buat Teteh, ya. Nggak usah bagus. Yang penting suara Aa.', 0], ['Aa, pulangnya jangan kemalaman. Lampunya Teteh biarkan menyala sampai Aa datang.', 1, 'w']],
+  ],
+  wulan: [
+    [...PAS_LINES.wulan, ['Itu kakinya jangan di tepi, Kang! Teteh nggak mau tur hari ini berakhir jadi tur evakuasi.', 2]],
+    [['Kang Dambi, tebak! Batu mana yang paling tua? Salah semua! Yang paling tua itu lelucon Teteh, hahaha.', 1], ['Tadi Teteh ceritakan Akang ke turis: "Itu pemancing, bukan patung." Soalnya diam terus.', 1], ['Teteh pernah jatuh di tebing itu waktu kecil. Bapak bilang, batunya yang harus minta maaf. Teteh percaya sampai SMP.', 1], ['Pagi begini jejak kaki di pasir baru punya kita berdua, Kang.', 0, 'p'], ['{ikan}?! Bapak pasti pengen lihat. Beliau pura-pura cuek, tapi pasti nanya.', 2, 'i']],
+    [['Rombongan turis tadi tanya, "Itu pacarnya, Teh?" Teteh jawab apa coba? …Teteh lari, Kang. LARI.', 2], ['Teteh hafal nama semua batu di sini. Tapi tadi waktu Akang lambaikan tangan, lupa semuanya.', 2], ['Jangan berdiri sejauh itu, Kang. Ombaknya berisik, nanti suara Akang nggak kedengaran.', 0], ['Lihat, senjanya jingga! Pipi Teteh juga jingga? Itu… pantulan, Kang. Pantulan!', 2, 's'], ['Tangan Akang kapalan, ya, dari joran. Sama. Teteh dari tali. Cocok… maksudnya, kapalannya.', 1]],
+    [['Tiap ada perahu dari arah utara, Teteh berdiri. Refleks. Bapak sudah capek ngeledek.', 1], ['Batu ini sabar jutaan tahun, Kang. Teteh mah nggak sesabar itu. Kode, Kang. KODE.', 2], ['Teteh simpan satu kerang tiap Akang datang. Toplesnya sudah mau penuh.', 1], ['Kalau capek, duduk dulu, Kang. Teteh jagain jorannya. Teteh galak kok sama ikan.', 1], ['Turnya selesai. Tapi pemandunya masih mau di sini. Boleh, kan, Akang?', 0, 's']],
+    [['Akang! Senyum dulu, baru boleh lihat laut. Aturan geopark, pasal satu.', 1], ['Teteh ukir nama kita di pasir. Kehapus ombak, Teteh ukir lagi. Sudah tujuh kali.', 1], ['Dulu Teteh kira jatuh yang paling sakit itu dari tebing. Ternyata jatuh cinta nggak sakit, cuma bikin senyum sendiri di depan turis.', 2], ['Akang ke mana saja? Teteh sampai curhat sama kepiting!', 2, 'c'], ['Jalan di sebelah Teteh, ya. Bukan romantis, ini prosedur keselamatan. …Oke, romantis juga.', 1], ['Akang, hari ini anginnya bagus. Pulangnya bawa ikan boleh, bawa diri utuh wajib!', 1, 'w']],
+  ],
+  dewi: [
+    [...PAS_LINES.dewi, ['Lungguh sik, Mas. Kopi iku ojok diombe karo ngadek, engkok atine yo melok kesusu.', 0]],
+    [['Pesananmu wis tak apalno, Mas. Dadi awakmu gak usah ngomong, cukup teko.', 1], ['Tadi ada yang duduk di kursi pojokmu. Tak suruh pindah. Alasanku: kursinya lagi diservis, hahaha.', 1], ['Aku lagi nyoba racikan baru. Namanya belum ada. Kamu jadi kelinci percobaan, ya, Mas.', 1], ['Udan-udan ngene, Kopi Pojok wangine dobel. Kopi karo lemah teles.', 0, 'h'], ['{ikan}? Wih, sangar rek! Sini, tak bikinin kopi kemenangan.', 2, 'i']],
+    [['Tanganku kena uap panas tadi gara-gara nglirik lawang. Kirain kamu yang datang, Mas.', 2], ['Racikan yang kemarin sudah ada namanya: "Mas Dambi". Pahit di awal… eh, ojok ngguyu!', 2], ['Pelangganku protes, katanya kopi buatmu gambarnya hati, punya mereka daun. Salah tuang, kok. Tenan.', 2], ['Kedainya sudah mau tutup. Tapi kalau kamu mau duduk sebentar, lampunya tak biarin nyala.', 0, 'm'], ['Awakmu lek meneng ngono, aku penasaran mikir opo. Mugo-mugo gak mikir iwak terus.', 1]],
+    [['Dulu aku buka kedai biar nggak kesepian. Sekarang ramai, tapi sing tak enteni cuma siji.', 1], ['Pakdhe tanya, "Kapan arek iku mbok jak mrene?" Aku pura-pura nyuci gelas, Mas.', 2], ['Kopi enak iku butuh waktu. Aku yo sabar kok, Mas. Tapi ojok suwe-suwe.', 1], ['Rabu depan aku libur. Bukan ngajak. Cuma ngasih info. Dua kali.', 2], ['Malang adem bengi iki. Untung ono kopi. Untung ono kamu.', 1, 'm']],
+    [['Mas-ku, onok bubuk kopi nang pipimu. …Bohong. Aku cuma pengen kamu noleh.', 1], ['Gelas ini khusus buat Mas-ku. Pelanggan lain pegang, tak pelototi.', 1], ['Aku kangen, Mas. Kopi iso diseduh ulang, lek kangen kudu ketemu.', 2, 'c'], ['Udan maneh. Ayo berteduh bareng, Mas-ku. Suwe yo gak popo.', 1, 'h'], ['Nanti kalau tua, kita buka kedai kecil. Kamu nyeritain ikan ke pelanggan, aku pura-pura baru dengar.', 0], ['Mas-ku, bekal wis tak siapno. Ojok sampek entek diwenehno kucing.', 1, 'w']],
+  ],
+};
+function rmPick(id) { const c = chLastCatch(), all = RM_L[id][rmStage(id)].filter(l => !l[2] || RM_C[l[2]]()), sp = all.filter(l => l[2]); // kalimat bersyarat (hujan, ikan baru, …) lebih sering keluar saat syaratnya cocok
+  const L = sp.length && hash01(G.day * 5.1 + id.length * 2.7) < 0.45 ? sp : all, l = L[(G.day + id.length) % L.length]; return [l[0].replace('{ikan}', c ? FISH[c.type].name : 'ikan'), l[1]]; }
+// ---- perhatian kecil, maksimal 1×/hari per orang (hanya obrolan pertama hari itu)
+const RM_CARE = {
+  rani: { minum: 'Kamu pucat, Dam. Nih, minum dulu. Nggak pakai protes.', payung: 'Nih, pakai payungku yang satu lagi. Jangan hujan-hujanan.', bekal: 'Aku bikin bekal. Bentuknya aneh, tapi niatnya serius.', snack: 'Eh, aku beli kebanyakan. Buat kamu satu.' },
+  nirmala: { minum: 'Aa lemes, nya? Teh hangatnya diminum dulu, pelan-pelan.', payung: 'Aa berteduh di sini dulu, nya. Payungnya sudah Teteh siapkan.', bekal: 'Teteh masak nasi timbel. Yang satu ini buat Aa.', snack: 'Ini, A. Buat teman nunggu ikan.' },
+  wulan: { minum: 'Kang! Mukanya kayak pasir basah. Minum dulu, cepat!', payung: 'Berteduh sini, Kang! Payungnya bekas badai, tapi masih gagah.', bekal: 'Bekal dari Teteh! Ikannya Bapak, bumbunya Teteh, cintanya… bumbunya enak, kan?', snack: 'Nih, Kang. Ransum pemandu. Jangan bilang turis.' },
+  dewi: { minum: 'Awakmu pucet, Mas. Ombe iki sik, gratis. Ojok ngeyel.', payung: 'Payungku loro, Mas. Siji gawe awakmu. Wis tak siapno mulai mau.', bekal: 'Iki sangu, Mas. Sambele tak pisah, ben gak klebus.', snack: 'Gawe sangu nang dalan, Mas. Ojok lali dipangan.' } };
+const RM_SNACK = { rani: 'roti', nirmala: 'pisang', wulan: 'kelapa', dewi: 'lemper' };
+function rmCare(id) { const D = ((G.rm = G.rm || {}).care = G.rm.care || {}), C = D[id] = D[id] || {}, h = fHearts(id), T = RM_CARE[id], pt = lovePartner(); if (C.day === G.day || loveIs(id) || (pt && pt !== id)) return ''; // istri: bekalnya lewat loveBekal
+  const out = (k, t) => { C.day = G.day; C[k] = G.day; return `<div class="dlg-req">💝 "${T[k]}"<br>${t}</div>`; };
+  if (h >= 6 && G.energy < 45) { energyAdd(12); return out('minum', '⚡ +12'); }
+  if (h >= 6 && isRaining() && rnOut()) { G.basah = 0; santaiAdd(8); return out('payung', 'Baju kering lagi · santai +8'); }
+  if (h >= 8 && G.day - (C.bekal || -9) >= 2) { energyAdd(18); return out('bekal', '🍱 Bekal buatan sendiri · ⚡ +18'); }
+  if (h >= 4 && G.day - (C.snack || -9) >= 3) { let k = RM_SNACK[id]; if (!SNACK[k]) k = 'lemper'; if (SNACK_ITEM.includes(k)) { const I = campState().items; I[k] = (I[k] || 0) + 1; } else { G.snack = G.snack || {}; G.snack[k] = (G.snack[k] || 0) + 1; } return out('snack', `🎁 +1 ${SNACK[k][0]} (masuk Tas)`); }
+  return ''; }
+pasTalk = function (id) {
+  { const s = sceneReady(id); if (s) return scenePlay(id, s); }
+  if (talkAskMaybe(id)) return;
+  const first = fTalk(id), [t, f] = rmPick(id), care = first ? rmCare(id) : '';
+  friendChat(id, (first ? '' : '<i>(sudah ngobrol hari ini)</i> ') + t + care + loveBekal(id), f, [...loveActs(id), ...(id === 'dewi' && pasOn('dewi') && scene === 'kawi' ? [['☕ Pesan kopi', 'green', () => kwEat('kopi')]] : [])]);
+  if (rmStage(id) >= 2) $('dlg-face').classList.add('hati'); if (kisOn(id)) $('dlg-text').insertAdjacentHTML('beforeend', `<div class="dlg-req">📖 ${kisDone(id) ? 'Semua sudah siap, tinggal menunggu waktu yang pas.' : kisTodo(id)}</div>`);
+};
+{ const _d = dlgFace; dlgFace = function (...a) { $('dlg-face').classList.remove('hati'); return _d(...a); }; }
+// ---- gerak-gerik di peta: ♥3 melambai dari jauh, ♥6 pipi merona & hati kecil melayang
+{ const _p = pasDraw; pasDraw = function (sc, items, cf) { _p(sc, items, cf); if (menuOpen) return; for (const id of PASANGAN) { const S = spotOf(id); if (S.scene !== sc || !pasAt(id)) continue; const st = rmStage(id), d0 = dist(P.x, P.y, S.x, S.y), tall = 96 * S.sc(S.y); if (st < 2 || d0 > 150) continue;
+    const d = () => { const I = IMG.wh_heart1, n = st >= 3 ? 3 : 2; if (!I) return; for (let i = 0; i < n; i++) { const k = (now * 0.32 + i / n) % 1, w = (15 - 4 * k) * tall / 88, sx = i === 1 ? 1 : -1; ctx.save(); ctx.globalAlpha = Math.sin(k * Math.PI) * 0.9; ctx.drawImage(I, S.x + sx * tall * (0.62 + 0.1 * k + (i === 2 ? 0.16 : 0)) + Math.sin(now * 2 + i * 2) * 3 - w / 2, S.y - tall * (0.4 + k * 0.85) - w / 2, w, w * I.height / I.width); ctx.restore(); }
+      const fx = S.x, fy = S.y - tall * 0.69; ctx.save(); ctx.globalAlpha = 0.3 + 0.1 * Math.sin(now * 2); ctx.fillStyle = '#ff5f7e'; const u = Math.max(2, Math.round(tall / 34)); ctx.fillRect(Math.round(fx - tall * 0.1), Math.round(fy), u + 1, u - 1); ctx.fillRect(Math.round(fx + tall * 0.1 - u), Math.round(fy), u + 1, u - 1); ctx.restore(); };
+    if (items) items.push({ y: S.y + 0.5, d }); else d(); } }; }
+// ---- panggilan & pesan HP ikut kedekatan
+CH_V.nirmala[0] = 'A Dambi'; const RM_NM = { rani: 'Dambi sayang', nirmala: 'Aa', wulan: 'Akang', dewi: 'Mas-ku' };
+{ const _v = CH_V; for (const id of PASANGAN) { const b = _v[id][0]; Object.defineProperty(_v[id], 0, { get: () => G && lovePartner() === id ? RM_NM[id] : b }); } }
+const RM_CHAT = {
+  rani: { kabar: ['Dam, sudah makan belum? Jawab jujur, camilan nggak dihitung.', 'Lagi rapat, tapi kepikiran Situ. Kamu lagi apa?'], malam: ['Selamat malam, Dam. Kalau mimpi ikan, ajak aku juga ya. 🌙', 'Barusan lihat bintang dari balkon, cuma tiga. Sisanya pasti di tempatmu. Selamat tidur. 🌙'], kangen: 'Dambi sayang, sudah {n} hari nggak ketemu. Aku kangen. Ini laporan resmi, tolong ditindaklanjuti. 🥺' },
+  nirmala: { kabar: ['A Dambi, damang? Teteh cuma mau memastikan Aa sudah makan siang.', 'A, tadi hujan di dermaga. Aa nggak kehujanan, kan?'], malam: ['Wilujeng wengi, A. Semoga mimpinya tenang seperti waduk subuh. 🌙', 'Teteh baru menutup buku. Halaman terakhir hari ini: selamat tidur, A. 🌙'], kangen: 'Aa, sudah {n} hari dermaga sepi. Bukunya habis, sononya belum. 🥺' },
+  wulan: { kabar: ['Kang! Hidup? Balas satu kata saja, biar Teteh tenang.', 'Kang, ombaknya bagus hari ini. Sayang Akang nggak lihat.'], malam: ['Tidur, Kang! Besok lautnya masih ada, janji. 🌙', 'Malam, Kang. Teteh titip suara ombak ya, buat teman tidur. 🌙'], kangen: 'AKANG. {n} HARI. Kepiting di sini sudah hafal semua curhatan Teteh. Cepat ke sini! 🥺' },
+  dewi: { kabar: ['Mas, wis maem? Lek durung, tak seneni.', 'Mas, pojokanmu kosong seharian. Aku cuma lapor.'], malam: ['Turu, Mas. Kopine sesuk maneh. Sugeng dalu. 🌙', 'Kedai wis tutup, Mas. Tinggal lampu siji karo aku mikir awakmu. Selamat malam. 🌙'], kangen: 'Mas-ku, wis {n} dino gak ketemu. Kopiku dadi pait tenan iki. 🥺' } };
+function rmTick() { if (!G || !G.day || scene === 'title') return; const R0 = (G.rm = G.rm || {}), m = G.minute % 1440, pt = lovePartner(), pick = (L, s) => L[Math.floor(hash01(G.day * 3.3 + s) * L.length)];
+  if (pt) { const D = fData(pt), n = G.day - (D.lastTalk != null && D.lastTalk >= 0 ? D.lastTalk : G.love.since || G.day); if (n >= 3 && !(G.love.wed && homeOwn()) && m >= 12 * 60 && m < 20 * 60 && G.day - (R0.kangen || -9) >= 3) { R0.kangen = G.day; chPushMsg(pt, RM_CHAT[pt].kangen.replace('{n}', n)); } return; }
+  const L6 = PASANGAN.filter(id => fHearts(id) >= 6 && chMet(id)), L8 = L6.filter(id => fHearts(id) >= 8), at = (L, k) => L[(G.day + k) % L.length];
+  if (L6.length && m >= 12 * 60 && m < 17 * 60 && R0.kabar !== G.day) { R0.kabar = G.day; if (hash01(G.day * 9.7) < 0.5) { const id = at(L6, 0); chPushMsg(id, pick(RM_CHAT[id].kabar, 2)); } }
+  if (L8.length && m >= 20.5 * 60 && m < 22 * 60 && R0.malam !== G.day) { R0.malam = G.day; if (hash01(G.day * 4.9) < 0.6) { const id = at(L8, 1); chPushMsg(id, pick(RM_CHAT[id].malam, 5)); } } }
+setInterval(() => { try { rmTick(); } catch (e) { } }, 3300);
+const RM_KANGEN = { rani: 'Aku baru mau ngetik hal yang sama. Kamu curang, duluan.', nirmala: 'Teteh bacanya sampai tiga kali. Teteh juga, A.', wulan: 'KANG. Teteh lagi mandu turis ini! …Teteh juga kangen.', dewi: 'Iki pesen paling enak dino iki, ngalahno kopi. Aku yo kangen.' };
+{ const _t = chTopics; chTopics = function (id) { const L = _t(id); if (PASANGAN.includes(id) && rmStage(id) >= 3) L[1] = ['kangen', rmStage(id) === 4 ? 'Kangen. Udah, itu aja. 💕' : 'Tadi lihat langit sore, jadi ingat kamu.']; return L; }; }
+{ const _r = chReply; chReply = function (id, tp) { return tp === 'kangen' ? RM_KANGEN[id] + ' 💕' : _r(id, tp); }; }
+
+// =====================================================================
+//  KISAH RANI: "ALASAN YANG SEBENARNYA" (v519, USULAN_CERITA_TOKOH.md) — ♥7 tuduhan Karin → cari bukti di HP → Karin mengaku → ♥10 jaket kembar
+//  Pola sama dengan KISAH TOKOH (kisAdd). Kalau Dambi sudah punya pasangan lain, bagian cemburu Rani menjadi obrolan sahabat.
+// =====================================================================
+KIS_ID.rani = 'ra'; CONTACTS.karin = { name: 'Karin (kantor)', ic: '👩‍💼' };
+KIS_Q.rani = { nm: 'Alasan yang Sebenarnya', sad: 'Rani memandangi HP-nya, lalu membaliknya ke bawah.', q: [['hendra', 1, 'Tanya <b>Pak Hendra</b> lewat HP › Pesan'], ['berkas', 1, 'Cari <b>berkas serah terima</b> di HP › Pesan › Pak Hendra']] };
+KIS_GIFT.rani = ['assets/baju/ik_kembar.webp', 'Jaket Kembar dari Rani'];
+BJ_KOSTUM.kembar = ['Jaket Kembar', 0, 'bj_k_kembar', 'Jaket denim biru, kembaran dengan punya Rani. Ada jahitan kecil bergambar tenda di dalam kerahnya.', 'rani', 'Rani'];
+const kisLain = () => !!lovePartner() && lovePartner() !== 'rani', kisJadi = () => lovePartner() === 'rani';
+kisAdd('rani', { title: 'Tuduhan di Grup Kantor', hint: 'Rani memandangi HP-nya terus. Ada yang mengganggu pikirannya.', when: () => PAS_W('rani')(), lines: [
+  ['n', 0, 'Rani duduk memeluk lutut di dekat api. HP di tangannya menyala, mati, lalu menyala lagi.'],
+  ['ra', 0, 'Dam, kamu kenal Karin? Anak baru di sebelah mejamu. Seumuran kita.'],
+  ['b', 0, 'Yang waktu itu kubantu pasang printer sebelum cuti? Kenapa?'],
+  ['ra', 0, 'Dia menulis di grup kantor. Katanya… kamu bukan cuti. Kamu kabur, dan meninggalkan kerjaan berantakan buat orang lain.'],
+  ['b', 2, 'Hah? Semua sudah kuserahkan ke Pak Hendra.'],
+  ['ra', 0, 'Aku tahu. Aku membelamu, terus grupnya jadi ramai. Ada yang bilang aku membela karena… ya, begitulah.'],
+  kisPick('rani', 'Rani menunduk. Dambi berkata…',
+    ['Kita cari buktinya dulu, baru bicara.', [['ra', 1, 'Tenang banget. Dulu kamu panik cuma gara-gara stapler hilang.'], ['b', 1, 'Ikan yang mengajari. Kalau langsung disentak, malah lepas.']]],
+    ['Kamu sendiri nggak apa-apa, Ran?', [['ra', 2, '…Kok malah nanya aku. Kamu yang dituduh, Dam.'], ['ra', 1, 'Nggak apa-apa. Sekarang sudah nggak apa-apa.']]]),
+  ['ra', 0, 'Coba tanya Pak Hendra. Harusnya ada berkas serah terimanya.'] ] },
+kisGet({ title: 'Tamu dari Jakarta', when: () => PAS_W('rani')() }, () => [
+  ['n', 0, 'Seorang perempuan berkerudung marun turun dari bus dengan sepatu yang terlalu bersih untuk tanah kemah.'],
+  ['ka', 0, 'Dambi? Aku Karin. Aku… boleh duduk?'],
+  ['ra', 0, 'Karin? Kamu jauh-jauh ke sini?'],
+  ['b', 0, 'Berkasnya sudah kutemukan, Rin. Semua kerjaan sudah kuserahkan. Tanda terimanya ada, dan yang tanda tangan kamu.'],
+  ['ka', 0, 'Iya. Aku tahu. Dari awal juga aku tahu.'],
+  ['b', 0, 'Terus kenapa? Dan pesanmu kemarin… foto matahari terbit itu cuma kukirim ke Rani.'],
+  ['ka', 2, 'Rani pernah menunjukkannya waktu makan siang. Aku hafal semuanya. Yang di dermaga. Yang topimu miring. Yang ikannya lebih besar dari mukamu.'],
+  ['n', 0, 'Api unggun meletik pelan. Karin menatap ujung sepatunya.'],
+  ['ka', 0, 'Tuduhan itu cuma alasan. Yang sebenarnya, aku suka kamu. Sejak kamu lembur dua jam cuma buat memasangkan printerku.'],
+  ['ka', 0, 'Terus tiap hari Rani cerita soal kamu sambil senyum. Aku iri. Aku pikir, kalau semua orang berhenti memujimu, aku juga bisa berhenti.'],
+  { ask: 'Karin menunggu jawaban dengan mata berkaca-kaca…', opts: [
+    { t: 'Makasih sudah jujur. Itu nggak gampang.', gain: 2, then: [['ka', 0, 'Kamu baik banget sih. Bikin makin susah, tahu.'], ['b', 0, `Tapi aku nggak bisa membalasnya, Rin. ${lovePartner() ? 'Sudah ada seseorang di hatiku.' : 'Maaf.'}`]] },
+    { t: 'Yang kamu lukai bukan cuma aku. Rani juga.', gain: 3, then: [['ka', 0, 'Iya… Rani, maaf. Kamu satu-satunya yang mengajakku makan siang di minggu pertama, dan aku malah begini.'], ['b', 0, 'Soal perasaanmu, aku nggak bisa membalasnya, Rin. Tapi makasih sudah jujur.']] }] },
+  ['ka', 0, 'Aku sudah menduga. Lega juga akhirnya bilang. Senin aku luruskan semuanya di kantor, di depan semua orang.'],
+  ['ra', 0, 'Tehnya keburu dingin, Rin. Minum dulu. Pulangnya bareng aku besok.'],
+  ['n', 0, 'Malam itu mereka bertiga membakar jagung. Karin tertawa untuk pertama kalinya, waktu jagungnya gosong sebelah.'],
+  ...(kisLain() ? [['ra', 1, 'Hebat ya, dia berani jujur. Aku bangga punya sahabat kayak kamu, Dam. Yang di sana juga pasti bangga.'], ['b', 1, 'Aku juga bangga punya sahabat yang membela aku di grup kantor.']]
+    : kisJadi() ? [['ra', 2, 'Dam… waktu dia bilang suka kamu, aku refleks meremas gelas kertasku sampai penyok. Kelihatan nggak?'], ['b', 1, 'Kelihatan. Tehnya sampai tumpah, lho.'], ['ra', 1, 'Biarin.']]
+    : [['ra', 2, 'Dam. Jujur, tadi waktu dia bilang suka kamu… aku juga cemburu. Eh. Maksudku, kasihan. KASIHAN.'], ['b', 1, 'Tadi kamu bilang cemburu, Ran.'], ['ra', 2, 'Anginnya kencang, kamu salah dengar!']]),
+]),
+kisGet({ title: 'Jaket yang Sama', hint: 'Rani menyembunyikan sesuatu di balik punggungnya.', when: () => PAS_W('rani')() && G.day > ((G.scenes || {}).ra8 || 0) }, () => [
+  ['n', 0, 'Rani datang dengan kantong kain besar, dan gaya orang yang jelas-jelas sedang menyembunyikan sesuatu.'],
+  ['ra', 1, 'Tutup mata. …Tanganmu mana? Nah. Sekarang buka.'],
+  ['n', 0, 'Jaket denim biru. Persis seperti yang sedang dipakai Rani.'],
+  ['ra', 0, 'Waktu semua orang ribut soal kamu, aku sadar satu hal. Aku selalu berdiri di pihakmu tanpa perlu berpikir dulu.'],
+  ['ra', 0, 'Coba lihat di dalam kerahnya. Aku jahit sendiri. Tenda. Harusnya tenda. Kata Karin mirip gorengan.'],
+  ['b', 1, 'Ini tenda paling bagus yang pernah kulihat.'],
+  { ask: 'Rani menunggu Dambi mencoba jaketnya…', opts: [
+    { t: 'Pas banget. Kok tahu ukuranku?', gain: 3, then: [['ra', 1, 'Dua tahun duduk di seberang mejamu, Dam. Aku tahu semuanya. Termasuk stapler itu kamu yang ngilangin.']] },
+    { t: 'Aku pakai kalau kemah sama kamu.', gain: 3, then: [['ra', 2, 'Berarti harus sering-sering, dong. Jaketnya mahal, lho.']] }] },
+  ...(kisLain() ? [['ra', 0, 'Jaket sahabat, ya. Bilang sama dia, aku titip kamu. Kalau kamu telat makan, laporannya ke aku juga.']]
+    : kisJadi() ? [['ra', 1, 'Nah. Sekarang kalau foto berdua, orang nggak perlu nanya lagi.'], ['n', 0, 'Rani tersenyum lama sekali, lalu pura-pura sibuk merapikan kantong kain yang sudah kosong.']]
+    : [['ra', 2, 'Orang bakal mengira kita pasangan. …Aku sih nggak keberatan.'], ['n', 0, 'Rani buru-buru menengok ke arah danau. Telinganya merah.']]),
+  ['n', 0, 'HP Rani bergetar. Dari Karin: "Gimana, dia suka? Bilang tendanya memang tenda. Aku dukung kalian, serius."'],
+]));
+{ const L = SCENES.rani, F = L.pop(); L.splice(L.findIndex(s => s.id === 'ra10'), 0, F); } // jaket kembar sebelum adegan keluarga, supaya tetap bisa dilihat kalau Dambi tidak berpacaran dengan Rani
+{ const A = SCENES.rani.find(s => s.id === 'ra7a'), _r = A.reward; A.reward = () => { chPushMsg('hendra', 'Dambi, saya lihat grup kantor agak ramai. Kalau ada yang mau ditanyakan, hubungi saya.'); return _r(); }; } // supaya Pak Hendra pasti ada di daftar Pesan
+SCENES.rani.find(s => s.id === 'ra7b').reward = () => { energyAdd(20); setTimeout(() => chPushMsg('karin', 'Dambi, tadi pagi sudah kuluruskan di grup dan di depan Pak Hendra. Maaf ya. Kalau suatu hari aku kemah lagi, ajari bakar jagung yang nggak gosong.'), 60000); return '🤝 Nama baik Dambi pulih, dan Karin punya teman baru. ⚡ +20'; };
+SCENES.rani.find(s => s.id === 'ra10k').reward = () => { const B = bjS(); B.own['kostum:kembar'] = G.day; B.kostum = 'kembar'; return '👕 Dapat <b>Jaket Kembar</b>, langsung dipakai. Tidak dijual di mana pun. Bisa diganti di lemari atau tenda.'; };
+// ---- langkah tugas di HP › Pesan › Pak Hendra
+const KR_FILE = [['📄 Laporan_final_FINAL_v7.docx', 'Isinya cuma judul. Khas lembur jam dua pagi.'], ['📄 Serah_terima_Dambi_ttd.pdf', ''], ['🖼️ IMG_ikan_pertama.jpg', 'Mujair pertama di Saguling. Buram, tapi bikin senyum.'], ['📄 Daftar_belanja_kemah.txt', 'Mi cup, kopi, mi cup lagi. Bukan ini.']];
+function krHendra() { phoneClose(); narrate('📖 Alasan yang Sebenarnya', [['b', 0, 'Pak, maaf mengganggu. Serah terima kerjaan saya sebelum cuti sudah lengkap, kan?'], ['hk', 0, 'Lengkap, Dambi. Malah paling rapi yang pernah saya terima. Ada apa?'], ['b', 0, 'Ada yang bilang saya kabur, Pak.'],
+  ['hk', 0, 'Saya sudah baca grupnya. Aneh, karena tanda terimanya ada. Saya kirim balik berkasmu waktu itu, coba cari di HP-mu.'], ['hk', 0, 'Dan Dambi, soal kabur… mengambil cuti yang memang hakmu itu bukan kabur.']], () => kisStep('rani', 'hendra')); }
+function krBerkas() { phoneClose(); const L = KR_FILE.map((f, i) => [f, i]).sort((a, b) => hash01(G.day + a[1] * 3.7) - hash01(G.day + b[1] * 3.7)); openMenu('📁 Berkas dari Kantor', b => { b.append(el('div', { class: 'sub', html: 'Mana berkas serah terima yang sudah ditandatangani?' }));
+  for (const [f, i] of L) b.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<b>${f[0]}</b>` }), button('Buka', 'green', () => { if (i !== 1) return toast(`${f[0].slice(0, 2)} ${f[1]}`, 3200); closeMenu();
+    narrate('📖 Alasan yang Sebenarnya', [['n', 0, 'Berkas terbuka. Daftar pekerjaan, semua dicentang. Di bawahnya ada tanda tangan penerima: Karin.'], ['b', 2, 'Lho. Berarti Karin tahu semuanya sudah kuserahkan. Terus kenapa dia bilang begitu?'], ['n', 0, 'HP bergetar. Pesan dari nomor yang jarang muncul.'],
+      ['ka', 0, '"Dam, foto matahari terbitmu di dermaga bagus. Eh, maksudku… lupakan. Akhir pekan ini aku ke Situ. Ada yang harus kubilang."'], ['b', 0, 'Foto itu cuma kukirim ke Rani…']], () => { kisStep('rani', 'berkas'); (G.msgs = G.msgs || []).push({ id: 'ka_' + absMin(), from: 'karin', text: 'Dam, foto matahari terbitmu di dermaga bagus. Eh, maksudku… lupakan. Akhir pekan ini aku ke Situ. Ada yang harus kubilang.', day: G.day, time: G.minute % 1440, read: true }); }); }))); }); }
+{ const _c = chatPage; chatPage = function (sc, arg, card, btn, h) { _c(sc, arg, card, btn, h); if (arg !== 'hendra' || !kisOn('rani')) return; const a = kisNeed('rani', 'hendra'), b = !a && kisNeed('rani', 'berkas'); if (!a && !b) return;
+    const bar = el('div', { class: 'ch-bar' }); bar.append(el('div', { class: 'sub' }, '📖 Alasan yang Sebenarnya')); bar.append(a ? btn('Tanya soal serah terima kerjaan', 'green', krHendra) : btn('📁 Cari berkas serah terima', 'green', krBerkas)); sc.append(bar); }; }
+// ---- Karin berdiri di dekat Rani saat akhir pekan pertemuan (dan sesekali ikut kemah sesudahnya)
+const karinHere = () => { if (!pasOn('rani') || spotOf('rani').scene !== 'camp') return false; const S = G.scenes || {}; return S.ra7b ? G.day === S.ra7b || (G.day > S.ra7b && G.day % 3 === 0) : kisDone('rani'); };
+{ const _p = pasDraw; pasDraw = function (sc, items, cf) { _p(sc, items, cf); if (sc !== 'camp' || !items || !karinHere() || !IMG.ka_karin || IMG.ka_karin.ph) return; const S = PAS_SPOT.rani, x = S.x + 92 * SS, y = S.y - 8 * SS, I = IMG.ka_karin, tall = 96 * S.sc(y), k = tall / 184, near = dist(P.x, P.y, x, y) < 100;
+    items.push({ y, d: () => { shadow(x, y, tall * 0.17); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, (near && now % 4 < 1.3 ? 2 : now % 5 < 0.15 ? 1 : 0) * 112, 0, 112, 184, x - 56 * k, y - tall, 112 * k, tall); ctx.restore(); if (near && !menuOpen) label('Karin', x, y - tall - 8, 12, '#ffe9b8');
+      if ((G.scenes || {}).ra7b && !near && !menuOpen && now % 14 < 2.6) speech(x, y - tall - 12, 'Jagungnya kali ini nggak gosong!'); } }); }; }
 function friendNow(id) { // [lokasi, kegiatan, aktif?] — mengikuti jam & hari
   if (PASANGAN.includes(id)) return pasNow(id);
   const m = G.minute, w = dow(G.day), H = (a, b) => m >= a * 60 && m < b * 60;

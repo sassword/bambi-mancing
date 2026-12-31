@@ -471,3 +471,8 @@ html, body, #wrap, #game { touch-action: none; }
 #story .st-text { padding-right: 96px; } #story .st-next { right: 124px; bottom: 34px; } #story.atas .st-next { bottom: auto; top: 46px; }
 #story .st-card { left: 74px; top: 130px; transform: none; width: 430px; background: none; box-shadow: none; border-radius: 0; border: 16px solid transparent; border-image: url(assets/ui/sv_kartu.webp) 40 fill / 16px / 0 stretch; image-rendering: pixelated; padding: 8px 12px; animation: stkartu .35s steps(5) .5s both; }
 @keyframes stkartu { from { transform: translateY(40px) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* v519: hati berdenyut di potret calon pasangan yang sudah dekat */
+#dlg-face { position: relative; }
+#dlg-face.hati::after { content: ''; position: absolute; right: -8px; top: -10px; width: 34px; height: 30px; background: url(assets/warung_hd/heart1.webp) center/contain no-repeat; animation: hatiDenyut 1.1s ease-in-out infinite; }
+@keyframes hatiDenyut { 0%, 100% { transform: scale(.86); } 40% { transform: scale(1.12); } }
