@@ -454,14 +454,13 @@ html, body, #wrap, #game { touch-action: none; }
 #t-pad { width: 220px; height: 220px; left: 34px; bottom: 30px; background: url(assets/ui/analog_dasar.webp) center/100% 100% no-repeat; image-rendering: pixelated; opacity: .62; }
 #t-knob { position: absolute; left: 50%; top: 50%; width: 100px; height: 100px; margin: -50px 0 0 -50px; background: url(assets/ui/analog_kepala.webp) center/100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
 #t-pad.aktif { opacity: .95; }
-#touch #t-run { padding: 0; overflow: hidden; }
-#t-run i { display: block; width: 68px; height: 68px; margin: -12px auto 0; background: url(assets/bambi_hd/run_right.webp?r2) 0 0/auto 68px no-repeat; }
-#t-run small { position: absolute; left: 0; right: 0; bottom: 13px; font-size: 15px; line-height: 1; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
-#touch #t-run.on { background: rgba(255,215,106,.75); color: #fff; border-color: #ffd76a; }
-/* sentuh layar = E; tombol E hanya tampil di atas perahu (ganti umpan), di tempat tombol LARI */
-#t-e { display: none; } #touch.perahu #t-e { display: block; } #touch.perahu #t-run { display: none; }
+/* sentuh layar = E; tombol E hanya tampil di atas perahu (ganti umpan) */
+#t-e { display: none; } #touch.perahu #t-e { display: block; }
 @media (pointer: coarse) { #hint { pointer-events: auto; } }
 /* v516: tombol HP di kanan dihapus (sudah ada ikon HP di atas); ikon HUD diberi area sentuh lebih lega */
 #t-act .t-n { right: 82px; } #t-act .t-g { right: 164px; }
 @media (pointer: coarse) { #hud-phone, #hud-book, #hud-bell { border: 0 solid transparent; border-width: 14px 5px; margin: -14px -5px; } } /* border transparan: titik merah pesan tetap di tempatnya */
 #t-ctx { align-items: flex-end; } #t-ctx img.ti { width: 34px; height: 34px; margin: 0; } #t-ctx button[data-k='g'] { min-width: 104px; height: 72px; background: rgba(214,122,20,.92) !important; font-size: 20px; } #t-ctx button[data-k='g'] small { font-size: 15px; font-weight: bold; }
+/* v517: analog didorong jauh = lari → lingkaran menyala keemasan */
+#t-pad.lari { opacity: 1; box-shadow: 0 0 0 4px rgba(255,214,102,.95), 0 0 22px 8px rgba(255,190,60,.65); }
+#t-act .t-q { right: 150px; } #touch.perahu #t-act .t-q { right: 256px; }

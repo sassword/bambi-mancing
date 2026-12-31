@@ -618,13 +618,13 @@ function nmT(t) { if (NAMA === NAMA_ASLI || (!t.includes('Dam') && !t.includes('
 // ===== SENTUH = E (v515): di layar sentuh, tulisan tombol "E" ditukar jadi "sentuh" (kecuali di atas perahu, tombol E tampil di sana) =====
 const LAYAR_SENTUH = 'ontouchstart' in window || navigator.maxTouchPoints > 0, SE_RE = /(?<![\p{L}\p{N}.])E(?![\p{L}\p{N}.])/gu;
 const sePerahu = () => { try { return scene === 'perahu'; } catch (_) { return false; } }; // `scene` belum ada saat game baru dimuat
-function seT(t) { if (!LAYAR_SENTUH) return t; if (t.includes('(')) t = t.replace(/\s*\((?:P|I|N|G|C|Tab)\)/g, ''); // tombol keyboard tidak ada di HP
+function seT(t) { if (!LAYAR_SENTUH) return t; if (t.includes('Shift  ')) t = t.replace('Shift  ', 'dorong jauh  '); if (t.includes('(')) t = t.replace(/\s*\((?:P|I|N|G|C|Tab)\)/g, ''); // tombol keyboard tidak ada di HP
   if ( !t.includes('E') || sePerahu()) return t; SE_RE.lastIndex = 0; if (!SE_RE.test(t)) return t;
   return t.replace(/\s*\(E\)/g, '').replace(/(tekan|pencet)\s+E(?![\p{L}\p{N}])/giu, (m, a) => a[0] === a[0].toUpperCase() ? 'Sentuh layar' : 'sentuh layar').replace(SE_RE, 'sentuh'); }
 const EMO_RE = /(?![◀▶])\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?(?:‍\p{Extended_Pictographic}️?)*/gu;
 const EMO_KEEP = new Set([...'★☆✓✔✕✦⬜➜➕➖⬆⬇➡⬅↔↕→←↑↓⇄♥©®™']);
 const EMO_SKIP = new Set(['SCRIPT', 'STYLE', 'CANVAS', 'OPTION', 'SELECT', 'TEXTAREA', 'INPUT', 'TITLE']);
-function emoText(t) { let txt = t.nodeValue; if (!txt) return; { let n = nmT(txt); const pa = t.parentNode; if (LAYAR_SENTUH && pa && !pa.closest('#touch')) { const q = n.trim() === 'E' && t.previousSibling === null && pa.previousSibling; n = q && q.nodeType === 3 && /(tekan|pencet)\s*$/i.test(q.nodeValue) && seT(n) !== n ? 'layar' : pa.nodeName === 'KBD' && n === 'E' && seT(n) !== n ? 'Sentuh' : seT(n); } if (n !== txt) txt = t.nodeValue = n; } EMO_RE.lastIndex = 0; if (!EMO_RE.test(txt)) return; EMO_RE.lastIndex = 0;
+function emoText(t) { let txt = t.nodeValue; if (!txt) return; { let n = nmT(txt); const pa = t.parentNode; if (LAYAR_SENTUH && pa && !pa.closest('#touch')) { const q = n.trim() === 'E' && t.previousSibling === null && pa.previousSibling; n = pa.nodeName === 'KBD' && n === 'Shift' ? 'Dorong jauh' : q && q.nodeType === 3 && /(tekan|pencet)\s*$/i.test(q.nodeValue) && seT(n) !== n ? 'layar' : pa.nodeName === 'KBD' && n === 'E' && seT(n) !== n ? 'Sentuh' : seT(n); } if (n !== txt) txt = t.nodeValue = n; } EMO_RE.lastIndex = 0; if (!EMO_RE.test(txt)) return; EMO_RE.lastIndex = 0;
   const f = document.createDocumentFragment(); let last = 0, changed = false, m;
   while ((m = EMO_RE.exec(txt))) { const e = m[0], bare = e.replace(/️/g, '');
     if (!e.includes('️') && EMO_KEEP.has(e)) continue;
@@ -18717,28 +18717,25 @@ function touchCtx() { if (HOLD && !EAT) return [['g', `<img class="ti" src="asse
     const down = e => { e.preventDefault(); touchKey(k, true); b.classList.add('on'); audioInit(); };
     const up = e => { e.preventDefault(); touchKey(k, false); b.classList.remove('on'); };
     b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); };
-  document.querySelectorAll('#touch button').forEach(b => { if (b.id !== 't-run') bind(b); });
-  // LARI (v515): ketuk = nyala terus sampai diketuk lagi, tahan = lari selama ditahan
-  { const b = $('t-run'); let t0 = 0, mati = false; const set = on => { TOUCH.run = on; touchKey('shift', on); b.classList.toggle('on', on); };
-    b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); t0 = performance.now(); mati = !!TOUCH.run; if (!mati) set(true); });
-    const up = e => { e.preventDefault(); if (!t0) return; const lama = performance.now() - t0; t0 = 0; if (mati || lama > 350) set(false); };
-    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, up); }
+  document.querySelectorAll('#touch button').forEach(b => { bind(b); });
   // tombol arah = joystick: jari boleh digeser, termasuk serong
   const pad = $('t-pad'), knob = $('t-knob');
   const setDir = want => { for (const k of ['w', 'a', 's', 'd']) { const on = want.includes(k); // dibandingkan dengan keys[]: game bisa mengosongkan tombol saat menu dibuka
     if (on && !keys[k]) touchKey(k, true); else if (!on && TOUCH.pad[k]) touchKey(k, false); TOUCH.pad[k] = on; } };
   let org = null; // joystick bebas (v514): titik jempol pertama kali menyentuh separuh kiri layar
+  const lari = on => { if (!!TOUCH.run === on) { if (on && !keys.shift) keys.shift = true; return; } TOUCH.run = on; touchKey('shift', on); pad.classList.toggle('lari', on); };
   const taruh = () => { pad.style.transform = ''; const r = vRect(pad), z = +$('wrap').style.zoom || 1; pad.style.transform = `translate(${(org.x - r.left - r.width / 2) / z}px,${(org.y - r.top - r.height / 2) / z}px)`; };
   const move = e => { const r = vRect(pad); let dx = (e.clientX - r.left) / r.width - 0.5, dy = (e.clientY - r.top) / r.height - 0.5; const w = [];
     if (org) { dx = (e.clientX - org.x) / r.width; dy = (e.clientY - org.y) / r.height; }
     let d = Math.hypot(dx, dy); if (org && d > 0.6) { const g = (d - 0.6) / d; org.x += dx * g * r.width; org.y += dy * g * r.height; dx -= dx * g; dy -= dy * g; d = 0.6; taruh(); } // jempol keluar jauh: analog ikut terseret
     const q = Math.min(1, 0.32 / (d || 1)) * pad.offsetWidth; knob.style.transform = `translate(${dx * q}px,${dy * q}px)`; pad.classList.add('aktif');
+    lari(d > (TOUCH.run ? 0.23 : 0.29)); // v517: dorong jauh = lari, dorong sedikit = jalan pelan
     if (d > 0.1) { const a = Math.atan2(dy, dx); if (Math.cos(a) > 0.38) w.push('d'); if (Math.cos(a) < -0.38) w.push('a'); if (Math.sin(a) > 0.38) w.push('s'); if (Math.sin(a) < -0.38) w.push('w'); }
     setDir(w); };
   let pid = null;
   pad.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; try { pad.setPointerCapture(pid); } catch (_) {} audioInit(); move(e); });
   pad.addEventListener('pointermove', e => { if (e.pointerId === pid) move(e); });
-  const lepas = () => { org = null; pad.style.transform = knob.style.transform = ''; pad.classList.remove('aktif'); };
+  const lepas = () => { lari(false); org = null; pad.style.transform = knob.style.transform = ''; pad.classList.remove('aktif'); };
   const end = e => { if (e.pointerId !== pid) return; pid = null; setDir([]); lepas(); };
   pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
   // jempol boleh ditaruh di mana saja di separuh kiri layar (termasuk pita hitam di pinggir): joystick pindah ke situ
@@ -18761,7 +18758,6 @@ function touchCtx() { if (HOLD && !EAT) return [['g', `<img class="ti" src="asse
     const b = [...$('dlg-btns').querySelectorAll('button')].filter(x => !x.disabled), z = b[b.length - 1]; if (z && (b.length === 1 || /^\s*oke/i.test(z.textContent))) z.click(); });
   addEventListener('pointermove', e => { if (org && e.pointerId === pid) move(e); }); addEventListener('pointerup', end); addEventListener('pointercancel', end);
   setInterval(() => { const hide = scene === 'title' || menuOpen; $('touch').classList.toggle('hidden', hide); $('touch').classList.toggle('perahu', scene === 'perahu'); if (hide && pid !== null) { pid = null; setDir([]); lepas(); }
-    if (!hide && TOUCH.run && !keys.shift) keys.shift = true; // game mengosongkan tombol saat menu dibuka: lari tetap menyala
     const c = hide ? [] : touchCtx(), sig = c.map(x => x[0] + x[2]).join('|'); if (sig === TOUCH.ctx) return; TOUCH.ctx = sig;
     const box = $('t-ctx'); box.innerHTML = ''; for (const [k, K, t] of c) { const b = el('button', { 'data-k': k, html: `${K}${t ? `<br><small>${t}</small>` : ''}` }); bind(b); box.append(b); } }, 200);
 })();
