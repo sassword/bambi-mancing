@@ -533,7 +533,7 @@ addEventListener('pagehide', () => { if (scene !== 'title') save(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && scene !== 'title') save(); }); // HP: pindah aplikasi / layar dikunci
 const coolerMax = () => Math.max(6, 8 + G.upg.cooler * 4 + (LV(5) ? 2 : 0) + (LV(22) ? 2 : 0) - (hard() ? 4 : 0));
 const maxDepth = () => 760 + G.upg.line * 145; // world y
-const rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+const rp = n => 'Rp ' + Math.round(n).toLocaleString(LOKAL);
 const clock = m => { const h = Math.floor(m / 60) % 24, mm = Math.floor(m % 60); return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; };
 const isEvening = () => G.minute >= 17 * 60;
 // SHIFT jualan: tiap shift sekali sehari, pelanggan & harga beda. len = detik nyata, span = menit permainan yang berlalu
@@ -611,6 +611,37 @@ const EMO_CAT = {
 const EMO_FILE = { '🎒': 'assets/ui/hud_tas.webp', '📱': 'assets/ui/hud_phone.webp', '📖': 'assets/ui/hud_book.webp', '📅': 'assets/ui/hud_day.webp', '⏰': 'assets/ui/hud_time.webp' }; // emoji yang sudah punya ikon HUD
 const EMO_MAP = {}; (() => { const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('id', { granularity: 'grapheme' }) : null;
   for (const k in EMO_CAT) for (const e of (seg ? [...seg.segment(EMO_CAT[k])].map(x => x.segment) : Array.from(EMO_CAT[k]))) EMO_MAP[e.replace(/️/g, '')] = k; })();
+// ===== DUA BAHASA (v520): kode tetap ditulis bahasa Indonesia; enT menukar teks ke Inggris saat ditampilkan (DOM lewat emoText, kanvas lewat fillText) =====
+// Kamus: lang_en.js (dibuat tools/bahasa/buat.py, hanya dimuat kalau window.BAHASA === 'en'). Teks yang belum ada di kamus tampil apa adanya & dicatat di enKurang() (?dev=1).
+const EN = window.BAHASA === 'en' && window.LANG_EN ? window.LANG_EN : null, EN_MEMO = new Map(), EN_MISS = new Map(), EN_NODE = new WeakMap(), LOKAL = EN ? 'en-US' : 'id-ID';
+const enT = (() => { if (!EN) return t => t;
+  const X = new Map(Object.entries(EN.x)), F = new Map(Object.entries(EN.f)), L = new Map(), HURUF = /\p{L}{2}/u, AWAL = new Map(), BEBAS = [], esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const besar = s => s.replace(/\p{L}/u, c => c.toUpperCase()), kecil = s => s.replace(/\p{L}/u, c => c.toLowerCase()), nh = s => (s.match(/\p{L}/gu) || []).length;
+  for (const m of [F, X]) for (const [a, b] of m) L.set(a.toLowerCase(), b);
+  for (const a in EN.t) { const bag = a.split(/\{\d+\}/), pj = bag.reduce((x, y) => y.length > x.length ? y : x, ''), no = [...a.matchAll(/\{(\d+)\}/g)].map(m => m[1]);
+    const o = { re: new RegExp('^' + bag.map(esc).join('(.*?)') + '$', 'su'), en: EN.t[a], no, pj, n: nh(bag.join('')) };
+    if (bag[0].length >= 3) { const k = bag[0].slice(0, 3); (AWAL.get(k) || AWAL.set(k, []).get(k)).push(o); } else BEBAS.push(o); }
+  const urut = (a, b) => b.n - a.n; BEBAS.sort(urut); AWAL.forEach(v => v.sort(urut));
+  const KATA_ID = /(?<!\p{L})(yang|dan|di|ke|ke-\d+|dari|tidak|belum|sudah|untuk|dengan|ini|itu|hari|bisa|ada|jam|lagi|saat|mau|punya|masih|dulu|cuti|atau|besok|menit)(?!\p{L})/iu; // sisa berbahasa Indonesia → jangan dipaksa jadi kalimat campur
+  const kata = t => { let e = X.get(t) ?? F.get(t); if (e !== undefined) return e; e = L.get(t.toLowerCase()); if (e === undefined) return null; return t === t.toUpperCase() && nh(t) > 3 ? e.toUpperCase() : /^\P{L}*\p{Lu}/u.test(t) ? besar(e) : kecil(e); };
+  const pola = (t, d) => { let hasil = null, nil = t.includes(' · ') ? 14 : -1; /* deretan "a · b" dipecah dulu, pola pendek jangan menelan semuanya */ for (const A of [AWAL.get(t.slice(0, 3)) || [], BEBAS]) for (const o of A) { if (o.n <= nil) break; if (!t.includes(o.pj)) continue; const m = o.re.exec(t); if (!m) continue;
+      let sisa = 0; const v = {}; o.no.forEach((k, i) => { const c = m[i + 1], z = c.trim(), e = z && HURUF.test(z) ? cari(z, d + 1) : z; if (e === null) sisa += nh(z) * (KATA_ID.test(z) ? 3 : 1); v[k] = c.replace(z, () => e === null ? z : e); });
+      if (sisa > Math.max(24, o.n * 1.5)) continue; hasil = o.en.replace(/\{(\d+)\}/g, (_, k) => v[k] ?? ''); nil = o.n; break; }
+    return hasil; };
+  const cari = (t, d) => { const e = kata(t); if (e !== null) return e; if (d > 3) return null; const p = pola(t, d); if (p !== null) return p;
+    const im = /^([^\p{L}\p{N}"“(]+)(.+)$/su.exec(t); if (im && HURUF.test(im[2])) { const r = kata(im[2]) ?? pola(im[2], d + 1); if (r !== null) return im[1] + r; }
+    const ak = /^(.*[\p{L}\p{N})])(\s*[·:,.!…]+)$/su.exec(t); if (ak) { const r = kata(ak[1]) ?? pola(ak[1], d + 1); if (r !== null) return r + ak[2]; }
+    if (/^[^·:]+\/[^·:]+$/.test(t)) { let ada = 0; const h = t.split('/').map(z => { const r = X.get('Ikan ' + z) ?? kata(z); if (r != null) ada++; return r ?? z; }); if (ada > 1) return h.join(' / '); }
+    for (const s of [' · ', ' — ', ': ', ' + ', ', ']) { if (!t.includes(s)) continue; const b = t.split(s); let ada = 0, lup = 0; const h = b.map(x => { const z = x.trim(); if (!HURUF.test(z)) return x; const r = cari(z, d + 1); if (r === null) { lup += nh(z) * (KATA_ID.test(z) ? 3 : 1); return x; } ada += nh(z); return x.replace(z, () => r); });
+      if (ada && (s === ' · ' || lup <= Math.max(16, ada / 2))) return h.join(s); }
+    return null; };
+  return t => { if (!t || !HURUF.test(t)) return t; let e = EN_MEMO.get(t); if (e !== undefined) return e;
+    const a = /^\s*/.exec(t)[0], z = t.slice(a.length).trimEnd(), b = t.slice(a.length + z.length), r = cari(z.replace(/\s+/g, ' '), 0);
+    if (r === null && EN_MISS.size < 4000) EN_MISS.set(z, 1); e = r === null ? t : a + r + b; if (EN_MEMO.size > 6000) EN_MEMO.clear(); EN_MEMO.set(t, e); return e; }; })();
+const enKurang = () => [...EN_MISS.keys()]; // konsol: daftar teks yang belum ada di kamus
+if (EN) { const c0 = window.confirm.bind(window); window.confirm = m => c0(nmT(enT(String(m)))); document.documentElement.lang = 'en';
+  const D = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'title'); Object.defineProperty(HTMLElement.prototype, 'title', { ...D, set(v) { D.set.call(this, enT(String(v))); } }); }
+function gantiBahasa(b) { localStorage.setItem('bambi_lang', b); if (scene !== 'title') save(); location.reload(); }
 // ===== NAMA PEMAIN (v514): teks di kode tetap menulis "Dambi"; ditukar jadi nama pilihan pemain saat ditampilkan (DOM lewat EMO_OBS, kanvas lewat fillText) =====
 const NAMA_ASLI = 'Dambi'; let NAMA = NAMA_ASLI;
 const NM_RE = /(?<![\p{L}\p{N}])(?:Dambi|DAMBI|Dam)(?![\p{L}\p{N}])/gu; // "Dam" = panggilan akrab
@@ -618,13 +649,13 @@ function nmT(t) { if (NAMA === NAMA_ASLI || (!t.includes('Dam') && !t.includes('
 // ===== SENTUH = E (v515): di layar sentuh, tulisan tombol "E" ditukar jadi "sentuh" (kecuali di atas perahu, tombol E tampil di sana) =====
 const LAYAR_SENTUH = 'ontouchstart' in window || navigator.maxTouchPoints > 0, SE_RE = /(?<![\p{L}\p{N}.])E(?![\p{L}\p{N}.])/gu;
 const sePerahu = () => { try { return scene === 'perahu'; } catch (_) { return false; } }; // `scene` belum ada saat game baru dimuat
-function seT(t) { if (!LAYAR_SENTUH) return t; if (t.includes('Shift  ')) t = t.replace('Shift  ', 'dorong jauh  '); if (t.includes('(')) t = t.replace(/\s*\((?:P|I|N|G|C|Tab)\)/g, ''); // tombol keyboard tidak ada di HP
+function seT(t) { if (!LAYAR_SENTUH) return t; if (t.includes('Shift  ')) t = t.replace('Shift  ', EN ? 'push far  ' : 'dorong jauh  '); if (t.includes('(')) t = t.replace(/\s*\((?:P|I|N|G|C|Tab)\)/g, ''); // tombol keyboard tidak ada di HP
   if ( !t.includes('E') || sePerahu()) return t; SE_RE.lastIndex = 0; if (!SE_RE.test(t)) return t;
-  return t.replace(/\s*\(E\)/g, '').replace(/(tekan|pencet)\s+E(?![\p{L}\p{N}])/giu, (m, a) => a[0] === a[0].toUpperCase() ? 'Sentuh layar' : 'sentuh layar').replace(SE_RE, 'sentuh'); }
+  return t.replace(/\s*\(E\)/g, '').replace(/(tekan|pencet|press)\s+E(?![\p{L}\p{N}])/giu, (m, a) => (a[0] === a[0].toUpperCase() ? (EN ? 'T' : 'S') : (EN ? 't' : 's')) + (EN ? 'ap the screen' : 'entuh layar')).replace(SE_RE, EN ? 'tap' : 'sentuh'); }
 const EMO_RE = /(?![◀▶])\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?(?:‍\p{Extended_Pictographic}️?)*/gu;
 const EMO_KEEP = new Set([...'★☆✓✔✕✦⬜➜➕➖⬆⬇➡⬅↔↕→←↑↓⇄♥©®™']);
 const EMO_SKIP = new Set(['SCRIPT', 'STYLE', 'CANVAS', 'OPTION', 'SELECT', 'TEXTAREA', 'INPUT', 'TITLE']);
-function emoText(t) { let txt = t.nodeValue; if (!txt) return; { let n = nmT(txt); const pa = t.parentNode; if (LAYAR_SENTUH && pa && !pa.closest('#touch')) { const q = n.trim() === 'E' && t.previousSibling === null && pa.previousSibling; n = pa.nodeName === 'KBD' && n === 'Shift' ? 'Dorong jauh' : q && q.nodeType === 3 && /(tekan|pencet)\s*$/i.test(q.nodeValue) && seT(n) !== n ? 'layar' : pa.nodeName === 'KBD' && n === 'E' && seT(n) !== n ? 'Sentuh' : seT(n); } if (n !== txt) txt = t.nodeValue = n; } EMO_RE.lastIndex = 0; if (!EMO_RE.test(txt)) return; EMO_RE.lastIndex = 0;
+function emoText(t) { let txt = t.nodeValue; if (!txt) return; { const pa = t.parentNode; if (EN && EN_NODE.get(t) === txt) return; let n = nmT(EN && !(pa && pa.className === 'st-text') ? enT(txt) : txt); if (LAYAR_SENTUH && pa && !pa.closest('#touch')) { const q = n.trim() === 'E' && t.previousSibling === null && pa.previousSibling; n = pa.nodeName === 'KBD' && n === 'Shift' ? (EN ? 'Push far' : 'Dorong jauh') : q && q.nodeType === 3 && /(tekan|pencet|press)\s*$/i.test(q.nodeValue) && seT(n) !== n ? (EN ? 'the screen' : 'layar') : pa.nodeName === 'KBD' && n === 'E' && seT(n) !== n ? (EN ? 'Tap' : 'Sentuh') : seT(n); } if (n !== txt) txt = t.nodeValue = n; if (EN) EN_NODE.set(t, txt); } EMO_RE.lastIndex = 0; if (!EMO_RE.test(txt)) return; EMO_RE.lastIndex = 0;
   const f = document.createDocumentFragment(); let last = 0, changed = false, m;
   while ((m = EMO_RE.exec(txt))) { const e = m[0], bare = e.replace(/️/g, '');
     if (!e.includes('️') && EMO_KEEP.has(e)) continue;
@@ -632,9 +663,10 @@ function emoText(t) { let txt = t.nodeValue; if (!txt) return; { let n = nmT(txt
     if (m.index > last) f.append(txt.slice(last, m.index));
     if (k) f.append(Object.assign(document.createElement('img'), { className: 'ti', src: EMO_FILE[bare] || `assets/ui/ti/${k}.webp`, alt: '' }));
     last = m.index + e.length; changed = true; }
-  if (!changed) return; if (last < txt.length) f.append(txt.slice(last)); t.replaceWith(f); }
+  if (!changed) return; if (last < txt.length) f.append(txt.slice(last)); if (EN) f.childNodes.forEach(c => { if (c.nodeType === 3) EN_NODE.set(c, c.nodeValue); }); t.replaceWith(f); }
 function emoScan(n) { if (!n) return; if (n.nodeType === 3) { if (!n.parentNode || EMO_SKIP.has(n.parentNode.nodeName)) return; emoText(n); return; }
   if (n.nodeType !== 1 || EMO_SKIP.has(n.nodeName)) return;
+  if (EN) for (const x of [n, ...n.querySelectorAll('[title],[placeholder]')]) { if (x.title) x.title = x.title; if (x.placeholder) x.placeholder = enT(x.placeholder); }
   const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT, { acceptNode: x => EMO_SKIP.has(x.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }), L = [];
   while (w.nextNode()) L.push(w.currentNode); L.forEach(emoText); }
 const EMO_OBS = new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') emoScan(m.target); else m.addedNodes.forEach(emoScan); } });
@@ -654,7 +686,7 @@ function cvSplit(t) { if (CV_SPLIT.has(t)) return CV_SPLIT.get(t); let r = null;
 (() => { const P2 = CanvasRenderingContext2D.prototype, F = P2.fillText, S = P2.strokeText, M = P2.measureText;
   const px = c => { const m = /(\d+(?:\.\d+)?)px/.exec(c.font); return m ? +m[1] : 16; };
   const widthOf = (c, parts) => { const z = px(c) * 1.18; let w = 0; for (const p of parts) w += typeof p === 'string' ? M.call(c, p).width : z + px(c) * 0.12; return w; };
-  function draw(c, orig, t, x, y, stroke) { t = seT(nmT(String(t))); const parts = cvSplit(t); if (!parts) return orig.call(c, t, x, y);
+  function draw(c, orig, t, x, y, stroke) { t = seT(nmT(enT(String(t)))); const parts = cvSplit(t); if (!parts) return orig.call(c, t, x, y);
     const z = px(c) * 1.18, gap = px(c) * 0.06, w = widthOf(c, parts), al = c.textAlign, bl = c.textBaseline;
     let cx = al === 'center' ? x - w / 2 : al === 'right' || al === 'end' ? x - w : x;
     const iy = bl === 'middle' ? y - z / 2 : bl === 'top' || bl === 'hanging' ? y - z * 0.05 : y - z * 0.82;
@@ -665,7 +697,7 @@ function cvSplit(t) { if (CV_SPLIT.has(t)) return CV_SPLIT.get(t); let r = null;
     c.restore(); }
   P2.fillText = function (t, x, y, mw) { return draw(this, F, t, x, y, false); };
   P2.strokeText = function (t, x, y, mw) { return draw(this, S, t, x, y, true); };
-  P2.measureText = function (t) { t = seT(nmT(String(t))); const parts = cvSplit(String(t)); if (!parts) return M.call(this, t); const r = M.call(this, parts.filter(p => typeof p === 'string').join('')); return { actualBoundingBoxAscent: r.actualBoundingBoxAscent, actualBoundingBoxDescent: r.actualBoundingBoxDescent, width: widthOf(this, parts) }; };
+  P2.measureText = function (t) { t = seT(nmT(enT(String(t)))); const parts = cvSplit(String(t)); if (!parts) return M.call(this, t); const r = M.call(this, parts.filter(p => typeof p === 'string').join('')); return { actualBoundingBoxAscent: r.actualBoundingBoxAscent, actualBoundingBoxDescent: r.actualBoundingBoxDescent, width: widthOf(this, parts) }; };
 })();
 function hint(html) {
   const h = $('hint');
@@ -7813,7 +7845,7 @@ function restoExtraDraw(list) {
 const KAFE_BOARD = [858, 236, 90, 100];
 function kafeBoard() { const [x, y, w, h] = KAFE_BOARD; ctx.save(); ctx.globalAlpha = 0.9; roundRect(x, y, w, h, 6, '#1e2a24', '#6b4a2a'); ctx.restore();
   label('Menu Laut', x + w / 2, y + 13, 10, '#fff8e6'); let yy = y + 28;
-  for (const { dish: d } of pots()) { ctx.drawImage(DISH_ICON[d], x + 4, yy - 6, 18, 9); label((DISH_SHORT[d] || DISH[d].name.replace('Ikan ', '')).slice(0, 12), x + 25, yy, 8, G.dishes[d] ? '#f5f0e0' : '#8f8f86', 'left'); label(rp(dishPrice(d)).replace('Rp ', '').replace('.000', 'rb'), x + w - 4, yy + 9, 7, '#ffd76a', 'right'); yy += 14; }
+  for (const { dish: d } of pots()) { ctx.drawImage(DISH_ICON[d], x + 4, yy - 6, 18, 9); label(enT(DISH_SHORT[d] || DISH[d].name.replace('Ikan ', '')).slice(0, 12), x + 25, yy, 8, G.dishes[d] ? '#f5f0e0' : '#8f8f86', 'left'); label(rp(dishPrice(d)).replace('Rp ', '').replace(EN ? ',000' : '.000', EN ? 'k' : 'rb'), x + w - 4, yy + 9, 7, '#ffd76a', 'right'); yy += 14; }
 }
 function restoEndTxt(S) { const t = [];
   if (S.helpN) t.push(`🔥 Dambi bantu masak <b>${S.helpN}</b> porsi${S.helpPerf ? ` · ${S.helpPerf}× sempurna ✨` : ''}`);
@@ -8096,7 +8128,7 @@ function drawBuffet() {
     if (n > 0 && p.dish !== 'pindang') wdraw('steam' + (1 + Math.floor(now * 2 + p.x) % 2), p.x, p.y - 20, 0.65, false, 0.55); // pindang: uap sudah tergambar di sprite
     // label
     roundRect(p.x - 32, POT_Y + 14, 64, 38, 5, n > 0 ? 'rgba(43,26,14,.94)' : 'rgba(60,53,48,.92)', sel ? '#ffd76a' : '#c99a50');
-    const nm = (DISH[p.dish].name.startsWith('Ikan ') ? DISH[p.dish].name.replace('Ikan ', 'Ikan\n') : DISH[p.dish].name.replace(' ', '\n')).split('\n');
+    const nm = (EN ? enT(DISH[p.dish].name).replace(/ (?=\S*$)/, '\n') : DISH[p.dish].name.startsWith('Ikan ') ? DISH[p.dish].name.replace('Ikan ', 'Ikan\n') : DISH[p.dish].name.replace(' ', '\n')).split('\n');
     nm.forEach((s, i) => label(s, p.x, POT_Y + 25 + i * 12 - (nm.length - 1) * 4, 10, '#f5e6c8'));
     label('×' + n + (q ? ` +${q}` : ''), p.x, POT_Y + 45, 11, n > 0 ? '#9cff8a' : (q ? '#ffd76a' : '#ff8a8a'));
   }
@@ -13653,7 +13685,7 @@ function storyPlay(panels, done, opts = {}) {
   let i = -1, typed = 0, full = '', t0 = performance.now(), raf = 0, finished = false, tutup = 0; // tutup = waktu tirai mulai menutup
   let tunggu = 0;
   const show = () => {
-    i++; if (i >= panels.length) return end(); const p = panels[i]; full = nmT(p.text); typed = 0; tutup = 0; box.textContent = ''; t0 = performance.now() + (stSiap(p) ? 0 : 1e9); tunggu = performance.now(); ov.classList.toggle('atas', p.bg === 'dermaga');
+    i++; if (i >= panels.length) return end(); const p = panels[i]; full = nmT(enT(p.text)); typed = 0; tutup = 0; box.textContent = ''; t0 = performance.now() + (stSiap(p) ? 0 : 1e9); tunggu = performance.now(); ov.classList.toggle('atas', p.bg === 'dermaga');
     if (p.card) { card.classList.remove('hidden'); card.innerHTML = `<div class="from">📧 ${p.card.from}</div><div class="subj">${p.card.subj}</div><div class="body">${p.card.body}</div>`; } else card.classList.add('hidden');
   };
   const end = () => { if (finished) return; finished = true; cancelAnimationFrame(raf); window.removeEventListener('keydown', key, true); ov.classList.add('fade'); setTimeout(() => { ov.remove(); done && done(); }, 450); };
@@ -15556,7 +15588,7 @@ const jkReady = () => { const c = jkCur(); return !!c && jkProg() >= c[2]; };
 function jkGive() { const J = jkState(); if (J.done >= JK_CH.length) return; J.ch = J.done; J.base = JK_CH[J.ch][1](); J.ask = 0; save(); }
 function jkReport() { const J = jkState(), c = jkCur(); if (!c || !jkReady()) return; G.money += c[3]; J.done++; J.ch = -1; fAdd('jaka', 2); gainXp(20 + J.done * 5, 'tantangan Kang Jaka'); sfx('coin'); updateHUD(); save();
   const all = J.done >= JK_CH.length; friendChat('jaka', (all ? 'Hebat pisan, Jang! Semua tantangan Akang sudah kamu taklukkan. Sekarang kamu pekemah sejati, bukan turis lagi! 🏔️' : JK_DONE[J.done % JK_DONE.length])
-    + `<div class="dlg-req">🎯 Tantangan selesai · 💰 +Rp ${c[3].toLocaleString('id-ID')} · ★ keakraban +2${all ? ' · 🏅 <b>Murid Kang Jaka</b>' : ''}</div>`, 1, all ? [] : [['🎯 Tantangan berikutnya', 'green', () => { jkGive(); jakaTalk(true); }]]); }
+    + `<div class="dlg-req">🎯 Tantangan selesai · 💰 +Rp ${c[3].toLocaleString(LOKAL)} · ★ keakraban +2${all ? ' · 🏅 <b>Murid Kang Jaka</b>' : ''}</div>`, 1, all ? [] : [['🎯 Tantangan berikutnya', 'green', () => { jkGive(); jakaTalk(true); }]]); }
 const JK_DONE = ['Mantap, Jang! Akang rekam buat vlog, ya. Penonton pasti suka.', 'Nah, gitu! Alam itu guru paling sabar, asal kita mau belajar.', 'Wih, cepat juga kamu. Akang dulu butuh seminggu buat itu, hehe.'];
 setInterval(() => { try { if (!G || menuOpen) return; const J = jkState(); if (J.ch >= 0 && !J.ask && jkReady()) { J.ask = 1; toast(`🎒 Tantangan Kang Jaka beres: <b>${jkCur()[0]}</b>! Lapor ke Kang Jaka di lokasi kemah.`, 5000); } } catch (e) {} }, 3000);
 // ---------- obrolan ----------
@@ -15739,10 +15771,10 @@ const vlogOpen = () => VLOG_EP.filter(e => e[3](jkState()));
 function vlogSubs() { const J = jkState(); return 300 + J.done * 450 + (G.scenes && G.scenes.jk8 ? 5200 : 0) + Math.floor(G.day * 7); }
 setInterval(() => { try { if (!G || !G.jaka || menuOpen) return; const V = vlogS(), n = vlogOpen().length; if (n > V.n) { V.n = n; if (n > 1) toast('🎥 Episode baru <b>Jaka Ngaprak</b> tayang! Tonton di HP › Jaka Ngaprak.', 4500); } } catch (e) {} }, 4000);
 function vlogPage(h, card) { const V = vlogS(), L = vlogOpen();
-  h('🎥 Jaka Ngaprak'); card(`<div style="display:flex;gap:8px;align-items:center"><div class="fico" style="width:44px;height:44px;background-image:url(assets/npc/jaka_potret.webp);background-size:300% 100%"></div><div><b>Jaka Ngaprak</b><div class="sub">👥 ${vlogSubs().toLocaleString('id-ID')} pengikut · ${L.length} episode</div></div></div>`);
+  h('🎥 Jaka Ngaprak'); card(`<div style="display:flex;gap:8px;align-items:center"><div class="fico" style="width:44px;height:44px;background-image:url(assets/npc/jaka_potret.webp);background-size:300% 100%"></div><div><b>Jaka Ngaprak</b><div class="sub">👥 ${vlogSubs().toLocaleString(LOKAL)} pengikut · ${L.length} episode</div></div></div>`);
   if (!L.length) { card('<div class="sub">Belum ada episode. Kenalan dulu dengan Kang Jaka di lokasi kemah.</div>'); return; }
   for (const e of L.slice().reverse()) { const i = VLOG_EP.indexOf(e), nw = !V.seen[i], views = Math.floor((800 + i * 650 + (i === 9 ? 9000 : 0)) * (1 + (G.day % 5) * 0.05));
-    const c = card(`<div style="position:relative;height:110px;border-radius:8px;background:url(assets/${e[1]}.webp) center/cover"><span style="position:absolute;left:6px;bottom:6px;background:#c0392b;color:#fff;border-radius:4px;padding:1px 6px;font-size:11px">▶ ${nw ? 'BARU' : 'ditonton'}</span></div><b>${e[0]}</b><div class="sub">${views.toLocaleString('id-ID')}× ditonton</div>`);
+    const c = card(`<div style="position:relative;height:110px;border-radius:8px;background:url(assets/${e[1]}.webp) center/cover"><span style="position:absolute;left:6px;bottom:6px;background:#c0392b;color:#fff;border-radius:4px;padding:1px 6px;font-size:11px">▶ ${nw ? 'BARU' : 'ditonton'}</span></div><b>${e[0]}</b><div class="sub">${views.toLocaleString(LOKAL)}× ditonton</div>`);
     c.style.cursor = 'pointer'; c.onclick = () => vlogWatch(i); }
 }
 function vlogWatch(i) { const e = VLOG_EP[i], V = vlogS(), first = !V.seen[i]; V.seen[i] = G.day;
@@ -18738,7 +18770,7 @@ function phoneShow(id, arg) {
     h('💾 Simpan Permainan');
     card(`<div class="sub">Simpan otomatis aktif (tiap pindah lokasi & tiap 10 detik). Gunakan slot untuk menyimpan cadangan.</div>`);
     for (let i = 1; i <= 3; i++) {
-      const g = readSlot(i), c = card(`<b>Slot ${i}</b><div class="sub">${slotInfo(g)}${g && g.savedAt ? ' · disimpan ' + new Date(g.savedAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : ''}</div>`);
+      const g = readSlot(i), c = card(`<b>Slot ${i}</b><div class="sub">${slotInfo(g)}${g && g.savedAt ? ' · disimpan ' + new Date(g.savedAt).toLocaleString(LOKAL, { dateStyle: 'short', timeStyle: 'short' }) : ''}</div>`);
       const r = el('div', { class: 'ph-row', style: 'margin-top:8px' });
       r.append(btn('Simpan di sini', 'green', () => {
         if (g && !confirm(`Timpa Slot ${i}?`)) return;
@@ -18904,6 +18936,7 @@ function phoneShow(id, arg) {
       ca.append(btn(G.alarm ? '🔕 Matikan alarm' : '⏰ Nyalakan alarm', '', () => { G.alarm = !G.alarm; save(); phone.stack.pop(); phoneShow('setting'); })); }
     { const cd = card(`<b>🎚️ Mode Kesulitan</b><div class="sub">Sekarang: <b>${DIFF[diffId()].nm}</b>. Bisa diganti kapan saja tanpa hukuman.</div>`); cd.append(btn('Ganti mode', '', () => { phoneClose(); diffPick(); })); }
     card(`<b>Nama tokoh</b><div class="sub">Sekarang: <b>${NAMA}</b>. Semua teman akan memanggilmu dengan nama ini.</div>`).append(btn('Ganti nama', '', () => { phoneClose(); nmPilih(nm => { NAMA = G.nama = nm; nmSigns(); updateHUD(); save(); toast(`Mulai sekarang kamu dipanggil <b>${nm}</b>`, 3500); }); }));
+    { const cb = card(`<b>Bahasa / Language</b><div class="sub">${EN ? 'English (Beta)' : 'Bahasa Indonesia'}</div>`); cb.append(btn(EN ? 'Ganti ke Bahasa Indonesia' : 'Switch to English (Beta)', '', () => gantiBahasa(EN ? 'id' : 'en'))); }
     const on = localStorage.getItem('bambi_sound') !== 'off';
     const c1 = card(`<b>Suara efek</b><div class="sub">${on ? 'Menyala' : 'Mati'}</div>`);
     c1.append(btn(on ? '🔇 Matikan' : '🔊 Nyalakan', '', () => { localStorage.setItem('bambi_sound', on ? 'off' : 'on'); phone.stack.pop(); phoneShow('setting'); }));
@@ -18963,8 +18996,8 @@ function titleButtons() { const g = load(), dv = devOn() ? ' <span class="tb-dev
   $('btn-new').querySelector('.tb-l').innerHTML = '✦ Main Baru' + dv;
   $('btn-slots').classList.toggle('hidden', !(g || [1, 2, 3].some(i => readSlot(i)))); }
 function saveLoc(g) { return ((typeof LOCNAME !== 'undefined' && LOCNAME[g.scene]) || SCENE_NAME[g.scene] || '').replace(/^Lokasi \d+ · /, ''); }
-function saveWhen(t) { if (!t) return ''; const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-  return d.toDateString() === now.toDateString() ? `hari ini ${hm}` : `${d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })} ${hm}`; }
+function saveWhen(t) { if (!t) return ''; const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString(LOKAL, { hour: '2-digit', minute: '2-digit', hour12: false });
+  return d.toDateString() === now.toDateString() ? `hari ini ${hm}` : `${d.toLocaleDateString(LOKAL, { day: 'numeric', month: 'short' })} ${hm}`; }
 function saveCard(g, title, act) { const M = musimOf(g.day), D = DIFF[g.diff] || DIFF.biasa;
   return `<div class="sv-card"><div class="sv-face"></div><div class="sv-info"><div class="sv-t">${title}</div>
     <div class="sv-l"><b>Dambi</b> · ⭐ Lv ${g.lv || 1} · ${D.nm}</div>
@@ -18987,6 +19020,7 @@ function titleSlots() {
   $('slot-x').onclick = () => box.remove();
 }
 $('btn-slots').onclick = titleSlots;
+$('title-lang').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.l === (EN ? 'en' : 'id')); b.onclick = () => { if (b.dataset.l !== (EN ? 'en' : 'id')) gantiBahasa(b.dataset.l); }; });
 // kontrol sentuh: muncul otomatis di perangkat layar sentuh (HP/tablet Android)
 const TOUCH = { pad: {}, ctx: '' };
 function touchKey(k, on) { if (on) { if (!keys[k]) pressed[k] = true; keys[k] = true; } else keys[k] = false; }
@@ -19044,7 +19078,7 @@ function touchCtx() { if (HOLD && !EAT) return [['g', `<img class="ti" src="asse
   // dialog: sentuh di mana saja = lanjut. Kalau ada pilihan jawaban, tetap harus memencet pilihannya
   addEventListener('click', e => { if (!ujang.dlg || $('dlg').classList.contains('hidden') || !e.target.closest || e.target.closest('button,a,input,#hud,.nm-ov')) return; const t = e.target;
     if (!t.closest('#dlg') && t !== document.documentElement && t !== document.body && !['wrap', 'game', 'touch'].includes(t.id)) return;
-    const b = [...$('dlg-btns').querySelectorAll('button')].filter(x => !x.disabled), z = b[b.length - 1]; if (z && (b.length === 1 || /^\s*oke/i.test(z.textContent))) z.click(); });
+    const b = [...$('dlg-btns').querySelectorAll('button')].filter(x => !x.disabled), z = b[b.length - 1]; if (z && (b.length === 1 || /^\s*ok/i.test(z.textContent))) z.click(); });
   addEventListener('pointermove', e => { if (org && e.pointerId === pid) move(e); }); addEventListener('pointerup', end); addEventListener('pointercancel', end);
   setInterval(() => { const hide = scene === 'title' || menuOpen; $('touch').classList.toggle('hidden', hide); $('touch').classList.toggle('perahu', scene === 'perahu'); if (hide && pid !== null) { pid = null; setDir([]); lepas(); }
     const c = hide ? [] : touchCtx(), sig = c.map(x => x[0] + x[2]).join('|'); if (sig === TOUCH.ctx) return; TOUCH.ctx = sig;

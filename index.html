@@ -7,7 +7,14 @@
 <link rel="preload" as="image" href="assets/cover.jpg?v=4" fetchpriority="high">
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=55">
+<link rel="stylesheet" href="style.css?v=56">
+<script>
+// bahasa: pilihan pemain; belum memilih = pemain lama / orang Indonesia → id, selain itu → en
+(function () { var b, s = window.localStorage; try { b = s.getItem('bambi_lang'); if (!b) { var ada = Object.keys(s).some(function (k) { return /^bambi/.test(k) && !/^bambi_(vol_|music|sound|dev)/.test(k); });
+  var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+  b = ada || /^(id|in|su|jv)\b/i.test(navigator.language || '') || /^Asia\/(Jakarta|Pontianak|Makassar|Jayapura)$/.test(tz) ? 'id' : 'en'; } } catch (e) {}
+  window.BAHASA = b === 'en' ? 'en' : 'id'; if (b === 'en') document.write('<script src="lang_en.js?v=4"><\/script>'); })();
+</script>
 </head>
 <body>
 <div id="wrap">
@@ -71,6 +78,7 @@
         <button id="btn-new"><span class="tb-l">✦ Main Baru</span></button>
         <button id="btn-slots" class="hidden"><span class="tb-l">📂 Pilih Simpanan</span></button>
       </div>
+      <div id="title-lang"><button data-l="id">Indonesia</button><button data-l="en">English <small>Beta</small></button></div>
       <details id="controls">
         <summary>🎮 Kontrol</summary>
         WASD / Panah — jalan · E — interaksi · SPASI — lempar / sentak / gulung · G — ngemil (energi)<br>
@@ -83,6 +91,6 @@
   </div>
 </div>
 <script src="title_fx.js?v=7"></script>
-<script src="game.js?v=519"></script>
+<script src="game.js?v=520"></script>
 </body>
 </html>
