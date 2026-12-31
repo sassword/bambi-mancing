@@ -13464,77 +13464,121 @@ const phone = { open: false, stack: [] };
 // =====================================================================
 const CUTI_HARI = 60;
 const cutiLeft = () => G.cuti ? G.cuti.len - (G.day - G.cuti.start) : CUTI_HARI;
-// ---- panel cerita (pembuka & akhir). Gambar opsional assets/story/<id>.webp; kalau belum ada, digambar dengan kode
-const STORY_IMG = {};
-function storyLoadImgs(ids) { for (const id of ids) if (!STORY_IMG[id]) { const im = new Image(); im.onload = () => { STORY_IMG[id] = im; }; im.onerror = () => { if (!pngFallback(im)) STORY_IMG[id] = false; }; im.src = `assets/story/${id}.webp`; STORY_IMG[id] = null; } }
-const INTRO = [
+const INTRO = [ // v518: adegan pixel art bergerak (blok storyBG). top: 1 = kotak teks di atas
   { id: 'intro1', bg: 'kota', text: 'Jakarta. Gedung-gedung tinggi, macet setiap pagi, dan target yang tak pernah habis.' },
   { id: 'intro2', bg: 'laptop', text: 'Dambi sudah tiga tahun hampir tiap hari lembur. Kepala penuh angka, hati terasa kosong.' },
   { id: 'intro3', bg: 'email', text: 'Suatu pagi, Dambi memberanikan diri mengajukan cuti besar.', card: { from: 'HRD', subj: 'Pengajuan Cuti Besar — DISETUJUI', body: `Cuti ${CUTI_HARI} hari mulai besok. Selamat beristirahat.` } },
-  { id: 'intro4', bg: 'jalan', van: 'kanan', text: 'Dambi, arek Malang yang merantau ke Jakarta, naik travel pagi menuju Waduk Saguling, tempat ia dulu menghabiskan liburan sekolah di rumah Budhe dan belajar mancing dari Mang Ujang.' },
-  { id: 'intro5', bg: 'dermaga', text: 'Satu musim untuk beristirahat… atau awal dari hidup yang baru?' },
+  { id: 'intro4', bg: 'jalan', text: 'Dambi, arek Malang yang merantau ke Jakarta, naik travel pagi menuju Waduk Saguling.' },
+  { id: 'intro5', bg: 'kenangan', text: 'Di sanalah ia dulu menghabiskan liburan sekolah di rumah Budhe, dan belajar mancing dari Mang Ujang.' },
+  { id: 'intro6', bg: 'dermaga', text: 'Satu musim untuk beristirahat… atau awal dari hidup yang baru?' },
 ];
-function storyBG(c, p, t) { // latar panel yang digambar kode (dipakai kalau gambar panel belum ada)
-  const g = c.getContext('2d'), w = c.width, h = c.height, im = STORY_IMG[p.id];
-  if (im) { g.drawImage(im, 0, 0, w, h); return; }
-  if (p.bg === 'jalan') { // perjalanan: panorama danau & bukit bergeser, jalan aspal, travel BABAYA melaju
-    storyLoadImgs(['van_kanan', 'van_kiri']);
-    const pano = IMG.pano_siang, roadY = h * 0.55;
-    if (pano) { const sc = roadY / (pano.height * 0.62), dw = pano.width * sc, off = (t * 0.03) % dw; for (let x = -off; x < w; x += dw) g.drawImage(pano, 0, 0, pano.width, pano.height * 0.62, x, 0, dw, roadY); }
-    else { g.fillStyle = '#8fd0ff'; g.fillRect(0, 0, w, roadY); }
-    g.fillStyle = '#5b8f3a'; g.fillRect(0, roadY - 10, w, 16);                        // bahu jalan rumput
-    g.fillStyle = '#3d3f47'; g.fillRect(0, roadY + 6, w, h - roadY);                  // aspal
-    g.fillStyle = '#bfc3cc'; g.fillRect(0, roadY + 6, w, 4); g.fillRect(0, h - 8, w, 4);
-    g.fillStyle = '#f2f2f2'; const dash = 90, ofs = (t * 0.45) % (dash * 2); for (let x = -ofs; x < w; x += dash * 2) g.fillRect(x, roadY + (h - roadY) * 0.36, dash, 7); // marka bergerak
-    const van = STORY_IMG['van_' + (p.van || 'kanan')];
-    if (van) { const vw = w * 0.36, vh = vw * van.height / van.width, bob = Math.abs(Math.sin(t / 90)) * 3;
-      g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(w * 0.5, roadY + (h - roadY) * 0.3 + vh * 0.02, vw * 0.46, 12, 0, 0, Math.PI * 2); g.fill();
-      g.drawImage(van, w * 0.5 - vw / 2, roadY + (h - roadY) * 0.3 - vh - bob, vw, vh); }
-    return;
-  }
-  if (p.bg === 'dermaga' || p.bg === 'bus') {
-    const bg = IMG[p.bg === 'dermaga' ? 'dermaga' : 'hub_siang']; if (bg) g.drawImage(bg, 0, 0, w, h);
-    if (p.bg === 'bus' && IMG.bus_img) { const bw = w * 0.42, bh = bw * IMG.bus_img.height / IMG.bus_img.width, x = w * 1.1 - ((t * 0.08) % (w * 1.6)); g.drawImage(IMG.bus_img, x, h * 0.62, bw, bh); }
-    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, w, h); return;
-  }
-  // kota: gambar panorama gedung Jakarta, bergeser pelan (kalau gambarnya ada); malam/laptop/email = digelapkan
-  storyLoadImgs(['kota']); const kota = STORY_IMG.kota;
-  if (kota) {
-    const sc = h / kota.height, dw = kota.width * sc, pan = (dw - w) * (0.5 - 0.5 * Math.cos(t / 9000));
-    g.drawImage(kota, -pan, 0, dw, h);
-    if (p.bg !== 'kota') { g.fillStyle = 'rgba(8,12,40,.72)'; g.fillRect(0, 0, w, h); }
-  } else {
-  // kota malam: gedung-gedung dengan jendela menyala
-  const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#0b1026'); sky.addColorStop(1, '#2b2a4a'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
-  let x = -10, s = 7;
-  while (x < w) { s = (s * 9301 + 49297) % 233280; const bw = 60 + (s % 90), bh = h * (0.35 + (s % 100) / 180); g.fillStyle = '#151a33'; g.fillRect(x, h - bh, bw, bh);
-    for (let yy = h - bh + 12; yy < h - 10; yy += 16) for (let xx = x + 8; xx < x + bw - 8; xx += 14) { const on = ((xx * 7 + yy * 13 + s) % 5) < 2; if (on) { g.fillStyle = 'rgba(255,214,120,.75)'; g.fillRect(xx, yy, 7, 9); } }
-    x += bw + 6; }
-  }
-  if (p.bg === 'laptop' || p.bg === 'email') {
-    if (!kota) { g.fillStyle = 'rgba(8,10,22,.65)'; g.fillRect(0, 0, w, h); }
-    const lx = w * 0.3, ly = h * 0.28, lw = w * 0.4, lh = h * 0.42; // laptop
-    const glow = g.createRadialGradient(w / 2, h * 0.5, 10, w / 2, h * 0.5, w * 0.5); glow.addColorStop(0, 'rgba(120,170,255,.35)'); glow.addColorStop(1, 'rgba(120,170,255,0)'); g.fillStyle = glow; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#2a2f45'; g.fillRect(lx - 10, ly - 10, lw + 20, lh + 20); g.fillStyle = '#cfe0ff'; g.fillRect(lx, ly, lw, lh);
-    g.fillStyle = '#2a2f45'; g.fillRect(lx - 40, ly + lh + 10, lw + 80, 18);
-    if (p.bg === 'laptop') { g.fillStyle = '#8aa4d6'; for (let i = 0; i < 9; i++) g.fillRect(lx + 20, ly + 20 + i * 22, (lw - 40) * (0.4 + ((i * 37) % 60) / 100), 10); }
-  }
-}
+// ---------- v518: ADEGAN CERITA PIXEL ART (pembuka & akhir) ----------
+// Semua dari sprite/latar game; kamar_* & lapisannya dibuat hasil_ai/intro/olah.py. Kanvas 1280×720. t = ms sejak adegan mulai (gerak), jangan memperbesar gambar.
+const ST_SRC = { kota: 'story/kota.webp', jalan: 'bus/jalan_sunda.webp', van: 'story/van_kanan.webp', angkot: 'kawi/v_angkot.webp', motor: 'kawi/v_motor.webp', mpv: 'kawi/v_mpv.webp', cross: 'kawi/v_cross.webp', ev: 'kawi/v_ev.webp',
+  malam: 'story/kamar_malam.webp', pagi: 'story/kamar_pagi.webp', kursi: 'story/kursi_malam.webp', punggung: 'story/dambi_malam.webp', idle: 'bambi_hd/idle.webp?s3', wave: 'bambi_hd/wave.webp?s3', jalanR: 'bambi_hd/walk_right.webp?s3', up: 'bambi_hd/walk_up.webp?s3',
+  siang: 'bg/dermaga.webp', senja: 'bg/dermaga_sore.webp', ujang: 'npc/ujang_duduk.webp', saung: 'extra/saung_ujang.webp', kecil: 'npc/walk_daerah16.webp', kucing: 'npc/kucing_warung.webp', kuntul: 'npc/kuntul.webp', asap: 'camp/fx_asap.webp', kilau: 'extra/fx_kilau.webp' };
+const ST_NEED = { kota: ['kota', 'jalan', 'angkot', 'motor', 'mpv', 'cross', 'ev'], laptop: ['malam', 'kursi', 'punggung'], email: ['pagi', 'idle', 'wave'], jalan: ['jalan', 'van', 'idle'], kenangan: ['siang', 'saung', 'ujang', 'kecil', 'jalan'], dermaga: ['senja', 'jalanR', 'up', 'kucing'] };
+const STI = {}; // gambar biasa (Image), bukan ImageBitmap
+function storyLoadImgs(keys) { for (const k of keys || Object.keys(ST_SRC)) if (!STI[k]) { const im = STI[k] = new Image(); im.src = 'assets/' + ST_SRC[k]; } }
+const stOk = k => { const im = STI[k]; return im && im.complete && im.naturalWidth > 0; };
+const stSiap = p => (ST_NEED[p.bg] || []).every(k => !STI[k] || STI[k].complete); // gagal dimuat juga dianggap selesai supaya cerita tidak macet
+function stF(g, k, f, n, x, y, h, flip, row, rows) { // sprite lembar: frame f dari n, kaki di (x, y), tinggi h
+  if (!stOk(k)) return; const im = STI[k], w = im.naturalWidth / n, H0 = im.naturalHeight / (rows || 1), q = h / H0; g.save(); g.translate(Math.round(x), Math.round(y)); if (flip) g.scale(-1, 1); g.drawImage(im, Math.floor(f) % n * w, (row || 0) * H0, w, H0, -w * q / 2, -h, w * q, h); g.restore(); }
+function stTile(g, k, sy, sh, off, y, q) { // gambar diulang bergantian dicerminkan supaya sambungannya tidak terlihat
+  if (!stOk(k)) return; const im = STI[k], iw = im.naturalWidth, dw = Math.floor(iw * q), w = 1280; let n = Math.floor(off / dw), x = n * dw - off;
+  for (; x < w; x += dw, n++) { g.save(); g.translate(Math.round(x) + (n & 1 ? dw : 0), y); if (n & 1) g.scale(-1, 1); g.drawImage(im, 0, sy, iw, sh, 0, 0, dw + 1, sh * q); g.restore(); } }
+const stGlow = (g, x, y, r, c, a) => { g.save(); g.globalCompositeOperation = 'lighter'; const d = g.createRadialGradient(x, y, 2, x, y, r); d.addColorStop(0, `rgba(${c},${a})`); d.addColorStop(1, `rgba(${c},0)`); g.fillStyle = d; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); };
+function stBurung(g, t, y, x0, v, h, a = 1) { g.save(); g.globalAlpha = a; const x = x0 + t * v; if (x < 1360) stF(g, 'kuntul', 2 + Math.floor(t / 170) % 2, 4, x, y + Math.sin(t / 700 + y) * 8, h); g.restore(); }
+// kendaraan macet: [gambar, frame, lebar, warna roda...]; jarak antarmobil tetap, seluruh barisan maju-berhenti
+const ST_MACET = [['mpv', 210], ['angkot', 196], ['motor', 128], ['cross', 212], ['ev', 236], ['angkot', 196], ['motor', 128], ['mpv', 210]];
+function stMacet(g, t, y, dir, q, seed) { const gap = 26, tot = ST_MACET.reduce((a, c) => a + c[1] * q + gap, 0), fase = t / 1000 + seed, maju = (fase - Math.sin(fase * 1.5) / 1.5) * 26, jalan = 1 - Math.cos(fase * 1.5);
+  let x = (seed * 137) % tot; ST_MACET.forEach((c, i) => { const w = c[1] * q; let p = ((x + w / 2 + maju) % tot + tot) % tot - 160; x += w + gap; const X = dir > 0 ? p : 1280 - p; if (!stOk(c[0])) return; const im = STI[c[0]], h = w / (im.naturalWidth / 2 / im.naturalHeight);
+    g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(X, y - 2, w * 0.46, 7 * q, 0, 0, Math.PI * 2); g.fill();
+    stF(g, c[0], jalan > 0.25 ? Math.floor(t / 130) : 0, 2, X, y + (jalan < 0.25 ? Math.round(Math.sin(t / 60 + i)) * 0.7 : 0), h, dir < 0);
+    if (dir > 0 && i % 2 === 0 && stOk('asap')) { const a = STI.asap, fr = Math.floor(t / 160 + i) % 4, aw = a.naturalWidth / 4; g.save(); g.globalAlpha = 0.4; g.drawImage(a, fr * aw, 0, aw, a.naturalHeight, X - w / 2 - 26, y - 44, 30, 40); g.restore(); }
+    const k = (t / 1000 + i * 1.7 + seed) % 7; if (k < 1.1 && i % 3 === 1 && X > 120 && X < 1160) { const by = y - h - 16 - k * 6; g.save(); g.font = 'bold 17px "Trebuchet MS", sans-serif'; g.textAlign = 'center'; g.fillStyle = '#2b1a10'; g.fillRect(X - 44, by - 20, 88, 28); g.fillStyle = '#fff6e0'; g.fillRect(X - 41, by - 17, 82, 22); g.fillStyle = '#c0392b'; g.fillText('TIN TIIN!', X, by); g.restore(); } }); }
+function stKota(g, t) {
+  const im = STI.kota, q = 0.82, dw = 2000 * q; g.fillStyle = '#6db9ee'; g.fillRect(0, 0, 1280, 720);
+  if (stOk('kota')) g.drawImage(im, -Math.min(dw - 1280, 40 + t * 0.012), -30, dw, 667 * q);
+  const sun = g.createLinearGradient(0, 0, 0, 500); sun.addColorStop(0, 'rgba(255,190,110,.10)'); sun.addColorStop(1, 'rgba(255,170,90,.32)'); g.fillStyle = sun; g.fillRect(0, 0, 1280, 500); // pagi berkabut asap
+  stTile(g, 'jalan', 826, 198, 0, 440, 0.95); g.fillStyle = '#50525f'; g.fillRect(0, 626, 1280, 94);
+  stMacet(g, t, 512, -1, 0.82, 3); stMacet(g, t, 606, 1, 1, 0); }
+const ST_KX = 20; // geser potongan kamar (1320 px) ke layar 1280
+function stMalam(g, t) {
+  const px = ST_KX + Math.sin(t / 5200) * 16; if (stOk('malam')) g.drawImage(STI.malam, -px, 0); const X = v => v - px;
+  { const kx = 1500 - (t * 0.16) % 3400; g.save(); g.beginPath(); for (const r of [[622, 110, 76, 126], [706, 110, 55, 126], [776, 110, 142, 126]]) g.rect(X(r[0]), r[1], r[2], r[3]); g.clip(); // KRL malam lewat di luar jendela
+    g.fillStyle = '#14182c'; g.fillRect(X(kx), 176, 620, 34); g.fillStyle = '#7a2430'; g.fillRect(X(kx), 201, 620, 4); g.fillStyle = '#ffe2a0'; for (let i = 0; i < 24; i++) if (i % 6 !== 5) g.fillRect(X(kx + 10 + i * 25), 183, 16, 11); g.restore(); }
+  const kd = 0.82 + Math.sin(t / 90) * 0.03 + (Math.sin(t / 1300) > 0.97 ? -0.15 : 0);
+  g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(120,180,255,${0.5 * kd})`; g.beginPath(); g.moveTo(X(956), 367); g.lineTo(X(1031), 367); g.lineTo(X(1032), 412); g.lineTo(X(956), 412); g.fill(); g.restore();
+  // Dambi mengetik; sesekali terkantuk (kepala turun)
+  const c = (t / 1000) % 6, k = c > 4 && c < 5.4 ? Math.sin((c - 4) / 1.4 * Math.PI) * 9 : Math.abs(Math.sin(t / 150)) * 1.4;
+  if (stOk('punggung')) { const z = 0.66; g.drawImage(STI.punggung, 16, 0, 96, 124, X(955 - 50 * z), 368 + k, 96 * z, 124 * z); } if (stOk('kursi')) g.drawImage(STI.kursi, X(904), 430);
+  stGlow(g, X(1060), 372, 230, '255,196,110', 0.5); stGlow(g, X(992), 392, 250, '110,170,255', 0.42 * kd);
+  if (c > 4.1) { g.save(); g.font = 'bold 22px "Trebuchet MS", sans-serif'; g.fillStyle = '#cfe0ff'; for (let i = 0; i < 3; i++) { const a = c - 4.1 - i * 0.35; if (a > 0) { g.globalAlpha = Math.max(0, 1 - a / 1.5); g.fillText('z', X(990) + i * 14 + a * 10, 356 - i * 14 - a * 20); } } g.restore(); }
+  { const x = X(1043), y = 59, a = t / 260, b = -0.6 + t / 9000; g.save(); g.fillStyle = '#4c4a80'; g.beginPath(); g.arc(x, y, 36, 0, Math.PI * 2); g.fill(); g.lineCap = 'round'; g.strokeStyle = '#17152c'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(b) * 20, y - Math.cos(b) * 20); g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(a / 8) * 31, y - Math.cos(a / 8) * 31); g.stroke(); g.restore(); } // jam berputar cepat: malam terus berlalu
+  const v = g.createRadialGradient(X(990), 400, 200, X(990), 400, 900); v.addColorStop(0, 'rgba(4,5,20,0)'); v.addColorStop(1, 'rgba(4,5,20,.72)'); g.fillStyle = v; g.fillRect(0, 0, 1280, 720); }
+function stPagi(g, t) {
+  if (stOk('pagi')) g.drawImage(STI.pagi, -ST_KX, 0);
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.13 + Math.sin(t / 1400) * 0.03; g.fillStyle = '#ffe6a8'; for (const [a, b] of [[602, 742], [756, 897]]) { g.beginPath(); g.moveTo(a, 28); g.lineTo(b, 28); g.lineTo(b - 130, 640); g.lineTo(a - 230, 640); g.fill(); } g.restore();
+  for (let i = 0; i < 16; i++) { const y = (i * 97 + t * 0.012) % 560, x = 470 + (i * 131) % 380 - y * 0.2 + Math.sin(t / 900 + i) * 8; g.fillStyle = `rgba(255,244,200,${0.35 + 0.3 * Math.sin(t / 500 + i)})`; g.fillRect(Math.round(x), Math.round(y) + 40, 3, 3); } // debu berkilau
+  const s = t / 1000, lompat = s > 1.1 && s < 4.1 ? Math.abs(Math.sin((s - 1.1) * Math.PI * 1.35)) * 34 : 0, x = 690, y = 580;
+  g.fillStyle = `rgba(60,30,10,${0.28 - lompat * 0.004})`; g.beginPath(); g.ellipse(x, y - 3, 40 - lompat * 0.4, 11, 0, 0, Math.PI * 2); g.fill();
+  if (s < 1.1) stF(g, 'idle', t / 160, 8, x, y, 190); else stF(g, 'wave', t / 260, 2, x, y - lompat, 190);
+  if (s > 1.1 && stOk('kilau')) for (let i = 0; i < 6; i++) { const f = (t / 140 + i * 1.3) % 6; if (f < 4) stF(g, 'kilau', f, 4, x + Math.cos(i * 1.05) * 96, y - 90 + Math.sin(i * 1.05) * 100, 26); } }
+function stJalan(g, t) {
+  const off = t * 0.3; g.fillStyle = '#50525f'; g.fillRect(0, 600, 1280, 120); stTile(g, 'jalan', 200, 824, off, -26, 0.78); stBurung(g, t, 130, -80, 0.05, 44); stBurung(g, t, 170, -230, 0.05, 36);
+  const q = 0.52, vx = 470 + Math.sin(t / 1900) * 26, bob = Math.abs(Math.sin(t / 95)) * 2.5, vw = 671 * q, vh = 309 * q, y = 590 - vh - bob;
+  if (!stOk('van')) return; const im = STI.van;
+  for (let i = 0; i < 5; i++) { const a = (t / 700 + i / 5) % 1; g.fillStyle = `rgba(222,214,190,${0.35 * (1 - a)})`; const r = 5 + a * 14; g.beginPath(); g.arc(vx - 6 - a * 90, 584 - a * 16 - (i % 2) * 6, r, 0, Math.PI * 2); g.fill(); }
+  g.drawImage(im, vx, y, vw, vh);
+  for (const [cx, cy] of [[157, 262], [550, 262]]) { const r = 27; g.save(); g.translate(vx + cx * q, y + cy * q); g.beginPath(); g.arc(0, 0, r * q, 0, Math.PI * 2); g.clip(); g.rotate(t / 55); g.drawImage(im, cx - r, cy - r, r * 2, r * 2, -r * q, -r * q, r * 2 * q, r * 2 * q); g.restore(); }
+  if (stOk('idle')) { g.save(); g.beginPath(); g.rect(vx + 378 * q, y + 66 * q, 84 * q, 62 * q); g.clip(); g.drawImage(STI.idle, (Math.floor(t / 400) % 5 === 3 ? 7 : 0) * 132, 0, 132, 130, vx + 380 * q, y + 62 * q, 40, 40); g.fillStyle = 'rgba(150,200,240,.16)'; g.fillRect(vx + 370 * q, y + 60 * q, 60, 40); g.restore(); } } // Dambi di dekat jendela
+let stFoto = null; // kanvas kenangan: warna foto lama
+function stKenangan(g, t) {
+  stJalan(g, t + 9000); g.fillStyle = 'rgba(24,14,8,.62)'; g.fillRect(0, 0, 1280, 720); const FW = 820, FH = 470, a = Math.min(1, t / 650), e = 1 - Math.pow(1 - a, 3);
+  if (!stFoto) stFoto = document.createElement('canvas'); if (stFoto.width !== FW) { stFoto.width = FW; stFoto.height = FH; } const f = stFoto.getContext('2d');
+  if (stOk('siang')) f.drawImage(STI.siang, 380, 430, FW, FH, 0, 0, FW, FH);
+  for (let i = 0; i < 14; i++) { const k = Math.sin(t / 330 + i * 2.1); if (k > 0) { f.fillStyle = `rgba(255,255,255,${k * 0.7})`; f.fillRect(150 + (i * 83) % 520, 12 + (i * 47) % 200, 7, 2); } }
+  if (stOk('saung')) f.drawImage(STI.saung, 0, 0, 443, 360, 440, 96, 370, 301); // Mang Ujang duduk di saung, bercerita ke Dambi kecil
+  const cerita = Math.floor(t / 2600) % 2; stF(f, 'ujang', cerita ? (Math.floor(t / 320) % 2 ? 2 : 0) : Math.floor(t / 1300) % 2, 4, 596, 372, 118, true);
+  const lonjak = !cerita && t > 2600 ? Math.abs(Math.sin(t / 190)) * 14 : 0; f.fillStyle = 'rgba(40,24,10,.3)'; f.beginPath(); f.ellipse(400, 398, 26, 7, 0, 0, Math.PI * 2); f.fill(); stF(f, 'kecil', lonjak ? 0 : 4, 16, 400, 402 - lonjak, 108, !lonjak);
+  f.save(); f.globalCompositeOperation = 'color'; f.fillStyle = 'rgba(176,120,58,.62)'; f.fillRect(0, 0, FW, FH); f.globalCompositeOperation = 'soft-light'; f.fillStyle = 'rgba(255,206,130,.5)'; f.fillRect(0, 0, FW, FH); f.restore();
+  g.save(); g.globalAlpha = e; g.translate(640, 306 + (1 - e) * 60); g.rotate(-0.022); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(-FW / 2 - 12, -FH / 2 - 8, FW + 40, FH + 44); g.fillStyle = '#3a2413'; g.fillRect(-FW / 2 - 22, -FH / 2 - 22, FW + 44, FH + 52); g.fillStyle = '#f6ead0'; g.fillRect(-FW / 2 - 18, -FH / 2 - 18, FW + 36, FH + 44); g.drawImage(stFoto, -FW / 2, -FH / 2); g.restore(); }
+function stSenja(g, t) {
+  const Q = 1280 / 1672; if (stOk('senja')) g.drawImage(STI.senja, 0, 0, 1280, 720);
+  stGlow(g, 820, 122, 210 + Math.sin(t / 900) * 10, '255,190,90', 0.3); // matahari
+  g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 46; i++) { const k = Math.sin(t / 380 + i * 1.7); if (k <= 0) continue; const y = 210 + (i * 53) % 210, x = 700 + Math.sin(i * 2.4) * (40 + (y - 200) * 0.75) + Math.sin(t / 700 + i) * 4; g.fillStyle = `rgba(255,200,110,${k * 0.6})`; g.fillRect(Math.round(x), y, 10 + (i % 4) * 5, 2); } g.restore(); // kilau air
+  stBurung(g, t, 210, -90, 0.045, 34, 0.9); stBurung(g, t, 236, -170, 0.045, 30, 0.9); stBurung(g, t, 196, -260, 0.045, 28, 0.9);
+  const v = 0.105, x1 = 560, x = Math.min(x1, 40 + t * v), tiba = x >= x1, ts = t - (x1 - 40) / v, y = 668, h = 118;
+  g.fillStyle = 'rgba(30,10,20,.35)'; g.beginPath(); g.ellipse(x, y - 2, 30, 8, 0, 0, Math.PI * 2); g.fill();
+  g.save(); g.filter = 'brightness(.84) sepia(.28) saturate(1.15)'; if (!tiba) stF(g, 'jalanR', t / 95, 8, x, y, h); else stF(g, 'up', ts / 420 % 2, 8, x, y, h);
+  const cx = 636; g.fillStyle = 'rgba(30,10,20,.3)'; g.beginPath(); g.ellipse(cx, 676, 20, 5, 0, 0, Math.PI * 2); g.fill(); stF(g, 'kucing', tiba && ts % 3200 > 500 && ts % 3200 < 1100 ? 1 : 0, 4, cx, 680, 48, true); g.restore();
+  g.fillStyle = 'rgba(255,120,60,.08)'; g.fillRect(0, 0, 1280, 720); }
+const ST_ADEGAN = { kota: stKota, laptop: stMalam, email: stPagi, jalan: stJalan, kenangan: stKenangan, dermaga: stSenja };
+function storyBG(c, p, t) { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.fillStyle = '#000'; g.fillRect(0, 0, 1280, 720); (ST_ADEGAN[p.bg] || stSenja)(g, t); }
+const ST_ACAK = Array.from({ length: 16 * 9 }, (_, i) => ((i * 7919 + 31) % 144) / 144);
+function stTirai(g, k) { if (k <= 0) return; g.fillStyle = '#0b0714'; for (let i = 0; i < 144; i++) if (ST_ACAK[i] < k) g.fillRect(i % 16 * 80, Math.floor(i / 16) * 80, 80, 80); } // pergantian adegan: kotak-kotak piksel
 function storyPlay(panels, done, opts = {}) {
-  storyLoadImgs(panels.map(p => p.id));
+  storyLoadImgs();
   const ov = el('div', { id: 'story' }), cv2 = el('canvas', { width: 1280, height: 720 }), box = el('div', { class: 'st-text' }), card = el('div', { class: 'st-card hidden' });
-  const skip = el('button', { class: 'st-skip' }, opts.skipLabel || 'Lewati ⏭'), next = el('div', { class: 'st-next' }, '▶ klik / E');
+  const skip = el('button', { class: 'st-skip' }, opts.skipLabel || 'Lewati ⏭'), next = el('div', { class: 'st-next' }, LAYAR_SENTUH ? '▶ sentuh' : '▶ klik / E');
   if (opts.noSkip) skip.style.display = 'none';
   ov.append(cv2, card, box, next, skip); $('wrap').append(ov);
-  let i = -1, typed = 0, full = '', t0 = performance.now(), raf = 0, finished = false;
+  let i = -1, typed = 0, full = '', t0 = performance.now(), raf = 0, finished = false, tutup = 0; // tutup = waktu tirai mulai menutup
+  let tunggu = 0;
   const show = () => {
-    i++; if (i >= panels.length) return end(); const p = panels[i]; full = nmT(p.text); typed = 0; t0 = performance.now();
+    i++; if (i >= panels.length) return end(); const p = panels[i]; full = nmT(p.text); typed = 0; tutup = 0; box.textContent = ''; t0 = performance.now() + (stSiap(p) ? 0 : 1e9); tunggu = performance.now(); ov.classList.toggle('atas', p.bg === 'dermaga');
     if (p.card) { card.classList.remove('hidden'); card.innerHTML = `<div class="from">📧 ${p.card.from}</div><div class="subj">${p.card.subj}</div><div class="body">${p.card.body}</div>`; } else card.classList.add('hidden');
   };
   const end = () => { if (finished) return; finished = true; cancelAnimationFrame(raf); window.removeEventListener('keydown', key, true); ov.classList.add('fade'); setTimeout(() => { ov.remove(); done && done(); }, 450); };
-  const adv = () => { if (typed < full.length) typed = full.length; else { sfx('pop'); show(); } };
+  const adv = () => { if (typed < full.length) typed = full.length; else if (!tutup) { sfx('pop'); tutup = performance.now(); card.classList.add('hidden'); } };
   const key = e => { if (['e', 'E', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); adv(); } else if (e.key === 'Escape' && !opts.noSkip) { e.stopPropagation(); end(); } };
-  const loop = () => { const t = performance.now() - t0; if (panels[i]) { storyBG(cv2, panels[i], performance.now()); typed = Math.min(full.length, Math.max(typed, Math.floor(t / 32))); box.textContent = full.slice(0, typed); } raf = requestAnimationFrame(loop); };
+  const loop = () => { const n = performance.now(), p = panels[i], g = cv2.getContext('2d'); if (finished) return;
+    if (p) { if (t0 > n + 1e6 && (stSiap(p) || n - tunggu > 8000)) t0 = n; const t = n - t0; // menunggu gambar adegan siap (maks 8 dtk)
+      if (t < 0) { g.fillStyle = '#0b0714'; g.fillRect(0, 0, 1280, 720); } else { storyBG(cv2, p, t); stTirai(g, tutup ? (n - tutup) / 380 : 1 - t / 420);
+        if (!tutup) { typed = Math.min(full.length, Math.max(typed, Math.floor((t - 350) / 32))); } box.textContent = full.slice(0, Math.max(0, typed)); }
+      if (tutup && n - tutup >= 400) show(); }
+    if (!finished) raf = requestAnimationFrame(loop); };
   ov.onclick = e => { if (e.target === skip) return; adv(); }; skip.onclick = e => { e.stopPropagation(); end(); };
   window.addEventListener('keydown', key, true); show(); loop();
 }
@@ -18823,7 +18867,7 @@ new MutationObserver(ms => { if (NAMA === NAMA_ASLI) return; for (const m of ms)
 #nm-in{flex:1;min-width:0;font:700 30px inherit;font-size:30px;font-weight:700;text-align:center;padding:10px;border:3px solid #6b3d14;background:#fff8e7;color:#3b2a1a;border-radius:4px;outline:none;user-select:text;-webkit-user-select:text}#nm-in:focus{border-color:#ffb43a}
 .nm-msg{min-height:22px;font-size:16px;color:#ffb0a0;margin:6px 0 2px}.nm-ide{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}.nm-ide button{font-size:17px;font-weight:700;padding:7px 14px;background:#5a3418;color:#ffe9b8;border:2px solid #c98a3c;border-radius:4px;cursor:pointer}
 .nm-ok{display:flex;gap:12px;justify-content:center}.nm-ok .btn{font-size:21px;min-width:170px}`; document.head.append(st); }
-function nmPilih(done, opt = {}) {
+function nmPilih(done, opt = {}) { if (opt.awal) storyLoadImgs(); // gambar cerita dimuat selagi pemain mengetik nama
   if (document.querySelector('.nm-ov')) return; const ov = el('div', { class: 'nm-ov' }), lama = NAMA; menuOpen = true;
   ov.innerHTML = `<div class="nm-card"><h2>${opt.awal ? 'Siapa namamu?' : 'Ganti nama tokoh'}</h2><p>Semua orang di game akan memanggilmu dengan nama ini${opt.awal ? '. Bisa diganti lagi nanti.' : '.'}</p><div class="nm-row"><div class="nm-foto"></div><input id="nm-in" maxlength="10" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Nama tokoh"></div><div class="nm-msg"></div><div class="nm-ide"></div><div class="nm-ok"><button class="btn" id="nm-x">Batal</button><button class="btn green" id="nm-ok">Pakai nama ini</button></div></div>`;
   $('wrap').append(ov); const inp = $('nm-in'), msg = ov.querySelector('.nm-msg'); inp.value = lama;

@@ -464,3 +464,10 @@ html, body, #wrap, #game { touch-action: none; }
 /* v517: analog didorong jauh = lari → lingkaran menyala keemasan */
 #t-pad.lari { opacity: 1; box-shadow: 0 0 0 4px rgba(255,214,102,.95), 0 0 22px 8px rgba(255,190,60,.65); }
 #t-act .t-q { right: 150px; } #touch.perahu #t-act .t-q { right: 256px; }
+/* v518: layar cerita pixel art */
+#story .st-text { left: 90px; right: 90px; bottom: 16px; min-height: 0; padding: 8px 18px; border: 16px solid transparent; border-radius: 0; background: none; border-image: url(assets/ui/hud_panel.webp) 22 fill / 16px / 0 stretch; font-size: 23px; line-height: 1.35; image-rendering: pixelated; }
+#story .st-text:empty { visibility: hidden; }
+#story.atas .st-text { top: 16px; bottom: auto; }
+#story .st-text { padding-right: 96px; } #story .st-next { right: 124px; bottom: 34px; } #story.atas .st-next { bottom: auto; top: 46px; }
+#story .st-card { left: 74px; top: 130px; transform: none; width: 430px; background: none; box-shadow: none; border-radius: 0; border: 16px solid transparent; border-image: url(assets/ui/sv_kartu.webp) 40 fill / 16px / 0 stretch; image-rendering: pixelated; padding: 8px 12px; animation: stkartu .35s steps(5) .5s both; }
+@keyframes stkartu { from { transform: translateY(40px) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
