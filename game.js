@@ -606,7 +606,7 @@ const EMO_CAT = {
   energi: '⚡💪', pesta: '🎉🎆🎭🎪🥁🪁🎬🎥🎠🎵🎶🎊', kunci: '🔒🔓', naik: '⬆️🎓📈🔝', angin: '💨🚶🥾🏃', jam: '⏰⌛⏳⏱️🕒⏩🕐🕰️⏭️⏹️🔁🔄',
   tiket: '🪪🎫💺', oke: '✅✔️🟢', kepiting: '🦀', radio: '📻', foto: '📷📸🖼️', kopi: '☕', pelampung: '🛟🤿⚓',
   keranjang: '🧺', ombak: '🌊', perahu: '🛶⛵🚤', tenda: '⛺🏕️', joran: '🎣🪝', kentongan: '🥁', // v461: kategori belakangan menimpa yang di atas,
-  tehhijau: '🍵', tehmerah: '🫖', // v508
+  kunang: '🪲', tehhijau: '🍵', tehmerah: '🫖', // v508
 };
 const EMO_FILE = { '🎒': 'assets/ui/hud_tas.webp', '📱': 'assets/ui/hud_phone.webp', '📖': 'assets/ui/hud_book.webp', '📅': 'assets/ui/hud_day.webp', '⏰': 'assets/ui/hud_time.webp' }; // emoji yang sudah punya ikon HUD
 const EMO_MAP = {}; (() => { const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('id', { granularity: 'grapheme' }) : null;
@@ -9001,8 +9001,8 @@ const fishing = {
     // senar
     if (this.hook && this.state !== 'caught') {
       const h = this.hook;
-      ctx.strokeStyle = this.saktiT > 0 ? `rgba(255,${200 + Math.floor(Math.sin(now * 30) * 55)},60,1)` : this.state === 'fight' && this.tension > 75 ? 'rgba(255,90,90,.95)' : this.state === 'fight' && this.warn && Math.floor(now * 12) % 2 ? 'rgba(255,170,40,.95)' : 'rgba(255,255,255,.85)';
-      ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(tip.x, tip.y);
+      ctx.strokeStyle = this.saktiT > 0 ? `rgba(255,${200 + Math.floor(Math.sin(now * 30) * 55)},60,1)` : this.state === 'fight' && this.tension > 75 ? 'rgba(255,90,90,.95)' : this.state === 'fight' && this.warn && Math.floor(now * 12) % 2 ? 'rgba(255,170,40,.95)' : kkSenar() || 'rgba(255,255,255,.85)';
+      ctx.lineWidth = kkSenar() ? 2 : 1.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(tip.x, tip.y);
       const L = this.line;
       if (L) { for (let i = 1; i < L.length - 1; i++) ctx.quadraticCurveTo(L[i].x, L[i].y, (L[i].x + L[i + 1].x) / 2, (L[i].y + L[i + 1].y) / 2); }
       ctx.lineTo(h.x, h.y); ctx.stroke();
@@ -13531,21 +13531,21 @@ SPK.tw = { name: 'Mbak Tiwi', face: 'assets/npc/sm_tiwi_potret.webp' };
 const smKasir = () => SM_WHO[SM_PLACE.kawi.who].nm;
 
 // ===== IKLAN (v522, USULAN_IKLAN_SAWERIA.md): hanya di aplikasi HP (plugin AdMob di ../aplikasi). Versi web tidak punya iklan. =====
-// Video hanya diputar kalau pemain menekan tombolnya. Kode iklan asli milik pemilik diisi di IKL_ID; selama kosong, dipakai iklan contoh Google.
-const IKL_ID = { hadiah: '', banner: '' };
-const IKL_UJI = { hadiah: 'ca-app-pub-3940256099942544/5224354917', banner: 'ca-app-pub-3940256099942544/6300978111' };
-const IKL = { on: false, siap: false, t: 0, main: null, dapat: false, gagal: 0, banner: '', sim: false, opsi: false }; // sim: uji di browser (?dev=1), konsol: IKL.sim = true
+// Hanya video berhadiah yang ditekan pemain sendiri; banner dibuang v525 (permintaan pemilik: mengganggu). IKL_ID = kode asli milik pemilik, hanya dipakai kalau window.IKLAN_ASLI (bash rilis.sh asli); selain itu iklan contoh Google.
+const IKL_ID = { hadiah: 'ca-app-pub-9224411223010576/5020911162' }, IKL_ASLI = !!window.IKLAN_ASLI;
+const IKL_UJI = { hadiah: 'ca-app-pub-3940256099942544/5224354917' };
+const IKL = { on: false, siap: false, t: 0, main: null, dapat: false, gagal: 0, sim: false, opsi: false }; // sim: uji di browser (?dev=1), konsol: IKL.sim = true
 const iklAPI = () => window.APLIKASI && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob || null;
-const iklOpt = k => ({ adId: IKL_ID[k] || IKL_UJI[k], isTesting: !IKL_ID[k] });
+const iklId = k => (IKL_ASLI ? IKL_ID : IKL_UJI)[k], iklOpt = k => ({ adId: iklId(k), isTesting: !IKL_ASLI });
 const iklSiap = () => (IKL.sim && devOn()) || (IKL.on && IKL.siap && !IKL.main && Date.now() - IKL.t < 55 * 60000); // video kedaluwarsa setelah 1 jam
 async function iklMulai() { const A = iklAPI(); if (!A || IKL.on) return;
   A.addListener('onRewardedVideoAdReward', () => { IKL.dapat = true; });
   A.addListener('onRewardedVideoAdDismissed', iklTutup);
   A.addListener('onRewardedVideoAdFailedToShow', () => { IKL.dapat = false; iklTutup(); toast('📻 Videonya gagal diputar. Coba lagi nanti ya.', 3000); });
-  let boleh = false, uji = !IKL_ID.hadiah;
+  let boleh = false, uji = !IKL_ASLI;
   try { let c = await A.requestConsentInfo({}); if (!c.canRequestAds && c.isConsentFormAvailable) c = await A.showConsentForm(); boleh = !!c.canRequestAds; IKL.opsi = c.privacyOptionsRequirementStatus === 'REQUIRED'; } catch (e) { console.warn('persetujuan iklan', e && e.message); }
   if (!boleh && !uji) return; // iklan asli hanya diminta kalau persetujuan data beres
-  try { await A.initialize({ maxAdContentRating: 'ParentalGuidance' }); IKL.on = true; iklMuat(); setInterval(iklBanner, 700); setInterval(() => { if (IKL.siap && Date.now() - IKL.t > 54 * 60000) { IKL.siap = false; iklMuat(); } }, 60000); } catch (e) { console.warn('iklan', e && e.message); } }
+  try { await A.initialize({ maxAdContentRating: 'ParentalGuidance' }); IKL.on = true; iklMuat(); setInterval(() => { if (IKL.siap && Date.now() - IKL.t > 54 * 60000) { IKL.siap = false; iklMuat(); } }, 60000); } catch (e) { console.warn('iklan', e && e.message); } }
 async function iklMuat() { const A = iklAPI(); if (!A || !IKL.on || IKL.siap || IKL.muat) return; IKL.muat = true;
   try { await A.prepareRewardVideoAd(iklOpt('hadiah')); IKL.siap = true; IKL.t = Date.now(); IKL.gagal = 0; if (menuOpen && menuRefresh && IKL.tunggu === $('menu-title').textContent) menuRefresh(); }
   catch (e) { IKL.gagal++; setTimeout(iklMuat, Math.min(600000, 30000 * 2 ** Math.min(5, IKL.gagal))); } // tanpa internet: coba lagi makin jarang
@@ -13569,13 +13569,129 @@ function iklKupon(body) { const S = iklS(); if (S.kupN > 0) { body.append(el('di
   iklBaris(body, 'tiket', 'Kupon SerbaMart 50%', `Tonton satu iklan video sampai selesai. Berlaku untuk ${IKL_KUPON} makanan atau minuman hari ini.`, () => { const Z = iklS(); Z.kup = 1; Z.kupN = IKL_KUPON; sfx('coin'); toast('🎫 Kupon 50% aktif!', 2600); if (menuOpen && menuRefresh) menuRefresh(); }); }
 function iklTip(body, S, v) { if (S.tip2) { body.append(el('div', { class: 'row', html: `💰 <b>Tip ×2 diterima</b> · tambahan ${rp(S.tip2)}` })); return; } if (!(S.tips > 0)) return;
   iklBaris(body, 'uang', `Tip malam ini ×2: +${rp(S.tips)}`, 'Tonton satu iklan video sampai selesai.', () => { if (S.tip2) return; S.tip2 = S.tips; G.money += S.tip2; if (v === 'kawi') { const b = kwBookArr()[0]; if (b && b.k === 'bambi' && b.d === G.day) b.inc += S.tip2; } sfx('coin'); toast(`💰 Tip tambahan ${rp(S.tip2)}`, 3000); updateHUD(); if (menuOpen && menuRefresh) menuRefresh(); }); }
-// banner kecil: hanya layar judul, dan hanya kalau tidak menempel ke panel tombol
-function iklBanner() { const A = iklAPI(); if (!A || !IKL.on) return; const T = $('title'); let mau = !T.classList.contains('hidden') && loadDone && !$('slot-pick') && !$('privasi') && !$('nm-ok') && !document.hidden;
-  const PN = $('title-panel'); if (mau) { const r = vRect(PN), D = document.documentElement, w = D.clientWidth, h = D.clientHeight, k = r.width / (PN.offsetWidth || 1), naik = IKL.naik || 0, bawah = r.top + r.height + naik * k; // panel digeser ke atas kalau bertumpuk dengan banner (320×50)
-    const n = r.left < w / 2 + 160 + 12 ? Math.max(0, Math.ceil((bawah - (h - 50 - 18)) / k)) : 0; if (bawah - r.height - n * k < 6) mau = false; else if (n !== naik) { IKL.naik = n; PN.style.marginBottom = n ? n + 'px' : ''; } }
-  if (mau && !IKL.banner) { IKL.banner = 'tampil'; A.showBanner({ ...iklOpt('banner'), adSize: 'BANNER', position: 'BOTTOM_CENTER', margin: 0 }).catch(() => { IKL.banner = 'gagal'; setTimeout(() => { if (IKL.banner === 'gagal') IKL.banner = ''; }, 60000); }); }
-  else if (!mau && IKL.banner === 'tampil') { IKL.banner = 'tutup'; IKL.naik = 0; PN.style.marginBottom = ''; A.removeBanner().catch(() => {}).then(() => { IKL.banner = ''; }); } }
 if (window.APLIKASI) setTimeout(iklMulai, 1500);
+
+// ===== KUNANG-KUNANG (v526): mata uang khusus + pedagang malam Aki Cahya + barang eksklusif =====
+// Didapat dari bermain (masuk tiap hari, pencapaian, penguasa, piala) atau video berhadiah; TIDAK dijual pakai uang. Semua barang hanya gaya, tidak menambah kekuatan, tanpa undian.
+// Batas harian memakai tanggal asli HP (bukan hari dalam game). Gambar: ../hasil_ai/kunang/olah.py
+Object.assign(toLoad, { bj_topi: 'assets/kunang/topi.webp', kk_aki: 'assets/kunang/aki.webp', kk_toples: 'assets/kunang/toples.webp', kk_jr_cast: 'assets/kunang/joran_cast.webp', kk_jr_reel: 'assets/kunang/joran_reel.webp', kk_tunggul: 'assets/camp/tunggul.webp', bj_k_kunang: 'assets/baju/kunang.webp' });
+SPR_LAZY.push([/^kk_(aki|tunggul|toples)$/, ['camp', 'hutan', 'bedul', 'pantai', 'gatra']]);
+SPK.ak = { name: 'Aki Cahya', face: 'assets/kunang/aki_potret.webp' };
+BJ_TOPI.kupluk2 = ['Kupluk Toska', 0, 9, [1.12, 0.76], null, 'kk']; BJ_TOPI.mahkota = ['Mahkota Bunga Malam', 0, 8, [1.1, 0.5], null, 'kk'];
+Object.assign(BJ_WARNA, { senja: ['Merah Muda Senja', 0, 330, '#c2477f', 'kk'], toska: ['Toska Danau', 0, 172, '#2a9d8f', 'kk'], bara: ['Oranye Bara', 0, 20, '#c9602a', 'kk'] });
+BJ_KOSTUM.kunang = ['Jaket Kunang-kunang', 0, 'bj_k_kunang', 'Jaket toska dan kupluk ungu malam dari Aki Cahya.', null, 'Aki Cahya'];
+const KK_ITEM = { // [nama, harga, jenis, keterangan, 1 = barang mingguan (bergiliran)]
+  hijau: ['Joran Kunang', 10, 'joran', 'Joran dan senarmu menyala hijau.'], biru: ['Joran Arus Biru', 12, 'joran', 'Joran dan senarmu menyala biru.'], pelangi: ['Joran Pelangi', 20, 'joran', 'Warna joran dan senarnya berganti-ganti.', 1],
+  kelopak: ['Hujan Kelopak', 10, 'cip', 'Kelopak bunga beterbangan saat ikan didapat.'], pijar: ['Semburan Kunang', 12, 'cip', 'Kunang-kunang terbang keluar saat ikan didapat.'], kembang: ['Kembang Api Mini', 18, 'cip', 'Kembang api kecil saat ikan didapat.', 1],
+  hangat: ['Lampu Tenda Hangat', 10, 'lampu', 'Untaian lampu kuning di atas tendamu.'], disko: ['Lampu Tenda Pelangi', 15, 'lampu', 'Untaian lampu warna-warni di atas tendamu.', 1], kedip: ['Lampu Tenda Kunang', 12, 'lampu', 'Lampu hijau yang berkedip seperti kunang-kunang.'],
+  jejak: ['Teman Kunang', 20, 'jejak', 'Lima kunang-kunang terbang mengikutimu, paling terang di malam hari.', 1], musik: ['Kotak Musik', 10, 'musik', 'Pilih sendiri lagu yang diputar saat menjelajah.'],
+  senja: ['Kaos Merah Muda Senja', 8, 'warna', 'Warna kaos yang tidak ada di distro.'], toska: ['Kaos Toska Danau', 8, 'warna', 'Warna kaos yang tidak ada di distro.'], bara: ['Kaos Oranye Bara', 8, 'warna', 'Warna kaos yang tidak ada di distro.'],
+  kupluk2: ['Kupluk Toska', 10, 'topi', 'Hangat untuk malam di puncak.'], mahkota: ['Mahkota Bunga Malam', 15, 'topi', 'Bunga ungu dan kuning yang mekar malam hari.', 1], kunang: ['Jaket Kunang-kunang', 25, 'kostum', 'Tampil saat diam, jalan, dan lari.', 1] };
+const KK_JENIS = { joran: '🎣 Joran Menyala', cip: '✨ Efek Saat Ikan Didapat', lampu: '⛺ Lampu Tenda', jejak: '🪲 Teman Jalan', musik: '🎵 Musik', warna: '🎨 Warna Kaos', topi: '🧢 Topi', kostum: '🥋 Kostum' };
+const KK_VIDEO = 5, KK_ULANG = 3, KK_WK = Object.keys(KK_ITEM).filter(k => KK_ITEM[k][4]);
+const kkTgl = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+function kkS() { if (!G) return { n: 0, own: {}, on: {} }; if (!G.kunang) { const b = Object.keys(G.badges || {}).length, x = Object.keys((G.boss && G.boss.got) || {}).length, t = (G.trophies || []).length;
+    const n = b + x + t ? 3 + Math.min(12, b + x * 2 + t) : 0; G.kunang = { n, tot: n, own: {}, on: {}, bd: b, bos: x, pl: t, awal: n }; } // simpanan lama: hadiah pembuka dari yang sudah diraih
+  const K = G.kunang; if (K.tgl !== kkTgl()) { K.tgl = kkTgl(); K.vid = 0; K.ulang = 0; } return K; }
+const kkIsi = n => n <= 0 ? 0 : n < 5 ? 1 : n < 12 ? 2 : n < 25 ? 3 : 4;
+function kkTambah(n, alasan) { const K = kkS(); K.n += n; K.tot = (K.tot || 0) + n; sfx('sparkle'); toast(`🪲 <b>+${n} Kunang-kunang</b> · ${alasan}`, 3600); save(); if (menuOpen && menuRefresh) menuRefresh(); }
+const kkMinggu = () => Math.floor((G.day - 1) / 7), kkIni = () => KK_WK[kkMinggu() % KK_WK.length];
+const kkLagi = id => ((KK_WK.indexOf(id) - kkMinggu() % KK_WK.length + KK_WK.length) % KK_WK.length) * 7 - (G.day - 1) % 7;
+const kkOn = j => { const K = G && G.kunang; const id = K && K.on[j]; return id && K.own[id] ? id : null; };
+// ---- hadiah dari bermain
+setInterval(() => { try { if (!G || scene === 'title' || menuOpen || fadeTo || document.querySelector('.nm-ov')) return; const K = kkS();
+  if (K.awal) { const n = K.awal; K.awal = 0; toast(`🪲 Toples berisi <b>${n} Kunang-kunang</b> ditemukan di ranselmu! Lihat di HP › Kunang-kunang.`, 6000); return save(); }
+  if (K.login !== K.tgl) { K.login = K.tgl; return kkTambah(1, 'hadiah main hari ini'); }
+  const b = Object.keys(G.badges || {}).length, x = Object.keys((G.boss && G.boss.got) || {}).length, t = (G.trophies || []).length;
+  if (b > K.bd) { const n = (b - K.bd) * 2; K.bd = b; return kkTambah(n, 'pencapaian baru'); }
+  if (x > K.bos) { const n = (x - K.bos) * 5; K.bos = x; return kkTambah(n, 'penguasa perairan ditaklukkan'); }
+  if (t > K.pl) { const n = (t - K.pl) * 3; K.pl = t; return kkTambah(n, 'juara lomba'); }
+  if (!K.met && !K.kabar && kkAkiPos()) { K.kabar = 1; save(); toast('🪲 Ada cahaya hijau kecil di dekat api unggun. Siapa itu, ya?', 5500); }
+} catch (e) { console.warn('kunang', e); } }, 3000);
+// ---- barang eksklusif: gambar & efek (g = kanvas tujuan, dipakai juga di pratinjau toko)
+const kkWarna = id => id === 'hijau' ? '#8dff5a' : id === 'biru' ? '#5ad7ff' : `hsl(${Math.floor(now * 90) % 360} 100% 68%)`;
+const kkSenar = () => { const id = kkOn('joran'); return id ? kkWarna(id) : null; };
+const KK_CV = document.createElement('canvas');
+function kkJoran(g, anim, frame, x, y, scale, flip, id) { const im = IMG['kk_jr_' + anim], s = SPR[anim]; if (!im || im.ph || !s) return; const f = Math.floor(frame) % s.n;
+  KK_CV.width = s.w; KK_CV.height = s.h; const c = KK_CV.getContext('2d'); c.drawImage(im, f * s.w, 0, s.w, s.h, 0, 0, s.w, s.h); c.globalCompositeOperation = 'source-in';
+  if (id === 'pelangi') { const q = c.createLinearGradient(0, 0, s.w, 0); for (let i = 0; i <= 6; i++) q.addColorStop(i / 6, `hsl(${Math.floor(now * 90 + i * 60) % 360} 100% 66%)`); c.fillStyle = q; } else c.fillStyle = kkWarna(id);
+  c.fillRect(0, 0, s.w, s.h); const q = scale / (s.k || 1); g.save(); g.globalAlpha *= 0.82 + Math.sin(now * 3) * 0.14; g.translate(px(x), px(y)); if (flip) g.scale(-1, 1); g.drawImage(KK_CV, -s.ax * q, -(s.h - 1) * q, s.w * q, s.h * q); g.restore(); }
+{ const _dc = drawChar; drawChar = function (anim, frame, x, y, scale = 1, flip = false, filter = null) { _dc.call(this, anim, frame, x, y, scale, flip, filter); if (anim !== 'cast' && anim !== 'reel') return; const id = kkOn('joran'); if (id) kkJoran(ctx, anim, frame, x, y, scale, flip, id); }; }
+function kkBintik(g, x, y, r, a, w = '205,255,90') { g.fillStyle = `rgba(${w},${a * 0.22})`; g.fillRect(x - r * 3, y - r * 2, r * 6, r * 4); g.fillRect(x - r * 2, y - r * 3, r * 4, r * 6); g.fillStyle = `rgba(${w},${a})`; g.fillRect(x - r, y - r, r * 2, r * 2); g.fillStyle = `rgba(255,255,225,${a})`; g.fillRect(x - r / 2, y - r / 2, r, r); }
+const kkAcak = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+function kkSembur(g, id, x, y, t, s = 1) { if (t < 0 || t > 2.6) return; const a = clamp((2.6 - t) / 0.8, 0, 1); g.save();
+  if (id === 'kelopak') for (let i = 0; i < 34; i++) { const an = -Math.PI * (0.12 + kkAcak(i) * 0.76), v = 150 + kkAcak(i + 50) * 210, k = 1 - Math.exp(-t * 2.2), qx = x + (Math.cos(an) * v * k + Math.sin(t * 3 + i) * 14) * s, qy = y + (Math.sin(an) * v * k + 46 * t * t) * s, r = Math.round((3 + kkAcak(i + 9) * 3) * s);
+      g.globalAlpha = a; g.fillStyle = ['#ff9ec4', '#ffd3e2', '#ff7fae', '#fff4f8'][i % 4]; const w = Math.max(1, Math.abs(Math.sin(t * 5 + i)) * r); g.fillRect(qx - w, qy - r / 2, w * 2, r); g.fillRect(qx - w / 2, qy - r, w, r * 2); }
+  else if (id === 'pijar') for (let i = 0; i < 26; i++) { const an = -Math.PI * kkAcak(i), v = 90 + kkAcak(i + 50) * 190, k = 1 - Math.exp(-t * 1.8); kkBintik(g, x + (Math.cos(an) * v * k + Math.sin(t * 2.4 + i * 2) * 18) * s, y + (Math.sin(an) * v * k - 26 * t + Math.cos(t * 3 + i) * 10) * s, (1.5 + kkAcak(i + 9) * 1.5) * s, a * (0.55 + 0.45 * Math.sin(t * 9 + i * 1.7))); }
+  else for (let b = 0; b < 4; b++) { const t0 = b * 0.32, u = t - t0, bx = x + [-70, 60, -15, 95][b] * s, top = y - [120, 165, 215, 105][b] * s; if (u < 0) continue; const w = ['255,120,110', '255,220,90', '120,230,255', '190,150,255'][b];
+      if (u < 0.3) { const k = u / 0.3; kkBintik(g, x + (bx - x) * k, y + (top - y) * k, 2 * s, 1, w); continue; } const e = u - 0.3, k = 1 - Math.exp(-e * 4), q = clamp(1 - e / 1.1, 0, 1); if (q > 0) for (let i = 0; i < 18; i++) { const an = i / 18 * Math.PI * 2, r = (i % 2 ? 62 : 40) * s * k; kkBintik(g, bx + Math.cos(an) * r, top + Math.sin(an) * r + 34 * e * e * s, 1.6 * s, q, w); } }
+  g.restore(); }
+const KK_FX = { t: -9 };
+{ const _l = fishing.land; fishing.land = function () { const r = _l.call(this); KK_FX.t = now; return r; }; const _d = fishing.draw; fishing.draw = function () { _d.call(this); const id = kkOn('cip'), t = now - KK_FX.t; if (id && t < 2.6) kkSembur(ctx, id, (this.loc === 'leuwi' ? 752 : BOAT.x + BOAT.face * 90), WATER_Y - 20 - this.cam, t, 1.35); }; }
+{ const _l = mgLand; mgLand = function () { const r = _l.apply(this, arguments); KK_FX.t = now; return r; }; const _d = mgDraw; mgDraw = function () { const r = _d.apply(this, arguments), id = kkOn('cip'), t = now - KK_FX.t; if (id && t < 2.6) kkSembur(ctx, id, W / 2, H / 2 + 60, t, 1.3); return r; }; }
+function kkLampu(g, id, x, y, w, h, m) { const T = [[-0.62, -0.62], [0, -1.12], [0.62, -0.62]]; let n = 0; g.save(); // untaian lampu: tiang kiri → puncak tenda → tiang kanan
+  for (const q of [-0.62, 0.62]) { g.fillStyle = '#2b1a0e'; g.fillRect(x + q * w - 2, y - h * 0.64, 4, h * 0.62); g.fillStyle = '#8a5a2b'; g.fillRect(x + q * w - 1, y - h * 0.63, 2, h * 0.6); }
+  for (let s = 0; s < 2; s++) { const [ax, ay] = T[s], [bx, by] = T[s + 1], N = 6, tt = k => [x + (ax + (bx - ax) * k) * w, y + (ay + (by - ay) * k) * h + Math.sin(k * Math.PI) * h * 0.13 + Math.sin(now * 1.3 + s + k * 3) * 0.8];
+    g.strokeStyle = '#2b2018'; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i <= 12; i++) { const [u, v] = tt(i / 12); i ? g.lineTo(u, v) : g.moveTo(u, v); } g.stroke();
+    for (let i = s ? 1 : 0; i <= N; i++, n++) { const [u, v] = tt(i / N), q = id === 'kedip' ? Math.max(0.12, Math.sin(now * 1.7 + n * 2.3)) : 0.82 + Math.sin(now * 2.2 + n) * 0.18, hu = id === 'hangat' ? 42 : id === 'kedip' ? 78 : Math.floor(n * 47 + now * 40) % 360, a = (0.25 + 0.75 * m) * q;
+      g.fillStyle = `hsla(${hu},100%,62%,${a * 0.2})`; g.fillRect(u - 7, v - 3, 14, 12); g.fillRect(u - 4, v - 6, 8, 18); g.fillStyle = '#2b2018'; g.fillRect(u - 1.5, v - 1, 3, 3); g.fillStyle = `hsl(${hu} 100% ${45 + 25 * a}%)`; g.fillRect(u - 2.5, v + 2, 5, 5); g.fillStyle = `rgba(255,255,235,${a})`; g.fillRect(u - 1, v + 3, 2, 2); } }
+  g.restore(); }
+function kkJejak(g, x, y, s, m) { for (let i = 0; i < 5; i++) { const w = now * (0.7 + i * 0.13) + i * 1.9; kkBintik(g, x + Math.cos(w) * (34 + i * 6) * s, y - (58 + Math.sin(w * 1.6) * 34 + i * 4) * s, 1.8 * s, (0.45 + 0.55 * m) * (0.55 + 0.45 * Math.sin(now * 3.1 + i * 2))); } }
+const KK_JJ = { x: 0, y: 0, sc: '', t: 0 };
+{ const _d = drawPlayer; drawPlayer = function (scale) { _d(scale); if (!kkOn('jejak') || boardHide()) return; const J = KK_JJ, dt = Math.min(0.1, Math.max(0, now - J.t)); J.t = now; if (J.sc !== scene || dist(J.x, J.y, P.x, P.y) > 300) { J.sc = scene; J.x = P.x; J.y = P.y; }
+  const k = 1 - Math.exp(-dt * 4); J.x += (P.x - J.x) * k; J.y += (P.y - J.y) * k; kkJejak(ctx, J.x, J.y, Math.max(0.7, (scale || 0.7) / 0.8), tod().malam); }; }
+// ---- kotak musik
+const KK_LAGU = { dermaga: 'Dermaga Saguling', situ: 'Situ Datar Buana', hutan: 'Hutan Pinus', pantai: 'Pantai Ciletuh', sarangan: 'Telaga Sarangan', pasar: 'Pasar', kota: 'Kota Malang', lembur: 'Lembur Saguling', malam: 'Malam Api Unggun', mancing: 'Lempar Kail', festival: 'Festival', intro: 'Lagu Judul' };
+{ const _t = trackWant; trackWant = function () { const w = _t(); if (scene === 'title' || !kkOn('musik') || /^resto|^festival$/.test(w)) return w; const k = kkS().lagu; return k && KK_LAGU[k] && !trk.bad[k] && (trkHas[k] || TRACKS[k]) ? k : w; }; }
+function kkMusik() { openMenu('🎵 Kotak Musik', body => { const K = kkS(); body.append(el('div', { class: 'sub' }, 'Lagu pilihanmu diputar terus saat menjelajah. Rumah makan yang sedang buka dan festival tetap memakai lagunya sendiri.'));
+    const b = el('div', { class: 'big-actions' }); b.append(button('Ikut tempat' + (K.lagu ? '' : ' ✓'), K.lagu ? '' : 'green', () => { K.lagu = null; save(); })); for (const k in KK_LAGU) if (trkHas[k] || TRACKS[k]) b.append(button(KK_LAGU[k] + (K.lagu === k ? ' ✓' : ''), K.lagu === k ? 'green' : '', () => { K.lagu = k; save(); })); body.append(b); body.append(el('div', { class: 'big-actions' }, button('↩️ Kembali', '', () => kkMenu(false)))); }); }
+// ---- Aki Cahya, pedagang malam di dekat api unggun semua tempat kemah (19:00–00:30). Saudara kembar Abah Odih.
+const KK_AKI = { camp: [1125, 990], hutan: [1000, 590], bedul: [1890, 600], pantai: [610, 640], gatra: [985, 655] }; // dekat tempat siang Kang Jaka (JK_DAY), malam kosong
+function kkAkiPos() { const s = campSite(), q = KK_AKI[s], m = G.minute; if (!q || !['camp', 'hutan', 'bedul', 'pantai', 'gatra'].includes(scene) || !(m >= 19 * 60 && m < 24.5 * 60)) return null; return { x: q[0] * SS, y: q[1] * SS }; }
+{ const _m = campMarks; campMarks = function (items) { _m(items); kkLampuKemah(items); kkAkiDraw(items); }; }
+function kkLampuKemah(items) { const id = kkOn('lampu'), C = campState(); if (!id || !C.tent || (C.tent.site || 'camp') !== campSite()) return; const sp = CAMP_PT.spots.find(o => o.id === C.tent.spot), im = IMG['tn_' + C.tent.type]; if (!sp || !im || im.ph) return;
+  const x = sp.x * SS, y = sp.y * SS, w = 128 * campObjScale(y), h = w * im.height / im.width; items.push({ y: y + 1, d: () => kkLampu(ctx, id, x, y, w, h, tod().malam) }); }
+function kkAkiDraw(items) { const p = kkAkiPos(), I = IMG.kk_aki, J = IMG.kk_toples, T = IMG.kk_tunggul; if (!p || !I || I.ph) return; const near = dist(P.x, P.y, p.x, p.y) < 95, k = 110 * campScale(p.y) / 184, fw = I.width / 4, fr = near ? (now % 6 < 1.6 ? 2 : 0) : now % 5 < 0.15 ? 1 : now % 11 < 4 ? 3 : 0;
+  CAMP_BLK.push([p.x - 26 * k, p.y - 16, p.x + 100 * k, p.y + 2]);
+  items.push({ y: p.y, d: () => { const jx = p.x + 74 * k, tw = 66 * k, th = T && !T.ph ? tw * T.height / T.width : 0; shadow(p.x, p.y, 20 * k); shadow(jx, p.y, 26 * k); const cf = charFilter(); ctx.save(); if (cf) ctx.filter = cf; if (th) ctx.drawImage(T, jx - tw / 2, p.y - th + 3, tw, th); ctx.drawImage(I, fr * fw, 0, fw, I.height, p.x - fw * k / 2, p.y - I.height * k, fw * k, I.height * k); ctx.restore();
+    if (J && !J.ph) { const jh = 62 * k, jw = jh * 176 / 224, jy = p.y - th + 14 * k; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const R = 120 * k * (1 + Math.sin(now * 2) * 0.05), g = ctx.createRadialGradient(jx, jy - jh / 2, 4, jx, jy - jh / 2, R); g.addColorStop(0, 'rgba(190,240,80,.42)'); g.addColorStop(1, 'rgba(150,220,60,0)'); ctx.fillStyle = g; ctx.fillRect(jx - R, jy - jh / 2 - R, R * 2, R * 2); ctx.restore(); ctx.drawImage(J, 4 * 176, 0, 176, 224, jx - jw / 2, jy - jh, jw, jh); kkJejak(ctx, jx, jy + 12 * k, 0.8 * k * 1.6, 1); }
+    if (near && !menuOpen) label('Aki Cahya', p.x, p.y - I.height * k - 10, 13, '#d9ff8a'); if (near && !menuOpen && now % 10 < 4) speech(p.x, p.y - I.height * k - 26, kkS().met ? 'Barang Aki cuma keluar malam.' : 'Sst… jangan berisik, nanti mereka kabur.'); } }); }
+{ const _c = campInteract; campInteract = function () { const p = !camp.sit && kkAkiPos(); if (p && dist(P.x, P.y, p.x, p.y) < 64) { hint('<kbd>E</kbd> 🪲 Bicara dengan <b>Aki Cahya</b>, pedagang malam'); if (hit('e')) kkBicara(); return true; } return _c(); }; }
+const KK_SAY = ['Uang tidak laku di sini, Jang. Aki cuma mau kunang-kunang.', 'Kunang-kunang suka tempat yang airnya bersih. Jaga situ ini, ya.', 'Abah Odih di toko buku itu kembaran Aki. Dia suka siang, Aki suka malam.', 'Barang mingguan pasti datang lagi. Tidak usah buru-buru.', 'Tidak beli juga tidak apa-apa. Lihat-lihat saja sudah bikin Aki senang.'];
+function kkBicara() { const K = kkS(), a = !K.met; K.met = 1; save(); const b = el('button', { class: 'btn green' }, '🪲 Lihat barang'); b.onclick = () => { ujDialogClose(); setTimeout(() => kkMenu(true), 30); }; const c = el('button', { class: 'btn' }, 'Lain kali 👋 (E)'); c.onclick = ujDialogClose;
+  sceneShow('ak', a ? 1 : 0, a ? 'Akhirnya ada yang berani mendekat! Aki Cahya, pedagang malam. Uang tidak laku di sini, Jang. Bawakan Aki kunang-kunang, nanti Aki tukar dengan barang yang tidak dijual di mana pun.' : KK_SAY[G.day % KK_SAY.length], [b, c]); ujang.next = ujDialogClose; }
+// ---- menu: toko (shop) atau toples di HP (hanya pakai & lihat)
+function kkCoba(id) { const j = KK_ITEM[id][2], c = el('canvas', { width: 92, height: 92, style: 'width:92px;height:92px;flex:none;background:linear-gradient(#16223f,#2c3c4c);border:2px solid #8a5a2b;border-radius:6px;image-rendering:pixelated' }), g = c.getContext('2d'); g.__pxBusy = 1; const t0 = now;
+  const d = () => { if (!c.isConnected) return; g.clearRect(0, 0, 92, 92); g.imageSmoothingEnabled = false; try {
+      if (j === 'joran') { const s = SPR.cast, im = IMG['b_cast_r' + ((G.upg && G.upg.rod) || 0)] || IMG.b_cast, q = 0.29, f = 3; g.drawImage(im, f * s.w, 0, s.w, s.h, 50 - s.ax * q, 90 - s.h * q, s.w * q, s.h * q); kkJoran(g, 'cast', f, 50, 90, q * (s.k || 1), false, id); }
+      else if (j === 'cip') kkSembur(g, id, 46, 84, (now - t0) % 3, 0.3);
+      else if (j === 'lampu') { const C = campState(), im = IMG['tn_' + (C.tent ? C.tent.type : 'dome_biru')]; if (im && !im.ph) { const w = 62, h = w * im.height / im.width; g.drawImage(im, 46 - w / 2, 84 - h, w, h); kkLampu(g, id, 46, 84, w, h, 1); } }
+      else { const s = SPR.walk_down, im = IMG.b_walk_down, q = 78 / s.h; g.drawImage(im, 0, 0, s.w, s.h, 46 - s.ax * q, 90 - s.h * q, s.w * q, s.h * q); kkJejak(g, 46, 90, 0.75, 1); } } catch (e) {} requestAnimationFrame(d); }; requestAnimationFrame(d); return c; }
+function kkGambar(id) { const [, , j] = KK_ITEM[id]; if (['joran', 'cip', 'lampu', 'jejak'].includes(j)) return kkCoba(id); if (j === 'topi') return el('img', { src: `assets/baju/ik_${id}.webp`, style: 'width:64px;height:64px;image-rendering:pixelated' }); if (j === 'warna') return el('div', { style: `width:56px;height:56px;border-radius:6px;border:2px solid #5a3412;background:${BJ_WARNA[id][3]};flex:none` });
+  if (j === 'kostum') { const w = 92 * 112 / 184; return el('div', { style: `width:${w}px;height:92px;flex:none;background:url(assets/baju/kunang.webp) 0 0/${w * 16}px 92px no-repeat;image-rendering:pixelated` }); } return el('img', { src: 'assets/ui/ti/radio.webp', style: 'width:56px;height:56px;image-rendering:pixelated' }); }
+const kkBaju = j => j === 'warna' || j === 'topi' || j === 'kostum';
+const kkPakai = id => { const j = KK_ITEM[id][2]; return kkBaju(j) ? bjS()[j] === id : kkS().on[j] === id; };
+function kkPasang(id, on) { const j = KK_ITEM[id][2]; if (kkBaju(j)) { bjS()[j] = on ? id : null; BJ_HEAD.clear(); } else kkS().on[j] = on ? id : null; save(); }
+function kkBeli(id) { const K = kkS(), T = KK_ITEM[id]; if (K.own[id] || K.n < T[1] || (T[4] && kkIni() !== id)) return; K.n -= T[1]; K.own[id] = G.day; if (kkBaju(T[2])) bjS().own[T[2] + ':' + id] = G.day; kkPasang(id, true); sfx('coin'); toast(`🪲 <b>${T[0]}</b> jadi milikmu dan langsung dipakai!`, 3000); if (id === 'musik') setTimeout(kkMusik, 60); }
+function kkMenu(shop) { openMenu(shop ? '🪲 Dagangan Malam Aki Cahya' : '🪲 Toples Kunang-kunang', body => { const K = kkS(), v = window.APLIKASI || (IKL.sim && devOn());
+    body.append(el('div', { class: 'row' }, el('div', { style: `width:88px;height:112px;flex:none;image-rendering:pixelated;background:url(assets/kunang/toples.webp) -${kkIsi(K.n) * 88}px 0/440px 112px no-repeat` }), el('div', { class: 'grow', html: `<b style="font-size:22px">🪲 ${K.n} Kunang-kunang</b><div class="sub">Main tiap hari +1 · pencapaian +2 · juara lomba +3 · penguasa perairan +5${v ? ` · video +1 (${KK_VIDEO - (K.vid || 0)}× lagi hari ini)` : ''}</div><div class="sub">Tidak dijual pakai uang. Semua barang hanya untuk gaya.</div>` })));
+    if ((K.vid || 0) < KK_VIDEO) iklBaris(body, 'kunang', '+1 Kunang-kunang', `Tonton satu iklan video sampai selesai. Sisa ${KK_VIDEO - (K.vid || 0)}× hari ini.`, () => { const Z = kkS(); if (Z.vid >= KK_VIDEO) return; Z.vid = (Z.vid || 0) + 1; kkTambah(1, 'dari video'); });
+    const baris = id => { const T = KK_ITEM[id], own = K.own[id], pk = own && kkPakai(id), buka = !T[4] || kkIni() === id; if (!own && (!shop || !buka)) return; const isi = el('div', { class: 'grow', html: `<b>${T[0]}</b>${pk ? ' <span style="color:#2e7d32">✓ dipakai</span>' : ''}<div class="sub">${T[3]}</div>` });
+      const tb = own ? T[2] === 'musik' ? button('Pilih lagu', 'green', kkMusik) : button(pk ? 'Lepas' : 'Pakai', pk ? '' : 'green', () => kkPasang(id, !pk)) : button(`Tukar ${T[1]} 🪲`, 'orange', () => kkBeli(id), K.n < T[1]); body.append(el('div', { class: 'row' }, kkGambar(id), isi, tb)); };
+    if (shop) { const id = kkIni(); if (!K.own[id]) { body.append(el('h3', {}, `⭐ Barang Minggu Ini · sisa ${7 - (G.day - 1) % 7} hari`)); baris(id); } }
+    let ada = 0; for (const j in KK_JENIS) { const L = Object.keys(KK_ITEM).filter(id => KK_ITEM[id][2] === j && (K.own[id] || (shop && !KK_ITEM[id][4]))); if (!L.length) continue; ada++; body.append(el('h3', {}, KK_JENIS[j])); L.forEach(baris); }
+    if (shop) { const L = KK_WK.filter(id => !K.own[id] && id !== kkIni()).sort((a, b) => kkLagi(a) - kkLagi(b)); if (L.length) { body.append(el('h3', {}, '📅 Datang Berikutnya')); for (const id of L) body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<b>${KK_ITEM[id][0]}</b>` }), el('div', { class: 'sub' }, `${KK_ITEM[id][1]} 🪲 · ${kkLagi(id)} hari lagi`))); } }
+    else body.append(el('div', { class: 'sub', html: `${ada ? '' : 'Belum punya barang khusus. '}Barangnya ditukar di <b>Aki Cahya</b>, pedagang malam di dekat api unggun tempat kemah, jam 19:00–00:30.` })); }); }
+// baju khusus yang belum dimiliki tidak tampil di distro; milik sendiri tampil di lemari
+{ const _r = bjRows; bjRows = function (body, shop) { const simpan = []; for (const [T, j, i] of [[BJ_TOPI, 'topi', 5], [BJ_WARNA, 'warna', 4]]) for (const id in T) if (T[id][i] === 'kk' && !bjHas(j, id)) { simpan.push([T, id, T[id]]); delete T[id]; } try { return _r(body, shop); } finally { for (const [T, id, v] of simpan) T[id] = v; } }; }
+setTimeout(() => { APPS.splice(5, 0, { id: 'kunang', name: 'Kunang-kunang', ic: '🪲', bg: '#2f4a5c' }); const _p = phoneShow; phoneShow = function (id, arg) { if (id === 'kunang') { phoneClose(); return kkMenu(false); } return _p(id, arg); }; }, 0);
+// ---- kesempatan kedua: ikan Langka/Legenda/penguasa yang lepas (tidak berlaku saat lomba)
+{ const _l = fishing.lose; fishing.lose = function (msg) { const f = this.target, F = f && FISH[f.type], h = this.hook, sv = f && h && this.staminaMax ? { f, x: h.x, y: h.y, st: Math.max(this.stamina, this.staminaMax * 0.15), max: this.staminaMax, ph: this.phase } : null, dl = this.state === 'fight'; const r = _l.call(this, msg);
+    if (sv && dl && !f.kk2 && (F.boss || F.rar === 'Langka' || F.rar === 'Legenda') && !catchExempt(this.loc) && iklSiap() && (kkS().ulang || 0) < KK_ULANG) setTimeout(() => kkUlang(sv, this.loc), 900); return r; }; }
+function kkUlang(sv, loc) { if (scene !== 'perahu' || fishing.loc !== loc || menuOpen || fadeTo || !['idle', 'charge'].includes(fishing.state) || !iklSiap()) return; fishing.state = 'idle'; keys[' '] = false; const F = FISH[sv.f.type];
+  openMenu('🎣 Kesempatan Kedua', body => { body.append(el('div', { class: 'row' }, el('img', { src: IMG['f_' + sv.f.type] && IMG['f_' + sv.f.type].src || 'assets/ui/ti/ikan.webp', style: 'width:110px;max-height:70px;object-fit:contain' }), el('div', { class: 'grow', html: `<b>${F.name}</b> masih berputar di dekat sini. Mau coba tarik lagi?<div class="sub">Tenaganya sama seperti saat lepas. Satu kali untuk ikan ini.</div>` })));
+    iklBaris(body, 'joran', 'Tarik lagi', `Tonton satu iklan video sampai selesai. Sisa ${KK_ULANG - (kkS().ulang || 0)}× hari ini.`, () => { if (sv.f.kk2) return; sv.f.kk2 = 1; kkS().ulang++; closeMenu(); kkTarikLagi(sv); }); body.append(el('div', { class: 'big-actions' }, button('Biarkan pergi', '', closeMenu))); }); }
+function kkTarikLagi(sv) { const Z = fishing, f = sv.f; f.dead = false; f.scared = 0; if (!Z.fish.includes(f)) Z.fish.push(f); Z.hook = { x: sv.x, y: sv.y, vx: 0, vy: 0 }; f.x = sv.x; f.y = sv.y; Z.target = f; Z.startFight(); Z.stamina = sv.st; Z.staminaMax = sv.max; Z.phase = sv.ph; Z.thrashT = 2.4; }
 
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
