@@ -13728,6 +13728,43 @@ function mimpiTawar() { const M = mimpiS(), T = energy() < 80 ? MIMPI_LEMAS : (G
 { const _z = zzzThen; zzzThen = function (fn, tent) { return _z(() => { const d0 = G.day; fn(); if (G.day === d0) return; const d = G.day, t0 = Date.now(); const cek = setInterval(() => { if (Date.now() - t0 < 1300 || (fadeTo && Date.now() - t0 < 6000)) return; // tunggu layar bangun tampil
         if (Date.now() - t0 > 6000 || G.day !== d || scene === 'title') return clearInterval(cek); if (menuOpen || phone.open || nap) return; clearInterval(cek); if (mimpiBoleh()) mimpiTawar(); }, 200); }, tent); }; }
 
+// =====================================================================
+//  BAHAN LIAR DI SEMUA WILAYAH (v533): jamur, pakis, jahe, kelapa jatuh, dst. di pinggir jalan tiap wilayah yang masuk akal.
+//  Sewajarnya (permintaan pemilik): ±1–2 yang muncul per wilayah per hari. Masuk tas kemah seperti bahan Lembur/Susur.
+//  Sengaja tidak ada di Bedul (TN Alas Purwo) & Pantai Tiga Warna (konservasi), Sarangan & kota (kebun/lapak warga).
+//  Titik = koordinat pijak P (bukan piksel gambar). Wilayah baru: tambah ke LIAR + fungsi update-nya di bawah.
+// =====================================================================
+const LIAR = {
+  dermaga: { k: ['salam', 'jahe', 'kangkung', 'genjer'], p: [[1075, 560], [860, 692], [190, 690], [1030, 700]] },
+  situ: { k: ['kangkung', 'genjer', 'jahe', 'pakis'], p: [[250, 605], [110, 560], [878, 644], [675, 668]] },
+  camp: { k: ['jamur', 'salam', 'jahe', 'cabai'], p: [[498, 445], [267, 723], [300, 985], [592, 1067], [960, 480]] },
+  puncak: { k: ['pakis', 'jamur', 'salam'], p: [[96, 557], [189, 278], [99, 394], [640, 538], [926, 394]] },
+  teh: { k: ['pakis', 'jahe', 'salam', 'cabai'], p: [[700, 462], [1126, 460], [1961, 462], [830, 560], [1687, 560]] },
+  lebak: { k: ['genjer', 'kangkung', 'keong'], p: [[620, 455], [820, 455], [1160, 550], [960, 550]] },
+  pantai: { k: ['kelapa', 'pandan', 'siput'], p: [[244, 370], [94, 409], [673, 492], [496, 618]] },
+  sendangbiru: { k: ['kelapa', 'pandan', 'daun'], p: [[95, 604], [560, 604], [1000, 604], [1476, 604]] },
+  gatra: { k: ['kelapa', 'pandan', 'siput'], p: [[560, 300], [167, 496], [394, 655], [1172, 576], [556, 650]] },
+};
+const liarB = k => LBAHAN[k] || SSB[k], liarS = () => { if (!G.liar || G.liar.day !== G.day) G.liar = { day: G.day, done: [] }; return G.liar; };
+function liarSpots(sc) { const L = LIAR[sc]; if (!L) return []; const T = liarS(), n0 = sc.length * 3.7 + sc.charCodeAt(1), wet = musim() === 'ngijih';
+  return L.p.map(([x, y], i) => { let k = L.k[Math.floor(hash01(G.day * 3.3 + i * 4.7 + n0) * L.k.length)]; if (k === 'cabai' && wet) k = 'jahe'; else if (k === 'jamur' && musim() === 'halodo') k = L.k.includes('salam') ? 'salam' : k; // jamur musim hujan, cabai musim kering
+    return { id: sc + i, i, x, y, k, on: hash01(G.day * 6.7 + i * 5.3 + n0 * 1.9) < (wet ? 0.4 : 0.33) }; }).filter(s => s.on && !T.done.includes(s.id)); }
+let liarHint = null;
+function liarTick(bebas) { // dipanggil setelah update wilayah: hanya aktif kalau tidak ada petunjuk/aksi lain di situ
+  const h = $('hint'), kosong = h.classList.contains('hidden') || (liarHint && h._raw === liarHint);
+  if (!bebas || menuOpen || fadeTo || nap || HOLD || camp.sit || camp.cook || ujang.dlg || !LIAR[scene]) { if (liarHint && h._raw === liarHint) hint(null); liarHint = null; return; }
+  const s = liarSpots(scene).map(s => ({ ...s, d: dist(P.x, P.y, s.x, s.y) })).sort((a, b) => a.d - b.d)[0];
+  if (!s || s.d > 50 || !kosong) { if (liarHint && h._raw === liarHint) hint(null); liarHint = null; return; }
+  const B = liarB(s.k); liarHint = `<kbd>E</kbd> Ambil ${B[1]} ${B[0]}`; hint(liarHint);
+  if (hit('e')) { const C = campState(), src = `assets/camp/${B[2]}.webp`; C.items[s.k] = (C.items[s.k] || 0) + 1; liarS().done.push(s.id); sfx('pop'); energyAdd(-2); santaiAdd(1); pickGot(src, 1, B[1]); toast(`${icoH(src, B[1])} +1 <b>${B[0]}</b>`, 2400); hint(null); liarHint = null; }
+}
+const LIAR_PETA = { dermaga: ['dermaga'], camp: ['situ', 'camp', 'teh'], hutan: ['puncak'], pantai: ['pantai'], sendangbiru: ['sendangbiru', 'gatra'], lembur: ['lebak'] }, LIAR_LAMA = { lembur: Object.keys(LBAHAN), susur: ['kelapa', 'pandan', 'rumput', 'siput'] };
+const liarInfo = k => { const K = [...new Set([...(LIAR_LAMA[k] || []), ...(LIAR_PETA[k] || []).flatMap(q => LIAR[q].k)])]; return K.length ? `<div class="sub">🌿 <b>Bahan liar:</b> ${K.map(q => `<span>${liarB(q)[0]}</span>`).join(', ')}</div>` : ''; }; // keterangan di Peta Tokoh
+const liarWrap = f => function (dt) { const r = f(dt); liarTick(true); return r; };
+dermagaUpdate = liarWrap(dermagaUpdate); situUpdate = liarWrap(situUpdate); campSceneUpdate = liarWrap(campSceneUpdate); puncakUpdate = liarWrap(puncakUpdate); tehUpdate = liarWrap(tehUpdate); lebakUpdate = liarWrap(lebakUpdate); pantaiUpdate = liarWrap(pantaiUpdate); sendangbiruUpdate = liarWrap(sendangbiruUpdate); gatraUpdate = liarWrap(gatraUpdate);
+{ const _d = drawPlayer; drawPlayer = function (scale) { const L = LIAR[scene] ? liarSpots(scene) : null; if (!L || !L.length) return _d(scale);
+  const g = s => { const im = IMG['cp_' + liarB(s.k)[2]]; if (!im || !(im.width > 1)) return; const z = 34 * clamp(scale, 0.45, 1.1), h = z * im.height / im.width; shadow(s.x, s.y + 2, z * 0.42); ctx.drawImage(im, s.x - z / 2, s.y - h + 3, z, h); drawKilau(s.x + z * 0.28, s.y - h, s.i * 2, 16); };
+  for (const s of L) if (s.y <= P.y) g(s); _d(scale); for (const s of L) if (s.y > P.y) g(s); }; }
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
@@ -18947,7 +18984,7 @@ function bmPeta(B) {
     const fc = el('div', { class: 'bm-faces' }); for (const [id, act, on] of lock ? [] : at[k] || []) { const F = FRIENDS[id] || { name: 'Ibu', face: 'assets/npc/kawi_ibu_potret.webp', ic: '🧕' }, f = el('div', { class: 'bm-mini' + (on ? '' : ' off'), style: faceStyle(F), title: F.name }, F.face ? '' : F.ic);
       f.onclick = e => { e.stopPropagation(); sfx('pop'); info.innerHTML = `<b>${F.name}</b> ${id !== 'ibu' ? heartStr(fHearts(id), id) : ''}<br>📍 ${nm} · ${act}`; }; fc.append(f); }
     pin.append(fc, el('div', { class: 'nm' }, (lock ? '🔒 ' : '') + nm + (here === k ? ' · kamu di sini' : '')));
-    pin.onclick = () => { const list = lock ? [] : at[k] || [], pi = PETA_INFO.find(q => q[0] === (k === 'camp' ? 'situ' : k)); info.innerHTML = lock ? `🔒 <b>${nm}</b> belum terbuka.${pi ? `<div class="sub">${pi[2]}</div>` : ''}` : `<b>${nm}</b>${here === k ? ' (kamu di sini)' : ''}${pi ? `<div class="sub">${pi[2]}</div>` : ''}${list.length ? list.map(([id, act]) => `• ${(FRIENDS[id] || { name: 'Ibu' }).name}: ${act}`).join('<br>') : 'Tidak ada teman di sini sekarang.'}`; };
+    pin.onclick = () => { const list = lock ? [] : at[k] || [], pi = PETA_INFO.find(q => q[0] === (k === 'camp' ? 'situ' : k)); info.innerHTML = lock ? `🔒 <b>${nm}</b> belum terbuka.${pi ? `<div class="sub">${pi[2]}</div>` : ''}` : `<b>${nm}</b>${here === k ? ' (kamu di sini)' : ''}${pi ? `<div class="sub">${pi[2]}</div>` : ''}${liarInfo(k)}${list.length ? list.map(([id, act]) => `• ${(FRIENDS[id] || { name: 'Ibu' }).name}: ${act}`).join('<br>') : 'Tidak ada teman di sini sekarang.'}`; };
     map.append(pin); }
   B.append(map, info);
   const away = Object.keys(FRIENDS).filter(id => !friendNow(id)[0]); if (away.length) B.append(el('div', { class: 'sub', style: 'margin-top:6px', html: '🚌 Tidak di peta: ' + away.map(id => `<b>${FRIENDS[id].name}</b> (${friendNow(id)[1]})`).join(' · ') }));
