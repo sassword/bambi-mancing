@@ -8481,7 +8481,7 @@ const fishing = {
   tension: 0, thrash: 0, thrashT: 0, msg: null, catchCard: null, bubbles: [],
   loc: 'saguling',
   enter() {
-    BOAT.x = this.loc === 'leuwi' ? 880 : 1000; BOAT.face = -1; BOAT.vx = 0; if (this.loc === 'leuwi') this.hot = null;
+    BOAT.x = this.loc === 'leuwi' ? 880 : 1000; BOAT.face = -1; BOAT.vx = 0; if (this.loc === 'leuwi') { this.hot = null; LWC.x = 0; }
     this.state = 'idle'; this.cam = 0; this.hook = null; this.target = null; this.fish = []; this.fx = []; this.catchCard = null;
     for (let i = 0; i < ((this.loc === 'galatama' || this.loc === 'akbar') && this.glLapak === 1 ? 22 : 16); i++) this.spawn(true); // lapak 1 dekat pipa: ikan lebih banyak
     if (this.loc === 'saguling' && tourOpen()) setTimeout(menuTour, 600);
@@ -8937,7 +8937,8 @@ const fishing = {
     else if (this.state === 'bite') drawChar('reel', 0, BOAT.x, BOAT.y, sc, fl);
     else if (this.state === 'caught') drawChar('catch', 3 + Math.min(2, this.catchCard.t * 6), BOAT.x, BOAT.y, sc, fl);
     else drawChar('reel', 1, BOAT.x, BOAT.y, sc, fl);
-    if (catOwned()) { const cx = BOAT.x - BOAT.face * (raft ? 44 : 58), st = this.state; // Si Oyen ikut di perahu / rakit
+    if (catOwned() && this.loc === 'leuwi') lwCat(sc * 0.95, this.state);
+    else if (catOwned()) { const cx = BOAT.x - BOAT.face * (raft ? 44 : 58), st = this.state; // Si Oyen ikut di perahu / rakit
       drawCatSpr(3, st === 'caught' ? 1 : st === 'idle' && Math.floor(now / 20) % 3 === 2 && Math.abs(BOAT.vx) < 5 ? 2 : 0, cx, BOAT.y + 2, sc * 0.95, !fl); }
     ctx.restore();
     if (this.loc === 'leuwi') lwFront(); else if (!raft) { const cf = charFilter(); if (cf) ctx.filter = cf; drawBoat(Math.round(IMG.boat.height * 0.62)); ctx.filter = 'none'; } // lambung depan menutupi kaki
@@ -13119,6 +13120,17 @@ function lwBank() { const I = todBlend('tepi_leuwi_', tdw()); lwPlants(LW_PL, 0)
   ctx.strokeStyle = 'rgba(225,250,255,.55)'; ctx.lineWidth = 2; ctx.beginPath(); // riak air menjilat tepian
   for (let x = 772; x <= 812; x += 4) { const y = WATER_Y + 1 + Math.sin(x * 0.2 + now * 3) * 1.6; x === 772 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke();
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(BOAT.x, BOAT.y - 1, 19, 5, 0, 0, 7); ctx.fill(); }
+const LWC = { x: 0, go: 0, dir: 1, t: 0, idle: 0, last: 0 }; // v511: Si Oyen di tepian: berjalan sendiri menyusul Bambi (dulu bergeser sambil duduk/tidur)
+function lwCat(sc, st) { const C = LWC, gapNow = now - C.last, dt = clamp(gapNow, 0, 0.05); C.last = now;
+  if (gapNow > 1 || gapNow < 0 || C.x < 800) { C.x = BOAT.x + 46; C.go = 0; C.idle = 0; } // baru masuk layar
+  const g = C.x - BOAT.x, side = g < 0 && BOAT.x - 46 >= 832 ? -1 : 1, tx = clamp(BOAT.x + side * 46, 832, 1240), d = tx - C.x;
+  if (!C.go && (Math.abs(g) > 78 || Math.abs(g) < 20) && Math.abs(d) > 8) C.go = 1;
+  if (C.go) { const v = Math.min(210, 70 + Math.abs(d) * 2.4) * dt; if (Math.abs(d) <= Math.max(3, v)) { C.x = tx; C.go = 0; } else { C.dir = Math.sign(d); C.x += C.dir * v; } C.t += dt * 9; C.idle = 0; } else C.idle += dt;
+  const y = BOAT.y + 2; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(C.x, y - 1, 12, 3.5, 0, 0, 7); ctx.fill();
+  if (C.go) return drawCatSpr(1, Math.floor(C.t) % 4, C.x, y, sc, C.dir < 0);
+  const zz = C.idle > 25 && st !== 'caught' && st !== 'fight';
+  drawCatSpr(3, st === 'caught' ? 1 : zz ? 2 : C.idle > 1.5 && now % 7 < 1.2 ? 1 : 0, C.x, y, sc, false);
+  if (zz) label('💤', C.x + 14, y - 32 + Math.sin(now * 2) * 2, 11); }
 function lwFront() { lwPlants(LW_PF, 4); lwCapung(); }
 function lwStream() { // arus pelan dari curug: garis buih & daun hanyut ke kiri
   const a = 1 - tod().malam * 0.55;
