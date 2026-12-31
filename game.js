@@ -604,7 +604,7 @@ const EMO_CAT = {
   api: '🔥🏕️⛺🏮♨️🪵', tanaman: '🌿🍃🌾🎋🌲🍂🌱🌳🌼🌺💐🌸🏔️⛰️🏞️🎍🌏🪨', hati: '❤️💝🥺💞💑💍💖💕💌💒😍🥰💚💔', surat: '💬📁📄📩✉️📧📱💭🗣️',
   alat: '🔨🪜🧰🪤🕸️🧺🔧🛠️⚙️✂️🔪🪣🧽🎒🧢🔭🎚️🧪🧴👒🔋🧭🧵🪡', teman: '🤝👋🙏👥🤲👍💁🧕👨‍🍳🧑‍🌾👨‍🌾👩‍🍳👩‍💼👮🧓👵🧔👦👧👩👤🙂😊😄😆😂😌😎😅🫡👀🤩🥲🥹✋🖐️👉👆',
   energi: '⚡💪', pesta: '🎉🎆🎭🎪🥁🪁🎬🎥🎠🎵🎶🎊', kunci: '🔒🔓', naik: '⬆️🎓📈🔝', angin: '💨🚶🥾🏃', jam: '⏰⌛⏳⏱️🕒⏩🕐🕰️⏭️⏹️🔁🔄',
-  tiket: '🪪🎫💺', oke: '✅✔️🟢', kepiting: '🦀', foto: '📷📸🖼️', kopi: '☕', pelampung: '🛟🤿⚓',
+  tiket: '🪪🎫💺', oke: '✅✔️🟢', kepiting: '🦀', radio: '📻', foto: '📷📸🖼️', kopi: '☕', pelampung: '🛟🤿⚓',
   keranjang: '🧺', ombak: '🌊', perahu: '🛶⛵🚤', tenda: '⛺🏕️', joran: '🎣🪝', kentongan: '🥁', // v461: kategori belakangan menimpa yang di atas,
   tehhijau: '🍵', tehmerah: '🫖', // v508
 };
@@ -3614,6 +3614,7 @@ function menuTent() {
     if (iceS().own) ex.push(button(`🧊 Ice box (${iceS().n.length}/${ICE_CAP})`, '', () => { closeMenu(); setTimeout(iceMenu, 40); }));
     if (G.baju && Object.keys(G.baju.own || {}).length) ex.push(button('👕 Ganti baju', '', () => { closeMenu(); setTimeout(() => bajuMenu(false), 40); }));
     if ((C.gear || []).length > 1) ex.push(button('🎒 Atur perlengkapan', '', () => { closeMenu(); setTimeout(gearArrange, 40); }));
+    iklRadio(body);
     if (ex.length) { body.append(el('h3', {}, '🏕️ Santai di kemah')); body.append(el('div', { class: 'big-actions' }, ...ex)); }
     if (hasGear('teleskop') && !starOk()) body.append(el('div', { class: 'sub' }, `🔭 Teleskop: malam cerah 19:30–04:30. Rasi malam ini: ${rasiTonight().name}.`));
     if (hasGear('hammock') && !(G.minute >= 10 * 60 && G.minute < 17 * 60)) body.append(el('div', { class: 'sub' }, '🌴 Hammock: enaknya siang, 10:00–17:00.'));
@@ -5154,11 +5155,12 @@ function menuSerba(pl, cat) { const P0 = SM_PLACE[pl], W0 = SM_WHO[P0.who], S = 
   openMenu(`🏪 SerbaMart · ${P0.nm}${cat ? ' · ' + { makan: 'Rak makanan', minum: 'Kulkas minuman', butuh: 'Rak kebutuhan' }[cat] : ''}`, body => {
     body.append(el('div', { class: 'row', style: 'align-items:center' }, el('div', { style: `flex:none;width:64px;height:64px;border-radius:8px;border:2px solid #6b3d14;background:url(assets/npc/sm_${P0.who}_potret.webp) 0 0/300% 100%` }),
       el('div', { class: 'grow', html: `<b>${W0.nm}</b> (kasir): “${W0.say[(G.day + Math.floor(G.minute / 120)) % W0.say.length]}”<div class="sub">⚡ Energi ${Math.round(energy())}/100 · 💰 ${rp(G.money)}${(G.minute % 1440) >= 1200 ? ' · 🌙 <b>Roti diskon 30%</b>' : ''} · 🏷️ Promo hari ini: <b>${SNACK[smPromo()][0]} −20%</b></div>` })));
+    if (cat !== 'butuh') iklKupon(body);
     if (cat !== 'butuh') body.append(el('h3', {}, cat === 'minum' ? '🧊 Minuman dingin' : cat === 'makan' ? '🍙 Makanan' : '🍙 Makanan & minuman praktis'));
-    for (const k of cat === 'butuh' ? [] : SM_ITEMS.filter(k => !cat || (cat === 'minum') === SM_DRINK.includes(k))) { const [nm, , im, en] = SNACK[k], pr = smPrice(k);
+    for (const k of cat === 'butuh' ? [] : SM_ITEMS.filter(k => !cat || (cat === 'minum') === SM_DRINK.includes(k))) { const [nm, , im, en] = SNACK[k], pr = iklHarga(k);
       const r = el('div', { class: 'row' }, el('img', { src: `assets/camp/${im}.webp` }), el('div', { class: 'grow', html: `<b>${nm}</b> — ${rp(pr)}${pr < SNACK[k][1] ? ' <s style="opacity:.5">' + rp(SNACK[k][1]) + '</s>' : ''} · ⚡+${en}${SM_HOT.includes(k) ? ' · ♨️ perlu air panas' : ''}<div class="sub">Punya: <b>${S[k] || 0}</b></div>` }),
-        button('+1', '', () => { G.money -= pr; S[k] = (S[k] || 0) + 1; sfx('coin'); updateHUD(); menuRefresh(); }, G.money < pr));
-      if (SM_HOT.includes(k)) r.append(button('♨️ Seduh & makan', 'orange', () => { G.money -= pr; S[k] = (S[k] || 0) + 1; updateHUD(); closeMenu(); snackEat(k); }, G.money < pr || energy() >= 100));
+        button('+1', '', () => { G.money -= pr; iklPakaiKupon(); S[k] = (S[k] || 0) + 1; sfx('coin'); updateHUD(); menuRefresh(); }, G.money < pr));
+      if (SM_HOT.includes(k)) r.append(button('♨️ Seduh & makan', 'orange', () => { G.money -= pr; iklPakaiKupon(); S[k] = (S[k] || 0) + 1; updateHUD(); closeMenu(); snackEat(k); }, G.money < pr || energy() >= 100));
       body.append(r); }
     if (!cat || cat === 'makan') { const pr = 9000; body.append(el('div', { class: 'row' }, el('img', { src: 'assets/camp/mm_mie.webp' }), el('div', { class: 'grow', html: `<b>🎁 Paket Hemat: Mi Cup + Teh Botol</b> — ${rp(pr)} <s style="opacity:.5">${rp(10000)}</s>` }),
       button('Beli paket', 'green', () => { G.money -= pr; S.micup = (S.micup || 0) + 1; S.tehbotol = (S.tehbotol || 0) + 1; sfx('coin'); updateHUD(); menuRefresh(); }, G.money < pr))); }
@@ -7750,6 +7752,7 @@ const resto = {
         ${S.allBonus ? `<div style="background:#fff3c4;border:2px solid #d4ac0d;border-radius:6px;padding:6px 10px;margin:4px 0">🏆 <b>Semua terlayani!</b> Tidak ada yang kecewa → bonus <b>${rp(S.allBonus)}</b> & reputasi +3</div>` : S.lost ? `<div class="sub">⏰ ${S.lost} pelanggan pergi karena menunggu terlalu lama. Layani lebih cepat atau tambah pegawai!</div>` : ''}Pelanggan puas: <b>${S.served}</b> · ⚡ cepat <b>${S.fastN || 0}</b> · 🔥 combo terbaik <b>×${S.comboMax || 0}</b><br>Pelanggan kecewa: <b>${S.lost}</b><br>Meja dibersihkan: <b>${S.cleaned || 0}</b> 🧽<br>${S.staff && S.staff.length ? `Pegawai: ${S.staff.map(w => STAFF_ROLES[w.s.role].ic + ' ' + w.s.name).join(', ')} · mengantar <b>${S.stServed}</b>, bersih <b>${S.stClean}</b> · gaji <b>-${rp(S.wages)}</b><br>` : ''}
         ${S.kawiTxt || ''}Penjualan: <b>${rp(S.income)}</b><br>Tip: <b>${rp(S.tips)}</b><br>Total uang: <b>${rp(G.money)}</b><br>Reputasi: <b>${G.rep}</b> · Warung <b style="color:#d4ac0d">${starTxt(G.stars || 1)}</b>${(G.stars || 1) < 5 ? `<div class="sub">Bintang berikutnya di reputasi ${STAR_REP[(G.stars || 1) + 1]}</div>` : ''}` }));
       if (best && (best.n || 0) > 0) body.append(el('div', { class: 'row', html: `${staffFace(best.s, 46)}<div class="grow">🏅 <b>Pegawai terbaik shift ini: ${best.s.name}</b><div class="sub">${best.n} tugas beres · semangat naik ${moodIc(staffMood(best.s))}</div></div>` }));
+      iklTip(body, S, this.v);
   if (nx) body.append(el('div', { class: 'sub', html: `Shift berikutnya: ${nx.ic} <b>${nx.name}</b> jam ${clock(nx.from)}–${clock(nx.to)}. Masak & isi panci lagi dulu!` }));
       body.append(el('div', { class: 'big-actions' }, kafe || this.v === 'kawi' || !last ? button(nx ? '👍 Lanjut (siapkan shift berikutnya)' : '👍 Lanjut', 'green', () => closeMenu()) : button('😴 Tidur → Hari berikutnya', 'green', () => { closeMenu(); sleep(); }), ...(kafe || !last ? [] : [button('Nanti dulu', '', () => closeMenu())])));
     });
@@ -13524,6 +13527,53 @@ Object.defineProperty(SM_PLACE.kawi, 'who', { get: () => { const h = G ? G.minut
 SPK.tw = { name: 'Mbak Tiwi', face: 'assets/npc/sm_tiwi_potret.webp' };
 const smKasir = () => SM_WHO[SM_PLACE.kawi.who].nm;
 
+// ===== IKLAN (v522, USULAN_IKLAN_SAWERIA.md): hanya di aplikasi HP (plugin AdMob di ../aplikasi). Versi web tidak punya iklan. =====
+// Video hanya diputar kalau pemain menekan tombolnya. Kode iklan asli milik pemilik diisi di IKL_ID; selama kosong, dipakai iklan contoh Google.
+const IKL_ID = { hadiah: '', banner: '' };
+const IKL_UJI = { hadiah: 'ca-app-pub-3940256099942544/5224354917', banner: 'ca-app-pub-3940256099942544/6300978111' };
+const IKL = { on: false, siap: false, t: 0, main: null, dapat: false, gagal: 0, banner: '', sim: false, opsi: false }; // sim: uji di browser (?dev=1), konsol: IKL.sim = true
+const iklAPI = () => window.APLIKASI && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob || null;
+const iklOpt = k => ({ adId: IKL_ID[k] || IKL_UJI[k], isTesting: !IKL_ID[k] });
+const iklSiap = () => (IKL.sim && devOn()) || (IKL.on && IKL.siap && !IKL.main && Date.now() - IKL.t < 55 * 60000); // video kedaluwarsa setelah 1 jam
+async function iklMulai() { const A = iklAPI(); if (!A || IKL.on) return;
+  A.addListener('onRewardedVideoAdReward', () => { IKL.dapat = true; });
+  A.addListener('onRewardedVideoAdDismissed', iklTutup);
+  A.addListener('onRewardedVideoAdFailedToShow', () => { IKL.dapat = false; iklTutup(); toast('📻 Videonya gagal diputar. Coba lagi nanti ya.', 3000); });
+  let boleh = false, uji = !IKL_ID.hadiah;
+  try { let c = await A.requestConsentInfo({}); if (!c.canRequestAds && c.isConsentFormAvailable) c = await A.showConsentForm(); boleh = !!c.canRequestAds; IKL.opsi = c.privacyOptionsRequirementStatus === 'REQUIRED'; } catch (e) { console.warn('persetujuan iklan', e && e.message); }
+  if (!boleh && !uji) return; // iklan asli hanya diminta kalau persetujuan data beres
+  try { await A.initialize({ maxAdContentRating: 'ParentalGuidance' }); IKL.on = true; iklMuat(); setInterval(iklBanner, 700); setInterval(() => { if (IKL.siap && Date.now() - IKL.t > 54 * 60000) { IKL.siap = false; iklMuat(); } }, 60000); } catch (e) { console.warn('iklan', e && e.message); } }
+async function iklMuat() { const A = iklAPI(); if (!A || !IKL.on || IKL.siap || IKL.muat) return; IKL.muat = true;
+  try { await A.prepareRewardVideoAd(iklOpt('hadiah')); IKL.siap = true; IKL.t = Date.now(); IKL.gagal = 0; if (menuOpen && menuRefresh && IKL.tunggu === $('menu-title').textContent) menuRefresh(); }
+  catch (e) { IKL.gagal++; setTimeout(iklMuat, Math.min(600000, 30000 * 2 ** Math.min(5, IKL.gagal))); } // tanpa internet: coba lagi makin jarang
+  IKL.muat = false; }
+function iklTutup() { const f = IKL.main, ok = IKL.dapat; IKL.main = null; IKL.dapat = false; IKL.siap = false; if (AC && !document.hidden) AC.resume().catch(() => {}); iklMuat(); if (f && ok) { f(); save(); } }
+function iklTonton(hadiah) { if (!iklSiap()) return; save(); IKL.dapat = false; IKL.main = hadiah;
+  if (IKL.sim && devOn()) { IKL.dapat = true; return iklTutup(); }
+  if (AC) AC.suspend().catch(() => {});
+  iklAPI().showRewardVideoAd(iklOpt('hadiah')).catch(() => setTimeout(() => { if (IKL.main) { IKL.dapat = false; iklTutup(); } }, 400)); }
+// baris tombol "tonton video" di menu; tidak tampil kalau videonya belum siap (misalnya tanpa internet)
+function iklBaris(body, ico, judul, ket, aksi) { IKL.tunggu = $('menu-title').textContent; if (!iklSiap()) return;
+  body.append(el('div', { class: 'row ikl' }, el('img', { src: `assets/ui/ti/${ico}.webp` }), el('div', { class: 'grow', html: `<b>${judul}</b><div class="sub">${ket}</div>` }), button('▶ Tonton video', 'green', () => iklTonton(aksi)))); }
+const iklS = () => { const S = G.iklan = G.iklan || {}; if (S.day !== G.day) { S.day = G.day; S.radio = 0; S.kup = 0; S.kupN = 0; } return S; };
+const IKL_RADIO = 3, IKL_KUPON = 5;
+function iklRadio(body) { const S = iklS(); if (S.radio >= IKL_RADIO || energy() >= 100) return;
+  iklBaris(body, 'radio', 'Radio Kemah: energi +30', `Tonton satu iklan video sampai selesai. Sisa ${IKL_RADIO - S.radio}× hari ini.`, () => { iklS().radio++; energyAdd(30, true); popEnergy(30); toast('📻 Siaran radio bikin semangat lagi! ⚡ +30', 3000); updateHUD(); if (menuOpen && menuRefresh) menuRefresh(); }); }
+const iklHarga = k => iklS().kupN > 0 ? Math.max(500, Math.round(smPrice(k) * 0.5 / 500) * 500) : smPrice(k);
+const iklPakaiKupon = () => { const S = iklS(); if (S.kupN > 0) S.kupN--; };
+function iklKupon(body) { const S = iklS(); if (S.kupN > 0) { body.append(el('div', { class: 'row', html: `🎫 <b>Kupon 50% aktif</b> · sisa ${S.kupN} makanan atau minuman hari ini` })); return; }
+  if (S.kup) return;
+  iklBaris(body, 'tiket', 'Kupon SerbaMart 50%', `Tonton satu iklan video sampai selesai. Berlaku untuk ${IKL_KUPON} makanan atau minuman hari ini.`, () => { const Z = iklS(); Z.kup = 1; Z.kupN = IKL_KUPON; sfx('coin'); toast('🎫 Kupon 50% aktif!', 2600); if (menuOpen && menuRefresh) menuRefresh(); }); }
+function iklTip(body, S, v) { if (S.tip2) { body.append(el('div', { class: 'row', html: `💰 <b>Tip ×2 diterima</b> · tambahan ${rp(S.tip2)}` })); return; } if (!(S.tips > 0)) return;
+  iklBaris(body, 'uang', `Tip malam ini ×2: +${rp(S.tips)}`, 'Tonton satu iklan video sampai selesai.', () => { if (S.tip2) return; S.tip2 = S.tips; G.money += S.tip2; if (v === 'kawi') { const b = kwBookArr()[0]; if (b && b.k === 'bambi' && b.d === G.day) b.inc += S.tip2; } sfx('coin'); toast(`💰 Tip tambahan ${rp(S.tip2)}`, 3000); updateHUD(); if (menuOpen && menuRefresh) menuRefresh(); }); }
+// banner kecil: hanya layar judul, dan hanya kalau tidak menempel ke panel tombol
+function iklBanner() { const A = iklAPI(); if (!A || !IKL.on) return; const T = $('title'); let mau = !T.classList.contains('hidden') && loadDone && !$('slot-pick') && !$('privasi') && !$('nm-ok') && !document.hidden;
+  const PN = $('title-panel'); if (mau) { const r = vRect(PN), D = document.documentElement, w = D.clientWidth, h = D.clientHeight, k = r.width / (PN.offsetWidth || 1), naik = IKL.naik || 0, bawah = r.top + r.height + naik * k; // panel digeser ke atas kalau bertumpuk dengan banner (320×50)
+    const n = r.left < w / 2 + 160 + 12 ? Math.max(0, Math.ceil((bawah - (h - 50 - 18)) / k)) : 0; if (bawah - r.height - n * k < 6) mau = false; else if (n !== naik) { IKL.naik = n; PN.style.marginBottom = n ? n + 'px' : ''; } }
+  if (mau && !IKL.banner) { IKL.banner = 'tampil'; A.showBanner({ ...iklOpt('banner'), adSize: 'BANNER', position: 'BOTTOM_CENTER', margin: 0 }).catch(() => { IKL.banner = 'gagal'; setTimeout(() => { if (IKL.banner === 'gagal') IKL.banner = ''; }, 60000); }); }
+  else if (!mau && IKL.banner === 'tampil') { IKL.banner = 'tutup'; IKL.naik = 0; PN.style.marginBottom = ''; A.removeBanner().catch(() => {}).then(() => { IKL.banner = ''; }); } }
+if (window.APLIKASI) setTimeout(iklMulai, 1500);
+
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
@@ -18988,7 +19038,7 @@ function phoneShow(id, arg) {
     }
     const cb = card(`<b>💾 Cadangan simpanan (file)</b><div class="sub">Simpan progres ke file di komputer, supaya aman kalau data browser terhapus. File juga bisa dibawa ke komputer lain.</div>`);
     cb.append(btn('⬇️ Ekspor ke file', '', saveExport), btn('⬆️ Impor dari file', '', saveImport));
-    card('<b>Kebijakan privasi</b><div class="sub">Game ini tidak mengumpulkan data pribadimu. Simpanan hanya ada di perangkatmu.</div>').append(btn('Baca kebijakan privasi', '', privasiBuka));
+    { const pv = card(`<b>Kebijakan privasi</b><div class="sub">Simpanan hanya ada di perangkatmu.${window.APLIKASI ? ' Iklan di aplikasi ini disediakan Google AdMob.' : ' Versi web ini tidak memakai iklan.'}</div>`); pv.append(btn('Baca kebijakan privasi', '', privasiBuka)); if (IKL.opsi) pv.append(btn('Atur persetujuan iklan', '', () => iklAPI().showPrivacyOptionsForm().catch(() => {}))); }
     const c2 = card(`<b>Kembali ke layar judul</b><div class="sub">Progres tersimpan otomatis.</div>`);
     c2.append(btn('🏠 Layar judul', '', () => { save(); location.reload(); }));
     const c3 = card(`<b>Mulai ulang dari awal</b><div class="sub">Simpan otomatis dihapus. Slot simpanan tidak ikut terhapus.</div>`);
