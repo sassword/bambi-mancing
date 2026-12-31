@@ -5709,7 +5709,7 @@ function menuToko() {
     }
     body.append(el('h3', {}, `📜 Riset Resep · punya 💡 ${G.ilham || 0} Ilham Koki`));
     body.append(el('div', { class: 'sub', html: 'Resep baru dibuka lewat <b>riset</b>: ikannya harus pernah ditangkap + 💡 Ilham + uang. Ilham didapat dari ikan jenis baru, misi selesai, & warung naik bintang. Upgrade level resep di <b>HP › Resep</b>.' }));
-    for (const d in RESEP) { if (DISH[d].olah) continue; // v482: resep olahan dari buku/quest
+    for (const d in RESEP) { if (DISH[d].olah || DISH[d].kisah && !G.recipes[d]) continue; // v482: resep olahan dari buku/quest
       const r = RESEP[d], own = G.recipes[d];
       const bahanTxt = Object.entries(needOf(d)).map(([b, n]) => `${n > 1 ? n + '× ' : ''}${BAHAN[b].name}`).join(' + ');
       body.append(el('div', { class: 'row' }, el('img', { src: DISH_ICON[d].src }),
@@ -7072,7 +7072,7 @@ function menuPapan() {
     for (const d of sorted) {
       if (!G.recipes[d]) {
         body.append(el('div', { class: 'row' }, el('img', { src: DISH_ICON[d].src, style: 'filter:grayscale(1);opacity:.5' }),
-          el('div', { class: 'grow', html: `<b>${DISH[d].name}</b> 🔒<div class="sub">Resep belum dimiliki — riset di <b>HP › Resep</b> atau <b>Toko Bumbu & Resep</b>.</div>` })));
+          el('div', { class: 'grow', html: `<b>${DISH[d].name}</b> 🔒<div class="sub">${DISH[d].kisah ? `Resep rahasia ${DISH[d].kisah}, terbuka lewat kisahnya.` : 'Resep belum dimiliki — riset di <b>HP › Resep</b> atau <b>Toko Bumbu & Resep</b>.'}</div>` })));
         continue;
       }
       const noFish = !DISH[d].fish.length;
@@ -8820,7 +8820,7 @@ const fishing = {
     if (FISH[f.type].boss) bossLand(f); else { (this.loc === 'bakau' ? KY.basket : G.cooler).push({ type: f.type, kg: +f.kg.toFixed(2), d: G.day, ...(kecil ? { kecil: 1 } : {}) }); if (this.loc === 'laut' && LT.trip) LT.trip.fish.push({ type: f.type, kg: f.kg }); } catchCount(f, this.loc); missionProgress('catch', f.type, 1); missionProgress('any', null, 1); missionProgress('big', null, 1, f.kg); missionProgress('loc', this.loc, 1);
     if (FISH[f.type].rar === 'Langka' || FISH[f.type].rar === 'Legenda') missionProgress('rare', null, 1); tutCheck();
     gainXp((FISH_XP[FISH[f.type].rar] || 6) + (isNew ? 50 : 0), isNew ? 'ikan jenis baru!' : FISH[f.type].name); questProgress('catch'); if (f.kg >= 2) questProgress('big');
-    if (isNew) { const ide = Object.keys(DISH).filter(k => !G.recipes[k] && DISH[k].fish.includes(f.type)).map(k => DISH[k].name); gainIlham(1, ide.length ? `ikan baru! Bambi kepikiran bikin ${ide[0]}` : `ikan baru: ${FISH[f.type].name}`); }
+    if (isNew) { const ide = Object.keys(DISH).filter(k => !G.recipes[k] && !DISH[k].kisah && DISH[k].fish.includes(f.type)).map(k => DISH[k].name); gainIlham(1, ide.length ? `ikan baru! Bambi kepikiran bikin ${ide[0]}` : `ikan baru: ${FISH[f.type].name}`); }
     locRecord(f, this.loc); tourCatch(f, this.loc); glCatch(f, this.loc); akCatch(f, this.loc); festCatch(f, this.loc); const rec = recordCheck(f, prevMax, this.loc); baitLearn(f.type, this.castBait);
     this.state = 'caught'; this.catchT = 0.6; this.catchCard = { f, isNew, t: 0, rec, medal: medalOf(f.type, f.kg), kecil };
     this.addFx('splash', this.loc === 'leuwi' ? 752 : BOAT.x + BOAT.face * 90, WATER_Y - 30, 1); if (FISH[f.type].rar === 'Legenda') jingle('legend'); else { sfx('catch'); if (isNew) setTimeout(() => sfx('sparkle'), 380); } save();
@@ -12703,7 +12703,7 @@ function bjRows(body, shop) { const B = bjS();
   body.append(el('h3', {}, '🎨 Warna Baju'));
   for (const id in BJ_WARNA) { const T = BJ_WARNA[id]; row('warna', id, T[0], T[1], el('div', { style: `width:44px;height:44px;border-radius:8px;border:2px solid #5a3412;background:${T[3]};flex:none` }), 'Kaos Bambi diwarnai ulang di semua pose (jalan, mancing, duduk).'); }
   body.append(el('h3', {}, '🥋 Kostum'));
-  for (const id in BJ_KOSTUM) { const T = BJ_KOSTUM[id], ic = el('div', { style: `width:48px;height:64px;flex:none;background:url(assets/baju/${id}.webp) 0 0/${48 * 16 / 1}px 64px no-repeat;image-rendering:pixelated;background-size:${16 * 48 * 112 / 112}px 64px` });
+  for (const id in BJ_KOSTUM) { if (BJ_KOSTUM[id][5] && !bjHas('kostum', id)) continue; const T = BJ_KOSTUM[id], ic = el('div', { style: `width:48px;height:64px;flex:none;background:url(assets/baju/${id}.webp) 0 0/${48 * 16 / 1}px 64px no-repeat;image-rendering:pixelated;background-size:${16 * 48 * 112 / 112}px 64px` });
     ic.style.backgroundSize = `${64 * 112 / 184 * 16}px 64px`; ic.style.width = `${Math.round(64 * 112 / 184)}px`; row('kostum', id, T[0], T[1], ic, `${T[3]} Tampil saat diam, jalan & lari.${lk(T[4])}`); }
   if (!shop && !Object.keys(B.own).length) body.append(el('div', { class: 'sub', html: '👕 Belum punya baju baru. Beli di <b>Distro Kawung Clothing</b>, Kebon Kawung (depan Stasiun Bandung).' })); }
 function bajuMenu(shop) { djTalkT = now + 3; const B = bjS();
@@ -13139,6 +13139,232 @@ function lwStream() { // arus pelan dari curug: garis buih & daun hanyut ke kiri
 function lwCapung() { const im = IMG.capung; if (!im || im.ph || isRaining() || tod().malam > 0.3) return; const fw = im.width / 4;
   for (let i = 0; i < 2; i++) { const t = now * (0.34 + i * 0.09) + i * 9, X = q => 560 + i * 170 + Math.sin(q) * 150 + Math.sin(q * 2.7) * 40, x = X(t), y = 150 + i * 26 + Math.sin(t * 3.1) * 22, d = X(t + 0.05) > x ? 1 : -1, w = 26;
     ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.drawImage(im, (Math.floor(now * 22 + i) % 4) * fw, 0, fw, im.height, -w / 2, 0, w, w * im.height / fw); ctx.restore(); } }
+
+// =====================================================================
+//  KISAH TOKOH (v512, USULAN_CERITA_TOKOH.md) — Tahap 1: Mang Ujang, Mang Dadang, Ceu Euis, Kang Asep
+//  Pola: ★7 masalah (adegan `..7a`, Bambi memilih sikap) → tugas (KIS_Q) → jalan keluar (`..7b`) → ★10 puncak + hadiah spesial (`..10k`).
+//  Simpanan G.kisah[id] = {c: pilihan 0/1, day, s: {langkah: jumlah}, last: hari langkah terakhir}. Tokoh baru: tambah KIS_Q + adegan lewat kisAdd.
+// =====================================================================
+Object.assign(toLoad, { bj_k_nelayan: 'assets/baju/nelayan.webp', wh_f_sambalpusaka: 'assets/kawi/menu_mujairpenyet.webp', wh_f_colenak: 'assets/fest/ms_colenak.webp', wh_f_cilokikan: 'assets/jajan/cilok.webp' });
+Object.assign(SPK, { kr: { name: 'Abah Karta', face: null, ic: '🌾' }, hn: { name: 'dr. Hendri', face: null, ic: '🩺' }, eg: { name: 'Mang Engkos', face: 'assets/npc/lb_engkos_potret.webp' }, rn: { name: 'Mbak Rina', face: 'assets/npc/sm_rina_potret.webp' }, dk: { name: 'Mas Dodik', face: 'assets/npc/sm_dodik_potret.webp' } });
+const KIS_CG = {}; // adegan → gambar, mis. uj10k: 'assets/extra/cg_kisah_ujang.webp' (isi kalau gambarnya sudah dibuat)
+const KIS_Q = { // langkah tugas: [kunci, jumlah, keterangan]
+  ujang: { nm: 'Mata Mang Ujang', sad: 'Mang Ujang mengucek matanya, lalu buru-buru tersenyum.', q: [['dok', 1, 'Tanya <b>dr. Hendri</b> di Klinik Sehat Waluya (Kebon Kawung, depan Stasiun Bandung)'], ['ikan', 3, 'Tangkap <b>3 ikan</b> di Waduk Saguling, mulai jam 15:00']] },
+  dadang: { nm: 'Warung Sebelah', sad: 'Mang Dadang melirik warung sebelah yang ramai, lalu menghela napas.', q: [['euis', 1, 'Dengarkan pendapat <b>Ceu Euis</b> di meja kasir warung'], ['puas', 10, 'Buat <b>10 pelanggan puas</b> di warung dengan bahan segar']] },
+  euis: { nm: 'Halaman Terakhir Buku Kas', sad: 'Ceu Euis cepat-cepat menutup buku kasnya.', q: [['karta', 1, 'Temui <b>Abah Karta</b> di Lembur Saguling (siang)'], ['engkos', 1, 'Temui <b>Mang Engkos</b> di Sawah Lebak (di bawah jalan sawah Lembur)']] },
+  asep: { nm: 'Tuduhan di Grup Warga', sad: 'Gerobak Kang Asep sepi. Ia membolak-balik ikan yang belum laku.', q: [['es', 1, 'Cari es yang bagus: tanya kasir <b>SerbaMart</b> (Situ atau Jalan Kawi)'], ['segar', 3, 'Bawa <b>3 ikan tangkapan hari ini</b> di cooler, lalu temui Kang Asep']] },
+};
+const kisAll = () => (G.kisah = G.kisah || {});
+const kisOn = id => !!(G && G.kisah && G.kisah[id] && !(G.scenes || {})[KIS_ID[id] + '7b']);
+const KIS_ID = { ujang: 'uj', dadang: 'dd', euis: 'eu', asep: 'as' };
+const kisFull = () => Object.keys(KIS_Q).filter(kisOn).length >= 2; // maksimal 2 masalah berjalan bersamaan
+const kisFresh = () => G.cooler.map((f, i) => i).filter(i => G.cooler[i].d === G.day && !FISH[G.cooler[i].type].boss).sort((a, b) => fishPrice(G.cooler[a]) - fishPrice(G.cooler[b]));
+const kisN = (id, k) => id === 'asep' && k === 'segar' ? Math.min(3, kisFresh().length) : ((G.kisah[id] || {}).s || {})[k] || 0;
+const kisDone = id => kisOn(id) && KIS_Q[id].q.every(([k, n]) => kisN(id, k) >= n);
+const kisNeed = (id, k) => kisOn(id) && kisN(id, k) < KIS_Q[id].q.find(q => q[0] === k)[1];
+const kisTodo = id => KIS_Q[id].q.map(([k, n, t]) => { const v = kisN(id, k); return `${v >= n ? '✅' : '○'} ${t}${n > 1 ? ` (${v}/${n})` : ''}`; }).join('<br>');
+const kisC = id => ((G && G.kisah && G.kisah[id]) || {}).c || 0;
+function kisStart(id, c) { kisAll()[id] = { c, day: G.day, s: {}, last: G.day }; }
+function kisStep(id, k, n = 1) { if (!kisNeed(id, k)) return; const K = G.kisah[id], q = KIS_Q[id].q.find(x => x[0] === k); K.s[k] = Math.min(q[1], (K.s[k] || 0) + n); K.last = G.day;
+  setTimeout(() => toast(`📖 <b>${KIS_Q[id].nm}</b>: ${q[2]}${q[1] > 1 ? ` (${K.s[k]}/${q[1]})` : ''}${K.s[k] >= q[1] ? ' ✅' : ''}${kisDone(id) ? `<br>Temui <b>${FRIENDS[id].name}</b>${id === 'ujang' ? ' besok' : ''}.` : ''}`, 4200), 500); save(); }
+const kisPick = (id, ask, a, b) => ({ ask, opts: [{ t: a[0], gain: 2, act: () => kisStart(id, 0), then: a[1] }, { t: b[0], gain: 2, act: () => kisStart(id, 1), then: b[1] }] });
+// ---- adegan
+const kisQuestTxt = id => `📖 Tugas baru:<br>${kisTodo(id)}<br><span class="sub">Tidak ada batas waktu. Lihat lagi di Menu Bambi › Teman › Kisah.</span>`;
+function kisAdd(id, A, B, F) { const L = SCENES[id], p = KIS_ID[id];
+  Object.assign(A, { id: p + '7a', h: 7, k: 'a' }); Object.assign(B, { id: p + '7b', h: 7, k: 'b' }); Object.assign(F, { id: p + '10k', h: 10, k: 'f' });
+  const wa = A.when, wb = B.when, wf = F.when; A.when = () => !kisFull() && wa(); B.when = () => kisDone(id) && wb(); F.when = () => G.day > ((G.scenes || {})[(L[L.length - 2] || B).id] || 0) && wf();
+  A.reward = () => kisQuestTxt(id); Object.defineProperty(B, 'hint', { get: () => kisDone(id) ? `Temui ${FRIENDS[id].name}, semuanya sudah siap.` : kisTodo(id) });
+  let i = L.findIndex(s => s.h >= 8); if (i < 0) i = L.length; L.splice(i, 0, A, B); L.push(F); }
+const kisGet = (o, f) => Object.defineProperty(o, 'lines', { get: f }); // isi adegan mengikuti pilihan Bambi
+const kisResep = (d, dari) => { const t = lvRecipe(d); return `<img src="${toLoad['wh_f_' + d]}" style="height:56px;vertical-align:middle"> 📜 Resep <b>${DISH[d].name}</b> dari ${dari}${t}. Masak di Warung Sambelan Sunda.`; };
+
+kisAdd('ujang', { title: 'Simpul yang Meleset', hint: 'Mang Ujang lama sekali memasang kail hari ini.', when: () => ujFishing(), lines: [
+  ['n', 0, 'Mang Ujang mencoba memasukkan senar ke mata kail. Sekali, dua kali, lima kali. Senarnya selalu meleset.'],
+  ['b', 0, 'Sini Mang, saya bantu.'],
+  ['u', 0, 'Ah, kailnya kekecilan ini mah. Pabriknya makin pelit.'],
+  ['b', 2, 'Itu kail yang sama kayak kemarin, Mang…'],
+  ['u', 0, '…Sudah dua bulan, Nak. Pelampung jauh kelihatan. Tapi yang dekat, buram semua. Mamang malu bilangnya.'],
+  ['u', 0, 'Kayaknya Mamang mau berhenti mancing saja. Daripada diketawain ikan.'],
+  kisPick('ujang', 'Bambi menatap kail di tangan Mang Ujang…',
+    ['Kita periksa dulu, Mang. Saya yang urus.', [['u', 1, 'Mamang takut dokter, Nak. Ikan lele sebesar paha nggak takut, tapi jarum suntik…'], ['b', 1, 'Periksa mata nggak disuntik, Mang.']]],
+    ['Kalau Mamang berhenti, saya mancing sama siapa?', [['u', 1, 'Euleuh… jangan bikin Mamang mewek begitu.'], ['b', 1, 'Makanya, coba dulu ya. Saya tanyakan ke dokter.']]]),
+  ['u', 0, 'Ya sudah. Tapi sore ini mancingkan ikan buat Mamang, ya. Mamang mau lihat pelampung bergerak.'] ] },
+  kisGet({ title: 'Kacamata Mang Ujang', when: () => ujFishing() && G.day > ((G.kisah.ujang || {}).last || 0) }, () => [
+    ['n', 0, 'Mang Ujang duduk di dermaga. Ada kacamata bulat bertengger di hidungnya, agak miring.'],
+    ['b', 1, 'Wah, gagah, Mang!'],
+    ['u', 1, 'Kata dr. Hendri cuma rabun dekat, biasa di umur Mamang. Pakainya pas masang kail saja. Nggak disuntik, Nak! Nggak disuntik!'],
+    ['n', 0, 'Mang Ujang memasukkan senar ke mata kail. Sekali coba, langsung masuk.'],
+    ['u', 2, 'Lihat! Lihat itu! Masih jago!'],
+    ...(kisC('ujang') ? [['u', 0, 'Waktu kamu bilang "mancing sama siapa"… Mamang nggak bisa tidur semalaman. Ternyata ada yang nungguin Mamang.'], ['b', 1, 'Besok juga saya tungguin, Mang.']]
+      : [['u', 0, 'Seumur hidup Mamang yang ngurusin orang. Baru kali ini ada yang ngurusin Mamang.'], ['b', 1, 'Dulu waktu kecil saya juga diurusin Mamang.']]),
+    { ask: 'Mang Ujang melepas kacamatanya dan mengelapnya pelan…', opts: [{ t: 'Sekarang ikannya nggak bisa ngetawain lagi.', gain: 2, then: [['u', 2, 'Hahaha! Sekarang giliran Mamang ngetawain mereka!']] }, { t: 'Lain kali cerita ya, Mang, jangan disimpan.', gain: 2, then: [['u', 1, 'Iya, Nak. Janji.']] }] },
+  ]),
+  kisGet({ title: 'Baju yang Dilipat Rapi', hint: 'Mang Ujang membawa bungkusan kain ke dermaga.', when: () => ujFishing() }, () => [
+    ['n', 0, 'Mang Ujang membuka bungkusan kain. Isinya kemeja biru pudar, sarung kotak-kotak, dan caping yang masih kokoh.'],
+    ['u', 0, 'Ini baju Mamang waktu muda. Dipakai pertama kali waktu waduk baru penuh. Semua orang pindah, Mamang malah belajar jadi nelayan.'],
+    ['b', 0, 'Masih bagus banget, Mang.'],
+    ['u', 1, 'Tiap tahun Mamang cuci, Mamang lipat lagi. Nggak tahu buat siapa. Sekarang tahu.'],
+    { ask: 'Bambi menerima baju itu dengan dua tangan…', opts: [{ t: 'Saya pakai sekarang juga, Mang.', gain: 3, then: [['u', 2, 'Euleuh, pas! Mirip Mamang waktu muda. Bedanya, Mamang lebih kasep!']] }, { t: 'Saya jaga baik-baik, Mang.', gain: 3, then: [['u', 1, 'Jangan cuma dijaga. Dipakai. Baju nelayan mah harus bau ikan.']] }] },
+    ['n', 0, 'Dua nelayan Saguling duduk di ujung dermaga. Yang tua memakai kacamata, yang muda memakai caping.'],
+  ]));
+SCENES.ujang[SCENES.ujang.length - 1].reward = () => { const B = bjS(); B.own['kostum:nelayan'] = G.day; B.kostum = 'nelayan'; return '👕 Dapat <b>Baju Nelayan Saguling</b>, langsung dipakai. Tidak dijual di mana pun. Bisa diganti di lemari atau tenda.'; };
+
+kisAdd('dadang', { title: 'Warung Sebelah', hint: 'Suara Mang Dadang dan Ceu Euis terdengar agak tinggi dari dapur.', when: warungFree, lines: [
+  ['n', 0, 'Di seberang pasar ada warung baru. Spanduknya besar: "SERBA MURAH". Di dapur, Mang Dadang memandangi sekarung ikan beku.'],
+  ['e', 0, 'Kang, itu ikan apa? Baunya sudah lain.'],
+  ['d', 0, 'Murah, Ceu. Separuh harga. Kalau harga kita nggak turun, pelanggan habis diambil sebelah!'],
+  ['e', 0, 'Dua puluh tahun kita jualan, belum pernah masak bahan begini.'],
+  ['d', 2, 'Dua puluh tahun juga belum pernah sesepi ini!'],
+  ['n', 0, 'Dapur mendadak hening. Hanya suara air mendidih.'],
+  kisPick('dadang', 'Keduanya menoleh ke Bambi…',
+    ['Mang, orang datang ke sini karena rasanya.', [['d', 0, 'Rasa nggak bisa bayar sewa, Nak.'], ['b', 0, 'Kasih saya kesempatan buktikan. Pakai ikan segar.']]],
+    ['Saya ngerti Mamang takut. Tapi jangan yang ini.', [['d', 0, '…Iya. Mamang takut. Baru kamu yang bilang begitu.'], ['b', 1, 'Kita hadapi bareng. Pakai ikan segar dulu, ya.']]]),
+  ['d', 0, 'Ya sudah. Karungnya Mamang simpan dulu. Kalau pelanggan tetap pulang kecewa, Mamang nggak punya pilihan.'] ] },
+  kisGet({ title: 'Piring yang Kosong', when: warungFree }, () => [
+    ['n', 0, 'Mang Dadang membereskan meja. Semua piring kembali ke dapur dalam keadaan licin.'],
+    ['d', 1, 'Nggak ada sisa, Nak. Satu butir nasi pun nggak ada.'],
+    ['e', 1, 'Tadi ada bapak-bapak bilang, "Di sebelah murah, tapi di sini saya ingat masakan Ibu."'],
+    ...(kisC('dadang') ? [['d', 0, 'Mamang takut kehilangan warung, sampai hampir membuang yang bikin warung ini berharga.'], ['b', 1, 'Takut itu wajar, Mang. Yang penting nggak sendirian.']]
+      : [['d', 0, 'Kamu benar. Rasa memang nggak bisa bayar sewa… tapi rasa yang bikin orang balik lagi.'], ['b', 1, 'Dan yang balik itu yang bayar sewanya, Mang.']]),
+    ['d', 0, 'Ceu… Akang minta maaf. Kemarin Akang membentak.'],
+    ['e', 1, 'Sudah dari tadi dimaafkan. Tapi karungnya Akang yang buang, ya. Berat.'],
+    { ask: 'Mang Dadang mengangkat karung itu…', opts: [{ t: 'Saya bantu angkat, Mang!', gain: 2, then: [['d', 1, 'Satu, dua… hup! Lega rasanya, Nak.']] }, { t: 'Mau saya fotokan buat kenang-kenangan?', gain: 2, then: [['e', 1, 'Hihihi! Pajang di dapur, biar Kang Dadang ingat terus!']] }] },
+  ]),
+  kisGet({ title: 'Sambal Pusaka', hint: 'Mang Dadang mengeluarkan cobek batu yang belum pernah kamu lihat.', when: warungFree }, () => [
+    ['n', 0, 'Warung sudah sepi. Mang Dadang meletakkan cobek batu hitam di meja. Pinggirnya licin karena puluhan tahun dipakai.'],
+    ['d', 0, 'Cobek ini punya Ema. Sambalnya belum pernah Mamang jual. Ceu Euis saja cuma tahu separuh resepnya.'],
+    ['e', 0, 'Dua puluh tahun menikah, dia bilang "nanti saja, nanti saja". Huh.'],
+    ['d', 2, 'Soalnya kalau tahu semua, nanti Mamang nggak dibutuhkan lagi!'],
+    ['e', 1, 'Kang… yang dibutuhkan itu orangnya, bukan sambalnya.'],
+    ['n', 0, 'Mang Dadang terdiam, lalu menggeser cobek itu ke tengah, ke depan Bambi dan Ceu Euis.'],
+    { ask: 'Bambi memegang ulekan…', opts: [{ t: 'Ajari kami berdua, Mang.', gain: 3, then: [['d', 1, 'Cabai dulu, garam, terasi dibakar. Uleknya jangan marah-marah. Sambal tahu kalau kita marah.']] }, { t: 'Saya cuci tangan dulu!', gain: 3, then: [['d', 1, 'Nah, itu langkah pertama! Banyak koki lupa langkah itu.']] }] },
+    ['e', 1, 'Pedasnya… ya ampun. Pantas disembunyikan dua puluh tahun!'],
+  ]));
+SCENES.dadang[SCENES.dadang.length - 1].reward = () => kisResep('sambalpusaka', 'Mang Dadang');
+
+kisAdd('euis', { title: 'Angka yang Tidak Cocok', hint: 'Ceu Euis menghitung uang kas berulang-ulang.', when: warungFree, lines: [
+  ['n', 0, 'Ceu Euis menghitung uang untuk ketiga kalinya. Begitu melihat Bambi, buku kasnya langsung ditutup.'],
+  ['b', 0, 'Ceu, ada yang salah?'],
+  ['e', 0, 'Nggak… cuma kurang sedikit. Kang Dadang jangan sampai tahu, ya.'],
+  ['n', 0, 'Halaman terakhir buku itu terbuka. Isinya bukan angka, tapi nama: "Abah Karta, beras". "Engkos, obat anak".'],
+  ['e', 0, 'Mereka lagi susah, Nak. Ceu Euis kasih pinjam pakai uang warung. Niatnya ditutup sendiri, tapi keburu banyak.'],
+  ['e', 0, 'Nagih nggak tega. Bilang ke Kang Dadang takut.'],
+  kisPick('euis', 'Bambi menutup buku itu pelan-pelan…',
+    ['Ceu Euis orang baik. Tapi Mang Dadang perlu tahu.', [['e', 0, 'Iya… kamu benar. Ceu Euis kumpulkan keberanian dulu.']]],
+    ['Saya temui mereka dulu. Bukan nagih, cuma nengok.', [['e', 1, 'Nengok… iya, begitu saja. Jangan bilang disuruh Ceu Euis, ya.']]]),
+  ['b', 1, 'Biar saya mampir ke Abah Karta dan Mang Engkos. Saya tanya kabar mereka.'] ] },
+  kisGet({ title: 'Jujur di Meja Kasir', when: warungFree }, () => [
+    ['n', 0, 'Di meja kasir ada beras baru panen dari Abah Karta dan seember belut dari Mang Engkos.'],
+    ['e', 0, 'Kang… ada yang mau Euis bilang. Uang kas yang kurang itu, Euis yang pinjamkan.'],
+    ['d', 0, 'Akang sudah tahu, Ceu.'],
+    ['e', 0, 'Hah? Sejak kapan?'],
+    ['d', 1, 'Sejak minggu pertama. Tulisan Ceu Euis kan Akang hafal. Akang nunggu Ceu Euis cerita sendiri.'],
+    ...(kisC('euis') ? [['b', 1, 'Mereka titip salam, Ceu. Katanya waktu itu cuma Ceu Euis yang nggak banyak tanya.'], ['e', 1, 'Aduh, jangan bikin Ceu Euis nangis di meja kasir…']]
+      : [['e', 1, 'Nak Bambi yang bilang Akang perlu tahu.'], ['d', 1, 'Nah. Dengar itu. Rahasia itu berat kalau dipikul sendiri.']]),
+    { ask: 'Mang Dadang membuka halaman baru di buku kas…', opts: [{ t: 'Bikin saja "Kas Tetangga", biar jelas.', gain: 2, then: [['d', 2, 'Wah, ide bagus! Tiap malam sisihkan sedikit. Resmi, pakai stempel!'], ['e', 1, 'Kita nggak punya stempel, Kang. Hihi.']] }, { t: 'Yang penting jangan ada rahasia lagi.', gain: 2, then: [['e', 1, 'Iya. Kecuali… umur Ceu Euis. Itu tetap rahasia.'], ['d', 2, 'Akang juga nggak berani bilang!']] }] },
+  ]),
+  kisGet({ title: 'Colenak untuk Semua', hint: 'Wangi gula aren keluar dari warung sebelum buka.', when: warungFree }, () => [
+    ['n', 0, 'Ceu Euis membakar potongan peuyeum di atas arang. Gula aren dan kelapa mendidih pelan di sampingnya.'],
+    ['e', 1, 'Dulu, sebelum ada warung, Ceu Euis jualan colenak di depan sekolah. Dicocol enak, makanya namanya colenak!'],
+    ['b', 1, 'Kenapa berhenti, Ceu?'],
+    ['e', 0, 'Ada warung, ada dapur, ada Kang Dadang… mimpi kecilnya disimpan dulu. Lama-lama lupa.'],
+    ['n', 0, 'Anak-anak sekolah lewat, lalu berhenti karena mencium wanginya. Satu, tiga, lalu delapan anak.'],
+    { ask: 'Ceu Euis menoleh, agak gugup…', opts: [{ t: 'Pelanggan pertama Ceu Euis sudah antre, tuh!', gain: 3, then: [['e', 1, 'Aduh, piringnya mana! Nak Bambi, tolong bagikan. Hari ini gratis semua!']] }, { t: 'Masukkan ke menu warung, Ceu.', gain: 3, then: [['e', 1, 'Pakai nama Ceu Euis? Di papan menu? …Boleh. Boleh banget.']] }] },
+    ['d', 1, 'Ceu… ini enak sekali. Kok Akang baru dikasih sekarang?'],
+    ['e', 1, 'Nah, sekarang Akang tahu rasanya nunggu resep dua puluh tahun!'],
+  ]));
+SCENES.euis[SCENES.euis.length - 1].reward = () => kisResep('colenak', 'Ceu Euis');
+
+kisAdd('asep', { title: 'Tuduhan di Grup Warga', hint: 'Gerobak Kang Asep sepi, padahal ikannya banyak.', when: () => true, lines: [
+  ['n', 0, 'Gerobak biru itu penuh ikan, tapi tidak ada satu pun pembeli. Kang Asep menatap layar HP-nya.'],
+  ['a', 0, 'Baca ini, Mas. "Ikan Kang Asep bau, anak saya sakit perut." Sudah dibagikan ke mana-mana.'],
+  ['b', 2, 'Lho, bukannya ikannya baru semua?'],
+  ['a', 0, 'Baru, Mas. Tapi… siang kemarin esnya cepat habis. Mungkin ada satu dua yang layu. Kang Asep nggak yakin.'],
+  ['a', 0, 'Delapan tahun dorong gerobak, hancurnya cuma gara-gara satu pesan.'],
+  kisPick('asep', 'Kang Asep mengunci layar HP-nya…',
+    ['Akui saja esnya kurang, lalu perbaiki.', [['a', 0, 'Diakui? Nanti makin ramai diomongin, Mas.'], ['b', 1, 'Orang bisa memaafkan yang jujur, Kang.']]],
+    ['Aku percaya sama Kang Asep.', [['a', 1, '…Makasih, Mas. Dari pagi belum ada yang bilang begitu.'], ['b', 1, 'Sekarang kita buat orang lain percaya juga.']]]),
+  ['b', 0, 'Pertama cari es yang tahan lama. Lalu kita adakan cicip gratis, ikannya yang baru ditangkap hari itu.'] ] },
+  kisGet({ title: 'Cicip Gratis', when: () => true }, () => [
+    ['n', 0, 'Es kristal menutupi gerobak. Kang Asep membakar tiga ikan pertama. Asapnya terbang ke tenda-tenda.'],
+    ['a', 0, 'Bapak, Ibu… kemarin es saya kurang. Itu salah saya. Hari ini silakan lihat sendiri, pegang sendiri, cicip sendiri. Gratis.'],
+    ['n', 0, 'Hening sebentar. Lalu seorang ibu maju. Ibu yang menulis pesan itu.'],
+    ['n', 0, 'Ia mencicipi sepotong. Lalu sepotong lagi. "Segar, Kang. Saya hapus pesannya, ya. Saya tulis yang baru."'],
+    ...(kisC('asep') ? [['a', 1, 'Mas percaya duluan, sebelum ada bukti. Itu yang bikin Kang Asep berani berdiri di sini.'], ['b', 1, 'Buktinya sudah delapan tahun, Kang.']]
+      : [['a', 1, 'Mas benar. Begitu diakui, dada langsung enteng.'], ['b', 1, 'Yang berat itu menyimpannya, Kang.']]),
+    { ask: 'Antrean mulai panjang…', opts: [{ t: 'Aku bantu kipas, Kang!', gain: 2, then: [['a', 1, 'Siap, Mas! Awas alisnya kebakar!']] }, { t: 'Aku ikut antre, deh.', gain: 2, then: [['a', 2, 'Lho, Mas mah nggak usah antre! Ikannya kan dari Mas!']] }] },
+  ]),
+  kisGet({ title: 'Cilok untuk Pulang', hint: 'Ada panci kecil mengepul di gerobak Kang Asep.', when: () => true }, () => [
+    ['n', 0, 'Di gerobak Kang Asep ada panci kecil. Isinya bola-bola cilok, wanginya gurih ikan.'],
+    ['a', 1, 'Cobain, Mas. Ini cilok ikan. Resep istri Kang Asep di kampung.'],
+    ['b', 1, 'Enak banget! Kok baru dijual sekarang?'],
+    ['a', 0, 'Dulu ikan yang nggak laku dibuat ini, biar anak-anak tetap makan enak. Kang Asep malu, dikira jualan sisa.'],
+    ['a', 1, 'Sekarang pakai ikan segar, dan Kang Asep nggak malu lagi. Ini resep kebanggaan keluarga.'],
+    { ask: 'Kang Asep menyodorkan kertas resep yang sudah lecek…', opts: [{ t: 'Namanya tetap Cilok Kang Asep, ya.', gain: 3, then: [['a', 1, 'Wah… istri saya pasti senang, namanya ikut terkenal!']] }, { t: 'Kapan-kapan ajak keluarga ke Situ, Kang.', gain: 3, then: [['a', 1, 'Pasti, Mas. Anak-anak sudah lama minta naik gerobak Bapaknya!']] }] },
+    ['n', 0, 'Kang Asep mendorong gerobaknya pulang lebih awal sore itu. Pancinya sengaja disisakan setengah, untuk di rumah.'],
+  ]));
+SCENES.asep[SCENES.asep.length - 1].reward = () => kisResep('cilokikan', 'Kang Asep');
+SCENES.asep.find(s => s.id === 'as7b').reward = () => { removeFish(kisFresh().slice(0, 3)); return '🤝 Nama baik Kang Asep pulih. 3 ikan segar dipakai untuk cicip gratis.'; };
+SCENES.ujang.find(s => s.id === 'uj7b').reward = () => { energyAdd(20); return '🤝 Mang Ujang tidak jadi berhenti mancing. ⚡ +20'; };
+SCENES.dadang.find(s => s.id === 'dd7b').reward = () => { G.rep = (G.rep || 0) + 5; checkStars(); return '🤝 Warung tetap memakai bahan segar. Reputasi warung +5'; };
+SCENES.euis.find(s => s.id === 'eu7b').reward = () => { G.lebak && (G.cooler.length < coolerMax()) && G.cooler.push({ type: 'belut', kg: 0.3, d: G.day }); G.ilham = (G.ilham || 0) + 2; return '🤝 "Kas Tetangga" resmi dibuka. 💡 +2 Ilham Koki'; };
+{ const _s = sceneReadySoon; sceneReadySoon = function (id) { const s = sceneNext(id); if (s && (s.k === 'b' && !kisDone(id) || s.k === 'a' && kisFull())) return false; return _s(id); }; }
+{ const _p = scenePlay; scenePlay = function (id, s) { const src = KIS_CG[s.id]; if (src) { const ov = el('div', { class: 'meal-cg', id: 'kis-cg' }); ov.innerHTML = `<img src="${src}" alt=""><div class="meal-title">${s.title}</div>`; $('wrap').append(ov); } return _p(id, s); }; }
+{ const _e = sceneEnd; sceneEnd = function (id, s, g) { const o = $('kis-cg'); if (o) o.remove(); return _e(id, s, g); }; }
+
+// ---- langkah tugas lewat tokoh lain
+{ const _f = klHendri; klHendri = function () { if (!kisNeed('ujang', 'dok')) return _f(); narrate('📖 Mata Mang Ujang', [
+    ['b', 0, 'Dok, kenalan saya nelayan. Lihat jauh jelas, lihat dekat buram. Dia takut diperiksa.'],
+    ['hn', 0, 'Kedengarannya rabun dekat. Wajar di atas umur empat puluh, dan biasanya cukup dibantu kacamata baca.'],
+    ['hn', 0, 'Tetap harus diperiksa langsung. Kebetulan sore ini saya ada jadwal periksa keliling di Saguling. Saya mampir ke dermaga.'],
+    ['b', 1, 'Terima kasih, Dok. Tolong jangan bawa jarum suntik, ya.'], ['hn', 0, 'Hahaha. Saya bawa kacamata saja.']], () => kisStep('ujang', 'dok')); }; }
+{ const _m = missionProgress; missionProgress = function (type, key, amt, val) { const r = _m.apply(this, arguments);
+    if (G && G.kisah) { if (type === 'loc' && key === 'saguling' && G.minute % 1440 >= 15 * 60) kisStep('ujang', 'ikan', amt); if (type === 'serve' && VENUE === 'warung') kisStep('dadang', 'puas', amt); } return r; }; }
+{ const _f = euisTalk; euisTalk = function () { if (!kisNeed('dadang', 'euis')) return kisMood('euis', _f); narrate('📖 Warung Sebelah', [
+    ['e', 0, 'Ceu Euis bukan marah soal ikannya, Nak. Dulu waktu masih gerobak, kami pernah cuma punya dua ekor nila.'],
+    ['e', 0, 'Kang Dadang bilang, "Dua ekor nggak apa-apa, asal yang makan pulang senang." Ceu Euis jatuh cinta lagi gara-gara itu.'],
+    ['e', 1, 'Ceu Euis cuma mau Kang Dadang yang itu balik lagi.'], ['b', 1, 'Nanti saya ingatkan, Ceu. Lewat piring yang kosong.']], () => kisStep('dadang', 'euis')); }; }
+{ const _f = lbFarmerTalk; lbFarmerTalk = function () { if (!kisNeed('euis', 'karta')) return _f(); narrate('📖 Halaman Terakhir Buku Kas', [
+    ['b', 1, 'Abah, sehat? Saya cuma mampir nengok.'], ['kr', 0, 'Sehat, Jang. Eh, kabeneran. Abah téh boga hutang ka Ceu Euis. Waktu sawah gagal panén, beras di imah béak.'],
+    ['kr', 0, 'Manéhna teu loba tatanya. Ukur nyodorkeun beras, terus nanyakeun incu Abah.'],
+    ['kr', 0, 'Ayeuna geus panén. Bawakeun ieu beras ka warung, nya. Bejakeun Abah moal poho.']], () => kisStep('euis', 'karta')); }; }
+{ const _f = engkosTalk; engkosTalk = function () { if (!kisNeed('euis', 'engkos')) return _f(); narrate('📖 Halaman Terakhir Buku Kas', [
+    ['b', 1, 'Mang Engkos, anaknya sudah sehat?'], ['eg', 1, 'Alhamdulillah, geus lulumpatan deui! Eh… ti mana Jang Bambi nyaho?'],
+    ['eg', 0, 'Peuting éta apotek geus rék tutup, duit euweuh. Ceu Euis nu mangmeulikeun ubar.'],
+    ['eg', 1, 'Bawa ieu belut saember ka warung. Engké sésana ku Mamang dicicil. Hatur nuhun geus nengok.']], () => kisStep('euis', 'engkos')); }; }
+{ const _f = menuSerba; menuSerba = function (pl, cat) { if (!kisNeed('asep', 'es') || !SM_PLACE[pl] || !smOpen(pl)) return _f(pl, cat); const w = SM_PLACE[pl].who === 'rina' ? 'rn' : 'dk';
+    narrate('📖 Tuduhan di Grup Warga', [['b', 0, 'Kak, di sini ada es yang tahan lama? Buat gerobak ikan.'], [w, 1, 'Es kristal, Kak! Padat, jadi cairnya jauh lebih lama daripada es serut.'],
+      [w, 1, 'Buat Kang Asep, ya? Aku baca pesannya. Aku sering beli di dia, ikannya bagus kok. Nanti es kristalnya aku kirim tiap pagi, harga langganan.'], ['b', 1, 'Wah, makasih! Kang Asep pasti lega.']], () => kisStep('asep', 'es')); }; }
+function kisMood(id, f) { const was = $('dlg').classList.contains('hidden'); f(); if (was && kisOn(id) && !document.body.classList.contains('scene-mode') && !$('dlg').classList.contains('hidden'))
+  $('dlg-text').insertAdjacentHTML('beforeend', `<div class="dlg-req">📖 <i>${KIS_Q[id].sad}</i><br>${kisDone(id) ? 'Semua sudah siap, tinggal menunggu waktu yang pas.' : kisTodo(id)}</div>`); }
+{ const _f = ujangTalk; ujangTalk = function () { return kisMood('ujang', _f); }; }
+{ const _f = asepTalk; asepTalk = function () { return kisMood('asep', _f); }; }
+{ const _f = chefTalk; chefTalk = function () { return VENUE === 'warung' ? kisMood('dadang', _f) : _f(); }; }
+
+// ---- hadiah: resep warung (DISH.kisah = tidak bisa diriset) & kostum pemberian tokoh
+Object.assign(DISH, {
+  sambalpusaka: { name: 'Sambal Pusaka', mult: 2.8, fish: ['nila', 'mujair', 'gurame', 'lele', 'gabus', 'ikan_mas', 'mas_merah'], kisah: 'Mang Dadang' },
+  colenak:      { name: 'Colenak', mult: 1, fish: [], kisah: 'Ceu Euis' },
+  cilokikan:    { name: 'Cilok Ikan', mult: 2.4, fish: ['nilem', 'tawes', 'betok', 'paray', 'beunteur', 'wader', 'nila', 'mujair', 'patin'], kisah: 'Kang Asep' },
+});
+Object.assign(RESEP, { sambalpusaka: { bahan: ['cabai', 'terasi', 'tomat'], price: 0 }, colenak: { bahan: ['santan', 'daun_pisang'], price: 0 }, cilokikan: { bahan: ['bawang_putih', 'garam'], price: 0 } });
+Object.assign(DISH_BASE, { sambalpusaka: 27000, colenak: 16000, cilokikan: 15000 });
+Object.assign(DISH_SHORT, { sambalpusaka: 'Pusaka', colenak: 'Colenak', cilokikan: 'Cilok Ikan' });
+{ const _r = risetReq; risetReq = d => !G.recipes[d] && DISH[d].kisah ? `Hadiah kisah ${DISH[d].kisah}` : _r(d); }
+BJ_KOSTUM.nelayan = ['Baju Nelayan Saguling', 0, 'bj_k_nelayan', 'Kemeja biru pudar, sarung kotak, dan caping pemberian Mang Ujang.', 'ujang', 'Mang Ujang'];
+
+// ---- halaman Kisah di Menu Bambi › Teman
+const KIS_GIFT = { ujang: ['assets/baju/ik_caping.webp', 'Baju Nelayan Saguling'], dadang: ['assets/kawi/menu_mujairpenyet.webp', 'Resep Sambal Pusaka'], euis: ['assets/fest/ms_colenak.webp', 'Resep Colenak Ceu Euis'], asep: ['assets/jajan/cilok.webp', 'Resep Cilok Ikan Kang Asep'] };
+function kisPage(B, id) { const F = FRIENDS[id], h = fHearts(id), L = SCENES[id] || [], nx = sceneNext(id), seen = G.scenes || {}, g = KIS_GIFT[id];
+  const bk = el('button', { class: 'btn', style: 'margin-bottom:8px' }, '← Kembali ke daftar teman'); bk.onclick = () => { BM.kis = null; bmRender(); }; B.append(bk);
+  B.append(el('div', { class: 'bm-card', html: `<div class="bm-face" style="${faceStyle(F)}">${F.face ? '' : F.ic}</div><div style="flex:1"><div style="font-size:20px;font-weight:700">📖 Kisah ${F.name}</div><div>${heartStr(h, id)}</div><div class="sub">${L.filter(s => seen[s.id]).length} dari ${L.length} bab sudah dilihat</div></div>` }));
+  if (kisOn(id)) B.append(el('div', { class: 'bm-card', style: 'display:block;margin-top:8px;border-color:#d88a2a', html: `<b>📌 ${KIS_Q[id].nm}</b><div class="sub" style="line-height:1.6">${kisTodo(id)}</div><div class="sub">${kisDone(id) ? `Temui ${F.name}.` : 'Tidak ada batas waktu.'}</div>` }));
+  for (const s of L) { const dn = seen[s.id], on = !dn && s === nx && h >= s.h; B.append(el('div', { class: 'bm-card', style: `display:block;margin-top:8px${dn || on ? '' : ';opacity:.6'}`, html: `<b>${dn ? '✅' : on ? '❗' : '🔒'} ${fIcS(id)}${s.h} · ${dn || on ? s.title : '???'}</b><div class="sub">${dn ? `Dilihat hari ke-${dn}` : on ? (s.k === 'a' && kisFull() ? 'Selesaikan dulu salah satu masalah teman yang sedang berjalan.' : s.k === 'b' && kisOn(id) ? 'Selesaikan tugas di atas.' : s.hint) : h >= s.h ? 'Setelah bab sebelumnya' : `Terbuka di ${fIcS(id)}${s.h}`}</div>` })); }
+  if (g) { const ok = seen[KIS_ID[id] + '10k']; B.append(el('div', { class: 'bm-card', style: 'margin-top:8px;align-items:center', html: `<img src="${g[0]}" style="width:64px;height:64px;object-fit:contain;${ok ? '' : 'filter:brightness(0) opacity(.45)'}"><div style="flex:1"><b>🎁 ${ok ? g[1] : 'Hadiah spesial ???'}</b><div class="sub">${ok ? 'Pemberian ' + F.name : `Didapat di bab terakhir, ${fIcS(id)}10`}</div></div>` })); }
+}
+{ const _t = bmTeman; bmTeman = function (B) { if (BM.kis) return kisPage(B, BM.kis); _t(B); const ids = Object.keys(FRIENDS), C = B.querySelectorAll('.bm-grid > .bm-card');
+    ids.forEach((id, i) => { const a = C[i] && C[i].querySelector('.bm-acts'); if (!a || !SCENES[id]) return; const b = el('button', { class: 'btn', style: 'font-size:12px;padding:4px 9px;margin:4px 4px 0 0' }, kisOn(id) ? '📖 Kisah · 📌 ada tugas' : '📖 Kisah'); b.onclick = () => { BM.kis = id; bmRender(); B.scrollTop = 0; }; a.append(b); }); }; }
+{ const _o = bmOpen; bmOpen = function (t) { BM.kis = null; return _o(t); }; }
 
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
