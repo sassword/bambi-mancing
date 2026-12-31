@@ -503,3 +503,8 @@ html, body, #wrap, #game { touch-action: none; }
 #touch.ringkas #t-act .t-i, #touch.ringkas #t-act .t-n { bottom: 0; } #touch.ringkas #t-act .t-c { bottom: 82px; } #touch.ringkas #t-ctx { bottom: 118px; right: 108px; }
 #touch.ringkas #t-act .t-q { right: 164px; bottom: 0; }
 #t-ctx button.nama { background: rgba(120,70,10,.5) !important; height: 64px; min-width: 96px; max-width: 210px; } #t-ctx button.nama small { font-size: 17px; font-weight: bold; line-height: 1.1; } #t-ctx button.nama img.ti { width: 30px; height: 30px; margin-right: 4px; vertical-align: middle; }
+/* v534: gambar tidak bisa diseret, menu tidak bergeser ke samping, warna Level Restoran */
+#wrap img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+#menu, #menu-card { user-select: none; -webkit-user-select: none; }
+#menu-body { overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; }
+#hud-lv.resto { color: #ffd27a; }
