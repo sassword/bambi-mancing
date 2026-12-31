@@ -641,6 +641,9 @@ const enT = (() => { if (!EN) return t => t;
 const enKurang = () => [...EN_MISS.keys()]; // konsol: daftar teks yang belum ada di kamus
 if (EN) { const c0 = window.confirm.bind(window); window.confirm = m => c0(nmT(enT(String(m)))); document.documentElement.lang = 'en';
   const D = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'title'); Object.defineProperty(HTMLElement.prototype, 'title', { ...D, set(v) { D.set.call(this, enT(String(v))); } }); }
+// v523: tombol dukungan (Saweria) hanya di versi web; aplikasi HP dilarang memakai link pembayaran luar
+const DUKUNG = window.APLIKASI ? '' : 'https://saweria.co/kecoaDiskoTerbang';
+function dukungBuka() { window.open(DUKUNG, '_blank', 'noopener,noreferrer'); }
 function privasiBuka() { const o = document.createElement('div'); o.id = 'privasi'; const f = document.createElement('iframe'); f.src = 'privasi.html#' + (EN ? 'en' : 'id'); f.title = 'Privasi'; const x = document.createElement('button'); x.className = 'btn red'; x.textContent = '✕ Tutup'; x.onclick = () => o.remove(); o.append(f, x); $('wrap').append(o); }
 function gantiBahasa(b) { localStorage.setItem('bambi_lang', b); if (scene !== 'title') save(); location.reload(); }
 // ===== NAMA PEMAIN (v514): teks di kode tetap menulis "Dambi"; ditukar jadi nama pilihan pemain saat ditampilkan (DOM lewat EMO_OBS, kanvas lewat fillText) =====
@@ -19038,6 +19041,7 @@ function phoneShow(id, arg) {
     }
     const cb = card(`<b>💾 Cadangan simpanan (file)</b><div class="sub">Simpan progres ke file di komputer, supaya aman kalau data browser terhapus. File juga bisa dibawa ke komputer lain.</div>`);
     cb.append(btn('⬇️ Ekspor ke file', '', saveExport), btn('⬆️ Impor dari file', '', saveImport));
+    if (DUKUNG) card('<b>☕ Dukung Pengembangan Game</b><div class="sub">Dukunganmu membantu menambah lokasi, ikan, dan cerita baru. Seikhlasnya, gamenya tetap gratis. Halaman Saweria terbuka di tab baru.</div>').append(btn('Buka Saweria', '', dukungBuka));
     { const pv = card(`<b>Kebijakan privasi</b><div class="sub">Simpanan hanya ada di perangkatmu.${window.APLIKASI ? ' Iklan di aplikasi ini disediakan Google AdMob.' : ' Versi web ini tidak memakai iklan.'}</div>`); pv.append(btn('Baca kebijakan privasi', '', privasiBuka)); if (IKL.opsi) pv.append(btn('Atur persetujuan iklan', '', () => iklAPI().showPrivacyOptionsForm().catch(() => {}))); }
     const c2 = card(`<b>Kembali ke layar judul</b><div class="sub">Progres tersimpan otomatis.</div>`);
     c2.append(btn('🏠 Layar judul', '', () => { save(); location.reload(); }));
@@ -19083,6 +19087,7 @@ function titleSlots() {
   $('slot-x').onclick = () => box.remove();
 }
 $('btn-slots').onclick = titleSlots;
+if (DUKUNG) { $('title-dukung').classList.remove('hidden'); $('title-dukung').onclick = dukungBuka; }
 $('title-priv').onclick = e => { e.preventDefault(); privasiBuka(); };
 $('title-lang').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.l === (EN ? 'en' : 'id')); b.onclick = () => { if (b.dataset.l !== (EN ? 'en' : 'id')) gantiBahasa(b.dataset.l); }; });
 // kontrol sentuh: muncul otomatis di perangkat layar sentuh (HP/tablet Android)
