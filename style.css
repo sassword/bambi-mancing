@@ -461,3 +461,7 @@ html, body, #wrap, #game { touch-action: none; }
 /* sentuh layar = E; tombol E hanya tampil di atas perahu (ganti umpan), di tempat tombol LARI */
 #t-e { display: none; } #touch.perahu #t-e { display: block; } #touch.perahu #t-run { display: none; }
 @media (pointer: coarse) { #hint { pointer-events: auto; } }
+/* v516: tombol HP di kanan dihapus (sudah ada ikon HP di atas); ikon HUD diberi area sentuh lebih lega */
+#t-act .t-n { right: 82px; } #t-act .t-g { right: 164px; }
+@media (pointer: coarse) { #hud-phone, #hud-book, #hud-bell { border: 0 solid transparent; border-width: 14px 5px; margin: -14px -5px; } } /* border transparan: titik merah pesan tetap di tempatnya */
+#t-ctx { align-items: flex-end; } #t-ctx img.ti { width: 34px; height: 34px; margin: 0; } #t-ctx button[data-k='g'] { min-width: 104px; height: 72px; background: rgba(214,122,20,.92) !important; font-size: 20px; } #t-ctx button[data-k='g'] small { font-size: 15px; font-weight: bold; }

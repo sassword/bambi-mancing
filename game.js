@@ -618,7 +618,8 @@ function nmT(t) { if (NAMA === NAMA_ASLI || (!t.includes('Dam') && !t.includes('
 // ===== SENTUH = E (v515): di layar sentuh, tulisan tombol "E" ditukar jadi "sentuh" (kecuali di atas perahu, tombol E tampil di sana) =====
 const LAYAR_SENTUH = 'ontouchstart' in window || navigator.maxTouchPoints > 0, SE_RE = /(?<![\p{L}\p{N}.])E(?![\p{L}\p{N}.])/gu;
 const sePerahu = () => { try { return scene === 'perahu'; } catch (_) { return false; } }; // `scene` belum ada saat game baru dimuat
-function seT(t) { if (!LAYAR_SENTUH || !t.includes('E') || sePerahu()) return t; SE_RE.lastIndex = 0; if (!SE_RE.test(t)) return t;
+function seT(t) { if (!LAYAR_SENTUH) return t; if (t.includes('(')) t = t.replace(/\s*\((?:P|I|N|G|C|Tab)\)/g, ''); // tombol keyboard tidak ada di HP
+  if ( !t.includes('E') || sePerahu()) return t; SE_RE.lastIndex = 0; if (!SE_RE.test(t)) return t;
   return t.replace(/\s*\(E\)/g, '').replace(/(tekan|pencet)\s+E(?![\p{L}\p{N}])/giu, (m, a) => a[0] === a[0].toUpperCase() ? 'Sentuh layar' : 'sentuh layar').replace(SE_RE, 'sentuh'); }
 const EMO_RE = /(?![◀▶])\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?(?:‍\p{Extended_Pictographic}️?)*/gu;
 const EMO_KEEP = new Set([...'★☆✓✔✕✦⬜➜➕➖⬆⬇➡⬅↔↕→←↑↓⇄♥©®™']);
@@ -5087,7 +5088,7 @@ function energyAdd(n, quiet) {
   if (n > 0 && !quiet) popEnergy(n);
   energyHUD();
 }
-function energyHUD() { const e = $('hud-en'); if (!e) return; const v = Math.round(energy()); e.innerHTML = `<b class="enbar"><i style="width:${v}%;background:${v < 25 ? '#e74c3c' : v < 50 ? '#f5b041' : '#58d68d'}"></i></b>`; e.title = `Energi ${v}/100 — tekan G untuk ngemil`; }
+function energyHUD() { const e = $('hud-en'); if (!e) return; const v = Math.round(energy()); e.innerHTML = `<b class="enbar"><i style="width:${v}%;background:${v < 25 ? '#e74c3c' : v < 50 ? '#f5b041' : '#58d68d'}"></i></b>`; e.title = `Energi ${v}/100 — ketuk untuk makan dari Tas`; }
 let enPops = [];
 function popEnergy(n) { enPops.push({ t: 0, n }); }
 // =====================================================================
@@ -5130,7 +5131,7 @@ function menuSerba(pl, cat) { const P0 = SM_PLACE[pl], W0 = SM_WHO[P0.who], S = 
     for (const k in (!cat || cat === 'butuh' ? SM_GOODS : {})) { const [nm, pr, im, d] = SM_GOODS[k];
       body.append(el('div', { class: 'row' }, el('img', { src: `assets/camp/${im}.webp` }), el('div', { class: 'grow', html: `<b>${nm}</b> — ${rp(pr)}<div class="sub">${d} · punya <b>${M[k] || 0}</b></div>` }),
         button('+1', '', () => { G.money -= pr; M[k] = (M[k] || 0) + 1; sfx('coin'); updateHUD(); menuRefresh(); }, G.money < pr))); }
-    body.append(el('div', { class: 'sub', html: '🎒 Makanan masuk tas camilan: makan kapan saja dengan tombol <kbd>G</kbd>. Makan di jam makan (sarapan 06–09, siang 11–14, malam 17–20) dapat bonus ⚡ +20%.' }));
+    body.append(el('div', { class: 'sub', html: '🎒 Makanan masuk tas camilan: makan kapan saja dengan <b>🎒 Tas › Keluarkan › Makan</b>. Makan di jam makan (sarapan 06–09, siang 11–14, malam 17–20) dapat bonus ⚡ +20%.' }));
   }); }
 function smKiosDraw(items) { const K = SM_KIOS[scene]; if (!K || !IMG.sm_situ_siang) return; const cf = charFilter();
   const x = K.x * SS, y = K.y * SS, w = K.w * SS, h = w; CAMP_BLK.push([1205 * SS, 440 * SS, 1400 * SS, 494 * SS]);
@@ -5153,17 +5154,25 @@ function snackShop(body) {
   if (PASANGAN.some(id => fHearts(id) >= 8) && !lovePartner()) { const L = LOVE(); body.append(el('h3', {}, '💐 Bunga'), el('div', { class: 'row' }, el('img', { src: 'assets/cinta/melati.webp' }), el('div', { class: 'grow', html: `<b>Seikat Melati</b> — ${rp(MELATI_PR)}<div class="sub">Untuk menyatakan perasaan ke orang yang istimewa. Punya: <b>${L.melati || 0}</b></div>` }),
     button('Beli', 'green', () => { G.money -= MELATI_PR; L.melati = (L.melati || 0) + 1; updateHUD(); sfx('coin'); toast('💐 Seikat melati harum dibungkus daun pisang.', 2600); closeMenu(); }, G.money < MELATI_PR || (L.melati || 0) >= 1))); }
 }
-function menuSnack() {
-  openMenu('🍌 Ngemil', body => {
-    body.append(el('div', { class: 'sub', html: `⚡ Energi Dambi: <b>${Math.round(energy())}/100</b>. Mancing, jalan jauh, cari bahan, dan jaga warung menguras tenaga. Tidur di tenda/rumah memulihkan penuh.` }));
-    const ks = Object.keys(SNACK).filter(k => snackHave(k) > 0);
-    if (!ks.length) body.append(el('div', { class: 'sub', html: '🎒 Tidak ada camilan di tas. Beli di <b>pos jaga / warung kemah</b> atau <b>Toko Bumbu</b> di pasar. Madu hutan bisa dicari di Lembur Saguling.' }));
-    for (const k of ks) { const [nm, , im, en] = SNACK[k];
-      const hw = !SM_HOT.includes(k) || hotWater();
-      body.append(el('div', { class: 'row' }, el('img', { src: `assets/camp/${im}.webp` }), el('div', { class: 'grow', html: `<b>${nm}</b> ×${snackHave(k)}<div class="sub">⚡ +${en}${hw ? '' : ' · ♨️ perlu air panas (ceret/kompor/api unggun di kemah, dapur rumah) atau seduh di SerbaMart'}</div>` }),
-        button('😋 Makan', 'orange', () => { closeMenu(); snackEat(k); }, energy() >= 100 || !hw))); }
-  });
-}
+// v516: makanan dikeluarkan dari Tas → dipegang di tangan (HOLD) → tombol Makan / Simpan
+const SNACK_MINUM = new Set(['kopisachet', 'tehbotol', 'airmineral', 'susu', 'teh', 'kelapa', 'termos', 'kopiceri']);
+let HOLD = null; const holdVerb = k => SNACK_MINUM.has(k) ? 'Minum' : 'Makan';
+function menuSnack() { menuTas(); }
+function tasMakanan(body) { // bagian atas Tas
+  body.append(el('h3', {}, `😋 Makanan & Minuman <span class="sub">⚡ ${Math.round(energy())}/100</span>`)); body.lastChild.innerHTML = body.lastChild.textContent.replace(/⚡.*/, m => `<span class="sub">${m}</span>`);
+  const ks = Object.keys(SNACK).filter(k => snackHave(k) > 0);
+  if (!ks.length) body.append(el('div', { class: 'empty', html: 'Belum ada makanan. Beli di <b>SerbaMart</b>, <b>pos jaga / warung kemah</b>, atau <b>Toko Bumbu</b> di pasar.' }));
+  for (const k of ks) { const [nm, , im, en] = SNACK[k], hw = !SM_HOT.includes(k) || hotWater();
+    body.append(el('div', { class: 'row' }, el('img', { src: `assets/camp/${im}.webp` }), el('div', { class: 'grow', html: `<b>${nm}</b> ×${snackHave(k)}<div class="sub">⚡ +${en}${hw ? '' : ' · ♨️ perlu air panas (ceret/kompor/api unggun di kemah, dapur rumah) atau seduh di SerbaMart'}</div>` }),
+      button('Keluarkan', 'orange', () => { closeMenu(); HOLD = { k, t: now }; sfx('pop'); }, !hw))); } }
+function holdEat() { const k = HOLD && HOLD.k; if (!k) return; if (energy() >= 100) { toast('😌 Masih kenyang, energi penuh. Simpan dulu buat nanti.', 2200); return; }
+  if (snackHave(k) <= 0 || (SM_HOT.includes(k) && !hotWater())) { HOLD = null; return; } HOLD = null; snackEat(k); }
+function holdStow() { if (!HOLD) return; HOLD = null; sfx('pop', 0.5); }
+function holdDraw(sc) { // makanan di telapak tangan, ikut arah Dambi
+  const src = `assets/camp/${SNACK[HOLD.k][2]}.webp`, im = cvIcon(src), T = 93.3 * sc, q = T / 184, side = P.dir === 'left' ? -1 : 1, sp = P.dir === 'left' || P.dir === 'right', gx = P.x + side * T * (sp ? 0.24 : 0.2), gy = P.y - T * 0.4 + Math.sin(now * 3) * 0.6;
+  ctx.save(); ctx.translate(gx, gy); ctx.save(); ctx.scale(side * q, q); ctx.rotate(sp ? 0 : -0.3); ctx.drawImage(umbLengan(1, true), -41, -12); ctx.restore();
+  if (im) { const z = T * 0.34, pop = 1 + Math.max(0, 0.35 - (now - HOLD.t)) * 0.8, b = Math.max(im.naturalWidth, im.naturalHeight), w = z * pop * im.naturalWidth / b, h = z * pop * im.naturalHeight / b; ctx.drawImage(im, -w / 2, -h - T * 0.02, w, h); } ctx.restore();
+  if (!LAYAR_SENTUH) label(`G ${holdVerb(HOLD.k).toLowerCase()} · X simpan`, P.x, P.y - T - 12, 12, '#ffe9b8'); }
 let EAT = null;
 // ---------- v451: MAKAN DUDUK DI WARUNG (semua jajanan yang dibeli) ----------
 // Sprite umum assets/bambi_hd/makan_umum.webp (5 frame 200×220, sudah termasuk bangku kecil): 0 pegang nampan, 1 suap, 2 kunyah, 3 minum (gelas di mulut), 4 kenyang.
@@ -6965,7 +6974,7 @@ function tmCard(card, a, b, ok) {
       button('Ke stasiun', 'orange', () => tripGo(['st:bw'], b), !ok))); }
   if (carType() && driveHere()) { const dk = TM_DRIVE[b], here = driveHere(); if (dk && dk !== here) { const c = driveCost(here, dk);
     card.append(el('div', { class: 'tm-opt' }, el('div', { class: 'grow', html: `<b>🚗 Mobil sendiri</b> · bensin ${rp(c.fuel)} · ⏱️ ${c.min} menit · ⚡ −${c.en}<br><span class="sub">Bebas jadwal, berangkat sekarang.</span>` }),
-      button('Setir', 'blue', () => { if (G.energy < 15) return toast('😴 Terlalu ngantuk untuk menyetir. Istirahat (N) atau ngemil (G) dulu.', 3000); closeMenu(); driveGo(here, dk); }, G.money < c.fuel))); } }
+      button('Setir', 'blue', () => { if (G.energy < 15) return toast('😴 Terlalu ngantuk untuk menyetir. Istirahat (N) atau makan dulu dari 🎒 Tas.', 3000); closeMenu(); driveGo(here, dk); }, G.money < c.fuel))); } }
   if (!card.querySelector('.tm-opt')) card.append(el('div', { class: 'sub', html: 'Belum ada kendaraan ke sana dari sini.' }));
 }
 function tripLeg(rk) { // jalankan satu kaki perjalanan
@@ -7148,17 +7157,16 @@ const iconImg = (src, sz = 28) => `<img src="${src}" style="width:${sz}px;height
 // ---------------------------------------------------------------- TAS DAMBI (tombol I)
 function menuTas() {
   openMenu('🎒 Tas Dambi', body => {
+    tasMakanan(body);
     // ikan
     body.append(el('h3', {}, `🐟 Ikan di Cooler (${G.cooler.length}/${coolerMax()})`));
     const g = groupCooler();
     if (!G.cooler.length) body.append(el('div', { class: 'empty' }, 'Cooler kosong — pergi mancing di Lokasi 1!'));
     for (const t in g) {
       const items = g[t].map(i => G.cooler[i]), sum = items.reduce((a, f) => a + fishPrice(f), 0);
-      const jadi = Object.keys(DISH).filter(d => DISH[d].fish.includes(t));
       body.append(el('div', { class: 'row' }, el('img', { src: toLoad['f_' + t] }),
         el('div', { class: 'grow', html: `<b>${FISH[t].name}</b> ×${items.length} <span class="tag t-${FISH[t].rar}">${FISH[t].rar}</span>
-          <div class="sub">${items.map(f => f.kg.toFixed(1) + ' kg').join(', ')} · jual mentah ±${rp(sum)}</div>
-          <div class="sub">${jadi.length ? 'Bisa jadi: ' + jadi.map(d => (G.recipes[d] ? '✅ ' : '🔒 ') + DISH[d].name).join(', ') : 'Tidak bisa dimasak — jual di Lapak Ikan Segar'}</div>` })));
+          <div class="sub">${items.map(f => f.kg.toFixed(1) + ' kg').join(', ')} · jual mentah ±${rp(sum)}</div>` })));
     }
     // bahan
     body.append(el('h3', {}, '🧺 Bahan Masakan'));
@@ -7172,17 +7180,7 @@ function menuTas() {
     if (!inPot.length) body.append(el('div', { class: 'empty' }, 'Panci masih kosong.'));
     for (const d of inPot) { const q = G.cookQ.filter(o => o.dish === d).length;
       body.append(el('div', { class: 'row' }, el('img', { src: DISH_ICON[d].src }), el('div', { class: 'grow', html: `<b>${DISH[d].name}</b> — siap jual: <b>${G.dishes[d]}</b>${q ? ` · sedang dimasak: <b>${q}</b>` : ''}` }))); }
-    // resep
-    body.append(el('h3', {}, '📜 Resep'));
-    for (const d in DISH) {
-      if (!G.recipes[d]) continue;
-      const n = canMake(d);
-      const need = Object.entries(needOf(d)).map(([b, k]) => `<span style="white-space:nowrap;color:${(G.bahan[b] || 0) >= k ? '#2e7d32' : '#c0392b'}">${iconImg(bahanImg(b), 18)} ${BAHAN[b].name} ${G.bahan[b] || 0}/${k}</span>`).join(' ');
-      body.append(el('div', { class: 'row' }, el('img', { src: DISH_ICON[d].src }),
-        el('div', { class: 'grow', html: `<b>${DISH[d].name}</b> ${n ? `<span class="tag" style="background:#27ae60">bisa ${n} porsi</span>` : '<span class="tag" style="background:#999">belum bisa</span>'}
-          <div class="sub">${DISH[d].fish.length ? 'Ikan: ' + DISH[d].fish.map(t => FISH[t].name.replace('Ikan ', '')).join('/') + ' · ' : (DISH[d].kodok ? `🐸 ${DISH[d].kodok} kodok (punya ${(G.lebak || {}).kodok || 0}) · ` : (DISH[d].olah ? `Olahan: ${[...new Set(DISH[d].olah.map(p => OLAH[p].nm))].join('/')} · ` : 'Tanpa ikan · '))}${need}</div>` })));
-    }
-    body.append(el('div', { class: 'sub', html: 'Tip: <b>I</b> = tas · <b>N</b> = istirahat (percepat waktu, koki tetap memasak) · masak di <b>panci prasmanan</b> dalam warung.' }));
+    body.append(el('div', { class: 'sub', html: 'Daftar resep ada di <b>HP › Resep</b>.' }));
   });
 }
 function menuDex() {
@@ -9446,7 +9444,8 @@ function frame(ts) {
     else if (hit('i') && !menuOpen) menuTas();
     else if (hit('n') && !menuOpen && !nap) menuNap();
     else if (hit('c') && !menuOpen && !nap && !fadeTo) photoReq = true;
-    else if (hit('g') && !menuOpen && !nap && !fadeTo && !EAT && scene !== 'title' && (scene !== 'perahu' || fishing.state === 'idle')) menuSnack(); // v425: ngemil juga di atas perahu (saat tidak sedang memancing)
+    else if (HOLD && hit('x') && !menuOpen && !EAT) holdStow();
+    else if (hit('g') && !menuOpen && !nap && !fadeTo && !EAT && scene !== 'title' && (scene !== 'perahu' || fishing.state === 'idle')) { if (HOLD) holdEat(); else menuSnack(); } // v425: ngemil juga di atas perahu (saat tidak sedang memancing)
     if (nap) napUpdate(dt);
     rainUpdate(dt); musicUpdate();
     if (Math.floor(now * 4) !== Math.floor((now - dt) * 4)) { tutCheck(); tipsTick(); drawGuide(); storyTick(); mitraTick(); }
@@ -12600,8 +12599,9 @@ const LB_RAIN = [{ look: 60, a: 700, b: 3100, y: 700, v: 26 }, { look: 61, a: 17
       if (w.play && hop < 2.5) { ctx.save(); ctx.strokeStyle = 'rgba(220,240,255,.7)'; ctx.lineWidth = 1.3; const r = 8 + (now * 30 % 10); ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.3, 0, 0, 7); ctx.stroke(); for (let j = 0; j < 4; j++) { const a = j * 1.6 + now * 3; ctx.fillStyle = 'rgba(220,240,255,.8)'; ctx.fillRect(x + Math.cos(a) * 9, y - 6 - Math.abs(Math.sin(a)) * 8, 2, 2); } ctx.restore(); }
       if (dist(P.x, P.y, x, y) < 110 && !menuOpen) speech(x, y - tall - 8, w.play ? ['Hujan-hujanan, Kak! Seru!', 'Awas kecipratan, hehe!', 'Ibu bilang nanti pulang mandi…'][i % 3] : 'Hujan teh rahmat, sawah jadi seger.'); } }); }); }; }
 // ---- Dambi: payung, jas hujan, kebasahan ----
-{ const _dp = drawPlayer; drawPlayer = function (scale) { _dp(scale);
-  const R = rnS(), busy = nap || EAT || (DINE && DINE.scene === scene) || boardHide() || camp.sit || camp.cook || scene === 'perahu' || scene === 'kayak';
+{ const _dp = drawPlayer; drawPlayer = function (scale) { _dp(scale); if (nap || camp.sit) HOLD = null;
+  const pegang = HOLD && !EAT && !DINE && !boardHide(); if (pegang) holdDraw(scale);
+  const R = rnS(), busy = pegang || nap || EAT || (DINE && DINE.scene === scene) || boardHide() || camp.sit || camp.cook || scene === 'perahu' || scene === 'kayak';
   if (rnOut() && isRaining() && R.payung && !busy) umbDraw(P.x, P.y, 93.3 * scale, 1, P.dir === 'right' ? 'r' : P.dir === 'left' ? 'l' : 'd', 0.5, true);
   if ((G.basah || 0) > 0.3 && !busy) { ctx.save(); ctx.fillStyle = 'rgba(170,210,255,.75)'; for (let i = 0; i < 3; i++) { const u = (now * 1.3 + i * 0.37) % 1, dx = (i - 1) * 14 * scale; ctx.fillRect(P.x + dx, P.y - 70 * scale + u * 60 * scale, 2, 3); } ctx.restore(); } }; }
 const rnDry = () => { const R = rnS(), walk = !(nap || camp.sit || camp.cook || scene === 'perahu' || scene === 'kayak'); return R.jas || (R.payung && walk); };
@@ -14419,7 +14419,7 @@ function menuDrive() {
   const here = driveHere(), C = carState(), ct = carType(); if (!here || !ct) return;
   openMenu(`🚗 ${CAR_SHOP[ct][0].slice(2)} · mau ke mana?`, body => {
     const late = G.day - (C.serv ?? C.day) > SERVIS_DAYS;
-    body.append(el('div', { class: 'sub', html: `Bebas jadwal: berangkat sekarang, bayar bensin saja. ⚡ ${Math.round(G.energy)}${G.energy < 15 ? ' · <b>terlalu ngantuk untuk menyetir</b>: istirahat (N) atau ngemil (G) dulu.' : ''}${late ? ' · 🔧 <b>sudah waktunya servis</b> (Mas Bayu, Jalan Kawi)' : ''}` }));
+    body.append(el('div', { class: 'sub', html: `Bebas jadwal: berangkat sekarang, bayar bensin saja. ⚡ ${Math.round(G.energy)}${G.energy < 15 ? ' · <b>terlalu ngantuk untuk menyetir</b>: istirahat (N) atau makan dulu dari 🎒 Tas.' : ''}${late ? ' · 🔧 <b>sudah waktunya servis</b> (Mas Bayu, Jalan Kawi)' : ''}` }));
     for (const k in DRIVE) { if (k === here) continue; const D = DRIVE[k], lock = D[2] && !isUnlocked(D[2]), c = driveCost(here, k);
       body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<b>${lock ? '🔒 ' : ''}${D[0]}</b><div class="sub">${lock ? 'belum terbuka' : `⏱️ ${c.min} menit · ⛽ ${rp(c.fuel)} · ⚡ −${c.en}`}</div>` }), button('Berangkat', 'green', () => { closeMenu(); driveGo(here, k); }, lock || G.money < c.fuel || G.energy < 15))); }
     body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu)));
@@ -17722,7 +17722,7 @@ setInterval(() => { try {
   if (!G || scene === 'title') return;
   if (energy() > 0) { if (G.pusing) G.pusing = null; return; }
   const abs = G.day * 1440 + G.minute;
-  if (!G.pusing) { G.pusing = { at: abs, warn: 0 }; toast('😵 <b>Kepala Dambi pusing…</b> Energi habis! Makan/ngemil (<kbd>G</kbd>) atau istirahat (<kbd>N</kbd>) dalam ±1 jam, kalau tidak Dambi bisa <b>pingsan</b>.', 6000); fadeBlink(() => {}); return; }
+  if (!G.pusing) { G.pusing = { at: abs, warn: 0 }; toast('😵 <b>Kepala Dambi pusing…</b> Energi habis! Makan sesuatu dari <b>🎒 Tas</b> atau istirahat (<kbd>N</kbd>) dalam ±1 jam, kalau tidak Dambi bisa <b>pingsan</b>.', 6000); fadeBlink(() => {}); return; }
   if (abs - G.pusing.at >= 30 && !G.pusing.warn) { G.pusing.warn = 1; toast('😵‍💫 Pandangan mulai berkunang-kunang… cepat makan atau istirahat!', 4500); fadeBlink(() => {}); }
   if (abs - G.pusing.at < 60 || menuOpen || phone.open || fadeTo || nap || resto.active || scene === 'selam' || (scene === 'perahu' && fishing.state !== 'idle')) return;
   faint();
@@ -18701,7 +18701,8 @@ $('btn-slots').onclick = titleSlots;
 // kontrol sentuh: muncul otomatis di perangkat layar sentuh (HP/tablet Android)
 const TOUCH = { pad: {}, ctx: '' };
 function touchKey(k, on) { if (on) { if (!keys[k]) pressed[k] = true; keys[k] = true; } else keys[k] = false; }
-function touchCtx() { // tombol tambahan sesuai keadaan: tombol keyboard yang disebut di petunjuk (R, K, F, …), kucing, kentongan
+function touchCtx() { if (HOLD && !EAT) return [['g', `<img class="ti" src="assets/camp/${SNACK[HOLD.k][2]}.webp" alt="">`, holdVerb(HOLD.k)], ['x', '✕', 'Simpan']];
+  // tombol tambahan sesuai keadaan: tombol keyboard yang disebut di petunjuk (R, K, F, …), kucing, kentongan
   const out = [], seen = new Set(['E', 'SPASI', 'Q', 'I', 'N', 'P', 'SHIFT', 'G', 'C', 'A', 'D', 'W', 'S']);
   const hEl = $('hint'); if (hEl && !hEl.classList.contains('hidden')) { const html = hEl.innerHTML, re = /<kbd>([^<]{1,6})<\/kbd>\s*([^<·]*)/g; let m;
     while ((m = re.exec(html))) { const k = m[1].trim().toUpperCase(); if (seen.has(k) || k.length !== 1) continue; seen.add(k); out.push([k.toLowerCase(), k, m[2].trim().slice(0, 16)]); } }
