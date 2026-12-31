@@ -4,16 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Camp &amp; Catch</title>
+<!-- v521: game hanya boleh memuat berkasnya sendiri, tidak ada sambungan ke alamat lain -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="preload" as="image" href="assets/cover.jpg?v=4" fetchpriority="high">
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=56">
+<link rel="stylesheet" href="style.css?v=57">
 <script>
 // bahasa: pilihan pemain; belum memilih = pemain lama / orang Indonesia → id, selain itu → en
 (function () { var b, s = window.localStorage; try { b = s.getItem('bambi_lang'); if (!b) { var ada = Object.keys(s).some(function (k) { return /^bambi/.test(k) && !/^bambi_(vol_|music|sound|dev)/.test(k); });
   var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
   b = ada || /^(id|in|su|jv)\b/i.test(navigator.language || '') || /^Asia\/(Jakarta|Pontianak|Makassar|Jayapura)$/.test(tz) ? 'id' : 'en'; } } catch (e) {}
-  window.BAHASA = b === 'en' ? 'en' : 'id'; if (b === 'en') document.write('<script src="lang_en.js?v=4"><\/script>'); })();
+  window.BAHASA = b === 'en' ? 'en' : 'id'; if (b === 'en') document.write('<script src="lang_en.js?v=5"><\/script>'); })();
 </script>
 </head>
 <body>
@@ -86,11 +88,12 @@
         Di perahu: A/D jalankan · umpan: A/D geser, S turun, W tarik · Q — ke dermaga<br>
         Di warung: ambil hidangan di panci, antar ke meja pelanggan (E)
       </details>
+      <a id="title-priv" href="privasi.html">Kebijakan privasi</a>
       <div id="loading">Memuat aset...</div>
     </div>
   </div>
 </div>
 <script src="title_fx.js?v=7"></script>
-<script src="game.js?v=520"></script>
+<script src="game.js?v=521"></script>
 </body>
 </html>

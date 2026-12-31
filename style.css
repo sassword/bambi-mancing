@@ -482,3 +482,8 @@ html, body, #wrap, #game { touch-action: none; }
 #title-lang button { border-style: solid; border-width: 5px; border-image: url(assets/ui/sv_abu.webp) 16 fill / 8px / 0 stretch; image-rendering: pixelated; background: none; color: #fff; font: bold 13px "Trebuchet MS", sans-serif; padding: 2px 10px; cursor: pointer; opacity: .75; text-shadow: 0 1px 2px #000; }
 #title-lang button.on { border-image-source: url(assets/ui/sv_biru.webp); opacity: 1; }
 #title-lang small { font-size: 10px; opacity: .85; }
+/* v521: kebijakan privasi */
+#title-priv { display: block; text-align: center; font-size: 12px; color: #f3e3c3; opacity: .8; margin-top: 4px; }
+#privasi { position: absolute; inset: 0; z-index: 400; background: rgba(8,14,22,.8); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; }
+#privasi iframe { width: min(860px, 94%); flex: 1; border: 0; border-radius: 8px; background: #fbf4e2; }
+.hearts:not(.stars) i { filter: grayscale(1); opacity: .38; } /* v521: di Android ♥ tampil sebagai emoji merah, warna CSS tidak berlaku */

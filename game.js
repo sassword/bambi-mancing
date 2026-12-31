@@ -1,6 +1,6 @@
 'use strict';
 // v498: alat ukur memori (hanya ?dev=1): memReport() di konsol = total piksel kanvas & ImageBitmap yang masih hidup
-if (/dev=1/.test(location.search)) { const _ce = document.createElement.bind(document), CVS = [], BMS = []; window.__CVS = CVS; window.__BMS = BMS;
+if (!window.APLIKASI && /dev=1/.test(location.search)) { const _ce = document.createElement.bind(document), CVS = [], BMS = []; window.__CVS = CVS; window.__BMS = BMS;
   document.createElement = function (t, o) { const e = _ce(t, o); if (String(t).toLowerCase() === 'canvas') CVS.push([new WeakRef(e), (new Error().stack || '').split('\n')[2] || '']); return e; };
   const _cib = window.createImageBitmap; window.createImageBitmap = function () { return _cib.apply(this, arguments).then(b => { BMS.push(new WeakRef(b)); return b; }); };
   window.memReport = () => { const by = {}; let cv = 0, bm = 0; for (const [r, st] of CVS) { const c = r.deref(); if (!c) continue; const px = c.width * c.height; cv += px; const k = (st.match(/game\.js[^:]*:(\d+)/) || [])[1] || '?'; by[k] = (by[k] || 0) + px; }
@@ -410,7 +410,7 @@ function lvNextPerks(n = 3) { const out = []; for (let l = (G.lv || 1) + 1; l <=
 // MODE DEVELOPER: semua lokasi terbuka + alat uji (disimpan terpisah dari save, aktifkan di HP › Pengaturan atau ?dev=1 di alamat)
 if (/[?&]dev=1/.test(location.search)) localStorage.setItem('bambi_dev', 'on');
 if (/[?&]dev=0/.test(location.search)) localStorage.removeItem('bambi_dev');
-const devOn = () => localStorage.getItem('bambi_dev') === 'on';
+const devOn = () => !window.APLIKASI && localStorage.getItem('bambi_dev') === 'on'; // window.APLIKASI = 1 dipasang aplikasi/salin.sh: aplikasi HP tidak punya mode developer
 const isUnlocked = id => devOn() || !!(G.unlocked && G.unlocked[id]);
 function devAll() { // mode developer: buka semua sekaligus
   G.unlocked = {}; for (const L of LOCKS) G.unlocked[L.id] = true;
@@ -641,6 +641,7 @@ const enT = (() => { if (!EN) return t => t;
 const enKurang = () => [...EN_MISS.keys()]; // konsol: daftar teks yang belum ada di kamus
 if (EN) { const c0 = window.confirm.bind(window); window.confirm = m => c0(nmT(enT(String(m)))); document.documentElement.lang = 'en';
   const D = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'title'); Object.defineProperty(HTMLElement.prototype, 'title', { ...D, set(v) { D.set.call(this, enT(String(v))); } }); }
+function privasiBuka() { const o = document.createElement('div'); o.id = 'privasi'; const f = document.createElement('iframe'); f.src = 'privasi.html#' + (EN ? 'en' : 'id'); f.title = 'Privasi'; const x = document.createElement('button'); x.className = 'btn red'; x.textContent = '✕ Tutup'; x.onclick = () => o.remove(); o.append(f, x); $('wrap').append(o); }
 function gantiBahasa(b) { localStorage.setItem('bambi_lang', b); if (scene !== 'title') save(); location.reload(); }
 // ===== NAMA PEMAIN (v514): teks di kode tetap menulis "Dambi"; ditukar jadi nama pilihan pemain saat ditampilkan (DOM lewat EMO_OBS, kanvas lewat fillText) =====
 const NAMA_ASLI = 'Dambi'; let NAMA = NAMA_ASLI;
@@ -699,10 +700,12 @@ function cvSplit(t) { if (CV_SPLIT.has(t)) return CV_SPLIT.get(t); let r = null;
   P2.strokeText = function (t, x, y, mw) { return draw(this, S, t, x, y, true); };
   P2.measureText = function (t) { t = seT(nmT(enT(String(t)))); const parts = cvSplit(String(t)); if (!parts) return M.call(this, t); const r = M.call(this, parts.filter(p => typeof p === 'string').join('')); return { actualBoundingBoxAscent: r.actualBoundingBoxAscent, actualBoundingBoxDescent: r.actualBoundingBoxDescent, width: widthOf(this, parts) }; };
 })();
+// v521: di HP, tombol jalan A/D/W/S di petunjuk ditulis sebagai arah analog
+const analogT = h => h.replace(/<kbd>A<\/kbd>\/<kbd>D<\/kbd>/g, '<kbd>Analog ◀▶</kbd>').replace(/<kbd>W<\/kbd>/g, '<kbd>Analog ▲</kbd>').replace(/<kbd>S<\/kbd>/g, '<kbd>Analog ▼</kbd>');
 function hint(html) {
   const h = $('hint');
   if (!html) { h.classList.add('hidden'); return; }
-  if (h._raw !== html) { h._raw = html; h.innerHTML = html; } // _raw: isi asli (emoji di HTML ditukar ikon oleh EMO_OBS)
+  if (h._raw !== html) { h._raw = html; h.innerHTML = LAYAR_SENTUH ? analogT(html) : html; } // _raw: isi asli (emoji di HTML ditukar ikon oleh EMO_OBS)
   h.classList.remove('hidden');
 }
 let menuOpen = false, menuRefresh = null;
@@ -5412,7 +5415,7 @@ function menuSelam() {
   openMenu('🤿 Snorkeling Ciletuh', body => {
     body.append(el('div', { class: 'row' }, el('img', { src: 'assets/camp/sl_masker.webp', style: 'width:64px;height:64px' }), el('div', { class: 'grow', html: 'Berenang di antara karang Ciletuh: cari <b>kerang mutiara, teripang, koin kuno</b>, pungut sampah plastik, lihat penyu & ikan karang. Napas terbatas, naik ke permukaan untuk ambil napas.' })));
     body.append(el('div', { style: 'background:#eaf7ff;border:2px solid #7cc4ea;border-radius:8px;padding:6px 10px;margin:6px 0;line-height:1.55', html:
-      '<b>📖 Cara main</b><br>🎒 Temuan masuk <b>tas selam</b>, baru aman setelah naik ke darat<br>🛟 Napas habis = pingsan, diselamatkan penjaga pantai: <b>isi tas hilang</b> & bangun sore/besok pagi<br>⬅️➡️⬆️⬇️ / WASD : berenang ke segala arah · <kbd>Shift</kbd> : cepat (oksigen boros)<br>🫧 <b>Oksigen</b> (kanan atas) berkurang di bawah air → berenang ke <b>atas</b> sampai permukaan untuk ambil napas<br>✨ Dekati benda berkilau, tekan <kbd>E</kbd> untuk mengambil<br>⚠️ Hindari <b>bulu babi</b> (bola ungu berduri) & <b>ubur-ubur</b><br>🏖️ Pulang: naik ke permukaan di <b>ujung kiri</b>, tekan <kbd>E</kbd> / <kbd>Q</kbd>' }));
+      '<b>📖 Cara main</b><br>🎒 Temuan masuk <b>tas selam</b>, baru aman setelah naik ke darat<br>🛟 Napas habis = pingsan, diselamatkan penjaga pantai: <b>isi tas hilang</b> & bangun sore/besok pagi<br>' + (LAYAR_SENTUH ? '<kbd>Analog</kbd>' : '⬅️➡️⬆️⬇️ / WASD') + ' : berenang ke segala arah · <kbd>Shift</kbd> : cepat (oksigen boros)<br>🫧 <b>Oksigen</b> (kanan atas) berkurang di bawah air → berenang ke <b>atas</b> sampai permukaan untuk ambil napas<br>✨ Dekati benda berkilau, tekan <kbd>E</kbd> untuk mengambil<br>⚠️ Hindari <b>bulu babi</b> (bola ungu berduri) & <b>ubur-ubur</b><br>🏖️ Pulang: naik ke permukaan di <b>ujung kiri</b>, tekan <kbd>E</kbd> / <kbd>Q</kbd>' }));
     if (!ok) { body.append(el('div', { class: 'sub', html: '⏰ Snorkeling buka <b>07:00–16:30</b> (air jernih & aman).' })); return; }
     if (isRaining()) { body.append(el('div', { class: 'sub', html: '🌧️ Hujan, ombak keruh & berbahaya. Coba lagi kalau cerah.' })); return; }
     if ((G.energy ?? 100) < 12) { body.append(el('div', { class: 'sub', html: '⚡ Dambi terlalu capek untuk berenang. Ngemil atau istirahat dulu.' })); return; }
@@ -9662,7 +9665,7 @@ function start(g) {
     { const sd = ujSchedule().find(x => x.scene === 'dermaga' && G.minute >= x.from && G.minute < x.to); if (sd) G.minute = Math.ceil(sd.from + ujLen(sd.inP) / (UJ_SPEED / 1.2)) + 1; } /* Mang Ujang sudah tiba di dermaga */
     ujOv = { x: 592, y: 660, dir: 'r', pts: null }; } /* Dambi baru turun dari travel: jalan masuk dari kanan menuju Mang Ujang */
   setTimeout(() => todayInfo().forEach((m, i) => setTimeout(() => toast(m, 5000), i * 700)), 800);
-  toast(`Halo, <b>Dambi</b>! Hari ${G.day} — ${clock(G.minute)} · <b>I</b> tas · <b>N</b> istirahat`, 3500);
+  toast(`Halo, <b>Dambi</b>! Hari ${G.day} — ${clock(G.minute)}${LAYAR_SENTUH ? '' : ' · <b>I</b> tas · <b>N</b> istirahat'}`, 3500);
 }
 
 // ---------------------------------------------------------------- boot
@@ -11220,7 +11223,7 @@ toLoad.bd_tukangasap = 'assets/badge/tukangasap.webp';
 //  Gambar & skrip: hasil_ai/koh_liong/ (gen.sh, olah.py).
 // =====================================================================
 Object.assign(toLoad, { np_liong: 'assets/npc/liong.webp', liong_meja: 'assets/extra/liong_meja.webp' });
-FRIENDS.liong = { name: 'Koh Liong', ic: '🧑‍💼', face: 'assets/npc/liong_potret.webp', role: 'Pemasok seafood restoran & hotel Surabaya–Jakarta', where: 'Selasa & Jumat 09:00–15:00, bergantian di Pasar Saguling, TPI Sendang Biru, Kampung Nelayan Ciletuh', day: 23 };
+FRIENDS.liong = { name: 'Koh Liong', ic: '🧑‍💼', face: 'assets/npc/liong_potret.webp', role: 'Pemasok seafood restoran & hotel Surabaya–Jakarta', where: 'Selasa & Jumat 09:00–15:00, bergantian di Pasar Saguling, TPI Sendang Biru, Kampung Nelayan Ciletuh', day: 2 };
 SPK.kl = { name: 'Koh Liong', face: 'assets/npc/liong_potret.webp' };
 setTimeout(() => { CONTACTS.liong = { name: 'Koh Liong (pemasok)', ic: '🧑‍💼' }; if (typeof CH_V === 'object') CH_V.liong = ['Dambi', [' Salam dari Surabaya.', ' Hehe.', '']]; }, 0);
 GIFT_PREF.liong = it => it.k === 'fish' ? (FISH[it.key] && ['Langka', 'Legenda'].includes(FISH[it.key].rar) ? 3 : 1) : it.k === 'olah' ? 2 : ['kopi', 'kopisusu', 'wedang'].includes(it.key) ? 2 : 1;
@@ -11889,8 +11892,8 @@ Object.assign(SPK, { yn: { name: 'Dik Yuni', face: 'assets/npc/sb_yuni_potret.we
 const SBB = () => { const B = (G.sbb = G.sbb || {}); B.lumbaDay = B.lumbaDay || {}; return B; };
 const twReg = () => SBB().reg === G.day;
 // ---- tokoh: Dik Yuni (anak Pak Darsono, calon ahli biologi laut) & Mas Ajik (pemandu konservasi)
-FRIENDS.yuni = { name: 'Dik Yuni', ic: '👧', face: 'assets/npc/sb_yuni_potret.webp', role: 'Anak Pak Darsono, kelas 4 SD, cita-cita ahli biologi laut', where: 'Sendang Biru: siang di pelabuhan (13:00–17:30, Minggu sejak pagi), malam di rumah', day: 9 };
-FRIENDS.ajik = { name: 'Mas Ajik', ic: '🧢', face: 'assets/npc/sb_ajik_potret.webp', role: 'Pemandu konservasi Pantai Gatra & Tiga Warna', where: 'Pos pemandu Pantai Gatra 06:00–21:00', day: 17 };
+FRIENDS.yuni = { name: 'Dik Yuni', ic: '👧', face: 'assets/npc/sb_yuni_potret.webp', role: 'Anak Pak Darsono, kelas 4 SD, cita-cita ahli biologi laut', where: 'Sendang Biru: siang di pelabuhan (13:00–17:30, Minggu sejak pagi), malam di rumah', day: 6 };
+FRIENDS.ajik = { name: 'Mas Ajik', ic: '🧢', face: 'assets/npc/sb_ajik_potret.webp', role: 'Pemandu konservasi Pantai Gatra & Tiga Warna', where: 'Pos pemandu Pantai Gatra 06:00–21:00', day: 3 };
 GIFT_PREF.yuni = it => ['eskrim', 'roti', 'pisgor', 'bala', 'madu', 'mangga', 'susu'].includes(it.key) ? 3 : it.k === 'fish' ? 2 : 1;
 GIFT_PREF.ajik = it => ['kopi', 'kopisusu', 'wedang', 'kopisachet'].includes(it.key) ? 3 : it.k === 'dish' ? 2 : 1;
 setTimeout(() => { if (typeof CH_V === 'object') { CH_V.yuni = ['Mas Dambi', [' Hehe 😁', ' Mas, aku gambar ikan baru!', '']]; CH_V.ajik = ['Mas', [' Salam lestari!', ' Jaga sampahnya ya.', '']]; } }, 0);
@@ -13562,11 +13565,20 @@ function saveExport() {
   a.download = `bambi_save_hari${G.day}.json`; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   toast('💾 Cadangan diunduh ke folder Downloads', 3000);
 }
+// v521: file cadangan bisa datang dari orang lain → teks di dalamnya disaring sebelum dipakai (hanya hiasan tulisan yang boleh, tanpa skrip/alamat luar)
+const SV_TAG = new Set(['B', 'I', 'EM', 'STRONG', 'SMALL', 'BR', 'SPAN', 'DIV', 'KBD', 'U']);
+function svTeks(t) { if (t.length > 20000) t = t.slice(0, 20000); if (!t.includes('<')) return t.replace(/\bon\w+\s*=/gi, '').replace(/javascript:/gi, '');
+  const d = new DOMParser().parseFromString(t, 'text/html'), jalan = n => { for (const c of [...n.childNodes]) { if (c.nodeType === 3) continue; if (c.nodeType !== 1) { c.remove(); continue; }
+    if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE', 'SVG', 'MATH', 'NOSCRIPT'].includes(c.nodeName.toUpperCase())) { c.remove(); continue; }
+    jalan(c); if (!SV_TAG.has(c.nodeName)) { c.replaceWith(...c.childNodes); continue; } for (const a of [...c.attributes]) if (a.name !== 'class') c.removeAttribute(a.name); } };
+  jalan(d.body); return d.body.innerHTML.replace(/\bon\w+\s*=/gi, '').replace(/javascript:/gi, ''); }
+function svBersih(v, d = 0) { if (d > 40) return null; if (typeof v === 'string') return svTeks(v); if (Array.isArray(v)) return v.map(x => svBersih(x, d + 1)); if (!v || typeof v !== 'object') return v;
+  const o = {}; for (const k of Object.keys(v)) if (!/[<>"'`]|^__proto__$|^constructor$|^prototype$/.test(k)) o[k] = svBersih(v[k], d + 1); return o; }
 function saveImport() {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
-  inp.onchange = () => { const f = inp.files[0]; if (!f) return; const rd = new FileReader();
+  inp.onchange = () => { const f = inp.files[0]; if (!f) return; if (f.size > 20e6) return toast('⚠️ File terlalu besar, bukan file simpanan', 3500); const rd = new FileReader();
     rd.onload = () => { try {
-        const d = JSON.parse(rd.result), ok = g => g && typeof g === 'object' && typeof g.day === 'number' && typeof g.money === 'number';
+        const d = svBersih(JSON.parse(rd.result)), ok = g => g && typeof g === 'object' && typeof g.day === 'number' && typeof g.money === 'number';
         if (!d || d.app !== 'bambi-mancing' || !ok(d.auto)) throw new Error('bukan file simpanan Dambi');
         if (!confirm(`Muat cadangan: Hari ${d.auto.day} · ${rp(d.auto.money)}?\nProgres sekarang akan diganti.`)) return;
         localStorage.setItem(SAVE_KEY, JSON.stringify(d.auto));
@@ -15794,7 +15806,7 @@ Object.assign(BG_SETS, { galatama: /^galatama_/ });
 Object.assign(LOCNAME, { galatama: 'Lokasi 2 · Kolam Pemancingan Barokah (galatama)' });
 Object.assign(PLACE_NAME, { galatama: 'Kolam Barokah' });
 FLOC_NAME.galatama = 'Kolam Barokah';
-FRIENDS.ade = { name: 'Kang Ade', ic: '🧢', face: 'assets/npc/gl_ade_potret.webp', role: 'Juara galatama Kolam Barokah 3 tahun berturut-turut', where: 'Kolam Barokah, ujung Lembur Saguling (06:00–17:00, Jumat libur)', day: 9 };
+FRIENDS.ade = { name: 'Kang Ade', ic: '🧢', face: 'assets/npc/gl_ade_potret.webp', role: 'Juara galatama Kolam Barokah 3 tahun berturut-turut', where: 'Kolam Barokah, ujung Lembur Saguling (06:00–17:00, Jumat libur)', day: 7 };
 SPK.ad = { name: 'Kang Ade', face: 'assets/npc/gl_ade_potret.webp' };
 SPK.hd = { name: 'Pak Haji Darsa', face: 'assets/npc/gl_darsa_potret.webp' };
 BAITS.adonan = { name: 'Adonan Essen', ic: '🍡', price: 3000, desc: 'Racikan tepung + essen khas galatama. Disukai ikan kolam: mas, bawal, patin, nila.', like: ['ikan_mas', 'bawal', 'patin', 'nila', 'mujair', 'lele'] };
@@ -16493,7 +16505,7 @@ Object.assign(BG_SETS, { akbar: /^akbar_/ });
 Object.assign(LOCNAME, { akbar: 'Malang · Kolam Pancing Sumber Rejeki (Galatama Akbar)' });
 Object.assign(PLACE_NAME, { akbar: 'Kolam Sumber Rejeki' });
 FLOC_NAME.akbar = 'Kolam Sumber Rejeki';
-FRIENDS.doel = { name: 'Cak Doel', ic: '😎', face: 'assets/npc/ak_doel_potret.webp', role: 'Juara bertahan Galatama Malang Raya, arek Malang asli', where: 'Kolam Sumber Rejeki, Malang (Sabtu & Minggu 07:00–17:00)', day: 16 };
+FRIENDS.doel = { name: 'Cak Doel', ic: '😎', face: 'assets/npc/ak_doel_potret.webp', role: 'Juara bertahan Galatama Malang Raya, arek Malang asli', where: 'Kolam Sumber Rejeki, Malang (Sabtu & Minggu 07:00–17:00)', day: 6 };
 SPK.dl = { name: 'Cak Doel', face: 'assets/npc/ak_doel_potret.webp' };
 SPK.gt = { name: 'Pak Gatot', face: 'assets/npc/ak_gatot_potret.webp' };
 KV.bebek = [104, 300];
@@ -18961,8 +18973,8 @@ function phoneShow(id, arg) {
     const cs = card(`<b>Gaya musik</b><div class="sub">${fk ? '🎋 Funky Angklung — energik: bass slap, piano elektrik, drum & angklung' : '🎶 Riang Sunda — kacapi, suling & kendang'}</div>`);
     cs.append(btn(fk ? '🎶 Ganti ke Riang Sunda' : '🎋 Ganti ke Funky Angklung', '', () => { localStorage.setItem('bambi_music_style', fk ? 'riang' : 'funky'); phone.stack.pop(); phoneShow('setting'); }));
     const dv = devOn();
-    const cd = card(`<b>🛠️ Mode Developer</b><div class="sub">${dv ? 'AKTIF — memakai simpanan khusus developer (save asli kamu aman). Semua lokasi terbuka & alat uji di bawah.' : 'Mati. Untuk uji coba: simpanan terpisah, uang banyak, semua lokasi & ikan terbuka + alat cheat.'}</div>`);
-    cd.append(btn(dv ? '⛔ Matikan mode developer' : '🛠️ Aktifkan mode developer', dv ? 'red' : '', () => { if (!confirm(dv ? 'Matikan mode developer? Game dimuat ulang dan kembali ke simpanan asli kamu.' : 'Aktifkan mode developer? Game dimuat ulang dengan simpanan KHUSUS developer (uang & semua terbuka). Simpanan asli kamu tetap aman.')) return; save(); if (dv) localStorage.removeItem('bambi_dev'); else localStorage.setItem('bambi_dev', 'on'); location.reload(); }));
+    if (dv) { const cd = card(`<b>🛠️ Mode Developer</b><div class="sub">${dv ? 'AKTIF — memakai simpanan khusus developer (save asli kamu aman). Semua lokasi terbuka & alat uji di bawah.' : 'Mati. Untuk uji coba: simpanan terpisah, uang banyak, semua lokasi & ikan terbuka + alat cheat.'}</div>`);
+    cd.append(btn(dv ? '⛔ Matikan mode developer' : '🛠️ Aktifkan mode developer', dv ? 'red' : '', () => { if (!confirm(dv ? 'Matikan mode developer? Game dimuat ulang dan kembali ke simpanan asli kamu.' : 'Aktifkan mode developer? Game dimuat ulang dengan simpanan KHUSUS developer (uang & semua terbuka). Simpanan asli kamu tetap aman.')) return; save(); if (dv) localStorage.removeItem('bambi_dev'); else localStorage.setItem('bambi_dev', 'on'); location.reload(); })); } // v521: hanya tampil kalau dibuka lewat ?dev=1
     if (dv) {
       const re = () => { updateHUD(); save(); phone.stack.pop(); phoneShow('setting'); };
       const ca = card(`<b>🚀 Buka Semua</b><div class="sub">Satu tombol: semua lokasi terbuka permanen, uang Rp10 juta, semua ikan di buku ikan + cooler terisi semua jenis ikan, semua resep ★ maksimal, semua upgrade maksimal, Level 25, Warung ⭐5, bahan masak melimpah, semua tenda, kucing, & 30 Ilham.</div>`);
@@ -18976,11 +18988,12 @@ function phoneShow(id, arg) {
     }
     const cb = card(`<b>💾 Cadangan simpanan (file)</b><div class="sub">Simpan progres ke file di komputer, supaya aman kalau data browser terhapus. File juga bisa dibawa ke komputer lain.</div>`);
     cb.append(btn('⬇️ Ekspor ke file', '', saveExport), btn('⬆️ Impor dari file', '', saveImport));
+    card('<b>Kebijakan privasi</b><div class="sub">Game ini tidak mengumpulkan data pribadimu. Simpanan hanya ada di perangkatmu.</div>').append(btn('Baca kebijakan privasi', '', privasiBuka));
     const c2 = card(`<b>Kembali ke layar judul</b><div class="sub">Progres tersimpan otomatis.</div>`);
     c2.append(btn('🏠 Layar judul', '', () => { save(); location.reload(); }));
     const c3 = card(`<b>Mulai ulang dari awal</b><div class="sub">Simpan otomatis dihapus. Slot simpanan tidak ikut terhapus.</div>`);
     c3.append(btn('🗑️ Mulai baru', 'red', () => { if (confirm('Yakin mulai dari awal? Progres simpan otomatis akan hilang.')) { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY + '_bak'); G = null; location.reload(); } }));
-    card(`<div class="sub">Kontrol: WASD jalan · E interaksi · K kucing (kasih makan/elus) · SPASI mancing · I tas · N istirahat · F buku ikan · P HP</div>`);
+    if (!LAYAR_SENTUH) card(`<div class="sub">Kontrol: WASD jalan · E interaksi · K kucing (kasih makan/elus) · SPASI mancing · I tas · N istirahat · F buku ikan · P HP</div>`);
   }
 }
 $('ph-back').onclick = phoneBack; $('ph-home').onclick = () => { phone.stack = []; phoneShow('home'); }; $('ph-close').onclick = phoneClose;
@@ -19020,6 +19033,7 @@ function titleSlots() {
   $('slot-x').onclick = () => box.remove();
 }
 $('btn-slots').onclick = titleSlots;
+$('title-priv').onclick = e => { e.preventDefault(); privasiBuka(); };
 $('title-lang').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.l === (EN ? 'en' : 'id')); b.onclick = () => { if (b.dataset.l !== (EN ? 'en' : 'id')) gantiBahasa(b.dataset.l); }; });
 // kontrol sentuh: muncul otomatis di perangkat layar sentuh (HP/tablet Android)
 const TOUCH = { pad: {}, ctx: '' };
