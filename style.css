@@ -492,3 +492,14 @@ html, body, #wrap, #game { touch-action: none; }
 #title-dukung { display: block; margin: 6px auto 2px; border-style: solid; border-width: 5px; border-image: url(assets/ui/sv_oranye.webp) 16 fill / 8px / 0 stretch; image-rendering: pixelated; background: none; color: #fff; font: 700 14px/1.2 inherit; font-family: inherit; padding: 3px 14px; cursor: pointer; text-shadow: 0 1px 2px #0008; }
 #title-dukung.hidden { display: none; }
 #title-dukung:hover { filter: brightness(1.1); }
+/* v528: panah minigame masak di layar sentuh */
+#t-ctx button[data-k='a'], #t-ctx button[data-k='d'], #t-ctx button[data-k='w'] { min-width: 104px; height: 92px; font-size: 34px; background: rgba(120,70,10,.5) !important; }
+/* v528: tombol sentuh memakai kata kerja, bukan nama tombol keyboard */
+#touch .gone { display: none !important; }
+#t-act button small { display: block; line-height: 1.05; }
+#t-act .t-big small { font-size: 21px; } #t-act .t-big.sentak { background: rgba(190,60,30,.6); border-color: #ffd76a; }
+#t-act .t-mid img.ti { width: 40px; height: 40px; margin: 0; } #t-act .t-mid small { font-size: 17px; }
+#t-act .t-q { font-size: 28px; line-height: 1; } #t-act .t-q small { font-size: 14px; }
+#touch.ringkas #t-act .t-i, #touch.ringkas #t-act .t-n { bottom: 0; } #touch.ringkas #t-act .t-c { bottom: 82px; } #touch.ringkas #t-ctx { bottom: 118px; right: 108px; }
+#touch.ringkas #t-act .t-q { right: 164px; bottom: 0; }
+#t-ctx button.nama { background: rgba(120,70,10,.5) !important; height: 64px; min-width: 96px; max-width: 210px; } #t-ctx button.nama small { font-size: 17px; font-weight: bold; line-height: 1.1; } #t-ctx button.nama img.ti { width: 30px; height: 30px; margin-right: 4px; vertical-align: middle; }

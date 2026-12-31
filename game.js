@@ -608,6 +608,7 @@ const EMO_CAT = {
   keranjang: '🧺', ombak: '🌊', perahu: '🛶⛵🚤', tenda: '⛺🏕️', joran: '🎣🪝', kentongan: '🥁', // v461: kategori belakangan menimpa yang di atas,
   kunang: '🪲', tehhijau: '🍵', tehmerah: '🫖', // v508
 };
+EMO_CAT.kucing = '🐱😺'; EMO_CAT.makan += '🍆🧂'; // v528
 const EMO_FILE = { '🎒': 'assets/ui/hud_tas.webp', '📱': 'assets/ui/hud_phone.webp', '📖': 'assets/ui/hud_book.webp', '📅': 'assets/ui/hud_day.webp', '⏰': 'assets/ui/hud_time.webp' }; // emoji yang sudah punya ikon HUD
 const EMO_MAP = {}; (() => { const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('id', { granularity: 'grapheme' }) : null;
   for (const k in EMO_CAT) for (const e of (seg ? [...seg.segment(EMO_CAT[k])].map(x => x.segment) : Array.from(EMO_CAT[k]))) EMO_MAP[e.replace(/️/g, '')] = k; })();
@@ -653,13 +654,15 @@ function nmT(t) { if (NAMA === NAMA_ASLI || (!t.includes('Dam') && !t.includes('
 // ===== SENTUH = E (v515): di layar sentuh, tulisan tombol "E" ditukar jadi "sentuh" (kecuali di atas perahu, tombol E tampil di sana) =====
 const LAYAR_SENTUH = 'ontouchstart' in window || navigator.maxTouchPoints > 0, SE_RE = /(?<![\p{L}\p{N}.])E(?![\p{L}\p{N}.])/gu;
 const sePerahu = () => { try { return scene === 'perahu'; } catch (_) { return false; } }; // `scene` belum ada saat game baru dimuat
-function seT(t) { if (!LAYAR_SENTUH) return t; if (t.includes('Shift  ')) t = t.replace('Shift  ', EN ? 'push far  ' : 'dorong jauh  '); if (t.includes('(')) t = t.replace(/\s*\((?:P|I|N|G|C|Tab)\)/g, ''); // tombol keyboard tidak ada di HP
+const tkGanti = t => /SPASI|Spasi|SPACE|\bQ\b/.test(t) ? t.replace(/(Kembali|back) \(Q\)/gi, '$1').replace(/\b(?:SPASI|Spasi|SPACE)\b(?!\/)/g, '🎣').replace(/((?:tekan|Tekan|press|Press|hit) |\(|— )Q\b/g, (m, a) => a + (EN ? 'Back' : 'Kembali')) : t; // v528: di HP tidak ada tombol bernama SPASI & Q
+const tkKbd = n => /^(spasi|space)$/i.test(n) ? '🎣' : n === 'Q' ? (EN ? 'Back' : 'Kembali') : n === 'E' && sePerahu() ? (EN ? 'Bait' : 'Umpan') : null;
+function seT(t) { if (!LAYAR_SENTUH) return t; if (/SPA(SI|CE)\/E/i.test(t)) t = t.replace(/(tekan|press) SPA(?:SI|CE)\/E/gi, EN ? 'tap the screen' : 'sentuh layar').replace(/SPA(?:SI|CE)\/E/gi, EN ? 'the screen' : 'layar'); t = tkGanti(t); if (t.includes('(E/')) t = t.replace(/\(E\/(Spasi|Space)\)/g, EN ? '(tap the screen)' : '(sentuh layar)'); if (t.includes('Shift  ')) t = t.replace('Shift  ', EN ? 'push far  ' : 'dorong jauh  '); if (t.includes('(')) t = t.replace(/\s*\((?:P|I|N|G|C|Tab)\)/g, ''); // tombol keyboard tidak ada di HP
   if ( !t.includes('E') || sePerahu()) return t; SE_RE.lastIndex = 0; if (!SE_RE.test(t)) return t;
   return t.replace(/\s*\(E\)/g, '').replace(/(tekan|pencet|press)\s+E(?![\p{L}\p{N}])/giu, (m, a) => (a[0] === a[0].toUpperCase() ? (EN ? 'T' : 'S') : (EN ? 't' : 's')) + (EN ? 'ap the screen' : 'entuh layar')).replace(SE_RE, EN ? 'tap' : 'sentuh'); }
 const EMO_RE = /(?![◀▶])\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?(?:‍\p{Extended_Pictographic}️?)*/gu;
-const EMO_KEEP = new Set([...'★☆✓✔✕✦⬜➜➕➖⬆⬇➡⬅↔↕→←↑↓⇄♥©®™']);
+const EMO_KEEP = new Set([...'↩★☆✓✔✕✦⬜➜➕➖⬆⬇➡⬅↔↕→←↑↓⇄♥©®™']);
 const EMO_SKIP = new Set(['SCRIPT', 'STYLE', 'CANVAS', 'OPTION', 'SELECT', 'TEXTAREA', 'INPUT', 'TITLE']);
-function emoText(t) { let txt = t.nodeValue; if (!txt) return; { const pa = t.parentNode; if (EN && EN_NODE.get(t) === txt) return; let n = nmT(EN && !(pa && pa.className === 'st-text') ? enT(txt) : txt); if (LAYAR_SENTUH && pa && !pa.closest('#touch')) { const q = n.trim() === 'E' && t.previousSibling === null && pa.previousSibling; n = pa.nodeName === 'KBD' && n === 'Shift' ? (EN ? 'Push far' : 'Dorong jauh') : q && q.nodeType === 3 && /(tekan|pencet|press)\s*$/i.test(q.nodeValue) && seT(n) !== n ? (EN ? 'the screen' : 'layar') : pa.nodeName === 'KBD' && n === 'E' && seT(n) !== n ? (EN ? 'Tap' : 'Sentuh') : seT(n); } if (n !== txt) txt = t.nodeValue = n; if (EN) EN_NODE.set(t, txt); } EMO_RE.lastIndex = 0; if (!EMO_RE.test(txt)) return; EMO_RE.lastIndex = 0;
+function emoText(t) { let txt = t.nodeValue; if (!txt) return; { const pa = t.parentNode; if (EN && EN_NODE.get(t) === txt) return; let n = nmT(EN && !(pa && pa.className === 'st-text') ? enT(txt) : txt); if (LAYAR_SENTUH && pa && !pa.closest('#touch')) { const q = n.trim() === 'E' && t.previousSibling === null && pa.previousSibling; n = pa.nodeName === 'KBD' && tkKbd(n) ? (pa.closest('#menu') && /^(spasi|space)$/i.test(n) ? (EN ? 'the button' : 'tombol') : tkKbd(n)) : pa.nodeName === 'KBD' && n === 'Shift' ? (EN ? 'Push far' : 'Dorong jauh') : q && q.nodeType === 3 && /(tekan|pencet|press)\s*$/i.test(q.nodeValue) && seT(n) !== n ? (EN ? 'the screen' : 'layar') : pa.nodeName === 'KBD' && n === 'E' && seT(n) !== n ? (EN ? 'Tap' : 'Sentuh') : seT(n); } if (n !== txt) txt = t.nodeValue = n; if (EN) EN_NODE.set(t, txt); } EMO_RE.lastIndex = 0; if (!EMO_RE.test(txt)) return; EMO_RE.lastIndex = 0;
   const f = document.createDocumentFragment(); let last = 0, changed = false, m;
   while ((m = EMO_RE.exec(txt))) { const e = m[0], bare = e.replace(/️/g, '');
     if (!e.includes('️') && EMO_KEEP.has(e)) continue;
@@ -704,7 +707,7 @@ function cvSplit(t) { if (CV_SPLIT.has(t)) return CV_SPLIT.get(t); let r = null;
   P2.measureText = function (t) { t = seT(nmT(enT(String(t)))); const parts = cvSplit(String(t)); if (!parts) return M.call(this, t); const r = M.call(this, parts.filter(p => typeof p === 'string').join('')); return { actualBoundingBoxAscent: r.actualBoundingBoxAscent, actualBoundingBoxDescent: r.actualBoundingBoxDescent, width: widthOf(this, parts) }; };
 })();
 // v521: di HP, tombol jalan A/D/W/S di petunjuk ditulis sebagai arah analog
-const analogT = h => h.replace(/<kbd>A<\/kbd>\/<kbd>D<\/kbd>/g, '<kbd>Analog ◀▶</kbd>').replace(/<kbd>W<\/kbd>/g, '<kbd>Analog ▲</kbd>').replace(/<kbd>S<\/kbd>/g, '<kbd>Analog ▼</kbd>');
+const analogT = h => h.replace(/<kbd>A<\/kbd>\/<kbd>D<\/kbd>/g, '<kbd>Analog ◀▶</kbd>').replace(/<kbd>W<\/kbd>/g, '<kbd>Analog ▲</kbd>').replace(/<kbd>S<\/kbd>/g, '<kbd>Analog ▼</kbd>').replace(/<kbd>([BFHJKLMORTUVXYZ])<\/kbd>\s*([^<·,/(\s](?:[^<·,]*[^<·,\s])?)/g, '<kbd data-k="$1">$2</kbd>');
 function hint(html) {
   const h = $('hint');
   if (!html) { h.classList.add('hidden'); return; }
@@ -3211,22 +3214,24 @@ const PREP = {
   tumis: [['tap', 'Siangi pucuk pakis', 3, '🌿'], ['order', 'Urutan masuk kuali', ['🧄 Bawang', '🌶️ Cabai', '🍄 Jamur', '🌿 Pakis']]],
   kopi: [['stop', 'Tuang air mendidih ke bubuk kopi']], bandrek: [['order', 'Rebus bahan', ['💧 Air', '🫚 Jahe bakar', '🟤 Gula aren']]],
 };
+const PREP_IMG = { 'Serai': 'bahan/serai', 'Serai & salam': 'bahan/serai', 'Daun salam': 'bahan/salam', 'Air': 'camp/ceret', 'Bumbu': 'bahan/kunyit', 'Bumbu kuning': 'bahan/kunyit', 'Kunyit': 'bahan/kunyit', 'Bawang': 'bahan/bawang_putih', 'Cabai': 'bahan/cabai', 'Tomat': 'bahan/tomat', 'Kemangi': 'bahan/kemangi', 'Santan': 'bahan/santan', 'Daun pisang': 'bahan/daun_pisang', 'Rebung': 'camp/lb_rebung', 'Kangkung': 'bahan/kangkung', 'Genjer': 'camp/lb_genjer', 'Rumput laut': 'camp/ss_rumput', 'Garam': 'bahan/garam', 'Terong': 'bahan/terong', 'Cumi': 'fish/cumi', 'Jahe': 'camp/lb_jahe', 'Jahe bakar': 'camp/lb_jahe', 'Jahe geprek': 'camp/lb_jahe', 'Kodok': 'camp/kodok', 'Jamur': 'camp/jamur', 'Pakis': 'camp/pakis', 'Kepiting': 'fish/kepiting', 'Ikan': 'fish/nila', 'Ikan asin': 'olah/asin', 'Ikan asap': 'olah/tongkolasap', 'Sayur': 'bahan/sayur', 'Mi': 'camp/mm_mie', 'Beras': 'camp/kastrol_beras', 'Nasi': 'camp/nasi_liwet' }; // v531: gambar bahan asli untuk langkah menyusun bahan
+const prepIsi = it => { const nm = it.replace(EMO_RE, '').trim(), f = PREP_IMG[nm]; EMO_RE.lastIndex = 0; if (!f) return [it]; const t = enT(it).replace(EMO_RE, '').trim(); EMO_RE.lastIndex = 0; return [el('img', { src: `assets/${f}.webp`, alt: '', style: 'width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-right:5px' }), t]; };
 function prepGame(k, onDone) {
   const steps = PREP[k]; if (!steps) return onDone(1);
-  let i = 0, score = 0, raf = 0;
+  let i = 0, score = 0, raf = 0, tunggu = false;
   openMenu(`🍳 Persiapan — ${COOK[k].name}`, body => {
     const info = el('div', { class: 'sub' }), stage = el('div', { style: 'margin:10px 0;min-height:110px' }); body.append(info, stage);
-    const next = ok => { cancelAnimationFrame(raf); if (ok) score++; i++; sfx(ok ? 'chime' : 'click'); if (i >= steps.length) { closeMenu(); onDone(score / steps.length); } else setTimeout(run, 250); };
-    const run = () => { const [type, label, a, b] = steps[i]; stage.innerHTML = ''; info.innerHTML = `<b>Langkah ${i + 1}/${steps.length}:</b> ${label}`;
-      if (type === 'tap') { let n = 0; const bt = el('button', { class: 'btn orange', style: 'font-size:20px' }, `${b} ×${a}`); bt.onclick = () => { n++; sfx('pop'); bt.textContent = `${b} ×${a - n}`; if (n >= a) next(true); }; stage.append(el('div', { class: 'big-actions' }, bt)); }
+    const next = ok => { if (tunggu) return; tunggu = true; cancelAnimationFrame(raf); if (ok) score++; i++; sfx(ok ? 'chime' : 'click'); if (i >= steps.length) { closeMenu(); onDone(score / steps.length); } else setTimeout(run, 250); };
+    const run = () => { tunggu = false; if (!stage.isConnected || !menuOpen) return; const [type, label, a, b] = steps[i]; stage.innerHTML = ''; info.innerHTML = `<b>Langkah ${i + 1}/${steps.length}:</b> ${label}`;
+      if (type === 'tap') { let n = 0; const bt = el('button', { class: 'btn orange', style: 'font-size:20px' }, `${b} ×${a}`); bt.onclick = () => { n++; sfx('pop'); bt.textContent = `${b} ×${Math.max(0, a - n)}`; if (n >= a) next(true); }; stage.append(el('div', { class: 'big-actions' }, bt)); }
       if (type === 'stop') { let m = 0, d = 1; const bar = el('div', { class: 'pxbar', style: 'position:relative;height:24px;background:#3a2a1a;overflow:hidden;margin:14px 0' }), z = el('div', { style: 'position:absolute;left:42%;width:18%;top:0;bottom:0;background:#27ae60' }), mk = el('div', { style: 'position:absolute;top:0;bottom:0;width:6px;background:#fff' });
         bar.append(z, mk); const bt = el('button', { class: 'btn green' }, '✋ Pas!'); stage.append(bar, el('div', { class: 'big-actions' }, bt));
-        let lt = performance.now(); const loop = () => { const n = performance.now(); m += d * 78 * Math.min(0.05, (n - lt) / 1000); lt = n; if (m > 100) { m = 100; d = -1; } if (m < 0) { m = 0; d = 1; } mk.style.left = m + '%'; raf = requestAnimationFrame(loop); }; loop();
+        let lt = performance.now(); const loop = () => { const n = performance.now(); m += d * 78 * Math.min(0.05, (n - lt) / 1000); lt = n; if (m > 100) { m = 100; d = -1; } if (m < 0) { m = 0; d = 1; } mk.style.left = m + '%'; if (mk.isConnected && menuOpen) raf = requestAnimationFrame(loop); }; loop();
         bt.onclick = () => next(m >= 41 && m <= 61); }
-      if (type === 'order') { const got = []; let miss = false; const pile = el('div', { style: 'font-size:22px;min-height:30px;margin:6px 0' }); const row = el('div', { class: 'big-actions' });
-        for (const it of a.slice().sort((x, y) => hash01(x.length + G.day * 1.3) - hash01(y.length + G.day * 1.3))) { const bt = el('button', { class: 'btn' }, it); bt.onclick = () => {
+      if (type === 'order') { const got = []; let miss = false; const pile = el('div', { style: 'font-size:16px;min-height:30px;margin:6px 0' }); const row = el('div', { class: 'big-actions' });
+        for (const it of a.slice().sort((x, y) => hash01(x.length + G.day * 1.3) - hash01(y.length + G.day * 1.3))) { const bt = el('button', { class: 'btn' }, ...prepIsi(it)); bt.onclick = () => {
           if (it !== a[got.length]) { miss = true; sfx('click'); bt.animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], 200); return; }
-          got.push(it); pile.textContent += it.split(' ')[0] + ' '; bt.disabled = true; sfx('pop'); if (got.length === a.length) next(!miss); }; row.append(bt); }
+          got.push(it); if (got.length > 1) pile.append(el('span', {}, ' → ')); pile.append(el('span', {}, ...prepIsi(it))); bt.disabled = true; sfx('pop'); if (got.length === a.length) next(!miss); }; row.append(bt); }
         stage.append(pile, row); if (i === 0) stage.append(el('div', { class: 'sub' }, 'Tips: urutan yang benar membuat rasa lebih meresap.')); }
     };
     run();
@@ -3688,7 +3693,7 @@ function campStartCook(k, fishI, prep = 1) {
   const C = campState();
   if (COOK[k].use) for (const [it, n] of COOK[k].use) C.items[it] = Math.max(0, (C.items[it] || 0) - n);
   if (k === 'pindang' && fishI !== undefined) camp.rareFish = G.cooler[fishI] && G.cooler[fishI].type;
-  if (k === 'ikan' || k === 'sate' || k === 'sop' || k === 'udang' || k === 'kepiting' || k === 'supkep' || COOK[k].fish) removeFish([fishI]); else if (k === 'pepes') { removeFish([fishI]); C.items.daun--; } else if (k === 'bandrek') C.items.jahe--; else if (k === 'jamur') C.items.jamur -= 2; else if (k === 'tumis') { C.items.jamur--; C.items.pakis--; } else C.items[k]--;
+  if (k === 'ikan' || k === 'sate' || k === 'sop' || k === 'udang' || k === 'kepiting' || k === 'supkep' || COOK[k].fish) removeFish([fishI]); else if (k === 'pepes') { removeFish([fishI]); C.items.daun--; } else if (k === 'bandrek') C.items.jahe--; else if (k === 'jamur') C.items.jamur -= 2; else if (k === 'tumis') { C.items.jamur--; C.items.pakis--; } else if (!COOK[k].use && C.items[k] > 0) C.items[k]--;
   const liwetEasy = k === 'liwet' && npcPerk('dimas', 2);
   camp.sit = true; camp.cook = { k, t: 0, phase: 'cook', z: liwetEasy ? [0.6, 0.95] : hasGear('pemanggang') && ['ikan', 'sate', 'jagung', 'singkong', 'ubi'].includes(k) ? [0.66, 0.96] : [0.7, 0.9], perfect: prep >= 1 };
   { const z = camp.cook.z; if (prep >= 1) { z[0] -= 0.03; z[1] += 0.03; } else if (prep < 0.5) { z[0] += 0.03; z[1] -= 0.02; } if (myFireOn()) { z[0] -= 0.02; z[1] += 0.02; } cookGearStart(k); z[0] = Math.max(0.55, z[0]); z[1] = Math.min(0.97, z[1]); } sfx('cast');
@@ -3698,9 +3703,9 @@ function cookUpdate2(dt) {
   const c = camp.cook, D = COOK[c.k];
   c.t += dt;
   if (c.phase === 'cook') {
-    hint('<kbd>E</kbd>/<kbd>Spasi</kbd> Angkat!');
+    hint(cookStage(c) ? LAYAR_SENTUH ? '<kbd>E</kbd> Angkat!' : '<kbd>E</kbd>/<kbd>Spasi</kbd> Angkat!' : 'Masih mentah, tunggu sampai hijau…');
     const d = c.t / (c.dur || D.dur);
-    if (hit('e', ' ') || d > 1.25) { c.res = cookStage(c); c.phase = 'eat'; c.t = 0; campCookDone(c); }
+    if ((hit('e', ' ') && cookStage(c)) || d > 1.25) { c.res = cookStage(c); c.phase = 'eat'; c.t = 0; campCookDone(c); }
   } else if (c.t > 2.4) { camp.cook = null; save(); }
 }
 function campCookDone(c) {
@@ -3834,15 +3839,28 @@ function drawCampGlow() {
   const g = ctx.createRadialGradient(f.x, f.y - 20, 4, f.x, f.y - 20, 150 * fl); g.addColorStop(0, `rgba(255,160,60,${0.16 * dark})`); g.addColorStop(0.35, `rgba(255,150,60,${0.2 * dark})`); g.addColorStop(1, 'rgba(255,120,40,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y - 20, 150 * fl, 0, 7); ctx.fill(); ctx.restore();
 }
-function drawCookBar() {
+function drawCookBar() { // v528: panel kayu + api unggun buatan sendiri (6 frame), masakan berubah sesuai kematangan, jarum = nyala api
   const c = camp.cook; if (!c || c.phase !== 'cook') return;
-  const d = Math.min(1.2, c.t / COOK[c.k].dur) / 1.2, x = W / 2 - 160, y = H - 150, w = 320;
-  roundRect(x - 10, y - 30, w + 20, 62, 10, 'rgba(25,14,4,.85)', '#ffd76a');
-  label(`🔥 ${COOK[c.k].name}`, W / 2, y - 16, 14, '#ffe9b8');
-  const zs = [[0, 0.45 / 1.2, '#8d8d8d'], [0.45 / 1.2, c.z[0] / 1.2, '#e3b33b'], [c.z[0] / 1.2, c.z[1] / 1.2, '#27ae60'], [c.z[1] / 1.2, 1, '#c0392b']];
-  for (const [a, b, col] of zs) { ctx.fillStyle = col; ctx.fillRect(x + a * w, y, (b - a) * w, 14); }
-  label('MATANG', x + (c.z[0] + c.z[1]) / 2.4 * w, y + 24, 10, '#bff5c9');
-  ctx.fillStyle = '#fff'; ctx.fillRect(x + d * w - 2, y - 4, 4, 22);
+  const D = COOK[c.k], st = cookStage(c), d = Math.min(1.2, c.t / (c.dur || D.dur)) / 1.2, w = 440, h = 104, x = W / 2 - w / 2, y = H - 196, siap = st === 2;
+  ctx.save(); if (LAYAR_SENTUH) { ctx.translate(W / 2, y + h); ctx.scale(1.25, 1.25); ctx.translate(-W / 2, -(y + h)); }
+  ctx.imageSmoothingEnabled = false; uiPanel(x, y, w, h); ctx.__pxBusy = 1; // bar digambar sendiri di sini
+  // api unggun + masakan di atasnya
+  const fx = x + 62, fy = y + h - 14, api = camp.cookAt ? null : IMG.cp_api_unggun, im = IMG['cp_' + D.img[st]], fr = Math.floor(now * 9);
+  ctx.globalAlpha = 0.28 + 0.08 * Math.sin(now * 7); const g = ctx.createRadialGradient(fx, fy - 28, 4, fx, fy - 28, 46); g.addColorStop(0, '#ffb340'); g.addColorStop(1, 'rgba(255,140,30,0)'); ctx.fillStyle = g; ctx.fillRect(fx - 46, y + 10, 92, h - 20); ctx.globalAlpha = 1;
+  if (api && api.width > 1) ctx.drawImage(api, (fr % 6) * 230, 0, 230, 200, fx - 44, fy - 74, 88, 76); else if (IMG.fx_api) ctx.drawImage(IMG.fx_api, (fr % 4) * 128, 0, 128, 128, fx - 28, fy - 52, 56, 56);
+  if (im && im.width > 1) { const k = Math.min(58 / im.width, 40 / im.height) * (siap ? 1 + 0.05 * Math.sin(now * 12) : 1), iw = im.width * k, ih = im.height * k; if (st === 3) ctx.filter = 'brightness(.45)'; ctx.drawImage(im, fx - iw / 2, y + 34 - ih / 2, iw, ih); ctx.filter = 'none'; }
+  if (IMG.fx_asap && st) { ctx.globalAlpha = st === 3 ? 0.85 : 0.45; ctx.drawImage(IMG.fx_asap, (Math.floor(now * 5) % 4) * 128, 0, 128, 128, fx + 8, y + 2, 34, 34); ctx.globalAlpha = 1; }
+  // nama & keadaan
+  const bx = x + 122, bw = w - 146, by = y + 50, bh = 20; label(D.name, bx, y + 25, 15, '#ffe9b8', 'left');
+  label(['Mentah', 'Sebentar lagi…', 'ANGKAT SEKARANG!', 'Gosong!'][st], bx + bw, y + 25, siap ? 14 : 12, ['#c9c2b4', '#ffd76a', '#9dffb0', '#ff9a86'][st], 'right');
+  ctx.fillStyle = '#140c05'; ctx.fillRect(bx - 3, by - 3, bw + 6, bh + 6); ctx.fillStyle = siap && now % 0.4 < 0.2 ? '#fff3b0' : '#d8b26a'; ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4); ctx.fillStyle = '#140c05'; ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+  for (const [a, b, col] of [[0, 0.45, '#7d756b'], [0.45, c.z[0], '#dd9a2c'], [c.z[0], c.z[1], '#3fa552'], [c.z[1], 1.2, '#8e2b20']]) { const x0 = Math.round(bx + a / 1.2 * bw), x1 = Math.round(bx + b / 1.2 * bw), dx = Math.round(bx + d * bw);
+    ctx.fillStyle = shade(col, 0.55); ctx.fillRect(x0, by, x1 - x0, bh); const e = Math.min(x1, dx); if (e > x0) { ctx.fillStyle = col; ctx.fillRect(x0, by, e - x0, bh); } // bagian yang sudah terlewati menyala
+    if (col === '#3fa552') { ctx.globalAlpha = siap ? 1 : 0.55; ctx.fillStyle = col; ctx.fillRect(x0, by, x1 - x0, bh); ctx.globalAlpha = 1; }
+    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(x0, by + 2, x1 - x0, 4); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x0, by + bh - 4, x1 - x0, 4); ctx.fillStyle = '#140c05'; if (x0 > bx + 2) ctx.fillRect(x0 - 1, by, 2, bh); }
+  const nx = Math.round(bx + d * bw); ctx.fillStyle = '#140c05'; ctx.fillRect(nx - 3, by - 5, 6, bh + 10); ctx.fillStyle = '#fff6d8'; ctx.fillRect(nx - 1, by - 4, 3, bh + 8);
+  if (IMG.fx_api) ctx.drawImage(IMG.fx_api, (fr % 4) * 128, 0, 128, 128, nx - 12, by + bh - 4, 24, 24);
+  ctx.__pxBusy = 0; if (!siap) label('MATANG', bx + (c.z[0] + c.z[1]) / 2.4 * bw, by + bh + 13, 11, '#bff5c9'); ctx.restore();
 }
 // ---------------------------------------------------------------- PEKEMAH: KANG DIMAS & NENG SARI
 const NPCS = {
@@ -4306,7 +4324,7 @@ const SCENES = {
 };
 // penanda TOKOH (bisa diajak ngobrol & punya ❤) vs NPC latar (tanpa tanda), gaya Story of Seasons / Stardew:
 // dekat → papan nama + hati; jauh → ❗ ada adegan/cerita baru, 💬 belum diajak ngobrol hari ini, ♥ kecil = tokoh
-function friendMark(id, x, headY, near = 120, title) {
+function friendMark(id, x, headY, near = 120, title) { if (camp.cook) return; /* v528: papan nama tidak menutupi masakan */
   if (menuOpen || !FRIENDS[id] && id !== 'euis' && id !== 'slamet') return;
   const me = inResto() ? R : P, nm = title || (FRIENDS[id] ? FRIENDS[id].name : id), h = fHearts(id), d = dist(me.x, me.y, x, headY + 80);
   if (d < near) { const t = `${nm}  ${fIcS(id)}${h}`; ctx.save(); ctx.font = '700 12px system-ui, sans-serif'; const w = ctx.measureText(t).width + 16; ctx.restore();
@@ -8362,13 +8380,13 @@ function warungDraw() {
   if (resto.active && resto.S.staff) for (const w of resto.S.staff) if (w.mixT && w.task && w.task.c && w.task.c.drink) mixDraw(w.task.c.drink, (w.t % 1.1) / 1.1, w.x, w.y - 118);
   if (G.minute >= 18 * 60) { ctx.fillStyle = 'rgba(40,20,60,.12)'; ctx.fillRect(0, 0, W, H); }
   if (VENUE === 'kawi' && resto.active) for (const c of resto.S.cust) if (c.guest || c.ibu) label(c.ibu ? '👩 Ibu' : '⭐ ' + c.guest[0], c.x, c.y - 118, 11, '#ffe9b8');
-  if (PG) pgDraw();
+  if (PG) { ctx.save(); if (LAYAR_SENTUH) { ctx.translate(640, 146); ctx.scale(1.35, 1.35); ctx.translate(-640, -100); } pgDraw(); ctx.restore(); }
   if (VENUE === 'kawi' && !PG && kwQ().length) actMark(STOVE.x, STOVE.y - 150, STOVE.y);
   else if (VENUE !== 'kawi' && resto.active && !PG && helpQ().length) actMark(STOVE.x, STOVE.y - 150, STOVE.y);
   if (resto.active) warungUI();
   else {
     const bob = Math.sin(now * 4) * 3;
-    label(VENUE === 'kafe' ? 'meja saji' : 'panci menu', POT_X0 + 2 * POT_STEP, POT_Y - 44, 12, '#ffd76a'); actMark(POT_X0 + 2 * POT_STEP, POT_Y - 62, POT_Y + 40); actMark(LY.boardArrow[0], LY.boardArrow[1], LY.boardArrow[1] + 90);
+    if (!PG) label(VENUE === 'kafe' ? 'meja saji' : 'panci menu', POT_X0 + 2 * POT_STEP, POT_Y - 44, 12, '#ffd76a'); actMark(POT_X0 + 2 * POT_STEP, POT_Y - 62, POT_Y + 40); actMark(LY.boardArrow[0], LY.boardArrow[1], LY.boardArrow[1] + 90);
   }
 }
 function bubble(x, y, w) {
@@ -9030,7 +9048,8 @@ const fishing = {
       const left = Math.max(0, Math.ceil(C.warn - C.t)); roundRect(W / 2 - 330, 300, 660, 54, 12, 'rgba(120,20,10,.88)', '#ffcf66');
       label(`🐊 Mata buaya muncul! ${this.state === 'idle' ? 'Tetap DIAM, jangan melempar…' : 'Gulung senar cepat: tekan Q!'} (${left})`, W / 2, 334, 21, '#fff', 'center'); }
     const tip = this.rodTip();
-    if (this.state === 'idle') hint(`<kbd>A</kbd>/<kbd>D</kbd> ${(this.loc === 'galatama' || this.loc === 'akbar') ? 'geser di lapak' : this.loc === 'leuwi' ? 'jalan di tepi sungai' : 'jalankan ' + (this.loc === 'situ' ? 'rakit' : this.loc === 'pantai' ? 'jukung' : this.loc === 'laut' ? 'kapal' : this.loc === 'bakau' ? 'kayak' : 'perahu')} · <kbd>SPASI</kbd> lempar (bidik ✨ riak!) · <kbd>E</kbd> umpan · <kbd>Q</kbd> ${(this.loc === 'galatama' || this.loc === 'akbar') ? 'ke pinggir kolam' : this.loc === 'situ' ? 'ke tepi situ' : this.loc === 'pantai' ? 'ke pantai' : this.loc === 'laut' ? 'kembali ke kemudi' : this.loc === 'leuwi' ? 'balik ke Hutan Pinus' : this.loc === 'bakau' ? 'lanjut mendayung' : 'ke dermaga'}`);
+    if (this.state === 'idle' && LAYAR_SENTUH) hint('Tahan <kbd>SPASI</kbd> untuk melempar · bidik ✨ riak!');
+    else if (this.state === 'idle') hint(`<kbd>A</kbd>/<kbd>D</kbd> ${(this.loc === 'galatama' || this.loc === 'akbar') ? 'geser di lapak' : this.loc === 'leuwi' ? 'jalan di tepi sungai' : 'jalankan ' + (this.loc === 'situ' ? 'rakit' : this.loc === 'pantai' ? 'jukung' : this.loc === 'laut' ? 'kapal' : this.loc === 'bakau' ? 'kayak' : 'perahu')} · <kbd>SPASI</kbd> lempar (bidik ✨ riak!) · <kbd>E</kbd>${LAYAR_SENTUH ? '' : ' umpan'} · <kbd>Q</kbd> ${(this.loc === 'galatama' || this.loc === 'akbar') ? 'ke pinggir kolam' : this.loc === 'situ' ? 'ke tepi situ' : this.loc === 'pantai' ? 'ke pantai' : this.loc === 'laut' ? 'kembali ke kemudi' : this.loc === 'leuwi' ? 'balik ke Hutan Pinus' : this.loc === 'bakau' ? 'lanjut mendayung' : 'ke dermaga'}`);
     else if (this.state === 'charge') {
       hint('Lepas <kbd>SPASI</kbd> untuk melempar!');
       roundRect(BOAT.x - 90, BOAT.y - 130, 180, 18, 6, 'rgba(0,0,0,.6)', '#fff');
@@ -9062,7 +9081,7 @@ const fishing = {
       if (this.warn && this.hook) label('⚠', this.hook.x, this.hook.y - this.cam - 26 + Math.sin(now * 20) * 2, 22, '#ffaa28');
     } else if (this.state === 'caught') hint(this.catchCard && this.catchCard.kecil ? '🐟 Ikan masih kecil (belum layak jual, harga −50%) · <kbd>R</kbd> lepaskan · <kbd>SPASI</kbd> simpan' : '<kbd>SPASI</kbd> lanjut mancing');
     else hint(null);
-    { const b = baitCur(), B = BAITS[b]; if (this.state === 'idle' || this.state === 'sink') { const t = `${B.ic} ${B.name}${b === 'cacing' ? '' : ' ×' + G.bait.inv[b]}${this.state === 'idle' ? '  · E ganti umpan' : ''}`; ctx.font = 'bold 14px sans-serif'; roundRect(12, H - 100, ctx.measureText(t).width + 26, 26, 8, 'rgba(20,12,4,.72)'); label(t, 24, H - 86, 14, '#ffe9b8', 'left'); } }
+    { const b = baitCur(), B = BAITS[b]; if (this.state === 'idle' || this.state === 'sink') { const t = `${B.ic} ${B.name}${b === 'cacing' ? '' : ' ×' + G.bait.inv[b]}${this.state === 'idle' && !LAYAR_SENTUH ? '  · E ganti umpan' : ''}`; ctx.font = 'bold 14px sans-serif'; const tw = ctx.measureText(t).width + 26, tx = LAYAR_SENTUH ? W / 2 - tw / 2 : 12; roundRect(tx, H - 100, tw, 26, 8, 'rgba(20,12,4,.72)'); label(t, tx + 12, H - 86, 14, '#ffe9b8', 'left'); } }
     // kedalaman
     if (this.hook && !this.hook.fly) label(`Kedalaman: ${Math.max(0, Math.round((this.hook.y - WATER_Y) / 30))} m`, 20, H - 60, 16, '#bfe6ff', 'left');
     // kartu tangkapan
@@ -10244,7 +10263,7 @@ function ltPanel() { const x = 12, y = 300, w = 300, h = 150; uiPanel(x, y, w, h
     pxBar(rx + 28, y + 52, bw - 6, 12, LT.v / VM, LT.strike > 0 ? (LT.v < 45 ? '#f1c40f' : '#e67e22') : LT.v >= 40 ? '#4fc06a' : '#8aa6b8', z);
     label(`${Math.round(LT.v * 0.14)} knot${keys['shift'] ? ' ⏩' : ''}`, rx + 28 + bw - 6, y + 46, 10, '#ffe9b8', 'right'); }
   uiIco('bensin', rx + 10, y + 88, 26); pxBar(rx + 28, y + 82, bw - 6, 12, LT.fuel / 100, LT.fuel < 20 ? '#e74c3c' : '#f1c40f'); label(`${Math.round(LT.fuel)}%`, rx + 28 + bw - 6, y + 77, 10, LT.fuel < 20 ? '#ff9a8a' : '#ffe9b8', 'right');
-  const st = LT.tonda ? (LT.strike > 0 ? ['SAMBARAN! Pelankan!', '#ffe14a'] : LT.v < 40 ? ['Tonda · tambah gas!', '#ffd27a'] : ['Tonda · cari camar', '#bfe8ff']) : LT.v >= 40 ? ['Siap tonda: tekan T', '#9fffb0'] : ['Tonda: melaju dulu', '#d8e6f0'];
+  const st = LT.tonda ? (LT.strike > 0 ? ['SAMBARAN! Pelankan!', '#ffe14a'] : LT.v < 40 ? ['Tonda · tambah gas!', '#ffd27a'] : ['Tonda · cari camar', '#bfe8ff']) : LT.v >= 40 ? [LAYAR_SENTUH ? 'Siap tonda' : 'Siap tonda: tekan T', '#9fffb0'] : ['Tonda: melaju dulu', '#d8e6f0'];
   ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(rx - 4, y + 106, bw + 30, 26); ctx.restore(); label('🎣 ' + st[0], rx + 8, y + 124, 12, st[1], 'left'); }
 function tondaHelp() { openMenu('🎣 Cara Mancing Tonda', body => {
   body.append(el('div', { html: '<ol style="margin:6px 0 0 18px;line-height:1.6"><li><b>Melaju</b> sampai jarum kecepatan masuk <b style="color:#3c9a55">zona hijau</b>. Umpan tiruan diseret di belakang kapal.</li><li>Ikuti <b>panah 🐦</b> di layar ke <b>kawanan camar</b>. Camar menukik = ada ikan, sambaran hampir selalu terjadi di dekat mereka.</li><li>Saat <b>JORAN BERBUNYI</b>: <b>lepas tombol arah</b> atau tahan <kbd>Spasi</kbd> (rem) sampai jarum masuk <b style="color:#c9a000">zona kuning</b>, sebelum bar waktu habis (±3 detik).</li><li>Lalu tarik ikannya seperti biasa. Telat memperlambat = senar putus.</li><li>Kalau kapal berhenti, umpan digulung sendiri. <kbd>T</kbd> = gulung kapan saja.</li></ol>' }), el('div', { class: 'big-actions' }, button('Siap!', 'green', closeMenu))); }); }
@@ -10275,7 +10294,7 @@ function ltMiniBase(w, h) { // peta mini = gambar laut asli diperkecil (dibuat s
   g.setLineDash([]); g.strokeStyle = 'rgba(255,240,200,.08)'; for (let x = 0; x < c.width; x += c.width / 6) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, c.height); g.stroke(); } for (let y = 0; y < c.height; y += c.height / 7) { g.beginPath(); g.moveTo(0, y); g.lineTo(c.width, y); g.stroke(); }
   const vg = g.createRadialGradient(c.width / 2, c.height / 2, c.width * 0.35, c.width / 2, c.height / 2, c.width * 0.85); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(20,10,0,.35)'); g.fillStyle = vg; g.fillRect(0, 0, c.width, c.height);
   ltMiniC = { w, c }; return c; }
-function ltMini() { const w = 200, h = Math.round(w * LT_H / LT_W), x = W - w - 18, y = H - h - 58, k = w / LT_W;
+function ltMini() { const w = 200, h = Math.round(w * LT_H / LT_W), x = W - w - 18, y = LAYAR_SENTUH ? 104 : H - h - 58, k = w / LT_W; // v529: di HP pindah ke atas supaya tidak tertutup tombol
   ctx.save(); ctx.fillStyle = 'rgba(28,18,8,.85)'; ctx.strokeStyle = '#d8b26a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x - 10, y - 30, w + 20, h + 40, 8); ctx.fill(); ctx.stroke(); ctx.restore();
   label('Peta Laut Sendang Biru', x + w / 2, y - 12, 11, '#ffe9b8');
   ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 4); ctx.clip();
@@ -13693,6 +13712,22 @@ function kkUlang(sv, loc) { if (scene !== 'perahu' || fishing.loc !== loc || men
     iklBaris(body, 'joran', 'Tarik lagi', `Tonton satu iklan video sampai selesai. Sisa ${KK_ULANG - (kkS().ulang || 0)}× hari ini.`, () => { if (sv.f.kk2) return; sv.f.kk2 = 1; kkS().ulang++; closeMenu(); kkTarikLagi(sv); }); body.append(el('div', { class: 'big-actions' }, button('Biarkan pergi', '', closeMenu))); }); }
 function kkTarikLagi(sv) { const Z = fishing, f = sv.f; f.dead = false; f.scared = 0; if (!Z.fish.includes(f)) Z.fish.push(f); Z.hook = { x: sv.x, y: sv.y, vx: 0, vy: 0 }; f.x = sv.x; f.y = sv.y; Z.target = f; Z.startFight(); Z.stamina = sv.st; Z.staminaMax = sv.max; Z.phase = sv.ph; Z.thrashT = 2.4; }
 
+// ---- MIMPI INDAH (v527): tawaran video setelah bangun tidur. Hadiahnya selalu ditulis dulu (tanpa undian), bisa dilewati, 1× per malam, mulai hari ke-3, maks 5×/hari (tanggal asli).
+// Dilewati 2× beruntun → tidak ditawarkan 3 hari game. Tidak muncul setelah ketiduran/pingsan (tidak lewat zzzThen). Simpanan G.iklan.mim {tgl, n, skip, jeda, d}.
+const MIMPI_MAX = 5, MIMPI = [ // [ikon, cerita, hadiah, fungsi]
+  ['uang', 'Semalam Dambi mimpi menemukan dompet berisi uang jajan dari Ibu.', () => `Uang jajan ${rp(mimpiUang())}`, () => { const n = mimpiUang(); G.money += n; sfx('coin'); return `💰 +${rp(n)}`; }],
+  ['ikan', 'Semalam Dambi mimpi ikan-ikan berkumpul di bawah perahunya.', () => 'Ikan lebih rajin menyambar hari ini (+12%)', () => { G.buff = G.buff || {}; G.buff.manis = G.day; sfx('sparkle'); return '🐟 Ikan lebih rajin menyambar sampai malam nanti!'; }],
+  ['info', 'Semalam Dambi mimpi memasak bareng Mang Dadang.', () => '1 Ilham untuk resep baru', () => { G.ilham = (G.ilham || 0) + 1; sfx('sparkle'); return '💡 +1 Ilham'; }]];
+const MIMPI_LEMAS = ['energi', 'Tidurnya kurang nyenyak. Mau lanjut mimpi sebentar?', () => 'Energi +30', () => { energyAdd(30, true); popEnergy(30); sfx('chime'); return '⚡ +30, badan terasa enakan!'; }];
+const mimpiUang = () => 5000 + (G.lv || 1) * 1000;
+function mimpiS() { const I = iklS(), M = I.mim = I.mim || { n: 0, skip: 0, jeda: 0 }; if (M.tgl !== kkTgl()) { M.tgl = kkTgl(); M.n = 0; } return M; }
+const mimpiBoleh = () => { const M = mimpiS(); return G.day >= 3 && M.d !== G.day && M.n < MIMPI_MAX && G.day >= M.jeda && iklSiap(); };
+function mimpiTawar() { const M = mimpiS(), T = energy() < 80 ? MIMPI_LEMAS : (G.buff && G.buff.manis === G.day && G.day % 3 === 1) ? MIMPI[0] : MIMPI[G.day % 3]; M.d = G.day; if (++M.skip >= 2) { M.skip = 0; M.jeda = G.day + 4; } let dapat = false; // dihitung dilewati dulu (Lewati, ✕, tombol kembali), dibatalkan kalau videonya ditonton
+  openMenu('🌙 Mimpi Indah', body => { body.append(el('div', { class: 'row', html: `<i>${T[1]}</i>` })); iklBaris(body, T[0], T[2](), 'Tonton satu iklan video sampai selesai.', () => { if (dapat) return; dapat = true; M.n++; M.skip = 0; M.jeda = 0; const t = T[3](); closeMenu(); updateHUD(); toast(t, 3200); save(); });
+    body.append(el('div', { class: 'big-actions' }, button('Lewati', '', closeMenu))); }); }
+{ const _z = zzzThen; zzzThen = function (fn, tent) { return _z(() => { const d0 = G.day; fn(); if (G.day === d0) return; const d = G.day, t0 = Date.now(); const cek = setInterval(() => { if (Date.now() - t0 < 1300 || (fadeTo && Date.now() - t0 < 6000)) return; // tunggu layar bangun tampil
+        if (Date.now() - t0 > 6000 || G.day !== d || scene === 'title') return clearInterval(cek); if (menuOpen || phone.open || nap) return; clearInterval(cek); if (mimpiBoleh()) mimpiTawar(); }, 200); }, tent); }; }
+
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
@@ -14965,21 +15000,25 @@ function kwRmEnter() { kwTemaApply(); goto('penyetan', () => { kwRmFix(); kwTema
 // ---- MINI-GAME MASAK: goreng (tahan) → ulek (kiri-kanan) → penyet (tepat waktu)
 let PG = null;
 const kwQ = () => (G.cookQ || []).filter(o => dishVenue(o.dish) === 'kawi');
-function pgStart() { const q = VENUE === 'kawi' ? kwQ() : helpQ(); if (!q.length) { menuPapan(); return; } PG = { dish: q[0].dish, step: 0, t: 0, fill: 0, held: false, n: 0, last: null, score: 0, msg: '', msgT: 0, swing: 0, fr: 0, kind: VENUE === 'kafe' ? 'sunda' : VENUE === 'warung' ? 'penyet' : DISH[q[0].dish].tema || 'penyet', seq: [0, 1, 2].sort(() => Math.random() - 0.5), bad: false }; sfx('pop'); }
-function pgNext(ok, msg) { PG.score += ok ? 1 : 0; PG.msg = msg; PG.msgT = 0.9; PG.step++; PG.t = 0; PG.n = 0; PG.last = null; PG.fill = 0; PG.held = false; if (ok) sfx('coin'); }
+function pgStart() { const q = VENUE === 'kawi' ? kwQ() : helpQ(); if (!q.length) { menuPapan(); return; } PG = { dish: q[0].dish, step: 0, t: 0, fill: 0, held: false, n: 0, last: null, score: 0, msg: '', msgT: 0, swing: 0, fr: 0, kind: VENUE === 'kafe' ? 'sunda' : VENUE === 'warung' ? 'penyet' : DISH[q[0].dish].tema || 'penyet', seq: [0, 1, 2].sort(() => Math.random() - 0.5), bad: false, lepas: false, idle: 0 }; sfx('pop'); }
+function pgNext(ok, msg) { PG.score += ok ? 1 : 0; PG.msg = msg; PG.msgT = 0.9; PG.step++; PG.t = 0; PG.n = 0; PG.last = null; PG.fill = 0; PG.held = false; PG.lepas = false; PG.idle = 0; if (ok) sfx('coin'); }
+const pgHold = () => { const h = down(' ', 'e', 'enter'); if (!h) PG.lepas = true; return h && PG.lepas; }; // v528: sentuhan yang membuka langkah ini tidak ikut dihitung
+const pgTunggu = (dt, belum) => { if (belum && PG.idle < 5) { PG.idle += dt; PG.t = 0; } }; // waktu baru berjalan setelah ketukan pertama (paling lama ditunggu 5 dtk)
+const pgPanah = () => PG && ((['penyet'].includes(PG.kind) && PG.step === 1) || (PG.kind === 'bakso' && PG.step === 0) || (PG.kind === 'padang' && PG.step === 2) ? 2 : PG.kind === 'soto' && PG.step === 0 ? 3 : 0);
 function pgUpdate(dt) {
+  hint(null);
   if (PG.kind === 'soto') return sotoUpdate(dt);
   if (PG.kind === 'sunda') return sundaUpdate(dt);
   if (PG.kind === 'padang') return padangUpdate(dt);
   if (PG.kind === 'bakso') return baksoUpdate(dt);
   const P0 = PG; P0.t += dt; P0.msgT -= dt; const press = hit(' ', 'e', 'enter');
-  if (P0.step === 0) { const hold = down(' ', 'e', 'enter');
+  if (P0.step === 0) { const hold = pgHold();
     if (hold) { P0.held = true; P0.fill += dt * 0.5; P0.fr = Math.floor(now * 6) % 2; }
     if (P0.fill >= 1) pgNext(false, '🔥 Gosong! Kelamaan…');
     else if (P0.held && !hold) pgNext(P0.fill >= 0.6 && P0.fill <= 0.84, P0.fill < 0.6 ? '🐟 Kurang garing' : '✨ Goreng pas, emas!');
     else if (P0.t > 6) pgNext(false, '⌛ Kelamaan nunggu');
   } else if (P0.step === 1) { const k = hit('a', 'arrowleft') ? 'l' : hit('d', 'arrowright') ? 'r' : null;
-    if (k && k !== P0.last) { P0.n++; P0.last = k; P0.fr = 2 + (P0.n % 2); sfx('stepwood', 0.4); }
+    if (k && k !== P0.last) { P0.n++; P0.last = k; P0.fr = 2 + (P0.n % 2); sfx('stepwood', 0.4); } pgTunggu(dt, !P0.n);
     if (P0.n >= 10) pgNext(true, '🌶️ Sambal halus!'); else if (P0.t > 3.2) pgNext(P0.n >= 10, '🌶️ Sambal masih kasar');
   } else if (P0.step === 2) { P0.swing = 0.5 + 0.5 * Math.sin(P0.t * 4.4); P0.fr = 2;
     if (press && P0.t > 0.25) { P0.fr = 3; pgNext(Math.abs(P0.swing - 0.5) < 0.12, Math.abs(P0.swing - 0.5) < 0.12 ? '💥 Penyet mantap!' : '😅 Meleset sedikit'); }
@@ -15095,10 +15134,10 @@ function menuTema() {
 const SOTO_ING = [['i_nasi', 'Nasi', '←', ['a', 'arrowleft']], ['i_ikan', 'Lauk', '↑', ['w', 'arrowup']], ['i_koya', 'Koya', '→', ['d', 'arrowright']]];
 function sotoUpdate(dt) {
   const P0 = PG; P0.t += dt; P0.msgT -= dt; P0.fr = Math.floor(now * 3) % 2;
-  if (P0.step === 0) { for (let i = 0; i < 3; i++) if (hit(...SOTO_ING[i][3])) { if (P0.seq[P0.n] === i) { P0.n++; sfx('pop', 0.5); } else { P0.bad = true; sfx('dut', 0.5); P0.msg = '❌ Salah urutan!'; P0.msgT = 0.6; } }
+  if (P0.step === 0) { pgTunggu(dt, !P0.n && !P0.bad); for (let i = 0; i < 3; i++) if (hit(...SOTO_ING[i][3])) { if (P0.seq[P0.n] === i) { P0.n++; sfx('pop', 0.5); } else { P0.bad = true; sfx('dut', 0.5); P0.msg = '❌ Salah urutan!'; P0.msgT = 0.6; } }
     if (P0.n >= 3) pgNext(!P0.bad && P0.t < 5, P0.bad ? '😅 Urutannya sempat salah' : P0.t < 5 ? '✨ Racikan rapi!' : '⌛ Kelamaan');
     else if (P0.t > 7) pgNext(false, '⌛ Kelamaan meracik'); }
-  else if (P0.step === 1) { const hold = down(' ', 'e', 'enter'); if (hold) { P0.held = true; P0.fill += dt * 0.45; }
+  else if (P0.step === 1) { const hold = pgHold(); if (hold) { P0.held = true; P0.fill += dt * 0.45; }
     if (P0.fill >= 1) pgNext(false, '💦 Kuah tumpah!'); else if (P0.held && !hold) pgNext(P0.fill >= 0.66 && P0.fill <= 0.84, P0.fill < 0.66 ? '🥣 Kuahnya kurang' : '✨ Kuah pas!'); else if (P0.t > 6) pgNext(false, '⌛ Kuah keburu dingin'); }
   else if (P0.step === 2) { P0.swing = 0.5 + 0.5 * Math.sin(P0.t * 4.6);
     if (hit(' ', 'e', 'enter') && P0.t > 0.25) { const ok = Math.abs(P0.swing - 0.5) < 0.12; pgNext(ok, ok ? '✨ Koya tertabur rata!' : '😅 Koyanya tumpah ke pinggir'); } else if (P0.t > 4) pgNext(false, '⌛ Lupa koya'); }
@@ -15238,7 +15277,7 @@ function kwCatCard(body) {
 // mini-game Padang: 0 tuang gulai (tahan), 1 tangkap 4 piring (tekan saat di tengah), 2 seimbangkan tumpukan (← →)
 function padangUpdate(dt) {
   const P0 = PG; P0.t += dt; P0.msgT -= dt; P0.fr = Math.floor(now * 3) % 2; const press = hit(' ', 'e', 'enter');
-  if (P0.step === 0) { const hold = down(' ', 'e', 'enter'); if (hold) { P0.held = true; P0.fill += dt * 0.45; }
+  if (P0.step === 0) { const hold = pgHold(); if (hold) { P0.held = true; P0.fill += dt * 0.45; }
     if (P0.fill >= 1) pgNext(false, '💦 Gulainya tumpah!'); else if (P0.held && !hold) pgNext(P0.fill >= 0.62 && P0.fill <= 0.8, P0.fill < 0.62 ? '🍛 Kuahnya kurang' : '✨ Gulai pas!'); else if (P0.t > 6) pgNext(false, '⌛ Kelamaan'); }
   else if (P0.step === 1) { if (!P0.pl) P0.pl = { i: 0, x: -0.1, c: 0 }; const L = P0.pl; L.x += dt * 0.95;
     const nextP = ok => { if (ok) { L.c++; sfx('pop', 0.6); } else sfx('dut', 0.4); L.i++; L.x = -0.1 - Math.random() * 0.25; if (L.i >= 4) { const c = L.c; P0.pl = null; pgNext(c >= 3, c >= 4 ? '✨ Semua piring tertangkap!' : c >= 3 ? '👍 Hampir semua tertangkap' : '😅 Banyak piring lolos'); } };
@@ -15346,7 +15385,7 @@ function roofLights(t) { if (!roofDone() || t.malam <= 0.2) return; ctx.save(); 
 function baksoUpdate(dt) {
   const P0 = PG; P0.t += dt; P0.msgT -= dt; P0.fr = Math.floor(now * 3) % 2; const press = hit(' ', 'e', 'enter');
   if (P0.step === 0) { const k = hit('a', 'arrowleft') ? 'l' : hit('d', 'arrowright') ? 'r' : null;
-    if (k && k !== P0.last) { P0.n++; P0.last = k; sfx('stepwood', 0.35); }
+    if (k && k !== P0.last) { P0.n++; P0.last = k; sfx('stepwood', 0.35); } pgTunggu(dt, !P0.n);
     if (P0.n >= 10) pgNext(true, '✨ Adonan kalis!'); else if (P0.t > 3.2) pgNext(false, '😅 Adonan masih lembek'); }
   else if (P0.step === 1) { if (!P0.rb) P0.rb = { i: 0, r: 1, c: 0 }; const B = P0.rb; B.r -= dt / 0.85;
     const next = ok => { if (ok) { B.c++; sfx('pop', 0.55); } else sfx('dut', 0.35); B.i++; B.r = 1.15; if (B.i >= 5) { const c = B.c; P0.rb = null; pgNext(c >= 4, c >= 5 ? '✨ Pentol bulat sempurna!' : c >= 4 ? '👍 Pentolnya bulat' : '😅 Pentolnya penyok-penyok'); } };
@@ -15476,6 +15515,32 @@ Object.assign(PREP, {
   pindang: [['order', 'Bumbu pindang', ['🟡 Kunyit', '🧄 Bawang', '🍅 Tomat', '🌿 Kemangi']], ['stop', 'Kecilkan bara: masak pelan']],
   kecap: [['tap', 'Kerat badan ikan', 3, '🔪'], ['stop', 'Olesi kecap manis']],
   kopisusu: [['stop', 'Tuang air panas ke kopi & gula aren']], wedang: [['order', 'Rebus bahan', ['💧 Air', '🫚 Jahe geprek', '🌿 Serai']]],
+});
+// v531: sisa resep yang dulu tinggal menunggu bar kini punya langkah persiapan juga (semua resep COOK wajib punya PREP)
+Object.assign(PREP, {
+  jagung: [['tap', 'Kupas kulit jagung', 3, '🌽'], ['stop', 'Olesi mentega & sambal']],
+  singkong: [['tap', 'Kupas kulit singkong', 3, '🔪'], ['stop', 'Taburi garam secukupnya']],
+  ubi: [['tap', 'Bersihkan tanah dari ubi', 3, '🍠'], ['stop', 'Pendam di bara, jangan terlalu dalam']],
+  rebung: [['tap', 'Iris tipis rebung', 4, '🔪'], ['order', 'Urutan masuk kuali', ['💧 Air', '🎍 Rebung', '🧄 Bumbu', '🥥 Santan']]],
+  kangkung: [['tap', 'Petik daun kangkung', 3, '🌿'], ['order', 'Tumis di api besar', ['🧄 Bawang', '🌶️ Cabai', '🌿 Kangkung']]],
+  genjer: [['tap', 'Siangi genjer', 3, '🌿'], ['order', 'Tumis di api besar', ['🧄 Bawang', '🌶️ Cabai', '🌿 Genjer']]],
+  keong: [['tap', 'Cuci keong sampai bersih', 4, '🐌'], ['stop', 'Olesi bumbu pedas']],
+  rumput: [['tap', 'Bilas rumput laut', 3, '💧'], ['order', 'Urutan masuk kuali', ['💧 Air', '🧄 Bawang', '🌿 Rumput laut', '🧂 Garam']]],
+  siput: [['tap', 'Sikat cangkang siput', 4, '🐚'], ['stop', 'Olesi mentega bawang']],
+  sambaltomat: [['tap', 'Ulek cabai & garam', 5, '🌶️'], ['stop', 'Masukkan tomat, ulek kasar saja']],
+  tumisterong: [['tap', 'Potong terong', 3, '🍆'], ['order', 'Tumis balado', ['🧄 Bawang', '🌶️ Cabai', '🍆 Terong']]],
+  sopserai: [['tap', 'Memarkan serai', 3, '🌿'], ['order', 'Urutan masuk kuali', ['💧 Air', '🌿 Serai', '🍅 Tomat', '🍃 Kemangi']]],
+  cumibakar: [['tap', 'Buang tinta cumi', 3, '🦑'], ['stop', 'Olesi kecap & bumbu']],
+  cumipadang: [['tap', 'Potong cumi jadi cincin', 3, '🔪'], ['order', 'Masak saus Padang', ['🧄 Bawang', '🌶️ Cabai', '🍅 Tomat', '🦑 Cumi']]],
+  sambalasin: [['tap', 'Ulek cabai & bawang', 4, '🌶️'], ['stop', 'Suwir ikan asin, jangan kebanyakan']],
+  liwetasin: [['tap', 'Cuci beras', 4, '🍚'], ['order', 'Susun di kastrol', ['🍚 Beras', '🌿 Serai & salam', '🐟 Ikan asin', '🌶️ Cabai']]],
+  mangutasap: [['tap', 'Haluskan bumbu mangut', 4, '🧄'], ['order', 'Urutan masuk kuali', ['🧄 Bumbu', '🥥 Santan', '🐟 Ikan asap', '🌶️ Cabai']]],
+  nasgorasin: [['order', 'Urutan masuk wajan', ['🧄 Bawang', '🥚 Telur', '🍚 Nasi', '🐟 Ikan asin']], ['stop', 'Tuang kecap secukupnya']],
+  belutijo: [['tap', 'Ulek cabai hijau', 4, '🌶️'], ['stop', 'Balur sambal ke belut asap']],
+  telur: [['tap', 'Kocok telur', 5, '🥚'], ['stop', 'Tuang saat wajan panas']],
+  kremes: [['tap', 'Lumuri belut dengan bumbu', 3, '🧄'], ['stop', 'Tuang adonan kremes ke minyak']],
+  swike: [['tap', 'Geprek jahe & bawang', 4, '🫚'], ['order', 'Urutan masuk kuali', ['💧 Air', '🫚 Jahe', '🟤 Tauco', '🐸 Kodok']]],
+  satebelut: [['tap', 'Tusuk potongan belut', 3, '🍢'], ['stop', 'Olesi kecap & bumbu']],
 });
 Object.assign(MEAL_CG, { mie: 'mie', goreng: 'goreng', pindang: 'pindang', liwetikan: 'liwet_kastrol' });
 Object.assign(MEAL_SAY, {
@@ -16098,7 +16163,7 @@ function glWarung() { const S = glS();
     baitCur(); for (const k of ['adonan', 'pelet']) { const B = BAITS[k], n = G.bait.inv[k] || 0;
       body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<span style="font-size:22px">${B.ic}</span> <b>${B.name}</b> — ${rp(B.price)}/buah<div class="sub">${B.desc} Punya: <b>${n}</b></div>` }),
         button(`+10 (${rp(B.price * 10)})`, 'green', () => { G.money -= B.price * 10; G.bait.inv[k] = n + 10; sfx('coin'); updateHUD(); toast(`${B.ic} +10 ${B.name}`); menuRefresh(); }, G.money < B.price * 10))); }
-    body.append(el('div', { class: 'sub', html: '🪱 Cacing tetap gratis. Ganti umpan saat mancing: tekan <kbd>E</kbd>.' }));
+    body.append(el('div', { class: 'sub', html: '🪱 Cacing tetap gratis. Ganti umpan saat mancing: ' + (LAYAR_SENTUH ? 'tombol <b>Umpan</b>.' : 'tekan <kbd>E</kbd>.') }));
     body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu)));
   }); }
 function glFishGo(n) { closeMenu(); fishing.loc = 'galatama'; fishing.glLapak = n; goto('perahu'); }
@@ -19209,15 +19274,21 @@ $('title-lang').querySelectorAll('button').forEach(b => { b.classList.toggle('on
 // kontrol sentuh: muncul otomatis di perangkat layar sentuh (HP/tablet Android)
 const TOUCH = { pad: {}, ctx: '' };
 function touchKey(k, on) { if (on) { if (!keys[k]) pressed[k] = true; keys[k] = true; } else keys[k] = false; }
-function touchCtx() { if (HOLD && !EAT) return [['g', `<img class="ti" src="assets/camp/${SNACK[HOLD.k][2]}.webp" alt="">`, holdVerb(HOLD.k)], ['x', '✕', 'Simpan']];
+function touchCtx() { { const n = pgPanah(); if (PG && inResto()) return n ? [['d', '▶', ''], ...(n === 3 ? [['w', '▲', '']] : []), ['a', '◀', '']] : []; } if (HOLD && !EAT) return [['g', `<img class="ti" src="assets/camp/${SNACK[HOLD.k][2]}.webp" alt="">`, holdVerb(HOLD.k)], ['x', '✕', 'Simpan']];
   // tombol tambahan sesuai keadaan: tombol keyboard yang disebut di petunjuk (R, K, F, …), kucing, kentongan
   const out = [], seen = new Set(['E', 'SPASI', 'Q', 'I', 'N', 'P', 'SHIFT', 'G', 'C', 'A', 'D', 'W', 'S']);
-  const hEl = $('hint'); if (hEl && !hEl.classList.contains('hidden')) { const html = hEl.innerHTML, re = /<kbd>([^<]{1,6})<\/kbd>\s*([^<·]*)/g; let m;
-    while ((m = re.exec(html))) { const k = m[1].trim().toUpperCase(); if (seen.has(k) || k.length !== 1) continue; seen.add(k); out.push([k.toLowerCase(), k, m[2].trim().slice(0, 16)]); } }
-  if (!seen.has('K')) { if (typeof CAT !== 'undefined' && CAT.sc === scene && dist(P.x, P.y, CAT.x, CAT.y) < 75) out.push(['k', 'K', '🐱 kucing']);
-    else if (scene === 'kayak' && KY.croc && KY.croc.ph === 'warn' && bakau().kent) out.push(['k', 'K', '🥁 kentongan']); }
+  const hEl = $('hint'); if (hEl && !hEl.classList.contains('hidden')) { if (hEl.textContent.includes('← →')) out.push(['d', '▶', ''], ['a', '◀', '']);
+    for (const kb of hEl.querySelectorAll('kbd')) { const k = (kb.dataset.k || kb.textContent.trim()).toUpperCase(); if (seen.has(k) || k.length !== 1) continue; seen.add(k); out.push([k.toLowerCase(), k, kb.dataset.k ? kb.innerHTML : '']); } }
+  if (!seen.has('K')) { if (typeof CAT !== 'undefined' && CAT.sc === scene && dist(P.x, P.y, CAT.x, CAT.y) < 75) out.push(['k', 'K', '🐱 Kucing']);
+    else if (scene === 'kayak' && KY.croc && KY.croc.ph === 'warn' && bakau().kent) out.push(['k', 'K', '🥁 Kentongan']); }
   return out.slice(0, 3);
 }
+// v528: nama tombol besar sesuai keadaan; null = tombolnya disembunyikan (di darat cukup sentuh layar)
+function tkBesar() {
+  if (scene === 'perahu') { const f = fishing, st = f.state; return st === 'charge' ? 'Lepas!' : st === 'bite' ? 'Sentak!' : st === 'fight' ? (f.jump ? 'Lepas!' : 'Tarik') : st === 'caught' ? 'Lanjut' : st === 'idle' ? 'Lempar' : 'Gulung'; }
+  if (scene === 'laut') { const M = LT.mg; if (!M) return 'Rem'; return M.ph === 'card' ? 'Lanjut' : M.gaff > 0 ? 'Gancu!' : M.tug ? 'Sentak!' : M.ph === 'fight' || M.ph === 'tarik' ? 'Tarik' : M.ph === 'turun' ? 'Turun' : 'Tekan'; }
+  return null; }
+const tkBalik = () => scene === 'perahu' || scene === 'kayak' || scene === 'selam' || (scene === 'laut' && !!LT.mg);
 (function setupTouch() {
   const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   if (!isTouch) return;
@@ -19265,9 +19336,12 @@ function touchCtx() { if (HOLD && !EAT) return [['g', `<img class="ti" src="asse
     if (!t.closest('#dlg') && t !== document.documentElement && t !== document.body && !['wrap', 'game', 'touch'].includes(t.id)) return;
     const b = [...$('dlg-btns').querySelectorAll('button')].filter(x => !x.disabled), z = b[b.length - 1]; if (z && (b.length === 1 || /^\s*ok/i.test(z.textContent))) z.click(); });
   addEventListener('pointermove', e => { if (org && e.pointerId === pid) move(e); }); addEventListener('pointerup', end); addEventListener('pointercancel', end);
-  setInterval(() => { const hide = scene === 'title' || menuOpen; $('touch').classList.toggle('hidden', hide); $('touch').classList.toggle('perahu', scene === 'perahu'); if (hide && pid !== null) { pid = null; setDir([]); lepas(); }
+  setInterval(() => { const hide = scene === 'title' || menuOpen; $('touch').classList.toggle('hidden', hide); $('touch').classList.toggle('perahu', scene === 'perahu');
+    { const n = hide ? null : tkBesar(), q = !hide && tkBalik(), B = document.querySelector('#t-act .t-big'), Q = document.querySelector('#t-act .t-q'); if (TOUCH.besar !== n) { TOUCH.besar = n; if (n) B.querySelector('small').textContent = n; else touchKey(' ', false); }
+      B.classList.toggle('sentak', n === 'Sentak!' || n === 'Gancu!'); B.classList.toggle('gone', !n); if (TOUCH.balik !== q) { TOUCH.balik = q; if (!q) touchKey('q', false); } Q.classList.toggle('gone', !q); $('touch').classList.toggle('ringkas', !n); }
+    if (hide && pid !== null) { pid = null; setDir([]); lepas(); }
     const c = hide ? [] : touchCtx(), sig = c.map(x => x[0] + x[2]).join('|'); if (sig === TOUCH.ctx) return; TOUCH.ctx = sig;
-    const box = $('t-ctx'); box.innerHTML = ''; for (const [k, K, t] of c) { const b = el('button', { 'data-k': k, html: `${K}${t ? `<br><small>${t}</small>` : ''}` }); bind(b); box.append(b); } }, 200);
+    const box = $('t-ctx'); box.innerHTML = ''; for (const [k, K, t] of c) { const b = el('button', { 'data-k': k, class: t && K.length === 1 ? 'nama' : '', html: t && K.length === 1 ? `<small>${t}</small>` : `${K}${t ? `<br><small>${t}</small>` : ''}` }); bind(b); box.append(b); } }, 120);
 })();
 $('hud-right').onclick = () => { if (scene !== 'title' && !menuOpen) menuTas(); };
 { const wake = () => { if (audioInit() && AC.state !== 'running') AC.resume().catch(() => {}); }; addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true); } // browser mengizinkan suara setelah klik/tombol; kalau suara sempat tertahan, klik berikutnya menyalakannya lagi // browser baru mengizinkan suara setelah klik/tombol pertama
