@@ -7,7 +7,7 @@
 <link rel="preload" as="image" href="assets/cover.jpg?v=4" fetchpriority="high">
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=51">
 </head>
 <body>
 <div id="wrap">
@@ -33,14 +33,11 @@
   <div id="hint" class="hidden"></div>
   <div id="guide" class="hidden"></div>
   <div id="touch" class="hidden">
-    <div id="t-pad">
-      <button data-k="w" class="t-up">▲</button><button data-k="a" class="t-left">◀</button>
-      <button data-k="d" class="t-right">▶</button><button data-k="s" class="t-down">▼</button>
-    </div>
-    <button data-k="shift" class="t-sm" id="t-run">🏃</button>
+    <div id="t-pad"><div id="t-knob"></div></div>
     <div id="t-act">
+    <button data-k="shift" id="t-run" class="t-mid" aria-label="Lari"><i></i><small>LARI</small></button>
       <button data-k=" " class="t-big">🎣<br><small>SPASI</small></button>
-      <button data-k="e" class="t-mid">E</button>
+      <button data-k="e" class="t-mid" id="t-e">E</button>
       <button data-k="q" class="t-sm t-q">Q</button>
       <button data-k="i" class="t-sm t-i">🎒</button><button data-k="p" class="t-sm t-p">📱</button>
       <button data-k="n" class="t-sm t-n">💤</button><button data-k="g" class="t-sm t-g">🍌</button>
@@ -87,6 +84,6 @@
   </div>
 </div>
 <script src="title_fx.js?v=7"></script>
-<script src="game.js?v=514"></script>
+<script src="game.js?v=515"></script>
 </body>
 </html>

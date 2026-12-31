@@ -615,10 +615,15 @@ const EMO_MAP = {}; (() => { const seg = typeof Intl !== 'undefined' && Intl.Seg
 const NAMA_ASLI = 'Dambi'; let NAMA = NAMA_ASLI;
 const NM_RE = /(?<![\p{L}\p{N}])(?:Dambi|DAMBI|Dam)(?![\p{L}\p{N}])/gu; // "Dam" = panggilan akrab
 function nmT(t) { if (NAMA === NAMA_ASLI || (!t.includes('Dam') && !t.includes('DAMBI'))) return t; return t.replace(NM_RE, m => m === 'DAMBI' ? NAMA.toUpperCase() : NAMA); }
+// ===== SENTUH = E (v515): di layar sentuh, tulisan tombol "E" ditukar jadi "sentuh" (kecuali di atas perahu, tombol E tampil di sana) =====
+const LAYAR_SENTUH = 'ontouchstart' in window || navigator.maxTouchPoints > 0, SE_RE = /(?<![\p{L}\p{N}.])E(?![\p{L}\p{N}.])/gu;
+const sePerahu = () => { try { return scene === 'perahu'; } catch (_) { return false; } }; // `scene` belum ada saat game baru dimuat
+function seT(t) { if (!LAYAR_SENTUH || !t.includes('E') || sePerahu()) return t; SE_RE.lastIndex = 0; if (!SE_RE.test(t)) return t;
+  return t.replace(/\s*\(E\)/g, '').replace(/(tekan|pencet)\s+E(?![\p{L}\p{N}])/giu, (m, a) => a[0] === a[0].toUpperCase() ? 'Sentuh layar' : 'sentuh layar').replace(SE_RE, 'sentuh'); }
 const EMO_RE = /(?![◀▶])\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?(?:‍\p{Extended_Pictographic}️?)*/gu;
 const EMO_KEEP = new Set([...'★☆✓✔✕✦⬜➜➕➖⬆⬇➡⬅↔↕→←↑↓⇄♥©®™']);
 const EMO_SKIP = new Set(['SCRIPT', 'STYLE', 'CANVAS', 'OPTION', 'SELECT', 'TEXTAREA', 'INPUT', 'TITLE']);
-function emoText(t) { let txt = t.nodeValue; if (!txt) return; { const n = nmT(txt); if (n !== txt) txt = t.nodeValue = n; } EMO_RE.lastIndex = 0; if (!EMO_RE.test(txt)) return; EMO_RE.lastIndex = 0;
+function emoText(t) { let txt = t.nodeValue; if (!txt) return; { let n = nmT(txt); const pa = t.parentNode; if (LAYAR_SENTUH && pa && !pa.closest('#touch')) { const q = n.trim() === 'E' && t.previousSibling === null && pa.previousSibling; n = q && q.nodeType === 3 && /(tekan|pencet)\s*$/i.test(q.nodeValue) && seT(n) !== n ? 'layar' : pa.nodeName === 'KBD' && n === 'E' && seT(n) !== n ? 'Sentuh' : seT(n); } if (n !== txt) txt = t.nodeValue = n; } EMO_RE.lastIndex = 0; if (!EMO_RE.test(txt)) return; EMO_RE.lastIndex = 0;
   const f = document.createDocumentFragment(); let last = 0, changed = false, m;
   while ((m = EMO_RE.exec(txt))) { const e = m[0], bare = e.replace(/️/g, '');
     if (!e.includes('️') && EMO_KEEP.has(e)) continue;
@@ -648,7 +653,7 @@ function cvSplit(t) { if (CV_SPLIT.has(t)) return CV_SPLIT.get(t); let r = null;
 (() => { const P2 = CanvasRenderingContext2D.prototype, F = P2.fillText, S = P2.strokeText, M = P2.measureText;
   const px = c => { const m = /(\d+(?:\.\d+)?)px/.exec(c.font); return m ? +m[1] : 16; };
   const widthOf = (c, parts) => { const z = px(c) * 1.18; let w = 0; for (const p of parts) w += typeof p === 'string' ? M.call(c, p).width : z + px(c) * 0.12; return w; };
-  function draw(c, orig, t, x, y, stroke) { t = nmT(String(t)); const parts = cvSplit(t); if (!parts) return orig.call(c, t, x, y);
+  function draw(c, orig, t, x, y, stroke) { t = seT(nmT(String(t))); const parts = cvSplit(t); if (!parts) return orig.call(c, t, x, y);
     const z = px(c) * 1.18, gap = px(c) * 0.06, w = widthOf(c, parts), al = c.textAlign, bl = c.textBaseline;
     let cx = al === 'center' ? x - w / 2 : al === 'right' || al === 'end' ? x - w : x;
     const iy = bl === 'middle' ? y - z / 2 : bl === 'top' || bl === 'hanging' ? y - z * 0.05 : y - z * 0.82;
@@ -659,7 +664,7 @@ function cvSplit(t) { if (CV_SPLIT.has(t)) return CV_SPLIT.get(t); let r = null;
     c.restore(); }
   P2.fillText = function (t, x, y, mw) { return draw(this, F, t, x, y, false); };
   P2.strokeText = function (t, x, y, mw) { return draw(this, S, t, x, y, true); };
-  P2.measureText = function (t) { t = nmT(String(t)); const parts = cvSplit(String(t)); if (!parts) return M.call(this, t); const r = M.call(this, parts.filter(p => typeof p === 'string').join('')); return { actualBoundingBoxAscent: r.actualBoundingBoxAscent, actualBoundingBoxDescent: r.actualBoundingBoxDescent, width: widthOf(this, parts) }; };
+  P2.measureText = function (t) { t = seT(nmT(String(t))); const parts = cvSplit(String(t)); if (!parts) return M.call(this, t); const r = M.call(this, parts.filter(p => typeof p === 'string').join('')); return { actualBoundingBoxAscent: r.actualBoundingBoxAscent, actualBoundingBoxDescent: r.actualBoundingBoxDescent, width: widthOf(this, parts) }; };
 })();
 function hint(html) {
   const h = $('hint');
@@ -12549,7 +12554,7 @@ function kcPetInteract(s, inHome) { const C = kbS().cat; if (dist(P.x, P.y, s.x 
   items.push({ y: 9e9, d: () => { if (dist(P.x, P.y, s.x * SS, s.y * SS) < 130 * SS) label(C.nm, s.x * SS, (s.y - 82) * SS, 11, '#ffe9b8'); if (C.gift && C.gift !== 'koin' && LBAHAN[C.gift] && IMG['cp_' + LBAHAN[C.gift][2]]) ctx.drawImage(IMG['cp_' + LBAHAN[C.gift][2]], 745 * SS, 725 * SS, 30 * SS, 30 * SS); } }); } return r; }; }
 // ---------- HUJAN: PAYUNG, JAS HUJAN, NGIYUP, KEBASAHAN (v497, USULAN_HUJAN.md) ----------
 // payung = sprite terpisah dipegang di atas kepala (dipakai semua pejalan & Dambi, lembar jalan lama tidak digambar ulang)
-toLoad.rn_payung = 'assets/extra/payung.webp';
+toLoad.rn_payung = 'assets/extra/payung.webp?p2';
 for (let i = 12; i <= 16; i++) { toLoad['nd_walk' + i] = `assets/npc/walk_daerah${i}.webp`; WALKSHEET[45 + i] = ['nd_walk' + i, 10]; } // 57 jas hujan biru, 58 ponco pink, 59 nelayan jas kuning, 60 petani caping, 61 anak main hujan
 const RAIN_COAT = { 57: 1, 58: 1, 59: 1, 60: 1, 61: 1 };
 const RN_INDOOR = /^(rumah|kos|klinik|tokopancing|tokobuku|distro|showroom|minimarket|pabrik|homestay|warung|kafe|penyetan|selam|title|laut)$/;
@@ -12558,9 +12563,29 @@ const rnHash = v => { const s = Math.sin(v * 12.9898 + 78.233) * 43758.5453; ret
 const rnS = () => (G.rn = G.rn || { payung: 0, jas: 0, warn: 0 });
 // mode pejalan saat hujan: berpayung atau berteduh (ngiyup); yang pakai jas hujan tetap jalan
 function rnMode(p) { if (!isRaining() || RAIN_COAT[p.look]) return null; return rnHash((p.ph || 0) * 7.1 + p.look * 1.7) < 0.28 ? 'shelter' : 'umb'; }
-function umbDraw(x, feetY, tall, ci, dir, ph = 0) { const im = IMG.rn_payung; if (!im) return; const c = Math.abs(Math.floor(ci)) % 4, k = 0.86 * tall / 219, w = 200 * k, h = 240 * k;
-  const side = dir === 'r' ? 1 : dir === 'l' ? -1 : 0, hx = x + side * tall * 0.06, hy = feetY - tall * 0.4, sw = Math.sin(now * 2.2 + ph) * 0.035 + side * 0.1;
-  ctx.save(); ctx.translate(hx, hy); ctx.rotate(sw); ctx.drawImage(im, c * 200, 0, 200, 240, -w / 2, -h, w, h); ctx.restore();
+// v515: payung dipegang. Lengan terangkat + kepalan digambar menutupi tangan depan; warna baju & kulit diambil dari lembar orangnya sendiri
+const UMB_WARNA = {}, UMB_ARM = {};
+function umbWarna(ci, me) { const id = me ? 'b' + JSON.stringify((G.baju || {}).warna || 0) : ci; if (UMB_WARNA[id]) return UMB_WARNA[id];
+  const im = me ? (IMG.b_walk_down || IMG.b_idle) : IMG[(WALKSHEET[ci] || [])[0]]; let baju = [90, 110, 150], kulit = [226, 160, 112];
+  if (!im || im.ph || !im.width) return { baju: 'rgb(90,110,150)', kulit: 'rgb(226,160,112)', id: '-' };
+  try { const fw = me ? 132 : 112, fh = 184, c = document.createElement('canvas'); c.width = fw; c.height = fh; const d = c.getContext('2d', { willReadFrequently: true }), q = im.width / (me ? 1056 : 1792); d.drawImage(im, 0, 0, fw * q, im.height, 0, 0, fw, fh); const D = d.getImageData(0, 0, fw, fh).data;
+    const med = L => { if (L.length < 4) return null; L.sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2]); return L[L.length >> 1]; }, S = [], K = [];
+    for (let y = Math.round(fh * (me ? 0.42 : 0.5)); y < fh * (me ? 0.48 : 0.6); y++) { let x = 0; while (x < fw && D[(y * fw + x) * 4 + 3] < 200) x++; for (let n = 4; n < 11; n++) { const o = (y * fw + x + n) * 4; if (D[o] + D[o + 1] + D[o + 2] > 75) S.push([D[o], D[o + 1], D[o + 2]]); } }
+    for (let y = Math.round(fh * 0.2); y < fh * 0.36; y++) for (let x = Math.round(fw * 0.36); x < fw * 0.64; x++) { const o = (y * fw + x) * 4, r = D[o], g = D[o + 1], b = D[o + 2]; if (r > 135 && r > g + 18 && g > b + 8 && r - b < 135) K.push([r, g, b]); }
+    baju = med(S) || baju; kulit = med(K) || kulit; } catch (_) {}
+  return UMB_WARNA[id] = { baju: `rgb(${baju})`, kulit: `rgb(${kulit})`, id }; }
+function umbLengan(ci, me) { // lengan bawah mendatar: siku di (8,16), kepalan di (40,12); satuan = piksel lembar jalan (tinggi 184)
+  const w = umbWarna(ci, me), k = w.id + (me ? 'm' : ''); if (UMB_ARM[k]) return UMB_ARM[k]; const c = document.createElement('canvas'); c.width = 54; c.height = 30; const d = c.getContext('2d'); d.lineCap = 'round'; d.lineJoin = 'round';
+  const garis = (a, b, x, y, t, col) => { d.strokeStyle = col; d.lineWidth = t; d.beginPath(); d.moveTo(a, b); d.lineTo(x, y); d.stroke(); }, tepi = '#1c1210', me2 = me ? '#33333d' : w.kulit;
+  d.lineCap = 'butt'; garis(13, 17.5, 38, 13, 16, tepi); d.lineCap = 'round'; garis(10, 18, me ? 16 : 31, me ? 17 : 14.5, 11.5, w.baju); if (me) garis(23, 15.7, 32, 14.2, 10, w.kulit); d.save(); d.globalAlpha = 0.22; garis(9, 21, 30, 18, 4, '#000'); d.restore();
+  d.fillStyle = tepi; d.beginPath(); d.roundRect(32, 2, 19, 21, 7); d.fill(); d.fillStyle = me2; d.beginPath(); d.roundRect(34.5, 4.5, 14, 16, 5); d.fill();
+  d.strokeStyle = 'rgba(40,20,10,.55)'; d.lineWidth = 1.4; for (const y of [8.7, 12.6, 16.5]) { d.beginPath(); d.moveTo(41, y); d.lineTo(48, y); d.stroke(); }
+  if (w.id !== '-') UMB_ARM[k] = c; return c; }
+function umbDraw(x, feetY, tall, ci, dir, ph = 0, me = false) { const im = IMG.rn_payung; if (!im) return; const c = Math.abs(Math.floor(ci)) % 4, k = 0.8 * tall / 219, w = 200 * k, h = 240 * k, q = tall / 184;
+  const samping = dir === 'r' || dir === 'l', side = dir === 'l' ? -1 : 1, gx = x + side * tall * (samping ? 0.225 : 0.215), gy = feetY - tall * (samping ? 0.4 : 0.42), sw = Math.sin(now * 2.2 + ph) * 0.025 - side * (samping ? 0.13 : 0.2); // condong ke arah kepala supaya orangnya terlindung
+  ctx.save(); ctx.translate(gx, gy); ctx.save(); ctx.rotate(sw); const X = c * 220, up = 0.2 * tall, j = 220 * k; // batang dipanjangkan supaya kanopi di atas kepala, wajah tetap kelihatan
+  ctx.drawImage(im, X, 185, 220, 55, -110 * k, -7 * k, j, 55 * k); ctx.drawImage(im, X, 146, 220, 40, -110 * k, -46 * k - up, j, 40 * k + up); ctx.drawImage(im, X, 0, 220, 147, -110 * k, -192 * k - up, j, 147 * k); ctx.restore();
+  ctx.scale(side * q, q); ctx.rotate(samping ? 0 : -0.35); ctx.drawImage(umbLengan(ci, me), -41, -12); ctx.restore(); const hx = x, hy = gy - tall * 0.2;
   if (isRaining()) { ctx.save(); ctx.strokeStyle = 'rgba(200,225,255,.55)'; ctx.lineWidth = 1; for (let i = 0; i < 3; i++) { const u = ((now * 1.6 + i * 0.33 + ph) % 1), dx = (i - 1) * w * 0.42; ctx.beginPath(); ctx.moveTo(hx + dx, hy - h * 0.55 + u * h * 0.5); ctx.lineTo(hx + dx, hy - h * 0.55 + u * h * 0.5 + 4); ctx.stroke(); } ctx.restore(); } }
 // ---- pejalan Jalan Kawi, Sigura-gura, Kebon Kawung (kwLifeUpdate) ----
 // (baris gambar & gerak dipatch langsung: rnMode → diam menghadap depan saat ngiyup, payung di atas kepala)
@@ -12577,7 +12602,7 @@ const LB_RAIN = [{ look: 60, a: 700, b: 3100, y: 700, v: 26 }, { look: 61, a: 17
 // ---- Dambi: payung, jas hujan, kebasahan ----
 { const _dp = drawPlayer; drawPlayer = function (scale) { _dp(scale);
   const R = rnS(), busy = nap || EAT || (DINE && DINE.scene === scene) || boardHide() || camp.sit || camp.cook || scene === 'perahu' || scene === 'kayak';
-  if (rnOut() && isRaining() && R.payung && !busy) umbDraw(P.x, P.y, 93.3 * scale, 1, P.dir === 'right' ? 'r' : P.dir === 'left' ? 'l' : 'd', 0.5);
+  if (rnOut() && isRaining() && R.payung && !busy) umbDraw(P.x, P.y, 93.3 * scale, 1, P.dir === 'right' ? 'r' : P.dir === 'left' ? 'l' : 'd', 0.5, true);
   if ((G.basah || 0) > 0.3 && !busy) { ctx.save(); ctx.fillStyle = 'rgba(170,210,255,.75)'; for (let i = 0; i < 3; i++) { const u = (now * 1.3 + i * 0.37) % 1, dx = (i - 1) * 14 * scale; ctx.fillRect(P.x + dx, P.y - 70 * scale + u * 60 * scale, 2, 3); } ctx.restore(); } }; }
 const rnDry = () => { const R = rnS(), walk = !(nap || camp.sit || camp.cook || scene === 'perahu' || scene === 'kayak'); return R.jas || (R.payung && walk); };
 let rnLast = null;
@@ -18691,29 +18716,51 @@ function touchCtx() { // tombol tambahan sesuai keadaan: tombol keyboard yang di
     const down = e => { e.preventDefault(); touchKey(k, true); b.classList.add('on'); audioInit(); };
     const up = e => { e.preventDefault(); touchKey(k, false); b.classList.remove('on'); };
     b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); };
-  document.querySelectorAll('#touch button').forEach(b => { if (!b.closest('#t-pad')) bind(b); });
+  document.querySelectorAll('#touch button').forEach(b => { if (b.id !== 't-run') bind(b); });
+  // LARI (v515): ketuk = nyala terus sampai diketuk lagi, tahan = lari selama ditahan
+  { const b = $('t-run'); let t0 = 0, mati = false; const set = on => { TOUCH.run = on; touchKey('shift', on); b.classList.toggle('on', on); };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); t0 = performance.now(); mati = !!TOUCH.run; if (!mati) set(true); });
+    const up = e => { e.preventDefault(); if (!t0) return; const lama = performance.now() - t0; t0 = 0; if (mati || lama > 350) set(false); };
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, up); }
   // tombol arah = joystick: jari boleh digeser, termasuk serong
-  const pad = $('t-pad'), pb = {}; pad.querySelectorAll('button').forEach(b => pb[b.dataset.k] = b);
+  const pad = $('t-pad'), knob = $('t-knob');
   const setDir = want => { for (const k of ['w', 'a', 's', 'd']) { const on = want.includes(k); // dibandingkan dengan keys[]: game bisa mengosongkan tombol saat menu dibuka
-    if (on && !keys[k]) touchKey(k, true); else if (!on && TOUCH.pad[k]) touchKey(k, false); TOUCH.pad[k] = on; pb[k].classList.toggle('on', on); } };
+    if (on && !keys[k]) touchKey(k, true); else if (!on && TOUCH.pad[k]) touchKey(k, false); TOUCH.pad[k] = on; } };
   let org = null; // joystick bebas (v514): titik jempol pertama kali menyentuh separuh kiri layar
+  const taruh = () => { pad.style.transform = ''; const r = vRect(pad), z = +$('wrap').style.zoom || 1; pad.style.transform = `translate(${(org.x - r.left - r.width / 2) / z}px,${(org.y - r.top - r.height / 2) / z}px)`; };
   const move = e => { const r = vRect(pad); let dx = (e.clientX - r.left) / r.width - 0.5, dy = (e.clientY - r.top) / r.height - 0.5; const w = [];
     if (org) { dx = (e.clientX - org.x) / r.width; dy = (e.clientY - org.y) / r.height; }
-    if (Math.hypot(dx, dy) > 0.1) { const a = Math.atan2(dy, dx); if (Math.cos(a) > 0.38) w.push('d'); if (Math.cos(a) < -0.38) w.push('a'); if (Math.sin(a) > 0.38) w.push('s'); if (Math.sin(a) < -0.38) w.push('w'); }
+    let d = Math.hypot(dx, dy); if (org && d > 0.6) { const g = (d - 0.6) / d; org.x += dx * g * r.width; org.y += dy * g * r.height; dx -= dx * g; dy -= dy * g; d = 0.6; taruh(); } // jempol keluar jauh: analog ikut terseret
+    const q = Math.min(1, 0.32 / (d || 1)) * pad.offsetWidth; knob.style.transform = `translate(${dx * q}px,${dy * q}px)`; pad.classList.add('aktif');
+    if (d > 0.1) { const a = Math.atan2(dy, dx); if (Math.cos(a) > 0.38) w.push('d'); if (Math.cos(a) < -0.38) w.push('a'); if (Math.sin(a) > 0.38) w.push('s'); if (Math.sin(a) < -0.38) w.push('w'); }
     setDir(w); };
   let pid = null;
   pad.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; try { pad.setPointerCapture(pid); } catch (_) {} audioInit(); move(e); });
   pad.addEventListener('pointermove', e => { if (e.pointerId === pid) move(e); });
-  const lepas = () => { org = null; pad.style.transform = ''; pad.classList.remove('bebas'); };
+  const lepas = () => { org = null; pad.style.transform = knob.style.transform = ''; pad.classList.remove('aktif'); };
   const end = e => { if (e.pointerId !== pid) return; pid = null; setDir([]); lepas(); };
   pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
   // jempol boleh ditaruh di mana saja di separuh kiri layar (termasuk pita hitam di pinggir): joystick pindah ke situ
   addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || pid !== null || scene === 'title' || menuOpen || e.clientX > innerWidth * 0.46) return;
     const t = e.target; if (t !== document.documentElement && t !== document.body && !['wrap', 'game', 'touch'].includes(t.id)) return; // tombol, HUD, dialog, menu tetap berfungsi biasa
-    const r = vRect(pad), z = +$('wrap').style.zoom || 1; pid = e.pointerId; org = { x: e.clientX, y: e.clientY };
-    pad.style.transform = `translate(${(e.clientX - r.left - r.width / 2) / z}px,${(e.clientY - r.top - r.height / 2) / z}px)`; pad.classList.add('bebas'); });
+    $('touch').classList.remove('hidden'); /* menu baru saja ditutup */ pid = e.pointerId; org = { x: e.clientX, y: e.clientY }; taruh(); pad.classList.add('aktif'); });
+  // SENTUH LAYAR = E (v515): sisi kanan langsung (bisa ditahan), sisi kiri ketukan singkat tanpa geser (kalau digeser = analog)
+  const bebasE = e => { if (e.pointerType === 'mouse' || scene === 'title' || menuOpen || scene === 'perahu') return false; const t = e.target;
+    if (t.closest && t.closest('#hint')) return true; if (t !== document.documentElement && t !== document.body && !['wrap', 'game', 'touch'].includes(t.id)) return false;
+    if (KM_RECT && kmScene()) { const r = vRect($('game')), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H, [a, b, w, h] = KM_RECT; if (x >= a && x <= a + w && y >= b && y <= b + h) return false; } return true; };
+  let eId = null; const ket = {};
+  const eLepas = () => { eId = null; touchKey('e', false); };
+  addEventListener('pointerdown', e => { if (!bebasE(e)) return; if (e.target.closest('#hint') || e.clientX > innerWidth * 0.46) { if (eId === null) { eId = e.pointerId; touchKey('e', true); } } else ket[e.pointerId] = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  addEventListener('pointerup', e => { if (e.pointerId === eId) return eLepas(); const k = ket[e.pointerId]; delete ket[e.pointerId];
+    if (k && performance.now() - k.t < 260 && Math.hypot(e.clientX - k.x, e.clientY - k.y) < 10 && !menuOpen) { touchKey('e', true); setTimeout(() => { if (eId === null) touchKey('e', false); }, 60); } });
+  addEventListener('pointercancel', e => { if (e.pointerId === eId) eLepas(); delete ket[e.pointerId]; });
+  // dialog: sentuh di mana saja = lanjut. Kalau ada pilihan jawaban, tetap harus memencet pilihannya
+  addEventListener('click', e => { if (!ujang.dlg || $('dlg').classList.contains('hidden') || !e.target.closest || e.target.closest('button,a,input,#hud,.nm-ov')) return; const t = e.target;
+    if (!t.closest('#dlg') && t !== document.documentElement && t !== document.body && !['wrap', 'game', 'touch'].includes(t.id)) return;
+    const b = [...$('dlg-btns').querySelectorAll('button')].filter(x => !x.disabled), z = b[b.length - 1]; if (z && (b.length === 1 || /^\s*oke/i.test(z.textContent))) z.click(); });
   addEventListener('pointermove', e => { if (org && e.pointerId === pid) move(e); }); addEventListener('pointerup', end); addEventListener('pointercancel', end);
-  setInterval(() => { const hide = scene === 'title' || menuOpen; $('touch').classList.toggle('hidden', hide); if (hide && pid !== null) { pid = null; setDir([]); lepas(); }
+  setInterval(() => { const hide = scene === 'title' || menuOpen; $('touch').classList.toggle('hidden', hide); $('touch').classList.toggle('perahu', scene === 'perahu'); if (hide && pid !== null) { pid = null; setDir([]); lepas(); }
+    if (!hide && TOUCH.run && !keys.shift) keys.shift = true; // game mengosongkan tombol saat menu dibuka: lari tetap menyala
     const c = hide ? [] : touchCtx(), sig = c.map(x => x[0] + x[2]).join('|'); if (sig === TOUCH.ctx) return; TOUCH.ctx = sig;
     const box = $('t-ctx'); box.innerHTML = ''; for (const [k, K, t] of c) { const b = el('button', { 'data-k': k, html: `${K}${t ? `<br><small>${t}</small>` : ''}` }); bind(b); box.append(b); } }, 200);
 })();
