@@ -644,7 +644,7 @@ const EMO_CAT = {
   makan: '🍳🍲😋🍽️🍚🍜🍱🍢🍛🍙🥞🍌🌽🍠🥤🍵🧋🥥🍅🥬🌶️🍄🧄🫚🍤🍡🥗🍦🍯🥭🍈🍋🍍🥕🥚🥜🧈🍰🥣🍘🥒🫖🍮🥘🥢🧅',
   api: '🔥🏕️⛺🏮♨️🪵', tanaman: '🌿🍃🌾🎋🌲🍂🌱🌳🌼🌺💐🌸🏔️⛰️🏞️🎍🌏🪨', hati: '❤️💝🥺💞💑💍💖💕💌💒😍🥰💚💔', surat: '💬📁📄📩✉️📧📱💭🗣️',
   alat: '🔨🪜🧰🪤🕸️🧺🔧🛠️⚙️✂️🔪🪣🧽🎒🧢🔭🎚️🧪🧴👒🔋🧭🧵🪡', teman: '🤝👋🙏👥🤲👍💁🧕👨‍🍳🧑‍🌾👨‍🌾👩‍🍳👩‍💼👮🧓👵🧔👦👧👩👤🙂😊😄😆😂😌😎😅🫡👀🤩🥲🥹✋🖐️👉👆',
-  energi: '⚡💪', pesta: '🎉🎆🎭🎪🥁🪁🎬🎥🎠🎵🎶🎊', kunci: '🔒🔓', naik: '⬆️🎓📈🔝', angin: '💨🚶🥾🏃', jam: '⏰⌛⏳⏱️🕒⏩🕐🕰️⏭️⏹️🔁🔄',
+  energi: '⚡💪', pesta: '🎸🎉🎆🎭🎪🥁🪁🎬🎥🎠🎵🎶🎊', kunci: '🔒🔓', naik: '⬆️🎓📈🔝', angin: '💨🚶🥾🏃', jam: '⏰⌛⏳⏱️🕒⏩🕐🕰️⏭️⏹️🔁🔄',
   tiket: '🪪🎫💺', oke: '✅✔️🟢', kepiting: '🦀', radio: '📻', foto: '📷📸🖼️', kopi: '☕', pelampung: '🛟🤿⚓',
   keranjang: '🧺', ombak: '🌊', perahu: '🛶⛵🚤', tenda: '⛺🏕️', joran: '🎣🪝', kentongan: '🥁', // v461: kategori belakangan menimpa yang di atas,
   kunang: '🪲', tehhijau: '🍵', tehmerah: '🫖', // v508
@@ -933,7 +933,10 @@ function walkUpdate(dt, speed, canStand, scaleFn) {
 }
 // papan penunjuk kayu (sprite) untuk SEMUA jalan ke area tambahan — gaya seragam
 for (const k of ['lembur', 'dermaga', 'susur', 'kampung', 'puncak', 'camping', 'hutan', 'warung', 'selam', 'galatama']) toLoad['papan_' + k] = `assets/extra/papan_${k}.webp`;
-for (const k of ['dasar', 'kain', 'rangka']) toLoad['tenda_' + k] = `assets/bg/tenda_${k}.webp`;
+const TD_SETS = ['segitiga', 'batik', 'dome', 'tunnel_putih', 'tunnel_gelap', 'kabin', 'tipi', 'bell', 'geodome', 'glamping', 'rumah_panggung']; // interior tenda per jenis (v537)
+for (const k of ['segitiga_krem', 'segitiga_kuning', 'segitiga_hijau', 'segitiga_batik', 'dome_biru', 'dome_oranye', 'dome_hijau', 'dome_merah', 'tunnel_putih', 'tunnel_gelap', 'kabin_hijau', 'tipi', 'bell', 'geodome', 'glamping', 'rumah_panggung']) toLoad['tenda_d_' + k] = `assets/bg/tenda_d_${k}.webp`; // dalam tenda per jenis & warna (v539)
+for (const k of ['krem', 'kuning', 'hijau', 'batik', 'biru', 'oranye', 'merah', 'abu']) toLoad['td_tidur_' + k] = `assets/bambi_hd/tidur_${k}.webp`; toLoad.td_gitar = 'assets/bambi_hd/gitar.webp'; toLoad.fx_not = 'assets/extra/fx_not.webp'; // v539 animasi tidur & main gitar
+for (const k of ['tanah', 'fly1', 'fly2', 'fly3']) toLoad['tenda_teras_' + k] = `assets/bg/tenda_teras_${k}.webp`; // v538
 toLoad.np_iwan = 'assets/npc/iwan.webp'; for (let i = 0; i < 6; i++) toLoad['pk_' + i] = `assets/ui/pk_${i}.webp`;
 toLoad.lapak_pancing = 'assets/extra/lapak_pancing.webp'; toLoad.fx_kilau = 'assets/extra/fx_kilau.webp'; toLoad.fx_buih = 'assets/extra/fx_buih.webp';
 function signPost(x, yb, k, w = 82) { // papan bertulisan sudah digambar di sprite (OpenAI)
@@ -962,7 +965,7 @@ function drawPicks(scale) {
 }
 function drawPlayer(scale) {
   if (boardHide()) return; // sudah naik bus
-  const benchSit = (ssSit && scene === 'susur') || (stSit && scene === 'stasiun') || (kkSit && scene === 'kawung') || (tbSit && scene === 'tokobuku') || (typeof ktSit !== 'undefined' && ktSit && scene === 'teh');
+  const benchSit = (ssSit && scene === 'susur') || (stSit && scene === 'stasiun') || (kkSit && scene === 'kawung') || (tbSit && scene === 'tokobuku') || (typeof ktSit !== 'undefined' && ktSit && scene === 'teh') || (typeof tdSit !== 'undefined' && tdSit && scene === 'tenda');
   if (!benchSit) shadow(P.x, P.y, 20 * scale); drawPicks(scale);
   if (EAT) { drawEat.sc = scale; drawEat(); return; }
   if (DINE && DINE.scene === scene && drawDine(scale)) return; // v451 makan duduk
@@ -1206,7 +1209,7 @@ const CAT_STRAY = { x: 205, y: 655 };                       // Si Oyen liar tidu
 const catOwned = () => !!(G && G.cat && G.cat.owned), catFed = () => catOwned() && G.cat.fed === G.day;
 const CAT_OWN = new Set(['dermaga', 'situ', 'hub', 'camp', 'pantai']); // scene yang menggambar kucing sendiri
 const CAT_GO = new Set([...CAT_OWN, 'hutan', 'puncak', 'lembur', 'lebak', 'susur', 'sarangan', 'kawi', 'sigura', 'kawung', 'bedul', 'sendangbiru', 'gatra', 'tigawarna', 'stasiun', 'galatama', 'akbar', 'kebun', 'rooftop', 'tenda']); // v501: Si Oyen ikut ke semua area luar
-const catScene = () => CAT_GO.has(scene) && (catOwned() || scene === 'dermaga') ? scene : null;
+const catScene = () => CAT_GO.has(scene) && (catOwned() || scene === 'dermaga') && !(scene === 'tenda' && tdKucing()) ? scene : null; // di tenda bisa tidur di kasur kucing
 const catScale = y => scene === 'dermaga' ? dermagaScale(y) : scene === 'situ' ? situScale(y) : scene === 'camp' || scene === 'pantai' ? campScale(y) : scene === 'hub' ? 0.78 : (CAT.ps || 0.78);
 function catUpdate(dt) {
   const sc = catScene(); if (!sc) { CAT.sc = null; return; }
@@ -3091,7 +3094,7 @@ function drawGear(items) {
   for (const { g, im, x, y, w, h } of list) {
     if (g !== 'flysheet') CAMP_BLK.push([x - w * 0.34, y - Math.min(h * 0.3, 26), x + w * 0.34, y - 2]); // kaki/alas perlengkapan (flysheet = atap, bisa dilewati di bawahnya)
     items.push({ y, d: () => { const cf = charFilter(); ctx.save(); if (cf && !(g === 'lentera' && night)) ctx.filter = cf;
-      if (g === 'hammock') { const nap2 = camp.hamT > now && IMG.hammock_bambi, im2 = nap2 ? IMG.hammock_bambi : im, w2 = nap2 ? w * 1.35 : w, h2 = w2 * im2.height / im2.width; ctx.translate(x, y - h2); ctx.rotate(Math.sin(now * 1.4) * (nap2 ? 0.05 : 0.025)); ctx.drawImage(im2, -w2 / 2, 0, w2, h2); }
+      if (g === 'hammock') { const nap2 = (camp.hamT > now || (nap && tdHam)) && IMG.hammock_bambi, im2 = nap2 ? IMG.hammock_bambi : im, w2 = nap2 ? w * 1.35 : w, h2 = w2 * im2.height / im2.width; ctx.translate(x, y - h2); ctx.rotate(Math.sin(now * 1.4) * (nap2 ? 0.05 : 0.025)); ctx.drawImage(im2, -w2 / 2, 0, w2, h2); }
       else ctx.drawImage(im, x - w / 2, y - h, w, h); ctx.restore(); gearFx(g, x, y, w, h, k, night);
       if (g === 'lentera' && night) { const gr = ctx.createRadialGradient(x, y - h * 0.6, 2, x, y - h * 0.6, 90 * k); gr.addColorStop(0, `rgba(255,200,110,${0.38 + Math.sin(now * 9) * 0.05 + Math.sin(now * 23) * 0.04})`); gr.addColorStop(1, 'rgba(255,200,110,0)'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.fillRect(x - 90 * k, y - h * 0.6 - 90 * k, 180 * k, 180 * k); ctx.restore(); } } });
   }
@@ -3691,6 +3694,7 @@ function menuCampCook() {
   const C = campState();
   const kjc = KJ.cc; openMenu(kjc ? '🍳 Pojok Dapur Kemah' : '🔥 Masak di Api Unggun', body => {
     body.append(el('div', { class: 'sub', html: 'Masak buat dimakan sendiri. Tanpa alat, api unggun hanya untuk <b>membakar</b> (ikan, jagung, singkong, ubi, jamur, pepes). Nasi, kuah, gorengan & minuman perlu alat masak. Siapkan bahan dulu, lalu angkat (<kbd>E</kbd>/<kbd>Spasi</kbd>) saat bar di zona <b style="color:#27ae60">MATANG</b> — telat sedikit bisa gosong 😅' }));
+    if (scene !== 'tenda') {
     { const B = woodBag(), can = B.daun >= 1 && B.ranting >= 2 && B.kayu >= 1, F = campState().myFire;
       const c = el('div', { class: 'row' }, el('div', { class: 'grow', html: myFireOn() ? `🔥 <b>Api buatanmu menyala</b> — awet sampai ${clock((F.until % 1440))}. Masakan lebih stabil.` : `🔥 <b>Nyalakan api sendiri</b> — tas: 🍂${B.daun} 🌿${B.ranting} 🪵${B.kayu} <span class="sub">(butuh 🍂1 🌿2 🪵1 · pungut di titik berkilau sekitar kemah)</span>` }));
       if (!myFireOn()) c.append(button('🔥 Nyalakan', 'orange', () => { closeMenu(); setTimeout(fireGame, 60); }, !can));
@@ -3698,6 +3702,7 @@ function menuCampCook() {
     if (soloOk()) body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: '💭 <b>Malam sendirian</b><div class="sub">Tidak ada siapa-siapa di api unggun. Saat yang pas untuk merenung.</div>' }), button('💭 Merenung', 'green', soloReflect)));
     botramRow(body);
     if (bareng().length && campState().barengDay !== G.day) body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `🍲 <b>Masak bareng</b> — ${bareng().map(id => FRIENDS[id].name).join(' & ')} ada di sini<div class="sub">Liwet Bareng: tiap teman membawa bahan · ❤️ +2–3 tiap teman · butuh 1 paket liwet (punya ${campState().items.liwet || 0})</div>` }), button('🍲 Masak bareng', 'orange', cookBareng, !barengOk())));
+    }
     const fishI = G.cooler.map((f, i) => i).sort((a, b) => fishPrice(G.cooler[a]) - fishPrice(G.cooler[b]))[0], rareI = G.cooler.map((f, i) => i).sort((a, b) => fishPrice(G.cooler[b]) - fishPrice(G.cooler[a]))[0], udI = coolerIdx(['udang_galah', 'udang_windu']), kpI = coolerIdx(['kepiting']);
     const opts = [
       ['ikan', fishI !== undefined, fishI !== undefined ? `pakai 1 ${FISH[G.cooler[fishI].type].name} dari cooler` : 'butuh 1 ikan di cooler', 'Kenyang 💪: tarikan joran lebih ringan sampai besok'],
@@ -7395,7 +7400,7 @@ setInterval(() => { try { if (!G || scene === 'title' || menuOpen || phone.open 
 function sleep() { const w = bedWake(6 * 60, 100);
   G.day++; G.minute = w.m; G.servedToday = false; resto.S = null; rollDay(); G.energy = w.e; bedAfter(w);
   toast(`☀️ Hari ${G.day} dimulai. Ayo mancing!`, 3000); setTimeout(() => todayInfo().forEach((m, i) => setTimeout(() => toast(m, 5000), i * 700)), 600);
-  G.bedAt = 'dermaga'; G.tdHome = 1; goto('tenda', () => { P.x = 520 * SS; P.y = 580 * SS; P.dir = 'down'; });
+  G.bedAt = 'dermaga'; G.tdHome = 1; goto('tenda', () => { P.x = 640 * SS; P.y = 600 * SS; P.dir = 'down'; });
 }
 
 // =====================================================================
@@ -9720,7 +9725,7 @@ function start(g) {
   else if (G.scene === 'tokobuku') { scene = 'tokobuku'; P.x = 840 * SS; P.y = 690 * SS; }
   else if (G.scene === 'showroom') { scene = 'showroom'; P.x = 843 * SS; P.y = 720 * SS; }
   else if (G.scene === 'pabrik') { scene = 'pabrik'; P.x = 857 * SS; P.y = 690 * SS; }
-  else if (G.scene === 'tenda') { scene = campState().tent || G.tdHome ? 'tenda' : 'dermaga'; P.x = scene === 'tenda' ? 843 * SS : 300; P.y = scene === 'tenda' ? 690 * SS : 650; }
+  else if (G.scene === 'tenda') { scene = campState().tent || G.tdHome ? 'tenda' : 'dermaga'; P.x = scene === 'tenda' ? 640 * SS : 300; P.y = scene === 'tenda' ? 600 * SS : 650; }
   else if (G.scene === 'minimarket') { scene = 'minimarket'; P.x = 843 * SS; P.y = 720 * SS; }
   else if (G.scene === 'kebun') { scene = 'kebun'; P.x = 841 * SS; P.y = 700 * SS; }
   else if (G.scene === 'gatra' || G.scene === 'tigawarna') { scene = 'gatra'; CAMP_PT = CAMP_SITES.gatra; P.x = 150 * SS; P.y = 430 * SS; }
@@ -9780,7 +9785,7 @@ function bgNeedRe(sc) { const R = {
     warung: /^warung_/, kafe: /^kafe_bg$/, penyetan: /^(kawi_rm|warung_fg)/, rooftop: /^rooftop_/, hutan: new RegExp(`^(hutan_|${PANO3})`), puncak: /^puncak_/,
     bedul: new RegExp(`^(bedul|${PANO3})`), kayak: /^(lorong_|bedul)/, lembur: /^lembur_/, lebak: /^lebak_/, susur: /^susur_/, selam: /^(selam_bg|tiga_uw)$/,
     kawi: /^kawi_(siang|sore|malam)$/, sigura: /^sigura_/, rumah: /^rumah_dalam$/, kawung: /^kawung_/, klinik: /^klinik_dalam$/, kos: /^kos_(kamar|lebar)$/,
-    tokopancing: /^toko_dalam$/, tokobuku: /^tokobuku_dalam$/, distro: /^distro_dalam$/, showroom: /^showroom_dalam$/, pabrik: /^pabrik_dalam$/, minimarket: /^minimarket_dalam$/, tenda: new RegExp(`^(tenda_|${PANO3})`), kebun: /^kebun_belakang$/, gatra: /^(gatra_|pano_pantai_)/, tigawarna: /^tigawarna_/, homestay: /^homestay_dalam$/, sendangbiru: /^sendangbiru_/, laut: /^(laut_|pano_laut_)/, galatama: /^galatama_/, akbar: /^akbar_/ };
+    tokopancing: /^toko_dalam$/, tokobuku: /^tokobuku_dalam$/, distro: /^distro_dalam$/, showroom: /^showroom_dalam$/, pabrik: /^pabrik_dalam$/, minimarket: /^minimarket_dalam$/, tenda: new RegExp(`^(tenda_(d_${tdType()}|teras_\\w+)$|${tdPano()}_(siang|sore|malam)$)`), kebun: /^kebun_belakang$/, gatra: /^(gatra_|pano_pantai_)/, tigawarna: /^tigawarna_/, homestay: /^homestay_dalam$/, sendangbiru: /^sendangbiru_/, laut: /^(laut_|pano_laut_)/, galatama: /^galatama_/, akbar: /^akbar_/ };
   if (sc === 'perahu') return fishing.loc === 'galatama' ? /^pano_gala_/ : fishing.loc === 'akbar' ? /^pano_akbar_/ : fishing.loc === 'pantai' ? /^pano_pantai_/ : fishing.loc === 'laut' ? /^pano_laut_/ : fishing.loc === 'sarangan' ? /^pano_sar_/ : fishing.loc === 'leuwi' ? /^pano_leuwi_/ : fishing.loc === 'bakau' ? /^lorong_/ : fishing.loc === 'situ' ? new RegExp(`^${PANO3}`) : new RegExp(`^(perahu|${PANO3})`);
   return R[sc] || null; }
 const bgNeed = sc => { const re = bgNeedRe(sc), sk = sc === 'perahu' ? 'perahu:' + fishing.loc : sc; return Object.keys(BG_LAZY).filter(k => SPR_OF[k] ? SPR_OF[k].includes(sk) : re && re.test(k)); };
@@ -9960,7 +9965,7 @@ const PERABOT = { // nama, harga, tinggi (peta), nyaman, jenis
   mejakopi: ['Meja Kopi Bundar', 70000, 62, 1, 'F'], kasurkucing: ['Kasur Kucing', 45000, 44, 1, 'F'], mangkukkucing: ['Mangkuk Kucing', 25000, 32, 1, 'F'], keranjang: ['Keranjang Rotan', 40000, 66, 1, 'F'],
   lukisan: ['Lukisan Danau Saguling', 100000, 0, 2, 'W'], jam: ['Jam Dinding Kayu', 50000, 0, 1, 'W'], fotoibu: ['Foto Ibu', 30000, 0, 3, 'W'], wayang: ['Wayang Golek Hias', 120000, 0, 2, 'W'],
 };
-for (const k in PERABOT) toLoad['kb_pb_' + k] = `assets/kebun/pb_${k}.webp`;
+for (const k in PERABOT) toLoad['kb_pb_' + k] = `assets/kebun/pb_${k}.webp?b2`;
 const recOpts = () => Object.keys(G.locRec || {}).filter(l => { const r = G.locRec[l]; return r && FISH[r.type]; }).map(l => 'rek:' + l);
 const decoNm = id => id.startsWith('rek:') ? `Pajangan ikan rekor ${FLOC_NAME[id.slice(4)] || LOCNAME[id.slice(4)] || id.slice(4)}` : PERABOT[id][0];
 function nyaman() { const D = kbS().deco; let n = 0; for (const s in D) { const id = D[s]; if (!id) continue; n += id.startsWith('rek:') ? 2 : (PERABOT[id] || [0, 0, 0, 0])[3]; } if (kbS().cat.adopt) n += 2; return n; }
@@ -9979,7 +9984,7 @@ function menuTata() { const K = kbS(), D = K.deco; openMenu('📐 Tata Rumah', b
     const opts = [...Object.keys(K.own).filter(id => K.own[id] && PERABOT[id] && PERABOT[id][4] === s[0]), ...(wall ? recOpts() : [])].filter(id => !used.has(id));
     const r = el('div', { class: 'row' }, el('div', { class: 'grow', html: `<b>${wall ? '🖼️' : '🪑'} ${SLOT_NM[s]}</b><div class="sub">${cur ? decoNm(cur) : 'kosong'}</div>` }));
     const sel = el('select', { style: 'max-width:180px' }); sel.append(el('option', { value: '' }, '— kosong —')); for (const id of opts.concat(cur ? [cur] : [])) { const o = el('option', { value: id }, decoNm(id)); if (id === cur) o.selected = true; sel.append(o); }
-    sel.onchange = () => { D[s] = sel.value || null; sfx('pop'); save(); menuRefresh(); }; r.append(sel); body.append(r); }
+    sel.onchange = () => { if (sel.value) tdCabut(sel.value); D[s] = sel.value || null; sfx('pop'); save(); menuRefresh(); }; r.append(sel); body.append(r); }
   body.append(el('div', { class: 'big-actions' }, button('Selesai', 'green', closeMenu))); }); }
 // ---- toko bibit & perabot (Warung Kelontong Sigura / Toko Bumbu Pasar)
 function kebunShop(where) { const K = kbS(); openMenu(where === 'pasar' ? '🌱 Bibit Kebun' : '🪴 Perabot, Bibit & Pakan', body => {
@@ -9992,8 +9997,8 @@ function kebunShop(where) { const K = kbS(); openMenu(where === 'pasar' ? '🌱 
     if (homeOwn()) { const O = olS(); body.append(el('div', { class: 'row' }, el('img', { src: 'assets/olah/parapara_1.webp' }), el('div', { class: 'grow', html: `<b>Para-para jemur ikan</b> — ${rp(50000)}<div class="sub">Rak bambu di halaman belakang. Jemur 4 ikan laut jadi ikan asin.</div>` }),
       O.para ? el('b', {}, 'Dimiliki') : button('Beli', 'green', () => { G.money -= 50000; O.para = 1; updateHUD(); sfx('coin'); toast('🐟 Para-para dipasang di kebun belakang rumah (dekat jemuran baju).', 3200); save(); menuRefresh(); }, G.money < 50000))); }
     body.append(el('h3', {}, '🪑 Perabot rumah'));
-    for (const k in PERABOT) { const [nm, pr, , ny, jn] = PERABOT[k], own = K.own[k]; body.append(el('div', { class: 'row' }, el('img', { src: `assets/kebun/pb_${k}.webp` }), el('div', { class: 'grow', html: `<b>${nm}</b> — ${rp(pr)}<div class="sub">${jn === 'W' ? 'Hiasan dinding' : 'Perabot lantai'} · 🏡 Nyaman +${ny}${own ? ' · ✅ sudah punya' : ''}</div>` }), button(own ? 'Punya' : 'Beli', own ? '' : 'green', () => { G.money -= pr; K.own[k] = true; sfx('coin'); updateHUD(); toast(`🪑 ${nm} dibeli. Atur di rumah: tekan <kbd>R</kbd> (Tata Rumah).`, 3200); save(); menuRefresh(); }, own || G.money < pr || !homeOwn()))); }
-    if (!homeOwn()) body.append(el('div', { class: 'sub' }, 'Perabot bisa dibeli setelah punya rumah.')); }
+    for (const k in PERABOT) { const [nm, pr, , ny, jn] = PERABOT[k], own = K.own[k]; body.append(el('div', { class: 'row' }, el('img', { src: `assets/kebun/pb_${k}.webp` }), el('div', { class: 'grow', html: `<b>${nm}</b> — ${rp(pr)}<div class="sub">${jn === 'W' ? 'Hiasan dinding' : 'Perabot lantai'} · 🏡 Nyaman +${ny}${own ? ' · ✅ sudah punya' : ''}</div>` }), button(own ? 'Punya' : 'Beli', own ? '' : 'green', () => { G.money -= pr; K.own[k] = true; sfx('coin'); updateHUD(); toast(`🪑 ${nm} dibeli. ${TD_OK.includes(k) ? 'Taruh di rumah atau di tenda' : 'Taruh di rumah'} lewat tombol <kbd>R</kbd> Tata.`, 3200); save(); menuRefresh(); }, own || G.money < pr))); }
+    if (!homeOwn()) body.append(el('div', { class: 'sub' }, 'Belum punya rumah? Gitar, radio, meja kopi & keranjang bisa ditaruh di tenda.')); }
   const C = campState(), sell = Object.keys(CROP).filter(k => (C.items[k] || 0) > 0);
   if (sell.length) { body.append(el('h3', {}, '🧺 Jual hasil kebun')); for (const k of sell) body.append(el('div', { class: 'row' }, el('img', { src: KB_ICO(k) }), el('div', { class: 'grow', html: `<b>${CROP[k].nm}</b> ×${C.items[k]} — ${rp(CROP[k].jual)}/buah` }), button('Jual 1', '', () => { C.items[k]--; G.money += CROP[k].jual; sfx('coin'); updateHUD(); menuRefresh(); }))); }
   body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); }); }
@@ -12945,6 +12950,7 @@ Object.assign(toLoad, { teh_siang: 'assets/bg/teh_siang.webp', teh_sore: 'assets
   sw_ktpohon1: 'assets/teh/pohon1.webp', sw_ktpohon2: 'assets/teh/pohon2.webp', sw_ktrumpun: 'assets/teh/rumpun.webp', kt_ik_pucuk: 'assets/teh/ik_pucuk.webp', kt_ik_tua: 'assets/teh/ik_tua.webp', kt_ik_ulat: 'assets/teh/ik_ulat.webp', kt_ik_perak: 'assets/teh/ik_perak.webp', kt_tehpoci: 'assets/jajan/tehpoci.webp', kt_sd_hijau: 'assets/teh/seduh_hijau.webp', kt_sd_hitam: 'assets/teh/seduh_merah.webp', kt_dn_hijau: 'assets/teh/daun_hijau.webp', kt_dn_hitam: 'assets/teh/daun_merah.webp',
   gtawar_air: 'assets/teh/gelas_air.webp', gtawar_hijau: 'assets/teh/gelas_hijau.webp', gtawar_hitam: 'assets/teh/gelas_merah.webp' });
 for (const b of ['pabrik', 'saung', 'gardu']) for (const t of ['siang', 'sore', 'malam']) toLoad[`kt_${b}_${t}`] = `assets/teh/${b}_${t}.webp`;
+SPR_LAZY.push([/^td_(tidur_|gitar)/, ['tenda']]);
 SPR_LAZY.push([/^papan_teh$/, ['teh', 'situ']], [/^(kt_|sw_kt)/, ['teh']]);
 Object.assign(BG_SETS, { teh: /^teh(jauh)?_/ });
 { const _b = bgNeedRe; bgNeedRe = function (sc) { return sc === 'teh' ? /^teh(jauh)?_/ : _b(sc); }; }
@@ -13848,16 +13854,22 @@ document.addEventListener('dragstart', e => e.preventDefault());
 // =====================================================================
 //  TENDA BISA DIMASUKI + TENDA TETAP DI DERMAGA (v536, permintaan pemilik)
 //  Scene 'tenda' dipakai semua tenda. G.tdHome = sedang di tenda Dermaga (rumah pertama Dambi, selalu ada & gratis); selain itu = C.tent di tempat kemah.
-//  Kain dalam diwarnai mengikuti tenda. Gambar tanpa AI: hasil_ai/tenda_dalam/olah.py
+//  v539: dalam tenda digambar terpotong di atas rumput, seukuran & sewarna tenda aslinya (3 ukuran). Gambar tanpa AI: hasil_ai/tenda_dalam/dalam.py
 // =====================================================================
-const TD_WARNA = { dome_biru: [120, 170, 225], dome_oranye: [240, 165, 95], dome_hijau: [140, 185, 120], dome_merah: [225, 125, 105], segitiga_kuning: [240, 205, 110], segitiga_hijau: [150, 190, 125], segitiga_batik: [200, 150, 105], tunnel_putih: [232, 232, 226], tunnel_gelap: [120, 128, 158], kabin_hijau: [140, 180, 130], kabin_biru: [120, 165, 215], kabin_kuning: [240, 205, 110] };
-const tdType = () => G.tdHome ? G.tdDermaga || 'segitiga_krem' : (campState().tent || {}).type || 'segitiga_krem';
-const TD_PT = { kasur: [520, 575], tas: [1120, 440], cooler: [885, 430], pintu: [843, 760] };
-const tdStand = (x, y) => { const ix = x / SS, iy = y / SS; if (iy > 745 && ix > 745 && ix < 940 && iy < 800) return true; if (iy < 405 || iy > 745) return false;
-  const t = (iy - 350) / 410, pad = 34; if (ix < 300 - 320 * t + pad || ix > 1372 + 320 * t - pad) return false;
-  if (ix < 715 - (iy - 370) * 0.27 && iy < 560) return false; if (ix > 1030 && iy < 425) return false; if (ix > 1195 && ix < 1405 && iy < 585) return false; return true; };
-function tdMasuk(home) { G.tdHome = home ? 1 : 0; sfx('stepgrass'); goto('tenda', () => { P.x = 843 * SS; P.y = 705 * SS; P.dir = 'up'; if (isRaining()) santaiAdd(4); }); }
-function tdKeluar() { sfx('stepgrass'); const C = campState();
+const tdType = () => !G ? 'segitiga_krem' : G.tdHome ? G.tdDermaga || 'segitiga_krem' : (campState().tent || {}).type || 'segitiga_krem';
+const tdSet = () => { const k = tdType(); return k === 'segitiga_batik' ? 'batik' : TD_SETS.includes(k) ? k : TD_SETS.find(n => k.startsWith(n)) || 'segitiga'; };
+// ukuran ruang (piksel peta): setengah lebar belakang & depan, y depan; harus sama dengan RU di dalam.py (×2). Tengah tenda x 600, dinding belakang y 380.
+const TD_RU = { s: [256, 330, 636], m: [330, 410, 676], l: [390, 480, 700] }, TD_UK = { segitiga: 's', batik: 's', dome: 's', tunnel_putih: 'm', tunnel_gelap: 'm', kabin: 'm' }, tdUk = () => TD_UK[tdSet()] || 'l';
+// kasur = [x kiri, x kanan, y bawah]; titik barang per ukuran
+const TD_KASUR = { s: [270, 580, 592], m: [200, 550, 618], l: [180, 556, 618] }, TD_PTS = { s: { kasur: [600, 540], tas: [696, 450], cooler: [812, 450] }, m: { kasur: [570, 560], tas: [652, 450], cooler: [772, 450] }, l: { kasur: [580, 560], tas: [692, 450], cooler: [812, 450] } }, tdPt = () => TD_PTS[tdUk()];
+const tdKas = () => /^(tipi|bell)$/.test(tdSet()) ? [160, 592, 572] : TD_KASUR[tdUk()]; // kasur lebar tipi & bell lebih pendek
+const tdTepi = iy => { const [hb, hf, yf] = TD_RU[tdUk()]; return 600 + hb + (hf - hb) * clamp((iy - 380) / (yf - 380), 0, 1); }; // tepi kanan lantai
+const tdDiDalam = (ix, iy) => iy < TD_RU[tdUk()][2] + 6 && ix < tdTepi(iy);
+const tdStand = (x, y) => { const ix = x / SS, iy = y / SS, u = tdUk(), yf = TD_RU[u][2], kn = tdTepi(iy), bibir = yf + (tdSet() === 'rumah_panggung' ? 150 : 62); if (ix > 2025 || iy > 890) return false; if (tdBlk().some(b => ix > b[0] && ix < b[1] && iy > b[2] && iy < b[3])) return false;
+  if (iy <= yf - 6) { const t = (iy - 380) / (yf - 380), dd = t < 0.5; if (ix > kn + (dd ? 30 : 0)) return iy > 470; const K = tdKas(); return iy > 448 && ix > 1200 - kn + 28 && !(dd && ix > kn - 28) && !(ix > K[0] && ix < K[1] && iy < K[2]); } // kanan depan terbuka ke teras
+  if (iy < bibir) return Math.abs(ix - 600) < 44 || ix > kn + 44; return ix > 50; };
+function tdMasuk(home) { G.tdHome = home ? 1 : 0; sfx('stepgrass'); goto('tenda', () => { P.x = 620 * SS; P.y = 610 * SS; P.dir = 'up'; tdCam = 0; tdSit = null; TATA.on = 0; if (isRaining()) santaiAdd(4); if (!G.tdTut) { G.tdTut = 1; setTimeout(() => toast('⛺ Sisi kanan tenda terbuka ke <b>teras</b>. Tekan <kbd>R</kbd> Tata untuk menaruh barang.', 5000), 900); } }); }
+function tdKeluar() { sfx('stepgrass'); TATA.on = 0; tdSit = null; const C = campState();
   if (G.tdHome || !C.tent) { G.tdHome = 0; goto('dermaga', () => { P.x = TD_D.x + 4; P.y = TD_D.y + 20; P.dir = 'down'; }); return; }
   const site = C.tent.site || 'camp'; goto(site, () => { const s = CAMP_SITES[site].spots.find(q => q.id === C.tent.spot); P.x = s.x * SS + 40; P.y = s.y * SS + 12; P.dir = 'down'; }); }
 function tdTidur() { if (!G.tdHome && campState().tent) return menuTent(); const night = G.minute >= 19 * 60;
@@ -13872,25 +13884,148 @@ function tdTas() { openMenu('🎒 Barang di Tenda', body => { const B = [button(
   body.append(el('div', { class: 'big-actions' }, ...B));
   if (G.tdHome) { const own = ['segitiga_krem', ...campState().owned.filter(k => TENTS[k] && k !== 'segitiga_krem')]; body.append(el('h3', {}, '⛺ Model tenda di Dermaga')); if (own.length < 2) body.append(el('div', { class: 'sub' }, 'Beli tenda lain di Pos Jaga untuk mengganti modelnya. Tenda kemahmu tetap bisa dipakai di tempat lain.'));
     else for (const k of own) body.append(el('div', { class: 'row' }, el('img', { src: `assets/tenda/${k}.webp`, style: 'width:64px;height:46px;object-fit:contain' }), el('div', { class: 'grow', html: `<b>${TENTS[k][0]}</b>` }), tdType() === k ? el('b', {}, '✅ Dipakai') : button('Pakai', 'green', () => { G.tdDermaga = k; sfx('cast'); save(); }))); } }); }
-function tdUpdate(dt) { if (menuOpen) return; walkUpdate(dt, 150, tdStand, klScale); advanceTime(dt * TIME_K);
-  const near = (p, r) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
-  if (P.y / SS > 760) { hint('<kbd>E</kbd> / terus ↓ keluar tenda'); if (hit('e') || P.y / SS > 790) tdKeluar(); return; }
-  if (near(TD_PT.kasur, 150)) { hint('<kbd>E</kbd> 🛏️ Tidur / istirahat'); if (hit('e')) tdTidur(); return; }
-  if (near(TD_PT.cooler, 95)) { hint(`🧊 Cooler: <b>${G.cooler.length}/${coolerMax()}</b> ikan${iceS().own ? ' · <kbd>E</kbd> Ice box' : ''}`); if (iceS().own && hit('e')) iceMenu(); return; }
-  if (near(TD_PT.tas, 120)) { hint('<kbd>E</kbd> 🎒 Tas, baju & model tenda'); if (hit('e')) tdTas(); return; }
-  hint(null); }
-let TD_KAIN = null; // satu kanvas kain berwarna (dibuat ulang hanya kalau jenis tenda berganti)
-function tdKain() { const k = tdType(), I = IMG.tenda_kain; if (!I || I.ph) return null; if (TD_KAIN && TD_KAIN.k === k) return TD_KAIN.c;
-  const c = TD_KAIN ? TD_KAIN.c : document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), q = TD_WARNA[k] || [250, 214, 158]; g.drawImage(I, 0, 0, W, H); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${q.map(v => Math.min(255, v + 12)).join()})`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-in'; g.drawImage(I, 0, 0, W, H); TD_KAIN = { k, c }; return c; }
-function tdDraw() { const t = tod(), wx = 632 * SS, wy = 108 * SS, ww = 410 * SS, wh = 158 * SS;
-  drawTOD('pano_siang', 'pano_sore', 'pano_malam', 420 + Math.sin(now * 0.05) * 30, 90, 1000, 385, wx, wy, ww, wh);
-  if (isRaining()) { ctx.save(); ctx.beginPath(); ctx.rect(wx, wy, ww, wh); ctx.clip(); ctx.fillStyle = 'rgba(60,75,95,.35)'; ctx.fillRect(wx, wy, ww, wh); ctx.strokeStyle = 'rgba(210,230,250,.55)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = 0; i < 34; i++) { const x = wx + (i * 61.7) % ww, y = wy + (now * 320 + i * 47) % (wh + 20) - 14; ctx.moveTo(x, y); ctx.lineTo(x - 3, y + 13); } ctx.stroke(); ctx.restore(); }
-  if (IMG.tenda_dasar) ctx.drawImage(IMG.tenda_dasar, 0, 0, W, H); const k = tdKain(); if (k) ctx.drawImage(k, 0, 0); if (IMG.tenda_rangka) ctx.drawImage(IMG.tenda_rangka, 0, 0, W, H);
-  const sw = Math.sin(now * 1.1) * 0.05, lx = 836 * SS, ly = 18 * SS, L = IMG.tn_lentera, q = 1.35; if (t.malam > 0 || t.sore > 0) { ctx.fillStyle = `rgba(16,18,48,${0.5 * t.malam + 0.14 * t.sore * (1 - t.malam)})`; ctx.fillRect(0, 0, W, H); }
-  const items = []; actMark(TD_PT.kasur[0] * SS, 330 * SS, TD_PT.kasur[1] * SS, items); actMark(1120 * SS, 250 * SS, TD_PT.tas[1] * SS, items);
-  items.push({ y: P.y, d: () => drawPlayer(klScale(P.y)) }); items.sort((a, b) => a.y - b.y).forEach(i => i.d());
-  if (L) { ctx.save(); ctx.translate(lx, ly); ctx.rotate(sw); ctx.strokeStyle = '#3a2415'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 22); ctx.stroke(); ctx.drawImage(L, -L.width * q / 2, 20, L.width * q, L.height * q); ctx.restore(); }
-  const gl = Math.max(t.malam, t.sore * 0.4) * (0.94 + Math.sin(now * 7) * 0.03); if (gl > 0.02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [x, y, r, a] of [[836 + Math.sin(now * 1.1) * 5, 90, 760, 0.5], [1300, 390, 300, 0.42]]) { ctx.globalAlpha = a * gl; const g = ctx.createRadialGradient(x * SS, y * SS, 4, x * SS, y * SS, r * SS); g.addColorStop(0, 'rgba(255,196,110,1)'); g.addColorStop(0.45, 'rgba(255,170,80,.38)'); g.addColorStop(1, 'rgba(255,150,60,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); } ctx.restore(); } }
+// ---------- TERAS FLYSHEET + TATA BARANG (v538) ----------
+// peta tenda = 2040 lebar: tenda di kiri (tengah x 600), teras di kanannya (gambar: hasil_ai/tenda_dalam/teras.py). tdCam = kamera.
+const TD_W = 2040, TATA = { on: 0 }; let tdCam = 0, tdSit = null;
+const tdPano = () => { const s = !G || G.tdHome ? '' : (campState().tent || {}).site; return s === 'pantai' || s === 'gatra' ? 'pano_pantai' : s === 'hutan' ? 'pano_leuwi' : 'pano'; };
+const TD_SLOT_NM = { A: 'Depan kiri', B: 'Dekat pintu', C: 'Depan kanan', T1: 'Teras kiri', T2: 'Teras tengah', T3: 'Teras kanan' };
+const TD_OK = ['gitar', 'radio', 'mejakopi', 'keranjang', 'kasurkucing', 'mangkukkucing']; // hanya barang yang wajar dibawa kemah (permintaan pemilik: jangan lebai)
+const TD_FL = { A: [250, 668], B: [760, 692], C: [900, 664], T1: [1250, 835], T2: [1590, 850], T3: [1930, 840] };
+const TD_SLOTS = (() => { const r = (...f) => Object.fromEntries(f.map(k => [k, TD_FL[k]])), kecil = r('T1', 'T2'), sedang = r('A', 'C', 'T1', 'T2'), besar = r('A', 'C', 'T1', 'T2', 'T3'), luas = r('A', 'B', 'C', 'T1', 'T2', 'T3');
+  return { segitiga: kecil, batik: kecil, dome: r('T1', 'T2', 'T3'), tunnel_putih: sedang, tunnel_gelap: sedang, kabin: sedang, tipi: besar, bell: besar, geodome: besar, glamping: luas, rumah_panggung: luas }; })();
+const TD_NYAMAN = { segitiga: 0, batik: 1, dome: 1, tunnel_putih: 2, tunnel_gelap: 2, kabin: 2, tipi: 3, bell: 3, geodome: 3, glamping: 5, rumah_panggung: 5 }; // nyaman bawaan
+function tdDeco() { const D = (G.tdDeco = G.tdDeco || { home: {}, kemah: {} }); return D[G.tdHome ? 'home' : 'kemah']; }
+function tdCabut(id) { for (const q of Object.values(G.tdDeco || {})) for (const s in q) if (q[s] === id) delete q[s]; }
+function tdNyaman() { const D = tdDeco(), S = TD_SLOTS[tdSet()]; let n = TD_NYAMAN[tdSet()] || 0; for (const s in S) { const id = D[s]; if (id) n += (PERABOT[id] || [0, 0, 0, 0])[3]; } if (hasGear('flysheet')) n += gTier('flysheet'); return n; }
+// alat kemah di teras (otomatis, dari perlengkapan yang dimiliki)
+const TD_ALAT = { dapur: [1305, 585], besar: [1510, 600], hammock: [1720, 545], kursi: [1675, 715], teleskop: [1935, 625] };
+const TD_LT = [1170, 470]; // tiang lentera di teras
+const tdMeja = () => KJ_TABLE.some(hasGear), tdBesar = () => { const b = KJ_BIG.filter(hasGear), m = (campState().slot || {}).masak; return b.includes(m) ? m : b[0]; };
+let tdBlkC = null; // penghalang: perabot + alat teras, dihitung ulang tiap 0,3 detik
+function tdBlk() { if (tdBlkC && now - tdBlkC.t < 0.3 && now >= tdBlkC.t) return tdBlkC.b; const b = [], add = (p, w) => b.push([p[0] - w / 2, p[0] + w / 2, p[1] - 26, p[1] + 5]), S = TD_SLOTS[tdSet()], D = tdDeco();
+  for (const s in S) if (D[s] && PERABOT[D[s]]) add(S[s], PERABOT[D[s]][2] * 0.6);
+  if (tdMeja()) add(TD_ALAT.dapur, 190); if (tdBesar()) add(TD_ALAT.besar, 120); if (hasGear('hammock')) add(TD_ALAT.hammock, 210); if (hasGear('kursi')) add(TD_ALAT.kursi, 80); if (hasGear('teleskop')) add(TD_ALAT.teleskop, 80);
+  tdBlkC = { t: now, b }; return b; }
+function tdPilih(s) { const D = tdDeco(), K = kbS(); openMenu(`📐 ${TD_SLOT_NM[s]}`, body => { const cur = D[s];
+  const own = TD_OK.filter(id => K.own[id]);
+  body.append(el('div', { class: 'sub', html: `🏡 Nyaman: <b>${tdNyaman()}</b> · makin nyaman, tidur di tenda makin segar.` }));
+  if (cur) body.append(el('div', { class: 'big-actions' }, button('Kosongkan tempat ini', '', () => { delete D[s]; tdBlkC = null; sfx('pop'); save(); closeMenu(); })));
+  if (!own.length) body.append(el('div', { class: 'sub', html: 'Belum punya barang. Beli di <b>Pos Jaga / kios kemah</b> atau <b>Warung Kelontong Sigura</b>.' }));
+  for (const id of own) { const di = cur === id ? '' : Object.values(K.deco || {}).includes(id) ? 'sekarang di rumah' : Object.values(G.tdDeco || {}).some(q => Object.values(q).includes(id)) ? 'sekarang di tempat lain' : '';
+    body.append(el('div', { class: 'row' }, el('img', { src: `assets/kebun/pb_${id}.webp`, style: 'width:56px;height:50px;object-fit:contain' }), el('div', { class: 'grow', html: `<b>${decoNm(id)}</b><div class="sub">🏡 Nyaman +${PERABOT[id][3]}${di ? ' · ' + di : ''}</div>` }),
+      cur === id ? el('b', {}, '✅ Dipakai') : button('Taruh', 'green', () => { tdCabut(id); for (const q in K.deco || {}) if (K.deco[q] === id) K.deco[q] = null; D[s] = id; tdBlkC = null; sfx('pop'); save(); closeMenu(); }))); } }); }
+function tdTapSlot(x, y) { const S = TD_SLOTS[tdSet()]; let b = null, bd = 95; for (const s in S) { const d = Math.hypot(x - S[s][0], y - (S[s][1] - 45)); if (d < bd) { bd = d; b = s; } } return b; }
+window.addEventListener('pointerdown', e => { if (!TATA.on || scene !== 'tenda' || menuOpen || fadeTo) return; const t = e.target; if (t !== document.documentElement && t !== document.body && !['wrap', 'game', 'touch', 't-pad'].includes(t.id)) return;
+  const r = vRect($('game')), s = tdTapSlot(((e.clientX - r.left) / r.width * W + tdCam) / SS, (e.clientY - r.top) / r.height * H / SS); if (!s) return; e.stopImmediatePropagation(); e.preventDefault(); setTimeout(() => { if (!menuOpen) tdPilih(s); }, 60); }, true); // ketuk tempat bertanda +
+function tdBangun() { const n = tdNyaman(); if (n > 0) setTimeout(() => { santaiAdd(Math.min(25, n * 2), `⛺ Tenda nyaman (${n})`); energyAdd(Math.min(10, n)); }, 5000); } // setelah layar Zzz selesai
+{ const _s = sleep; sleep = function () { G.tdHome = 1; const r = _s(); tdBangun(); return r; }; const _c = campSleep; campSleep = function () { G.tdHome = 0; tdBangun(); return _c(); }; }
+// perabot untuk tenda juga dijual di pos jaga / kios kemah
+{ const _g = gearShop; gearShop = function (body) { _g(body); const K = kbS(); body.append(el('h3', {}, '🎸 Barang tenda — taruh lewat tombol Tata di dalam tenda'));
+  for (const k of TD_OK) { const [nm, pr, , ny] = PERABOT[k], own = K.own[k];
+    body.append(el('div', { class: 'row' }, el('img', { src: `assets/kebun/pb_${k}.webp`, style: 'width:56px;height:50px;object-fit:contain' }), el('div', { class: 'grow', html: `<b>${nm}</b> — ${rp(pr)}<div class="sub">🏡 Nyaman +${ny}</div>` }),
+      own ? el('b', {}, '✅ Punya') : button('Beli', 'green', () => { G.money -= pr; K.own[k] = true; sfx('coin'); updateHUD(); toast(`🪑 ${nm} dibeli. Taruh lewat tombol <kbd>R</kbd> Tata di dalam tenda.`, 3000); save(); menuRefresh(); }, G.money < pr))); } }; }
+PLANTS.tenda = [['semak', 60, 410, 70], ['bungaliar', 150, 424, 46], ['semak', 1140, 408, 62], ['bungaliar', 1212, 420, 44], ['alang', 1912, 430, 92], ['bungaliar', 1840, 424, 48], ['semak', 2000, 440, 74], ['rumput2', 70, 905, 54], ['bungaliar', 330, 918, 50], ['rumput2', 860, 920, 54], ['rumput2', 1170, 905, 54], ['bungaliar', 1450, 915, 50], ['rumput2', 1800, 918, 56], ['bungaliar', 2010, 900, 54]]; PLANT_TINT.tenda = PLANT_TINT.camp;
+const tdAda = (k, r = 100) => { const [x, y] = TD_ALAT[k]; return Math.hypot(P.x - x * SS, P.y - (y + 40) * SS) < r * SS; };
+function tdAlat() { // alat kemah di teras; true = petunjuk sudah dipasang
+  if (tdMeja() && tdAda('dapur', 125) || tdBesar() && tdAda('besar', 105)) { const ok = campCanCook(); hint(ok ? '<kbd>E</kbd> 🍳 Masak di <b>Pojok Dapur</b>' : '🍳 Pojok Dapur · butuh api (sore 17:00) atau Kompor Portabel');
+    if (ok && hit('e')) { const q = tdMeja() ? TD_ALAT.dapur : TD_ALAT.besar; camp.sit = true; camp.seatAt = { x: (q[0] + 95) * SS, y: (q[1] + 34) * SS, flip: true }; camp.cookAt = { x: q[0] * SS, y: q[1] * SS }; P.x = camp.seatAt.x; P.y = camp.seatAt.y; KJ.cc = 'dapur'; menuCampCook(); } return true; }
+  if (hasGear('kursi') && tdAda('kursi', 90)) { hint(`<kbd>E</kbd> 🪑 Duduk di <b>${kjT('kursi').nm}</b>`); if (hit('e')) { tdSit = { t: 0 }; P.x = TD_ALAT.kursi[0] * SS; P.y = (TD_ALAT.kursi[1] + 12) * SS; P.dir = 'down'; P.moving = false; } return true; }
+  if (hasGear('hammock') && tdAda('hammock', 110)) { const ok = G.minute >= 10 * 60 && G.minute < 17 * 60; hint(ok ? '<kbd>E</kbd> 🌴 Rebahan di hammock (1 jam)' : '🌴 Hammock · enaknya siang 10:00–17:00'); if (ok && hit('e')) { const S = santaiState(); if (S.hammock !== G.day) { S.hammock = G.day; santaiAdd(25, '🌴 Berayun pelan di hammock…'); } camp.hamT = now + 3.2; setTimeout(() => { if (scene === 'tenda') startNap(G.minute + 60); }, 3000); } return true; }
+  if (hasGear('teleskop') && tdAda('teleskop', 120)) { hint(starOk() ? '<kbd>E</kbd> 🔭 Lihat rasi bintang' : `🔭 Teleskop · malam cerah 19:30–04:30 (malam ini: ${rasiTonight().name})`); if (starOk() && hit('e')) { P.x = (TD_ALAT.teleskop[0] - 74) * SS; P.y = (TD_ALAT.teleskop[1] + 8) * SS; P.dir = 'right'; P.moving = false; sfx('click'); tdAct = { k: 'teropong', t: 0, dur: 1.6, fn: starGame }; } return true; }
+  if (hasGear('lentera') && dist(P.x, P.y, TD_LT[0] * SS, (TD_LT[1] + 40) * SS) < 80 * SS) { hint(`<kbd>E</kbd> 🏮 ${campState().lampOff ? 'Nyalakan' : 'Padamkan'} <b>${kjT('lentera').nm}</b>`); if (hit('e')) { tdAct = { k: 'buka', t: 0, dur: 0.4, fn: () => { const C = campState(); C.lampOff = !C.lampOff; sfx('click'); save(); } }; P.dir = 'up'; } return true; }
+  return false; }
+// ---------- ANIMASI MEMAKAI BARANG DI TENDA (v539) ----------
+// tdAct = pose yang sedang jalan: gitar | ngopi | teropong | buka (tas/cooler) | ngulet. Gambar tanpa AI: hasil_ai/tenda_dalam/gitar.py
+let tdAct = null, tdHam = false, tdRadio = false, tdMkT = -99; const TD_NOT = [];
+const TD_BAG = { segitiga_krem: 'krem', segitiga_kuning: 'kuning', segitiga_hijau: 'hijau', segitiga_batik: 'batik', dome_biru: 'biru', dome_oranye: 'oranye', dome_hijau: 'hijau', dome_merah: 'merah', tunnel_putih: 'abu', tunnel_gelap: 'kuning', kabin_hijau: 'hijau', tipi: 'batik', bell: 'krem', geodome: 'biru', glamping: 'krem', rumah_panggung: 'hijau' };
+const tdSlotOf = id => { const D = tdDeco(), S = TD_SLOTS[tdSet()]; for (const s in S) if (D[s] === id) return S[s]; return null; };
+function tdKucing() { return catOwned() && (!!tdSlotOf('kasurkucing') || now - tdMkT < 5); }
+const tdBobo = () => ZZ.on || (nap && !tdHam && tdNapDlm); let tdNapDlm = false;
+{ const _z = zzzThen; zzzThen = function (fn, tent) { const di = scene === 'tenda'; ZZ.dur = di ? 3 : 1.9; tdSit = null; tdAct = null; const d0 = G.day; const r = _z(fn, tent); if (di) { let n = 0; const iv = setInterval(() => { if (++n > 80 || (G.day !== d0 && scene !== 'tenda' && !fadeTo)) return clearInterval(iv); if (G.day !== d0 && scene === 'tenda' && !fadeTo && !menuOpen) { clearInterval(iv); tdAct = { k: 'ngulet', t: 0, dur: 2.6 }; } }, 100); } return r; }; }
+{ const _s = startNap; startNap = function (to) { tdNapDlm = scene === 'tenda' && tdDiDalam(P.x / SS, P.y / SS); return _s(to); }; }
+function tdTidurDraw() { const I = IMG['td_tidur_' + (TD_BAG[tdType()] || 'krem')], K = tdKas(); if (!I || I.ph) return; const w = 236 * SS, h = w * I.height / I.width * (1 + Math.sin(now * 2.1) * 0.018), x = ((K[0] + K[1]) / 2 + 6) * SS, y = (K[2] - 6) * SS; // napas pelan
+  shadow(x, y - 6, w * 0.42); ctx.drawImage(I, x - w / 2, y - h, w, h);
+  const m = ctx.getTransform(); ZZ.sx = m.a * (x + w * 0.2) + m.e; ZZ.sy = m.d * (y - h * 0.86) + m.f; ZZ.sk = m.a * 1.1; if (nap) zzzDraw(x + w * 0.2, y - h * 0.86, 1); }
+function tdNada(x, y, dt, tiap) { TD_NOT.tm = (TD_NOT.tm || 0) - dt; if (TD_NOT.tm > 0) return; TD_NOT.tm = tiap; TD_NOT.push({ x: x + (Math.random() - 0.5) * 26, y, t: 0, f: Math.random() < 0.5 ? 0 : 1, s: Math.random() * 6 }); }
+function tdPetik(st) { if (!soundOn() || !AC) return; const N = [262, 330, 392, 523, 392, 330, 294, 392, 220, 262, 330, 440, 330, 262, 247, 392], f = N[st % 16], t = AC.currentTime; try { tone(f, t, 0.7, 'triangle', 0.05); tone(f * 2, t, 0.35, 'sine', 0.02); if (st % 4 === 0) tone(f / 2, t, 0.9, 'triangle', 0.045); } catch (e) {} }
+const tdBuka = fn => { tdAct = { k: 'buka', t: 0, dur: 0.55, fn }; P.moving = false; P.dir = 'up'; sfx('click'); };
+function tdBarang() { // barang yang ditaruh lewat Tata bisa dipakai; true = petunjuk sudah dipasang
+  const dk = (id, r = 118) => { const s = tdSlotOf(id); return s && dist(P.x, P.y, s[0] * SS, s[1] * SS) < r * SS ? s : null; }; let s;
+  if ((s = dk('gitar'))) { hint('<kbd>E</kbd> 🎸 Main gitar'); if (hit('e')) { tdAct = { k: 'gitar', t: 0, st: -1 }; P.x = s[0] * SS; P.y = (s[1] + 10) * SS; P.dir = 'down'; P.moving = false; if (G.tdGitar !== G.day) { G.tdGitar = G.day; santaiAdd(12, '🎸 Petikan gitar pelan di tenda…'); } } return true; }
+  if ((s = dk('radio'))) { hint(`<kbd>E</kbd> 📻 ${tdRadio ? 'Matikan' : 'Nyalakan'} radio`); if (hit('e')) { tdRadio = !tdRadio; sfx('click'); if (tdRadio && G.tdRadioD !== G.day) { G.tdRadioD = G.day; santaiAdd(8, '📻 Lagu lama dari radio…'); } } return true; }
+  if ((s = dk('mejakopi'))) { hint('<kbd>E</kbd> ☕ Ngopi santai'); if (hit('e')) { tdAct = { k: 'ngopi', t: 0, dur: 6, x: s[0] * SS + 78 * SS, y: (s[1] + 8) * SS }; P.moving = false; if (G.tdKopi !== G.day) { G.tdKopi = G.day; santaiAdd(10, '☕ Kopi hangat di tenda…'); energyAdd(3); } } return true; }
+  if ((s = dk('keranjang'))) { hint('<kbd>E</kbd> 🧺 Ambil makanan & minuman'); if (hit('e')) tdBuka(menuTas); return true; }
+  if ((s = dk('mangkukkucing')) && catOwned()) { hint(G.tdMk === G.day ? '🐈 Mangkuk kucing · sudah diisi hari ini' : '<kbd>E</kbd> 🐈 Isi mangkuk kucing'); if (G.tdMk !== G.day && hit('e')) { const w = catFoodUse(); if (!w) toast('🐈 Tidak ada makanan: butuh ikan di cooler atau pakan kucing.', 3000); else { G.tdMk = G.day; G.cat.fed = G.day; tdMkT = now; sfx('pop'); santaiAdd(5); toast(`🐈 Kucingmu makan ${w}. Ekornya tegak, senang!`, 2600); save(); } } return true; }
+  return false; }
+function tdActUpdate(dt, gerak) { // true = pose masih jalan
+  for (let i = TD_NOT.length - 1; i >= 0; i--) if ((TD_NOT[i].t += dt) > 1.8) TD_NOT.splice(i, 1);
+  if (tdRadio) { const s = tdSlotOf('radio'); if (!s) tdRadio = false; else { tdNada(s[0] * SS, (s[1] - 118) * SS, dt, 0.8); santaiAdd(dt * 0.12); } }
+  const A = tdAct; if (!A) return false; A.t += dt;
+  if (A.k === 'gitar') { const st = Math.floor(A.t / 0.32); if (st !== A.st) { A.st = st; tdPetik(st); } tdNada(P.x, P.y - 190 * SS, dt, 0.5); advanceTime(dt * TIME_K * 3); santaiAdd(dt * 0.5); if (gerak() && A.t > 0.4) { tdAct = null; P.y += 28 * SS; return true; } hint('🎸 Main gitar (waktu lebih cepat) · gerak untuk berhenti'); return true; }
+  if (A.t >= A.dur || (A.k !== 'buka' && A.k !== 'teropong' && A.t > 0.4 && gerak())) { tdAct = null; if (A.fn) A.fn(); return true; }
+  advanceTime(dt * TIME_K); hint(A.k === 'ngopi' ? '☕ Ngopi dulu… · gerak untuk berhenti' : null); return true; }
+function tdPoseDraw(items) { const A = tdAct, M = CAMP_HD, cf = !tdDiDalam(P.x / SS, P.y / SS) ? charFilter() : null, camp1 = (f, x, y, fl) => { const im = IMG.bambi_camp_hd, q = klScale(y) / M.k; if (!im) return; shadow(x, y, 30); ctx.save(); if (cf) ctx.filter = cf; ctx.translate(x, y); if (fl) ctx.scale(-1, 1); ctx.drawImage(im, f * M.w, 0, M.w, M.h, -M.ax * q, -(M.h - 1) * q, M.w * q, M.h * q); ctx.restore(); };
+  if (tdBobo()) { items.push({ y: tdKas()[2] * SS, d: tdTidurDraw }); return true; } if (nap && tdHam) return true; if (!A) return false;
+  if (A.k === 'gitar') { const im = IMG.td_gitar; if (!im) return false; items.push({ y: P.y + 2, d: () => { const q = klScale(P.y) / 2.95; shadow(P.x, P.y, 34); ctx.save(); if (cf) ctx.filter = cf; ctx.translate(P.x, P.y); ctx.rotate(Math.sin(A.t * 2.4) * 0.018); ctx.drawImage(im, (A.st % 2) * 200, 0, 200, 220, -100 * q, -219 * q, 200 * q, 220 * q); ctx.restore(); } }); return true; }
+  if (A.k === 'ngopi') { items.push({ y: A.y, d: () => { camp1(A.t % 2.4 > 1.2 ? 5 : 0, A.x, A.y, true); } }); return true; }
+  if (A.k === 'ngulet') { items.push({ y: P.y, d: () => { const e = Math.min(1, A.t * 3); ctx.save(); ctx.translate(P.x, P.y); ctx.scale(1, 0.94 + 0.06 * e + Math.sin(A.t * 9) * 0.008); ctx.translate(-P.x, -P.y); camp1(11, P.x, P.y); ctx.restore(); } }); return true; }
+  if (A.k === 'teropong') { items.push({ y: P.y, d: () => { ctx.save(); ctx.translate(P.x, P.y); ctx.rotate(0.13 * Math.min(1, A.t * 3)); ctx.translate(-P.x, -P.y); drawPlayer(klScale(P.y)); ctx.restore(); } }); return true; }
+  if (A.k === 'buka') { items.push({ y: P.y, d: () => { ctx.save(); ctx.translate(P.x, P.y); ctx.scale(1 + 0.03 * Math.sin(A.t * 11), 1 - 0.13 * Math.sin(Math.min(1, A.t / A.dur) * Math.PI)); ctx.translate(-P.x, -P.y); drawPlayer(klScale(P.y)); ctx.restore(); } }); return true; }
+  return false; }
+function tdKucingDraw(items) { if (!tdKucing()) return; const m = now - tdMkT < 5 && tdSlotOf('mangkukkucing'), b = tdSlotOf('kasurkucing'); if (m) catDrawAt(m[0] + 52, m[1] + 4, 'eat', items, 1.1, true); else if (b) catDrawAt(b[0], b[1] + 2, tod().malam > 0.3 || tdBobo() ? 'sleep' : (now % 24) < 5 ? 'lick' : 'loaf', items, 1.05); }
+function tdNotDraw() { const I = IMG.fx_not; if (!I) return; for (const n of TD_NOT) { const z = 30 * SS; ctx.save(); ctx.globalAlpha = Math.min(1, n.t * 4, (1.8 - n.t) * 1.6); ctx.drawImage(I, n.f * 24, 0, 24, 24, n.x + Math.sin(n.t * 4 + n.s) * 9 - z / 2, n.y - n.t * 46 - z / 2, z, z); ctx.restore(); } }
+function tdUpdate(dt) { { const tg = clamp(P.x - W / 2, 0, TD_W * SS - W); tdCam = Math.abs(tg - tdCam) > 700 ? tg : tdCam + (tg - tdCam) * camK; }
+  if (menuOpen) return; const gerak = () => down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown'), luar = !tdDiDalam(P.x / SS, P.y / SS), basah = isRaining() && luar && !(hasGear('flysheet') && P.x > 1100 * SS && P.x < 1820 * SS && P.y < 800 * SS) && !rnDry();
+  if (basah) G.basah = Math.min(1, (G.basah || 0) + dt * (1 / 40 + 1 / 30));
+  if (tdActUpdate(dt, gerak)) return; if (!nap) tdHam = false; if (camp.hamT > now) { tdHam = true; hint(null); return; }
+  if (camp.cook) { cookUpdate2(dt); return; }
+  if (camp.sit) { advanceTime(dt * TIME_K); if (gerak()) { camp.sit = false; camp.seatAt = null; camp.cookAt = null; KJ.cc = null; P.y += 20 * SS; return; } hint('<kbd>E</kbd> Masak lagi · gerak untuk berdiri'); if (hit('e')) { KJ.cc = 'dapur'; menuCampCook(); } return; }
+  if (tdSit) { tdSit.t += dt; advanceTime(dt * TIME_K * 3); santaiAdd(dt * 0.5 * [1, 1.3, 1.45, 1.6][gTier('kursi')]); if (gTier('kursi') >= 3) energyAdd(dt * 0.05); if (gerak() && tdSit.t > 0.3) { tdSit = null; P.y = (TD_ALAT.kursi[1] + 36) * SS; return; } hint('🪑 Santai di teras (waktu lebih cepat) · gerak untuk berdiri'); return; }
+  walkUpdate(dt, 150, tdStand, klScale); advanceTime(dt * TIME_K);
+  const TP = tdPt(), jr = p => dist(P.x, P.y, p[0] * SS, p[1] * SS) / SS, dk0 = [['kasur', 105], ['tas', 85], ['cooler', 85]].map(([k, r]) => [k, jr(TP[k]) / r]).filter(q => q[1] < 1).sort((a, b) => a[1] - b[1])[0], dkt = luar ? null : dk0 && dk0[0];
+  if (P.x / SS > 2000 || (P.y / SS > 876 && Math.abs(P.x / SS - 600) < 150)) { tdKeluar(); return; }
+  if (TATA.on) { hint(`📐 Ketuk tanda <b>+</b> untuk menaruh barang · Nyaman ${tdNyaman()} · <kbd>R</kbd> Selesai`); if (hit('r')) { TATA.on = 0; sfx('click'); return; }
+    if (hit('e')) { const s = tdTapSlot(P.x / SS, P.y / SS - 45) || Object.keys(TD_SLOTS[tdSet()]).sort((a, b) => { const S = TD_SLOTS[tdSet()], d = q => Math.hypot(P.x / SS - S[q][0], P.y / SS - S[q][1]); return d(a) - d(b); })[0]; if (s) tdPilih(s); } return; }
+  if (hit('r')) { TATA.on = 1; sfx('click'); return; } const T = ' · <kbd>R</kbd> Tata';
+  if ((!dkt || dkt === 'kasur') && tdBarang()) return;
+  if (dkt === 'kasur') { hint('<kbd>E</kbd> 🛏️ Tidur / istirahat' + T); if (hit('e')) tdTidur(); return; }
+  if (dkt === 'cooler') { hint(`🧊 Cooler: <b>${G.cooler.length}/${coolerMax()}</b> ikan${iceS().own ? ' · <kbd>E</kbd> Ice box' : ''}`); if (iceS().own && hit('e')) tdBuka(iceMenu); return; }
+  if (dkt === 'tas') { hint('<kbd>E</kbd> 🎒 Tas, baju & model tenda' + T); if (hit('e')) tdBuka(tdTas); return; }
+  if (Math.abs(P.x / SS - 600) < 90 && P.y / SS > TD_RU[tdUk()][2] - 50) { hint('<kbd>E</kbd> / terus ↓ keluar tenda'); if (hit('e')) tdKeluar(); return; }
+  if (luar && tdAlat()) return;
+  hint(luar && !hasGear('flysheet') ? '⛺ Teras belum beratap. Beli <b>Flysheet</b> di Pos Jaga · <kbd>R</kbd> Tata' : `<kbd>R</kbd> 📐 Tata tenda · Nyaman ${tdNyaman()}`); }
+function tdRain(x0, y0, x1, y1, n, holes) { ctx.save(); ctx.beginPath(); for (const p of holes || [[x0, y0, x1, y1]]) ctx.rect(p[0] * SS, p[1] * SS, (p[2] - p[0]) * SS, (p[3] - p[1]) * SS); ctx.clip(); ctx.strokeStyle = 'rgba(210,230,250,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); const w = (x1 - x0) * SS, h = (y1 - y0) * SS; for (let i = 0; i < n; i++) { const x = x0 * SS + (i * 61.7) % w, y = y0 * SS + (now * 420 + i * 47) % (h + 20) - 14; ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 15); } ctx.stroke(); ctx.restore(); }
+function tdTeras(t) { const pn = tdPano(), G0 = IMG.tenda_teras_tanah, gr = Math.sin(now * 0.05) * 24; drawTOD(pn + '_siang', pn + '_sore', pn + '_malam', 144 + gr, 60, 1711, 360, 0, 0, TD_W * SS, 430 * SS); if (!G0 || G0.ph) return;
+  if (isRaining()) tdRain(0, 0, TD_W, 430, 170); ctx.drawImage(tdWaktu('tanah', G0, t), 0, 372 * SS, TD_W * SS, 570 * SS); }
+const TD_TW = {}; // rumput & atap diwarnai sesuai waktu, dibuat ulang hanya saat waktu bergeser
+function tdWaktu(k, im, t, q = 1) { const a = Math.round(t.sore * (1 - t.malam) * 12), b = Math.round(t.malam * 12); if (!a && !b) return im; const key = k + '|' + a + '|' + b, o = TD_TW[k.slice(0, 3)] = TD_TW[k.slice(0, 3)] || { c: document.createElement('canvas') }; if (o.key === key) return o.c;
+  const c = o.c; c.width = im.width; c.height = im.height; const g = c.getContext('2d'), m = (i, s, n) => Math.round(255 + ((s - 255) * a / 12 + (n - 255) * b / 12) * q); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${m(0, 255, 78)},${m(1, 196, 92)},${m(2, 140, 142)})`; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); o.key = key; return c; }
+function tdTerasBarang(items, t) { const night = t.malam > 0.4, cf = charFilter(), C = campState();
+  const one = (im, x, y, w, o = {}) => { if (!im) return; const X = x * SS, Y = y * SS, w1 = w * SS, h = w1 * im.height / im.width; items.push({ y: Y, d: () => { shadow(X, Y - 2, w1 * (o.rot ? 0.26 : 0.36)); ctx.save(); if (cf) ctx.filter = cf; if (o.rot) { ctx.translate(X, Y - h); ctx.rotate(o.rot); ctx.drawImage(im, -w1 / 2, 0, w1, h); } else ctx.drawImage(im, X - w1 / 2, Y - h, w1, h); ctx.restore(); if (o.fx) gearFx(o.fx, X, Y, w1, h, 2, night); if (o.d) o.d(X, Y, w1, h); if (o.act) actMark(X, Y - h - 16, Y + 28, null); } }); };
+  if (tdMeja()) one(IMG.kj_meja_dapur, ...TD_ALAT.dapur, 230, { act: 1, d: (X, Y, w, h) => { const L = KJ_TABLE.filter(hasGear), top = Y - h * 0.66; L.forEach((g, i) => { const im = kjImg(g); if (!im) return; const iw = ({ kompor: 66, ceret: 58, wajan: 80 })[g] * SS, ih = iw * im.height / im.width, ix = X + (L.length === 1 ? 0 : (i / (L.length - 1) - 0.5) * w * 0.62); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(im, ix - iw / 2, top - ih, iw, ih); ctx.restore(); if (camp.cook) gearFx(g, ix, top, iw, ih, 2, night); }); } });
+  const b = tdBesar(); if (b) one(kjImg(b), ...TD_ALAT.besar, 150, { act: !tdMeja(), fx: camp.cook ? b : null });
+  if (camp.cook && camp.cookAt && camp.cook.phase === 'cook') { const c = camp.cook; items.push({ y: camp.cookAt.y + 1, d: () => { const im = IMG['cp_' + COOK[c.k].img[cookStage(c)]]; if (im) { const w = 80 * SS, h = w * im.height / im.width; ctx.drawImage(im, camp.cookAt.x - w / 2, camp.cookAt.y - (tdMeja() ? 114 : 130) * SS - h, w, h); } } }); }
+  if (hasGear('lentera') && IMG.kj_tiang_lentera) { const T0 = IMG.kj_tiang_lentera; one(T0, ...TD_LT, 185 * T0.width / T0.height, { act: 1 }); }
+  if (hasGear('hammock')) { const nap2 = camp.hamT > now && IMG.hammock_bambi; one(nap2 ? IMG.hammock_bambi : IMG.cp_hammock, ...TD_ALAT.hammock, nap2 ? 320 : 240, { act: 1, rot: Math.sin(now * 1.4) * (nap2 ? 0.04 : 0.015) }); }
+  if (hasGear('kursi')) one(kjImg('kursi'), ...TD_ALAT.kursi, 118, { act: !tdSit }); if (hasGear('teleskop')) one(IMG.cp_teleskop, ...TD_ALAT.teleskop, 130, { act: 1, fx: 'teleskop' }); }
+function tdDecoDraw(items) { const S = TD_SLOTS[tdSet()], D = tdDeco(); for (const s in S) { const id = D[s], x = S[s][0] * SS, y = S[s][1] * SS; if (!id || (id === 'gitar' && tdAct && tdAct.k === 'gitar')) continue;
+  const im = IMG['kb_pb_' + id], Q = PERABOT[id]; if (!im || !Q) continue; const h = Q[2] * SS, w = h * im.width / im.height, luar = s[0] === 'T', cf = luar ? charFilter() : null;
+  items.push({ y, d: () => { shadow(x, y - 2, w * 0.4); ctx.save(); if (cf) ctx.filter = cf; ctx.translate(x, y); if (id === 'radio' && tdRadio) ctx.scale(1 + Math.sin(now * 12) * 0.012, 1 - Math.sin(now * 12) * 0.018); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore(); } }); } }
+function tdTataDraw() { if (!TATA.on || menuOpen) return; const S = TD_SLOTS[tdSet()], D = tdDeco(), im = IMG.fx_aksi, f = Math.floor(now * 5) % 4; for (const s in S) { const x = S[s][0] * SS, y = (S[s][1] - 45) * SS, z = (30 + Math.sin(now * 4) * 2), isi = !!D[s]; ctx.save(); ctx.globalAlpha = 0.92; ctx.fillStyle = '#2a170b'; ctx.fillRect(x - z - 3, y - z - 3, z * 2 + 6, z * 2 + 6); ctx.fillStyle = isi ? '#4f8a3c' : '#e0a650'; ctx.fillRect(x - z, y - z, z * 2, z * 2); ctx.fillStyle = isi ? '#6fb155' : '#f6cf80'; ctx.fillRect(x - z, y - z, z * 2, 6);
+  ctx.fillStyle = '#fff8e0'; if (isi) for (const q of [-12, -2, 8]) ctx.fillRect(x + q, y - 3, 6, 6); else { ctx.fillRect(x - 4, y - 15, 8, 30); ctx.fillRect(x - 15, y - 4, 30, 8); } ctx.restore(); if (im) ctx.drawImage(im, f * 64, 0, 64, 64, x + z - 14, y - z - 14, 28, 28); } }
+function tdDraw() { const t = tod(), k = tdType(), uk = tdUk(), TP = tdPt(), yf = TD_RU[uk][2], D = IMG['tenda_d_' + k], fly = hasGear('flysheet') ? gTier('flysheet') : 0, FL = fly && IMG['tenda_teras_fly' + fly]; ctx.save(); ctx.translate(-px(tdCam), 0); tdTeras(t);
+  if (FL && !FL.ph) ctx.drawImage(tdWaktu('fly' + fly, FL, t), 1060 * SS, 0, 980 * SS, 440 * SS); { const [hb, hf] = TD_RU[uk]; ctx.fillStyle = 'rgba(20,40,16,.34)'; for (const f of [[[568 - hf, yf + 40], [648 + hf, yf + 40], [688 + hf, yf + 68], [592 - hf, yf + 68]], [[600 + hb, 360], [668 + hf, yf + 28], [648 + hf, yf + 40], [600 + hf, yf + 40]]]) { ctx.beginPath(); f.forEach(([x, y]) => ctx.lineTo(x * SS, y * SS)); ctx.fill(); } }
+  if (D && !D.ph) ctx.drawImage(tdWaktu('dlm' + k, D, t, 0.62), 0, 0, W, H); // dalam tenda lebih terang (ada lentera)
+  const items = []; drawPlants(items, 'tenda'); tdTerasBarang(items, t); tdDecoDraw(items); tdKucingDraw(items); actMark(TP.kasur[0] * SS - 150 * SS, 380 * SS, TP.kasur[1] * SS, items); actMark(TP.tas[0] * SS, 280 * SS, TP.tas[1] * SS, items);
+  if (camp.sit) { const c = camp.cook, M = CAMP_HD, im = IMG.bambi_camp_hd, S0 = camp.seatAt, pose = c && c.phase === 'cook' ? COOK[c.k].pose[Math.floor(now * 3) % 2] : c && c.phase === 'eat' ? c.eatPose : 0, q = klScale(P.y) / M.k; if (im && S0) items.push({ y: S0.y, d: () => { shadow(S0.x, S0.y, 30); ctx.save(); ctx.translate(S0.x, 0); ctx.scale(-1, 1); ctx.drawImage(im, pose * M.w, 0, M.w, M.h, -M.ax * q, S0.y - (M.h - 1) * q, M.w * q, M.h * q); ctx.restore(); } }); } else if (!(camp.hamT > now) && !tdPoseDraw(items)) items.push({ y: P.y + (tdSit ? 4 : 0), d: () => drawPlayer(klScale(P.y)) }); items.sort((a, b) => a.y - b.y).forEach(i => i.d());
+  const L = IMG.tn_lentera, q = 1.05; if (L && uk === 's') { ctx.save(); ctx.translate(600 * SS, (tdSet() === 'dome' ? 118 : 104) * SS); ctx.rotate(Math.sin(now * 1.1) * 0.05); ctx.strokeStyle = '#3a2415'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 10); ctx.stroke(); ctx.drawImage(L, -L.width * q / 2, 8, L.width * q, L.height * q); ctx.restore(); }
+  const gl = Math.max(t.malam, t.sore * 0.4) * (0.94 + Math.sin(now * 7) * 0.03); if (gl > 0.02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [x, y, r, a] of uk === 's' ? [[600 + Math.sin(now * 1.1) * 4, 170, 470, 0.5]] : [[uk === 'm' ? 880 : 926, 330, 620, 0.5]]) { ctx.globalAlpha = a * gl; const g = ctx.createRadialGradient(x * SS, y * SS, 4, x * SS, y * SS, r * SS); g.addColorStop(0, 'rgba(255,196,110,1)'); g.addColorStop(0.45, 'rgba(255,170,80,.38)'); g.addColorStop(1, 'rgba(255,150,60,0)'); ctx.fillStyle = g; ctx.fillRect((x - r) * SS, 0, r * 2 * SS, H); } ctx.restore(); }
+  const nm = Math.max(t.malam, t.sore * 0.4), LT0 = hasGear('lentera') ? kjImg('lentera') : null, LT = LT0; // lentera di tiang teras, bisa dinyalakan/dipadamkan
+  if (LT) { const x = (TD_LT[0] + 24) * SS, y = (TD_LT[1] - 148) * SS, w = 46 * SS, h = w * LT.height / LT.width; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(now * 1.3) * 0.06); ctx.drawImage(LT, -w / 2, 0, w, h); ctx.restore(); }
+  if (nm > 0.02) { const L = []; if (LT && !campState().lampOff) L.push([TD_LT[0] + 24, TD_LT[1] - 130, 560, 0.55]); if (fly >= 3) for (const x of [1210, 1360, 1600, 1750]) L.push([x, 225, 170, 0.42]); if (camp.cook) L.push([1305, 500, 260, 0.4]); ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [x, y, r, a] of L) { ctx.globalAlpha = a * nm; const g = ctx.createRadialGradient(x * SS, y * SS, 4, x * SS, y * SS, r * SS); g.addColorStop(0, 'rgba(255,196,110,1)'); g.addColorStop(0.45, 'rgba(255,170,80,.34)'); g.addColorStop(1, 'rgba(255,150,60,0)'); ctx.fillStyle = g; ctx.fillRect((x - r) * SS, (y - r) * SS, r * 2 * SS, r * 2 * SS); } ctx.restore(); }
+  if (isRaining()) { const hf = TD_RU[uk][1]; tdRain(0, 0, TD_W, 941, 330, [[0, 0, 570 - hf, 941], [570 - hf, yf + 70, TD_W, 941], fly ? [1870, 0, TD_W, yf + 70] : [630 + hf, 0, TD_W, yf + 70]]); }
+  tdNotDraw(); tdTataDraw(); ctx.restore(); drawCookBar(); }
+
 function tdDermaga() { const k = G.tdDermaga || 'segitiga_krem', I = IMG['tn_' + k]; if (!I) return; const w = 172, h = w * I.height / I.width, x = TD_D.x, y = TD_D.y, cf = charFilter(), n = tod().malam; shadow(x, y - 4, w * 0.42);
   ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, x - w / 2, y - h + 6, w, h); ctx.restore();
   if (n > 0.05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 * n * (0.93 + Math.sin(now * 6) * 0.05); const g = ctx.createRadialGradient(x - 22, y - 48, 3, x - 22, y - 48, 92); g.addColorStop(0, 'rgba(255,200,115,1)'); g.addColorStop(1, 'rgba(255,150,60,0)'); ctx.fillStyle = g; ctx.fillRect(x - 120, y - 145, 200, 190); ctx.restore(); } }
@@ -15077,7 +15212,8 @@ function exitList() { const R0 = 0, L0 = Math.PI, D0 = Math.PI / 2, U0 = -Math.P
     case 'lembur': A.push([(LB_W - 70) * SS, 665 * SS, R0, lbCam, 0], [(LK_ENTRY[0] - 78) * SS, 772 * SS, Math.PI * 0.75, lbCam, 0]); break; // v470: panah di pojok kiri bawah papan (dulu menutupi tulisan SAWAH LEBAK), serong kiri-bawah
     case 'lebak': A.push([70 * SS, 665 * SS, L0, lkCam, 0]); break;
     case 'kawung': A.push([60 * SS, 655 * SS, L0, kkCam, 0]); break;
-    case 'klinik': case 'tokopancing': case 'tokobuku': case 'kos': case 'showroom': case 'minimarket': case 'tenda': A.push([843 * SS, 775 * SS, D0, 0, 0]); break;
+    case 'klinik': case 'tokopancing': case 'tokobuku': case 'kos': case 'showroom': case 'minimarket': A.push([843 * SS, 775 * SS, D0, 0, 0]); break;
+    case 'tenda': A.push([600 * SS, 850 * SS, D0, tdCam, 0]); if (P.x > 1100 * SS) A.push([1995 * SS, 700 * SS, 0, tdCam, 0]); break;
     case 'pabrik': A.push([857 * SS, 760 * SS, D0, 0, 0]); break;
     case 'galatama': case 'akbar': A.push([72 * SS, 845 * SS, L0, 0, 0]); break;
     case 'pantai': if (PANTAI_EXT()) A.push([2440 * SS, 600 * SS, R0, pantaiCam, 0]); break;
