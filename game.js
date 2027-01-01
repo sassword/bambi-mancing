@@ -9310,8 +9310,7 @@ const fishing = {
       if (L) { for (let i = 1; i < L.length - 1; i++) ctx.quadraticCurveTo(L[i].x, L[i].y, (L[i].x + L[i + 1].x) / 2, (L[i].y + L[i + 1].y) / 2); }
       ctx.lineTo(h.x, h.y); ctx.stroke();
       // pelampung/umpan
-      ctx.fillStyle = '#e74c3c'; ctx.beginPath(); ctx.arc(h.x, h.y, 4, 0, 7); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(h.x, h.y - 2, 2, 0, 7); ctx.fill();
+      umpanDraw(h, h.fly ? baitCur() : this.castBait || baitCur(), this.state);
       if (this.state === 'sink') { // lingkar jangkauan umpan
         ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(h.x, h.y, 120 + G.upg.bait * 30, 0, 7); ctx.stroke();
       }
@@ -14739,6 +14738,34 @@ function bkmTick() { if (!G || scene === 'title' || menuOpen || fadeTo || docume
   if (m >= end && !S.akhir) { S.akhir = 1; const n = bkmN(); if (!n && !S.tiba) chPushMsg(inv.id, inv.id === 'dimas' ? 'Nggak jadi kemah ya? Santai aja, kapan-kapan kita atur lagi.' : 'Kak, tadi nggak jadi datang ya? Nggak apa-apa, lain kali ya!'); else if (n && n < 4) toast(`🌙 ${nm} ${s === 'hutan' ? 'masuk tenda' : 'pamit pulang'}. Kemah bareng malam ini ${n}/4 kegiatan.`, 4500); save(); } }
 setInterval(() => { try { bkmTick(); } catch (e) { console.warn('kb', e); } }, 1200);
 
+// =====================================================================
+//  UMPAN DI KAIL (v580): tiap umpan punya gambar & gerakan sendiri. Lembar assets/extra/umpan_kail.webp (sel 96x104, mata kail di 48,3; hasil_ai/umpan/olah.py)
+//  UMP[umpan] = [baris, kolom (null = 4 gerakan)]. Umpan baru: tambah di sini + gambar; yang belum ada memakai bulatan lama
+// =====================================================================
+toLoad.umpan_kail = 'assets/extra/umpan_kail.webp';
+const UMP = { cacing: [0, null], cacingmerah: [1, null], udang: [2, null], pelet: [3, 0], lumut: [3, 1], adonan: [3, 2], rahasia: [3, 3] }, UMP_K = 0.5;
+function umpanDraw(h, b, st) {
+  const I = IMG.umpan_kail, U = UMP[b];
+  if (!U || !I || I.ph || !I.width) { ctx.fillStyle = '#e74c3c'; ctx.beginPath(); ctx.arc(h.x, h.y, 4, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(h.x, h.y - 2, 2, 0, 7); ctx.fill(); return; }
+  if (st === 'fight') { const a = fishing.stamina / (fishing.staminaMax || 1); if (a > 0.97) for (let i = 0; i < 5; i++) { ctx.fillStyle = 'rgba(235,215,170,.7)'; ctx.fillRect(h.x + Math.cos(i * 1.3 + now) * 14, h.y + 6 + Math.sin(i * 2.1 + now * 2) * 10, 2, 2); } return; } // sudah dimakan ikan
+  const t = now, air = !h.fly, K = UMP_K, bite = st === 'bite', ikut = air ? clamp(-(h.vx || 0) * 0.004, -0.5, 0.5) : Math.sin(t * 14) * 0.5; // tertinggal di belakang arah gerak
+  let fr = U[1], rot = ikut + Math.sin(t * 1.7) * 0.07, dy = 0;
+  if (fr === null) {
+    if (b === 'udang') { const c = t % 3.2; if (c < 0.34) { fr = 2; rot += Math.sin(c / 0.34 * Math.PI) * -0.55; } else fr = [0, 1, 3, 1][Math.floor(t * 7) % 4]; } // sesekali menyentak mundur
+    else fr = b === 'cacing' ? [0, 1, 2, 3, 2, 1][Math.floor(t * 3.6) % 6] : [0, 1, 2, 3][Math.floor(t * 8) % 4];
+  }
+  if (bite) { rot += Math.sin(t * 46) * 0.4; dy = Math.sin(t * 38) * 2.5; }
+  // yang larut di air digambar di belakang umpan
+  if (air && b === 'adonan') for (let i = 0; i < (HEMAT ? 3 : 6); i++) { const q = (t * 0.28 + i / (HEMAT ? 3 : 6)) % 1, x = h.x + Math.sin(i * 2.4 + t * 0.7) * (5 + q * 16) - (h.vx || 0) * q * 0.2; ctx.fillStyle = `rgba(255,240,200,${(0.2 * (1 - q)).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, h.y + 20 - q * 34, 5 + q * 13, 0, 7); ctx.fill(); }
+  if (b === 'rahasia') { const p = 0.5 + Math.sin(t * 3) * 0.5, g = ctx.createRadialGradient(h.x, h.y + 20, 2, h.x, h.y + 20, 32); g.addColorStop(0, `rgba(255,215,90,${(0.34 + p * 0.22).toFixed(3)})`); g.addColorStop(1, 'rgba(255,215,90,0)'); ctx.fillStyle = g; ctx.fillRect(h.x - 32, h.y - 12, 64, 64); }
+  const w = 96, hh = 104, sx = fr * w, sy = U[0] * hh;
+  ctx.save(); ctx.translate(h.x, h.y + dy); ctx.rotate(rot);
+  if (b === 'lumut') { const n = 13, sh = hh / n; for (let i = 0; i < n; i++) { const q = Math.max(0, i - 3) / n, ox = Math.sin(t * 2.6 - i * 0.55) * q * 9; ctx.drawImage(I, sx, sy + i * sh, w, sh, -48 * K + ox, (i * sh - 3) * K, w * K, sh * K + 0.6); } }
+  else ctx.drawImage(I, sx, sy, w, hh, -48 * K, -3 * K, w * K, hh * K);
+  ctx.restore();
+  if (air && b === 'pelet') for (let i = 0; i < (HEMAT ? 4 : 7); i++) { const q = (t * 0.42 + i * 0.37) % 1, x = h.x + Math.sin(i * 3.1) * 9 + Math.sin(t * 2 + i) * 3 - (h.vx || 0) * q * 0.15; ctx.fillStyle = `rgba(${i % 2 ? '190,120,60' : '226,160,92'},${(0.95 * (1 - q)).toFixed(2)})`; const z = 3.2 - q * 1.4; ctx.fillRect(x, h.y + 26 + q * 30, z, z); }
+  if (b === 'rahasia') for (let i = 0; i < 4; i++) { const q = (t * 0.9 + i * 0.25) % 1, a = i * 1.9 + Math.floor(t * 0.9 + i * 0.25) * 2.3, x = h.x + Math.cos(a) * 20, y = h.y + 20 + Math.sin(a) * 17, z = Math.sin(q * Math.PI) * 4.5; ctx.fillStyle = '#fff3b0'; ctx.fillRect(x - z, y - 0.8, z * 2, 1.6); ctx.fillRect(x - 0.8, y - z, 1.6, z * 2); }
+}
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
