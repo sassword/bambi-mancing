@@ -7591,7 +7591,7 @@ const potNear = () => { if (R.y >= POT_Y + (LY.potReach || 132)) return null; if
 
 // ---------------------------------------------------------------- PEGAWAI (gaya Dave the Diver): pelayan, peracik minuman, pemasok (koki hanya satu)
 const STAFF_NAMES = ['Asep', 'Neng Lilis', 'Ujang Ade', 'Teh Imas', 'Kang Dedi', 'Euis Kartika', 'Cecep', 'Rina', 'Mang Odon', 'Iis', 'Dadan', 'Siti Nurhaliza', 'Agus', 'Wulan', 'Jajang', 'Nining'];
-const STAFF_ROLES = { pelayan: { ic: '🧽', name: 'Pelayan', desc: 'antar pesanan & minuman, bersihkan meja' }, minuman: { ic: '🥤', name: 'Peracik Minuman', desc: 'racik minuman di meja minuman & antar ke pelanggan' }, pemasok: { ic: '🛒', name: 'Pemasok', desc: 'belanja bahan masak & beli ikan tiap hari' } };
+const STAFF_ROLES = { pelayan: { ic: '🧽', name: 'Pelayan', desc: 'antar pesanan & minuman, bersihkan meja' }, minuman: { ic: '🥤', name: 'Peracik Minuman', desc: 'racik minuman di meja minuman & antar ke pelanggan' }, pemasok: { ic: '🛒', name: 'Pemasok', desc: 'belanja bahan masak & beli ikan tiap hari (tidak tampak di warung)' } };
 const STAFF_SKILLS = { rajin: { name: 'Rajin', desc: 'bersihkan meja 2× lebih cepat' }, senyum: { name: 'Murah Senyum', desc: 'pelanggan +20% lebih sabar' }, sigap: { name: 'Sigap', desc: 'jalan jauh lebih cepat' }, hemat: { name: 'Hemat', desc: 'belanja 20% lebih murah' }, jago: { name: 'Jago Racik', desc: 'racik minuman 1,5× lebih cepat' } };
 const STAFF_LV_MAX = 10;
 // skill pamungkas (Lv 5) per peran & Pegawai Teladan (Lv 10) — gaya Dave the Diver
@@ -7647,7 +7647,9 @@ const venNext = v => { const L = ['warung', 'kafe'].concat(kwRmOpen() ? ['kawi']
 function staffStart(S) {
   staffFix();
   S.staff = staffHere(VENUE).filter(s => s.role !== 'pemasok').map((s, i) => ({ s, x: WR.door.x + (i - 0.5) * 50, y: Math.min(WR.door.y - 30, 660), task: null, path: null, t: 0, dir: 'u', carry: null }));
-  S.wages = 0; S.stServed = 0; S.stClean = 0;
+  S.wages = 0; S.stServed = 0; S.stClean = 0; if (S.staff.length && kplS().fokus) { S.fokus = 1; kplS().fokus = 0; }
+  if (S.staff.length) setTimeout(() => toast(`👥 <b>${S.staff.map(w => w.s.name).join(' & ')}</b> <span>masuk kerja</span>`, 3500), 900); // v568: dulu masuk tanpa kabar, dikira tidak datang
+  else { const L = (G.staff || []).filter(s => s.role !== 'pemasok' && s.venue !== VENUE); if (L.length) setTimeout(() => toast(`👥 <b>${L.map(s => s.name).join(' & ')}</b> <span>bertugas di tempat lain. Pindahkan lewat Papan Menu.</span>`, 4500), 900); }
   for (const s of G.staff || []) if (s.role === 'pemasok' && s.lastDay !== G.day) staffBuy(s);
 }
 function staffBuy(s) { // pemasok belanja harian
@@ -7669,7 +7671,7 @@ const potStand = d => { const p = pots().find(p => p.dish === d); return p ? { x
 const staffRoute = (w, to) => [{ x: WR.door.x, y: w.y }, { x: WR.door.x, y: to.y }, to];
 function staffUpdate(dt, S) {
   for (const w of S.staff || []) {
-    const s = w.s, sp = (110 + s.st.cepat * 14 + s.lv * 6) * (hasSk(s, 'sigap') ? 1.35 : 1) * (hasSk(s, 'kilat') ? 1.25 : 1) * moodK(s) * teamK(S) * dt;
+    const s = w.s, sp = (110 + s.st.cepat * 14 + s.lv * 6) * (hasSk(s, 'sigap') ? 1.35 : 1) * (hasSk(s, 'kilat') ? 1.25 : 1) * moodK(s) * teamK(S) * (S.fokus ? 1.1 : 1) * dt;
     w.t += dt;
     if (w.serveT > 0) { w.serveT -= dt; continue; } // jeda pose menyajikan
     if (w.path) { // jalan
@@ -7720,14 +7722,14 @@ function drawStaff(w) {
     let pc = -1, bottom = w.y; // pose (sel 170×210, digambar setengah ukuran)
     if (w.serveT > 0) { pc = 2; bottom = w.y - 36; }
     else if (cleaning) { pc = Math.floor(now * 5) % 2; bottom = w.y - 36; }
-    else if (!moving && !w.carry && !w.task) pc = 3;
+    else if (!moving && !w.carry && !w.task && !w.kumpul) pc = 3;
     if (pose && pc >= 0) { ctx.drawImage(pose, pc * 170, row * 210, 170, 210, w.x - 42.5, bottom - 104, 85, 105); return; }
     const sheet = IMG[(w.carry ? 'pg_nampan' : 'pg_jalan') + row];
     const dr = { d: 0, l: 1, r: 2, u: 3 }[w.dir || 'd'], f = moving ? Math.floor(w.t * 8) % 4 : 0;
     if (sheet) ctx.drawImage(sheet, (dr * 4 + f) * 112, 0, 112, 184, w.x - 28, w.y - 92, 56, 92);
     else { const ws = WALKSHEET[w.s.look]; if (ws && IMG[ws[0]]) ctx.drawImage(IMG[ws[0]], (dr * 4 + f) * 112, 0, 112, 184, w.x - 28, w.y - 92, 56, 92); }
   });
-  label(`${STAFF_ROLES[w.s.role].ic} ${w.s.name}`, w.x, w.y - 100 * k, 11, '#bfe6ff');
+  label(`${STAFF_ROLES[w.s.role].ic} ${w.s.name}`, w.x, w.y - 102 * k, 14, '#9fe0ff');
 }
 // --- panel pegawai di papan menu
 function staffPanel(body) {
@@ -7763,13 +7765,13 @@ function staffPanel(body) {
   for (const c of C.list) {
     const hc = staffHireCost(c), R0 = STAFF_ROLES[c.role];
     body.append(el('div', { class: 'row' }, el('div', { html: staffFace(c, 46) }), el('div', { class: 'grow', html: `<b>${c.name}</b> · ${stat(c)} · ✨${STAFF_SKILLS[c.skill].name}<div class="sub">Cocok jadi ${R0.ic} ${R0.name} · ${STAFF_SKILLS[c.skill].desc} · gaji ${rp(staffWage(c))}/shift</div>` }),
-      button(`Rekrut ${rp(hc)}`, 'green', () => { G.money -= hc; c.venue = VENUE; G.staff.push(c); C.list = C.list.filter(o => o !== c); sfx('catch'); toast(`🤝 ${c.name} bergabung sebagai ${R0.name}!`); menuRefresh(); }, G.money < hc || resto.active)));
+      button(`Rekrut ${rp(hc)}`, 'green', () => { G.money -= hc; c.venue = VENUE; G.staff.push(c); C.list = C.list.filter(o => o !== c); sfx('catch'); toast(`🤝 <b>${c.name}</b> <span>bergabung!</span> <span>${c.role === 'pemasok' ? 'Pemasok tidak tampak di warung: dia belanja sendiri tiap kali kamu buka.' : 'Mulai bekerja saat kamu buka di sini.'}</span>`, 5000); menuRefresh(); }, G.money < hc || resto.active)));
   }
 }
 const resto = {
   S: null,
   start() {
-    energyAdd(-15); this.v = VENUE; const sh = shiftNow(VENUE) || SHIFTS[VENUE][SHIFTS[VENUE].length - 1];
+    energyAdd(-[18, 11, 7, 5][Math.min(3, staffHere(VENUE).filter(s => s.role !== 'pemasok').length)]); this.v = VENUE; /* v569: sendirian lebih menguras energi */ const sh = shiftNow(VENUE) || SHIFTS[VENUE][SHIFTS[VENUE].length - 1];
     this.S = { shift: sh, m0: G.minute, dirty: new Set(), staff: [], t: 0, len: sh.len, spawnT: 1.5, cust: [], served: 0, lost: 0, income: 0, tips: 0, done: false, pops: [], kasirT: 0 };
     staffStart(this.S);
     if (VENUE === 'kawi') { const M = kwRm(); if (kwFestOn()) { this.S.fest = true; setTimeout(() => toast('🎪 <b>Festival Kuliner Kawi!</b> Pengunjung membludak, harga +20%. Masak sempurna sebanyak mungkin untuk juri!', 4500), 1200); } if (dow(G.day) === 6) { this.S.malming = true; setTimeout(() => toast('🎉 <b>Malam Minggu!</b> Jalan Kawi ramai, pelanggan datang lebih cepat.', 3500), 2500); } if (!M.ibu) this.S.ibuWait = true; else if (Math.random() < 0.35) this.S.guestWait = KW_GUESTS[Math.floor(Math.random() * KW_GUESTS.length)];
@@ -7783,12 +7785,15 @@ const resto = {
     const S = this.S; if (!S || S.done || menuOpen) return;
     S.t += dt; G.minute = Math.max(S.m0, S.shift.from) + Math.min(1, S.t / S.len) * S.shift.span;
     S.kasirT = Math.max(0, S.kasirT - dt);
+    if (!S.ramai && pkN() >= 1 && S.t > S.len * 0.4 && S.t < S.len * 0.8) { S.ramai = S.t + S.len * 0.3; S.spawnT = Math.min(S.spawnT, 1); sfx('bell'); toast('🔔 <b>Jam ramai!</b> <span>Pelanggan berdatangan sekaligus.</span>', 3200); } // v569: di sini terasa butuh pegawai
     // ---- pelanggan baru (hanya pesan menu yang ada di panci)
     S.spawnT -= dt;
     const free = SEATS.filter(s => seatOpen(s) && !S.dirty.has(s) && !S.cust.some(c => c.seat === s)); // kursi dengan piring kotor harus dibersihkan dulu
     const inPot = new Set(pots().map(p => p.dish)), menu = VD().filter(d => this.avail(d) > 0 && inPot.has(d)); // hanya menu yang ada di panci
+    if (pkN() >= 1 && S.t < S.len && S.spawnT <= 0 && !free.length && menu.length && S.dirty.size) { // v569: tamu balik lagi karena meja belum dibersihkan
+      S.batal = (S.batal || 0) + 1; S.spawnT = S.ramai > S.t ? 4 : 7; if (!S.batalT || S.t - S.batalT > 14) { S.batalT = S.t; sfx('pop'); toast('🧽 <b>Ada tamu batal masuk.</b> <span>Mejanya masih kotor semua.</span>', 2600); } }
     if (S.t < S.len && S.spawnT <= 0 && free.length && menu.length) {
-      S.spawnT = Math.max(2, (rand(5, 9) - (G.stars || 1) * 0.6) * (G.today && G.today.event === 'festival' ? 0.6 : 1) * S.shift.spawn * (S.malming ? 0.75 : 1) * (S.fest ? 0.7 : 1) * (mitraVenueLv(VENUE) >= 5 ? 0.85 : 1));
+      S.spawnT = Math.max(2, (rand(5, 9) - (G.stars || 1) * 0.6) * (G.today && G.today.event === 'festival' ? 0.6 : 1) * S.shift.spawn * (S.malming ? 0.75 : 1) * (S.fest ? 0.7 : 1) * (S.ramai > S.t ? 0.45 : 1) * (mitraVenueLv(VENUE) >= 5 ? 0.85 : 1)); if (S.ramai > S.t) S.spawnT = Math.max(1.2, S.spawnT);
       const occ = t => S.cust.filter(c => c.seat.t === t && c.state !== 'gone').length, mn = Math.min(...free.map(f => occ(f.t)));
       const pool = free.filter(f => occ(f.t) === mn), seat0 = pool[Math.floor(Math.random() * pool.length)]; // isi meja yang paling sepi dulu → semua meja terpakai
       const jr = pkJuri(S, menu), spc = !jr && VENUE !== 'kawi' && spSpawnOk(S, menu); if (spc) spc.came++;
@@ -7799,7 +7804,7 @@ const resto = {
       if (uj) S.ujangCame = true;
       const vip = !!spc || (!uj && !jr && !tm && (G.stars || 1) >= 2 && Math.random() < 0.1), critic = !uj && !jr && !tm && !S.criticCame && Math.random() < 0.12;
       if (critic) S.criticCame = true;
-      const pat = (42 + G.upg.decor * 10 + (vip ? 10 : 0) + staffPatBonus() + (mitraVenueLv(VENUE) >= 3 ? 6 : 0)) * dk('pat') * wSabar() * (jmOn('kunyit') ? 1.2 : 1);
+      const pat = (42 + G.upg.decor * 10 + (vip ? 10 : 0) + staffPatBonus() + (mitraVenueLv(VENUE) >= 3 ? 6 : 0)) * dk('pat') * wSabar() * (jmOn('kunyit') ? 1.2 : 1) * (S.ramai > S.t ? 0.75 : 1); // v569: jam ramai = lebih tidak sabar
       S.cust.push({ vip, sp: !!spc, critic, seat, order, drink, x: WR.door.x, y: 718, state: 'in', t: 0, pat, patMax: pat, leg: 0,
         tumi: tm, look: uj ? 25 : tm ? 62 : VENUE === 'kafe' ? restoLook(S, K_LOOKS) : VENUE === 'kawi' ? (S.ibuWait ? 49 : S.guestWait && S.t > 8 ? S.guestWait[1] : restoLook(S, KW_RM_LOOKS)) : restoLook(S, W_LOOKS), ibu: VENUE === 'kawi' && !tm && !!S.ibuWait, guest: VENUE === 'kawi' && !tm && !S.ibuWait && S.guestWait && S.t > 8 ? S.guestWait : null, ujang: uj, gotFood: false, gotDrink: false,
         path: seatPathIn(seat) });
@@ -7917,15 +7922,15 @@ const resto = {
     for (const w of S.staff || []) w.s.mood = Math.max(0, Math.min(100, staffMood(w.s) - 8 + (w === best && (w.n || 0) > 0 ? 6 : 0)));
     for (const p of R.carry.filter(p => p.dish)) { G.dishes[p.dish]++; (G.dishPrices[p.dish] = G.dishPrices[p.dish] || []).unshift(p.price); }
     R.carry = []; R.mix = R.clean = null; if (this.v === 'kawi') { const m0 = G.money; kwRmEnd(S); kwBook({ k: 'bambi', inc: S.income + S.tips + (S.allBonus || 0) + (G.money - m0), wage: S.wages, served: S.served }); } save();
-    if (this.v !== 'kawi') S.kawiTxt = restoEndTxt(S);
+    const kplTxt = kplCatat(S); if (this.v !== 'kawi') S.kawiTxt = restoEndTxt(S);
     openMenu(`${sh.ic} ${sh.name} Selesai`, body => {
       body.append(el('div', { html: `<h3>${soldOut ? '🎉 Panci habis terjual!' : 'Rekap ' + sh.name}</h3>
-        ${S.allBonus ? `<div style="background:#fff3c4;border:2px solid #d4ac0d;border-radius:6px;padding:6px 10px;margin:4px 0">🏆 <b>Semua terlayani!</b> Tidak ada yang kecewa → bonus <b>${rp(S.allBonus)}</b> & pengikut +3</div>` : S.lost ? `<div class="sub">⏰ ${S.lost} pelanggan pergi karena menunggu terlalu lama. Layani lebih cepat atau tambah pegawai!</div>` : ''}Pelanggan puas: <b>${S.served}</b> · ⚡ cepat <b>${S.fastN || 0}</b> · 🔥 combo terbaik <b>×${S.comboMax || 0}</b><br>Pelanggan kecewa: <b>${S.lost}</b><br>Meja dibersihkan: <b>${S.cleaned || 0}</b> 🧽<br>${S.staff && S.staff.length ? `Pegawai: ${S.staff.map(w => STAFF_ROLES[w.s.role].ic + ' ' + w.s.name).join(', ')} · mengantar <b>${S.stServed}</b>, bersih <b>${S.stClean}</b> · gaji <b>-${rp(S.wages)}</b><br>` : ''}
-        ${S.kawiTxt || ''}Penjualan: <b>${rp(S.income)}</b><br>Tip: <b>${rp(S.tips)}</b><br>Total uang: <b>${rp(G.money)}</b><div class="dlg-req" style="margin-top:6px">${pkKartu()}</div>` }));
+        ${S.allBonus ? `<div style="background:#fff3c4;border:2px solid #d4ac0d;border-radius:6px;padding:6px 10px;margin:4px 0">🏆 <b>Semua terlayani!</b> Tidak ada yang kecewa → bonus <b>${rp(S.allBonus)}</b> & pengikut +3</div>` : S.lost ? `<div class="sub">⏰ ${S.lost} pelanggan pergi karena menunggu terlalu lama. Layani lebih cepat atau tambah pegawai!</div>` : ''}Pelanggan puas: <b>${S.served}</b> · ⚡ cepat <b>${S.fastN || 0}</b> · 🔥 combo terbaik <b>×${S.comboMax || 0}</b><br>Pelanggan kecewa: <b>${S.lost}</b><br>${S.batal ? `Batal masuk (meja kotor): <b>${S.batal}</b><br>` : ''}Meja dibersihkan: <b>${S.cleaned || 0}</b> 🧽<br>${S.staff && S.staff.length ? `Pegawai: ${S.staff.map(w => STAFF_ROLES[w.s.role].ic + ' ' + w.s.name).join(', ')} · mengantar <b>${S.stServed}</b>, bersih <b>${S.stClean}</b> · gaji <b>-${rp(S.wages)}</b><br>` : ''}
+        ${kplTxt}${S.kawiTxt || ''}Penjualan: <b>${rp(S.income)}</b><br>Tip: <b>${rp(S.tips)}</b><br>Total uang: <b>${rp(G.money)}</b><div class="dlg-req" style="margin-top:6px">${pkKartu()}</div>` }));
       if (best && (best.n || 0) > 0) body.append(el('div', { class: 'row', html: `${staffFace(best.s, 46)}<div class="grow">🏅 <b>Pegawai terbaik shift ini: ${best.s.name}</b><div class="sub">${best.n} tugas beres · semangat naik ${moodIc(staffMood(best.s))}</div></div>` }));
       iklTip(body, S, this.v);
   if (nx) body.append(el('div', { class: 'sub', html: `Shift berikutnya: ${nx.ic} <b>${nx.name}</b> jam ${clock(nx.from)}–${clock(nx.to)}. Masak & isi panci lagi dulu!` }));
-      body.append(el('div', { class: 'big-actions' }, kafe || this.v === 'kawi' || !last ? button(nx ? '👍 Lanjut (siapkan shift berikutnya)' : '👍 Lanjut', 'green', () => closeMenu()) : button('😴 Tidur → Hari berikutnya', 'green', () => { closeMenu(); sleep(); }), ...(kafe || !last ? [] : [button('Nanti dulu', '', () => closeMenu())])));
+      body.append(el('div', { class: 'big-actions' }, ...kplTombol(S), kafe || this.v === 'kawi' || !last ? button(nx ? '👍 Lanjut (siapkan shift berikutnya)' : '👍 Lanjut', 'green', () => closeMenu()) : button('😴 Tidur → Hari berikutnya', 'green', () => { closeMenu(); sleep(); }), ...(kafe || !last ? [] : [button('Nanti dulu', '', () => closeMenu())])));
     });
   },
 };
@@ -8549,7 +8554,7 @@ function warungDraw() {
     list.push({ y: beside ? t.y - TBL_H / 2 + 1 : t.y + TBL_H * 0.4, f: () => drawTableBody(t) });
   }
   if (resto.active) for (const c of resto.S.cust) if (c.seat.back && SEATED_ST.includes(c.state)) list.push({ y: c.seat.t.bar ? c.seat.y + 50 : c.seat.t.sortY + 0.5, f: () => drawBackSeated(c) });
-  if (resto.active && resto.S.staff) for (const w of resto.S.staff) list.push({ y: w.y, f: () => drawStaff(w) });
+  if (resto.active && resto.S.staff) for (const w of resto.S.staff) list.push({ y: w.y, f: () => drawStaff(w) }); if (KPL) for (const w of KPL) list.push({ y: w.y, f: () => drawStaff(w) });
   list.push({ y: CHEF.y, f: drawKitchen });
   if (resto.active) for (const c of resto.S.cust) if (['in', 'out', 'toPay', 'paying'].includes(c.state)) list.push({ y: c.y, f: () => drawWalker(c) });
   list.push({ y: R.y, f: drawBambiIn });
@@ -14395,6 +14400,61 @@ function panduTawar(L) { document.body.classList.add('scene-mode'); const ya = (
   sceneShow(L[0][0], L[0][1], `<span>${L[0][2]}</span> <span>Mau dijelaskan dulu ada apa saja di sini?</span>`, [a, b]); ujang.next = ya; sfx('pop'); }
 function keysLepas() { for (const k in keys) keys[k] = false; P.moving = false; }
 baruTick = (f0 => function () { f0(); panduTick(); })(baruTick);
+// =====================================================================
+//  KUMPUL SETELAH TUTUP (v569, permintaan pemilik): sendirian terasa berat, ada pegawai terasa lega.
+//  Jam ramai + energi sesuai jumlah pegawai (di resto.start/update); setelah tutup boleh ngobrol dengan pemilik & pegawai.
+//  G.tutup {solo: hasil terakhir saat sendirian, lega: hari pertama dibantu, day: hari bonus terakhir, fokus, ct: {id pegawai: cerita ke-}, saran}
+// =====================================================================
+const kplS = () => G.tutup || (G.tutup = { ct: {} });
+let KPL = null; // pegawai yang sedang berkumpul [{s, x, y, dir}]
+const KPL_POS = [[545, 540, 'r'], [735, 540, 'l'], [640, 466, 'd']];
+const kplFoto = {}; // potret dari sprite pegawai yang sama (kepala dari pose berdiri, pose bawa piring)
+function kplPotret(s) { const row = staffRow(s); if (kplFoto[row]) return kplFoto[row]; const im = IMG.pg_pose; if (!im || im.ph) return null;
+  const c = document.createElement('canvas'); c.width = 480; c.height = 160; const g = c.getContext('2d'); g.imageSmoothingEnabled = true;
+  [[3, 42, 28], [2, 40, 36], [0, 36, 38]].forEach(([k, x, y], j) => g.drawImage(im, k * 170 + x, row * 210 + y, 96, 96, j * 160, 0, 160, 160)); return kplFoto[row] = c.toDataURL('image/png'); }
+function kplSpk(s, i) { SPK['tim' + i] = { name: s.name, face: kplPotret(s), ic: STAFF_ROLES[s.role].ic }; return 'tim' + i; }
+function kplPemilik() { if (VENUE === 'kawi') return 'b'; if (VENUE === 'kafe') return jwOut('odo') ? null : 'o'; return jwOut('dadang') ? 'e' : 'd'; }
+// dipanggil di resto.end: catat hasil, kembalikan kalimat pembanding untuk rekap
+function kplCatat(S) { const T = kplS(), n = (S.staff || []).length; if (!n) { if (S.served + S.lost > 0) T.solo = { p: S.served, k: S.lost }; return ''; }
+  const o = T.solo; if (!o || (S.served <= o.p && S.lost >= o.k)) return ''; return `<div class="dlg-req"><span>Waktu sendirian:</span> <b>${o.p}</b> <span>puas,</span> <b>${o.k}</b> <span>kecewa.</span> <span>Sekarang bareng tim:</span> <b>${S.served}</b> <span>puas,</span> <b>${S.lost}</b> <span>kecewa.</span></div>`; }
+const kplBisa = S => (S.staff || []).length > 0 || (kplPemilik() && kplPemilik() !== 'b' && pkN() >= 1 && !(G.staff || []).length && G.day >= (kplS().saran || 0));
+const KPL_CERITA = [
+  ['Dulu saya jualan gorengan keliling, Bos. Sekarang enak, pelanggannya yang datang ke kita.', 'Kalau kangen, gorengannya boleh masuk menu, lho.'],
+  ['Adik saya baru masuk SMP. Gaji bulan ini buat beli sepatunya.', 'Semoga betah sekolahnya. Salam buat adikmu.'],
+  ['Tadi ada anak kecil bilang masakan di sini paling enak sedunia. Saya jadi ikut bangga.', 'Itu karena kamu mengantarnya sambil senyum.'],
+  ['Saya sebenarnya takut ikan hidup, Bos. Jangan bilang siapa-siapa, ya.', 'Pantas kamu selalu menunggu sampai matang.'],
+  ['Kemarin malam saya latihan bawa nampan di rumah. Piring Ibu pecah dua.', 'Aduh. Latihannya di sini saja, piringnya lebih kuat.'],
+  ['Suatu hari saya mau punya warung sendiri. Kecil saja, yang penting ramai.', 'Nanti aku jadi pelanggan pertamamu.'],
+  ['Ada pelanggan yang pesan hal yang sama tiap datang. Sekarang saya sudah hafal sebelum dia duduk.', 'Yang begitu yang bikin orang balik lagi.'],
+  ['Kaki saya pegal, tapi entah kenapa kalau warung tutup malah kangen ramainya.', 'Aku juga. Aneh, ya.'],
+];
+function kplBuka(S) { const list = (S.staff || []).slice(0, 3); KPL = list.map((w, i) => ({ s: w.s, n: w.n || 0, x: KPL_POS[i][0], y: KPL_POS[i][1], dir: KPL_POS[i][2], t: 0, kumpul: 1 })); menuOpen = true; hint(null);
+  fadeBlink(() => { R.x = 640; R.y = list.length > 2 ? 652 : list.length ? 590 : 560; R.dir = 'u'; R.moving = false; document.body.classList.add('tur'); menuOpen = true; kplObrol(S); }); }
+function kplTutup(S) { KPL = null; document.body.classList.remove('tur'); ujDialogClose(); save();
+  if (VENUE === 'warung' && S.shift.id === 'malam') openMenu('🌙 Warung sudah beres', body => body.append(el('div', { class: 'big-actions' }, button('😴 Tidur → Hari berikutnya', 'green', () => { closeMenu(); sleep(); }), button('Nanti dulu', '', () => closeMenu())))); }
+function kplObrol(S) { const T = kplS(), pm = kplPemilik(), tim = KPL.map((w, i) => kplSpk(w.s, i)), L = []; T.ct = T.ct || {};
+  const id = pm === 'o' ? 'odo' : pm === 'e' ? 'euis' : pm === 'd' ? 'dadang' : null;
+  if (!tim.length) { T.saran = G.day + 3; // sendirian padahal sudah boleh punya pegawai
+    L.push([pm, 0, S.lost ? 'Tadi ada yang pulang sebelum sempat makan, Nak. Masak, mengantar, bersih-bersih, semuanya kamu sendiri.' : 'Semua kebagian, tapi lihat tuh keringatmu, Nak. Masak, mengantar, bersih-bersih, semuanya sendiri.'],
+      ['b', 2, 'Iya… kakiku rasanya sudah bukan kakiku.'], [pm, 1, 'Peringkatmu sudah cukup buat punya pegawai. Pasang lowongan di Papan Menu, besok pagi pelamarnya datang.']);
+    return kplJalan(L, () => kplTutup(S)); }
+  const i0 = KPL.reduce((b, w, i) => w.n > KPL[b].n ? i : b, 0), iL = KPL.reduce((b, w, i) => staffMood(w.s) < staffMood(KPL[b].s) ? i : b, 0);
+  if (!T.lega) { T.lega = G.day; L.push(pm && pm !== 'b' ? [pm, 1, 'Nah, beda kan rasanya? Waktu sendirian kamu sampai lari-lari, Nak.'] : ['b', 1, 'Malam ini beda sekali. Waktu sendirian aku sampai lari-lari.'],
+    ['b', 1, 'Iya. Baru kali ini aku sempat tarik napas waktu pelanggan lagi penuh.'], [tim[i0], 1, 'Besok saya datang lagi ya, Bos. Jangan dikerjakan sendiri semua!']); }
+  else { const A = S.lost ? ['Tadi ada yang pulang sebelum makan. Tidak apa-apa, kita benahi sama-sama.', 0] : S.ramai ? ['Waktu jam ramai tadi aku sempat deg-degan. Ternyata semua kebagian.', 1] : ['Hari ini lancar. Piring bersih, pelanggan pulang senang.', 1];
+    L.push([pm || 'b', A[1], A[0]]);
+    if (staffMood(KPL[iL].s) < 35) L.push([tim[iL], 2, 'Jujur, saya agak capek belakangan ini, Bos.'], ['b', 0, 'Makasih sudah bilang. Kita cari cara supaya kamu tidak kecapekan.']);
+    else { const w = KPL[i0], n = (T.ct[w.s.id] || 0); const C = KPL_CERITA[(n + String(w.s.name).length) % KPL_CERITA.length]; T.ct[w.s.id] = n + 1; L.push([tim[i0], 0, C[0]], ['b', 1, C[1]]); } }
+  kplJalan(L, () => { if (T.day === G.day) return kplJalan([[tim[i0], 1, 'Kami pamit dulu ya, Bos. Sampai nanti!']], () => kplTutup(S)); kplPilih(S, tim, i0, id); }); }
+function kplJalan(L, cb) { let i = 0; const st = () => { if (i >= L.length) return cb(); const q = L[i++], b = el('button', { class: 'btn green' }, 'Lanjut ▶ (E)'); b.onclick = st; sceneShow(q[0], q[1], q[2], [b]); if (q[0] === 'n') $('dlg-name').innerHTML = '<span class="dlg-heart">Makan bareng</span>'; ujang.next = st; sfx('pop'); }; st(); }
+function kplPilih(S, tim, i0, id) { const T = kplS(), sisa = Object.keys(G.dishes).filter(d => dishVenue(d) === VENUE && G.dishes[d] > 0).sort((a, b) => G.dishes[b] - G.dishes[a])[0], bea = KPL.length * 5000;
+  const naik = n => { for (const w of KPL) w.s.mood = Math.min(100, staffMood(w.s) + n); }, beres = (L, kabar) => { T.day = G.day; save(); kplJalan(L, () => { kplTutup(S); toast(kabar, 4200); }); };
+  const puji = () => { naik(8); beres([['b', 1, 'Kerja kalian bagus hari ini. Makasih, ya. Sendirian aku tidak bakal sanggup.'], [tim[i0], 1, 'Wah, jadi semangat lagi, Bos!']], '<b>Semangat pegawai naik</b> +8'); };
+  const makan = () => { if (sisa) { G.dishes[sisa]--; (G.dishPrices[sisa] || []).pop(); } else G.money -= bea; naik(15); energyAdd(10); if (id) fAdd(id, 1); updateHUD(); beres([['n', 0, 'Kursi dirapatkan, nasi dibagi rata. Yang tadi sibuk berlarian sekarang rebutan sambal.'], [tim[i0], 1, 'Kalau begini terus, saya tidak mau pindah kerja, Bos.']], '<b>Semangat pegawai naik</b> +15 · ⚡ +10'); };
+  const bahas = () => { naik(3); T.fokus = 1; beres([['b', 0, S.lost ? 'Besok siapa yang paling lama menunggu, kita dahulukan. Setuju?' : 'Besok begitu meja kosong, langsung kita bersihkan, supaya yang antre cepat duduk.'], [tim[i0], 1, 'Siap, Bos. Saya ingat!']], '<b>Pegawai lebih sigap</b> saat warung buka berikutnya (+10%)'); };
+  const B = [['Puji kerja mereka (E)', 'green', puji, 0], [sisa ? 'Makan bareng sisa panci' : `Makan bareng (${rp(bea)})`, 'orange', makan, !sisa && G.money < bea], ['Bahas yang kurang', '', bahas, 0]].map(([t, c, f, off]) => { const b = el('button', { class: 'btn ' + c }, t); if (off) b.disabled = true; else b.onclick = f; return b; });
+  sceneShow('b', 0, 'Mereka masih duduk sebentar sebelum pulang. Enaknya ngapain, ya?', B); ujang.next = puji; sfx('pop'); }
+function kplTombol(S) { return kplBisa(S) ? [button((S.staff || []).length ? 'Kumpul dulu sama tim' : 'Ngobrol sebentar sama pemilik', 'orange', () => { closeMenu(); kplBuka(S); })] : []; }
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
