@@ -528,3 +528,6 @@ html, body, #wrap, #game { touch-action: none; }
 .jm.ok{background:#eaf7d8;border-color:#7fae4a}.jm.ok img{filter:none}
 /* v559: daftar ikan panjang (A/B/C…) boleh dipotong di mana saja supaya tombol di kanan tidak terdorong keluar */
 #menu-body .row .grow { min-width: 0; } #menu-body .row .grow .sub { overflow-wrap: anywhere; } #menu-body .row .btn { flex: none; }
+
+/* v567: tur Mang Ujang: dialog di atas supaya tokoh & tempatnya kelihatan */
+body.tur #dlg { top: 78px; bottom: auto; }
