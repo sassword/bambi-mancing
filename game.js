@@ -26,7 +26,7 @@ let RES = 1, QCAP = 2.2;   // QCAP: batas resolusi (diturunkan otomatis kalau pe
 const LAYAR_HP = 'ontouchstart' in window || navigator.maxTouchPoints > 0, hpBesar = () => { try { return localStorage.getItem('bambi_besar') !== '0'; } catch (e) { return true; } };
 const HZ = { on: false, ex: 0, z: 1, x: 0, y: 0, f: null, fx: 640, fy: 400, sc: '' }, HZ_K = 1.35;
 function hpFokus(x, y) { const m = ctx.getTransform(); HZ.f = { sc: scene, x: (m.a * x + m.c * y + m.e) / RES, y: (m.b * x + m.d * y + m.f) / RES }; }
-function hpKamera(dt) { const F = HZ.f && HZ.f.sc === scene ? HZ.f : null, on = HZ.on && F && !SPEED && !RIDE && !nap && !chill.on && !(camp.cook && camp.cook.phase === 'cook') && !(bgWait > 0.15), zt = on ? (inResto() || scene === 'perahu' ? (PG ? 1 : Math.max(1, (W + 2 * HZ.ex) / W)) : Math.max(HZ_K, (W + 2 * HZ.ex) / W)) : 1, snap = HZ.sc !== scene || fade >= 0.95;
+function hpKamera(dt) { const F = HZ.f && HZ.f.sc === scene ? HZ.f : null, on = HZ.on && F && !SPEED && !RIDE && !nap && !chill.on && !(camp.cook && camp.cook.phase === 'cook') && !(bgWait > 0.15), zt = on ? (inResto() || scene === 'perahu' ? (PG ? 1 : KPL && KPL.makan ? 1.6 : Math.max(1, (W + 2 * HZ.ex) / W)) : Math.max(HZ_K, (W + 2 * HZ.ex) / W)) : 1, snap = HZ.sc !== scene || fade >= 0.95;
   if (!HZ.on && HZ.z === 1 && !HZ.css) return; HZ.sc = scene; const k = snap ? 1 : 1 - Math.exp(-5 * dt); HZ.z += (zt - HZ.z) * k; if (Math.abs(HZ.z - zt) < 0.002) HZ.z = zt;
   if (F) { const k2 = snap ? 1 : 1 - Math.exp(-9 * dt); HZ.fx += (F.x - HZ.fx) * k2; HZ.fy += (F.y - HZ.fy) * k2; }
   const z = HZ.z, vw = (W + 2 * HZ.ex) / z, vh = H / z; HZ.x = vw >= W ? (W - vw) / 2 : clamp(HZ.fx - vw / 2, 0, W - vw); HZ.y = clamp(HZ.fy - 60 - vh / 2, 0, H - vh);
@@ -8366,7 +8366,7 @@ function drawKitchen() {
   else if (!LY.noChef) drawWarungChar(LY.chefSprite || 'dadang', fr, 4, CHEF.x, CHEF.y + (cooking ? Math.abs(Math.sin(now * 8)) * -1.5 : Math.sin(now * 1.6) * 0.5), chH);
   if (!resto.active && !LY.noChef && !sub) friendMark(VENUE === 'kafe' ? 'odo' : 'dadang', CHEF.x, CHEF.y - chH, 150);
   { const CL = LY.chefLines, L = cooking ? (CL ? CL[0] : ['Sebentar, sebentar lagi matang!', 'Wangi sekali ini!', 'Sambalnya dijamin pedas!']) : (CL ? CL[1] : ['Ayo, Nak, ada pesanan?', 'Ikan apa hari ini?']);
-    const t = now % 12; if (!LY.noChef && !sub && t < 2.6 && (cooking || now % 24 < 12)) speech(CHEF.x + 10, CHEF.y - chH - 6, L[Math.floor(now / 12) % L.length]); }
+    const t = now % 12; if (!LY.noChef && !sub && !(KPL && KPL.makan) && t < 2.6 && (cooking || now % 24 < 12)) speech(CHEF.x + 10, CHEF.y - chH - 6, L[Math.floor(now / 12) % L.length]); }
   if (cooking) { const it = G.cookQ.find(o => dishVenue(o.dish) === VENUE); if (it) label(`🍳 ${DISH[it.dish].name}`, k.x, k.y - 126, 11, '#ffe9b8'); }
 }
 function drawCookFx() {
@@ -8622,7 +8622,7 @@ function drawEntrance() {
     wdraw(n, x, 722, s);
   wdraw('plant3', 736, 335, 0.7); wdraw('plant2', 1140, 360, 0.7);
 }
-function warungDraw() { if (HZ.on) { const mk = KPL && KPL.makan; hpFokus(mk ? 640 : R.x, mk ? 700 : R.y); }
+function warungDraw() { if (HZ.on) { const mk = KPL && KPL.makan; hpFokus(mk ? mk.tb.x : R.x, mk ? mk.tb.y + 6 : R.y); }
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium';
   drawRoom();
   drawBuffet();
@@ -14577,20 +14577,24 @@ function kplJalan(L, cb) { let i = 0; const st = () => { if (i >= L.length) retu
 function kplPilih(S, tim, i0, id) { const T = kplS(), sisa = Object.keys(G.dishes).filter(d => dishVenue(d) === VENUE && G.dishes[d] > 0).sort((a, b) => G.dishes[b] - G.dishes[a])[0], bea = KPL.length * 5000;
   const naik = n => { for (const w of KPL) w.s.mood = Math.min(100, staffMood(w.s) + n); }, beres = (L, kabar) => { T.day = G.day; save(); kplJalan(L, () => { kplTutup(S); toast(kabar, 4200); }); };
   const puji = () => { naik(8); beres([['b', 1, 'Kerja kalian bagus hari ini. Makasih, ya. Sendirian aku tidak bakal sanggup.'], [tim[i0], 1, 'Wah, jadi semangat lagi, Bos!']], '<b>Semangat pegawai naik</b> +8'); };
-  const makan = () => { if (sisa) { G.dishes[sisa]--; (G.dishPrices[sisa] || []).pop(); } else G.money -= bea; naik(15); energyAdd(10); if (id) fAdd(id, 1); updateHUD(); kplMakan(() => beres([['n', 0, 'Tikar digelar, nasi dibagi rata. Yang tadi sibuk berlarian sekarang rebutan sambal.'], [tim[i0], 1, 'Kalau begini terus, saya tidak mau pindah kerja, Bos.']], '<b>Semangat pegawai naik</b> +15 · ⚡ +10')); };
+  const makan = () => { if (sisa) { G.dishes[sisa]--; (G.dishPrices[sisa] || []).pop(); } else G.money -= bea; naik(15); energyAdd(10); if (id) fAdd(id, 1); updateHUD(); kplMakan(() => beres([['n', 0, 'Semua duduk di satu meja, nasi dibagi rata. Yang tadi sibuk berlarian sekarang rebutan sambal.'], [tim[i0], 1, 'Kalau begini terus, saya tidak mau pindah kerja, Bos.']], '<b>Semangat pegawai naik</b> +15 · ⚡ +10')); };
   const bahas = () => { naik(3); T.fokus = 1; beres([['b', 0, S.lost ? 'Besok siapa yang paling lama menunggu, kita dahulukan. Setuju?' : 'Besok begitu meja kosong, langsung kita bersihkan, supaya yang antre cepat duduk.'], [tim[i0], 1, 'Siap, Bos. Saya ingat!']], '<b>Pegawai lebih sigap</b> saat warung buka berikutnya (+10%)'); };
   const B = [['Puji kerja mereka (E)', 'green', puji, 0], [sisa ? 'Makan bareng sisa panci' : `Makan bareng (${rp(bea)})`, 'orange', makan, !sisa && G.money < bea], ['Bahas yang kurang', '', bahas, 0]].map(([t, c, f, off]) => { const b = el('button', { class: 'btn ' + c }, t); if (off) b.disabled = true; else b.onclick = f; return b; });
   sceneShow('b', 0, 'Mereka masih duduk sebentar sebelum pulang. Enaknya ngapain, ya?', B); ujang.next = puji; sfx('pop'); }
-// v576 (permintaan pemilik): makan bareng lesehan di tikar. Lembar makan_bareng = 6 orang (Dambi, pegawai laki-laki, perempuan, Euis, Dadang, Odo) × 4 pose (suap, kunyah, tertawa, minum), sel 180×200
+// v577 (permintaan pemilik): makan bareng di meja rumah makan (v576: di tikar). Lembar makan_bareng = 6 orang (Dambi, pegawai laki-laki, perempuan, Euis, Dadang, Odo) × 4 pose (suap, kunyah, tertawa, minum), sel 180×200
 const KPL_MIM = {}, kplIm = n => { let I = KPL_MIM[n]; if (!I) { I = KPL_MIM[n] = new Image(); I.src = `assets/pegawai/${n}.webp`; } return I.complete && I.naturalWidth ? I : null; };
-const KPL_DUDUK = [[578, 528, 0], [700, 528, 1], [428, 622, 0], [852, 622, 1], [476, 528, 0]]; // Dambi, pemilik/pegawai, …; 1 = menghadap kiri
+// kursi: [x, y kaki, tinggi, hadap kiri, di belakang meja]. Meja lesehan = 3 di belakang + 2 di ujung; meja panjang Saung = semua di belakang meja
+function kplKursi(t) { const K = seatK(t); if (t.ov) return [0, 62, -62, 124, -124].map(d => [t.cx + d, t.top + 24, 84 * K, d > 0, true]); return [[0, 0], [57, 1], [-57, 0]].map(([d, k]) => [t.x + d, t.y - 20, 80, k, true]).concat([[t.x - 106, t.y + 30, 86, 0, false], [t.x + 106, t.y + 30, 86, 1, false]]); }
 const KPL_UCAP = ['Sambalnya nendang!', 'Tambah nasi, ah.', 'Ikannya masih hangat.', 'Hahaha, ada-ada saja!', 'Lalapannya segar.', 'Jangan dihabiskan dulu!'];
-function kplMakan(cb) { kplIm('makan_bareng'); kplIm('tikar_makan'); let ok = 0; const K = KPL, lanjut = () => { if (ok) return; ok = 1; clearTimeout(tm); cb(); }; $('dlg').classList.add('hidden'); ujang.next = () => {}; let tm = 0;
-  fadeBlink(() => { if (KPL !== K) return; const pm = kplPemilik(), L = [0, ...(pm && pm !== 'b' ? [{ e: 3, d: 4, o: 5 }[pm]] : []), ...K.map(w => 1 + staffRow(w.s) % 2)].slice(0, 5); K.makan = { L, t: now }; sfx('pop'); ujang.next = lanjut; tm = setTimeout(lanjut, 6500); }); }
-function kplMakanDraw(list) { const M = KPL.makan, A = kplIm('makan_bareng'), T = kplIm('tikar_makan'), t = now - M.t; if (T) list.push({ y: 560, f: () => { const w = 560, h = w * T.naturalHeight / T.naturalWidth; ctx.drawImage(T, 640 - w / 2, 700 - h, w, h); } });
-  M.L.forEach((row, i) => { const [x, y, kiri] = KPL_DUDUK[i], u = (t + i * 1.37) % 7.2, f = u < 0.7 ? 0 : u < 1.9 ? 1 : u < 2.6 ? 0 : u < 3.8 ? 1 : u < 5.2 ? 2 : u < 6.2 ? 3 : 1, naik = f === 1 ? Math.abs(Math.sin(now * 9 + i)) * 1.2 : f === 2 ? Math.abs(Math.sin(now * 11 + i)) * 2.4 : 0, h = 104, w = 93.6;
-    if (A) list.push({ y, f: () => { shadow(x, y - 3, 30); ctx.save(); ctx.translate(x, y - naik); if (kiri) ctx.scale(-1, 1); ctx.drawImage(A, f * 180, row * 200, 180, 200, -w / 2, -h, w, h); ctx.restore(); } }); });
-  if (M.L.length && $('dlg').classList.contains('hidden')) { const n = Math.floor(t / 2.1), i = (n * 2 + 1) % M.L.length, [x, y] = KPL_DUDUK[i]; if (t % 2.1 < 1.8) list.push({ y: 9999, f: () => speech(x, y - 108, KPL_UCAP[(n + G.day) % KPL_UCAP.length]) }); } }
+function kplMakan(cb) { kplIm('makan_bareng'); let ok = 0; const K = KPL, lanjut = () => { if (ok) return; ok = 1; clearTimeout(tm); cb(); }; $('dlg').classList.add('hidden'); ujang.next = () => {}; let tm = 0;
+  fadeBlink(() => { if (KPL !== K) return; const pm = kplPemilik(), L = [0, ...(pm && pm !== 'b' ? [{ e: 3, d: 4, o: 5 }[pm]] : []), ...K.map(w => 1 + staffRow(w.s) % 2)].slice(0, 5); const pk = VENUE === 'kafe' ? [3, 2, 1, 0] : [2, 0, 3, 1], tb = TABLES[pk.find(i => TABLES[i] && !mbMeja(TABLES[i]).length)] || TABLES[0]; K.makan = { L, t: now, tb, k: kplKursi(tb) }; sfx('pop'); ujang.next = lanjut; tm = setTimeout(lanjut, 6500); }); }
+function kplOrang(i) { const M = KPL.makan, A = kplIm('makan_bareng'), t = now - M.t; if (!A) return; const [x, y, h, kiri, blk] = M.k[i], u = (t + i * 1.37) % 7.2, w = h * 0.9;
+  const f = u < 0.7 ? 0 : u < 1.9 ? 1 : u < 2.6 ? 0 : u < 3.8 ? 1 : u < 5.2 ? 2 : u < 6.2 ? 3 : 1, naik = f === 1 ? Math.abs(Math.sin(now * 9 + i)) * 1.2 : f === 2 ? Math.abs(Math.sin(now * 11 + i)) * 2.4 : 0;
+  if (!blk) shadow(x, y - 3, 26); ctx.save(); if (blk && M.tb.ov) { ctx.beginPath(); ctx.rect(x - 120, M.tb.top - 300, 240, 306); ctx.clip(); } ctx.translate(x, y - naik); if (kiri) ctx.scale(-1, 1); ctx.drawImage(A, f * 180, M.L[i] * 200, 180, 200, -w / 2, -h, w, h); ctx.restore(); }
+function kplMakanDraw(list) { const M = KPL.makan, t = now - M.t; if (!$('dlg').classList.contains('hidden')) return; const n = Math.floor(t / 2.1), i = (n * 2 + 1) % M.L.length, [x, y, h] = M.k[i]; if (t % 2.1 < 1.8) list.push({ y: 9999, f: () => speech(x, y - h - 4, KPL_UCAP[(n + G.day) % KPL_UCAP.length]) }); }
+{ const _b = drawTableBody; drawTableBody = function (t) { const M = KPL && KPL.makan; if (!M || M.tb !== t) return _b(t); M.k.forEach((q, i) => { if (q[4] && i < M.L.length) kplOrang(i); }); _b(t); // orang → lapisan depan meja → lauk di meja → yang duduk di ujung
+    const D = VD().filter(d => G.recipes[d]).slice(0, 3), K = seatK(t), y = t.ov ? t.top + 42 : t.y - 8, j = t.ov ? 88 : 50; D.forEach((d, i) => { const x = (t.cx ?? t.x) + (i - 1) * j; if (DISH_ICON[d]) ctx.drawImage(DISH_ICON[d], x - 27 * K, y - 13 * K, 54 * K, 25 * K); wdraw('steam' + (1 + Math.floor(now * 3 + i) % 2), x, y - 10 * K, 0.8, false, 0.6); });
+    M.k.forEach((q, i) => { if (!q[4] && i < M.L.length) kplOrang(i); }); }; }
 { const _w = drawWarungChar; drawWarungChar = function (n, ...a) { if (KPL && KPL.makan && KPL.makan.L.includes({ euis: 3, dadang: 4 }[n] || 5) && !(n !== 'euis' && n !== 'dadang' && VENUE !== 'kafe')) return; return _w(n, ...a); };
   const _f = friendMark; friendMark = function (...a) { if (KPL && KPL.makan) return; return _f(...a); }; }
 function kplTombol(S) { return kplBisa(S) ? [button((S.staff || []).length ? 'Kumpul dulu sama tim' : 'Ngobrol sebentar sama pemilik', 'orange', () => { closeMenu(); kplBuka(S); })] : []; }
