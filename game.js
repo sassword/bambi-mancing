@@ -844,11 +844,11 @@ function el(tag, attrs = {}, ...kids) {
 // v576 (permintaan pemilik): tanda jelas setiap barang terbeli / porsi ditambah. Berlaku otomatis untuk semua button() di baris toko & tombol berawalan "+"
 const beliPorsi = () => Object.values(G.dishes || {}).reduce((a, n) => a + (n || 0), 0) + (G.cookQ || []).length, BELI = { k: '', n: 0, rp: 0, t: 0 };
 function beliSiap(b) { if (!G || !b.isConnected) return null; const row = b.closest('.row'), m = /^\s*\+\s*(\d+)/.exec(b.textContent), nb = row && row.querySelector('.grow b'); if (!m && !nb) return null;
-  const im = row && row.querySelector('img:not(.ti)'), a = vRect(b), w = vRect($('wrap')), z = +$('wrap').style.zoom || 1; return { nm: nb ? nb.textContent.trim() : '', n: m ? +m[1] : 1, im: im ? im.getAttribute('src') : '', uang: G.money, porsi: beliPorsi(), x: (a.left + a.width / 2 - w.left) / z, y: (a.top - w.top) / z }; }
+  const im = row && row.querySelector('img:not(.ti)'), a = vRect(b), w = vRect($('wrap')), z = +$('wrap').style.zoom || 1; return { nm: nb ? nb.textContent.trim() : '', n: m ? +m[1] : 1, im: im ? im.getAttribute('src') : '', uang: G.money, porsi: beliPorsi(), bahan: bahanTot(), x: (a.left + a.width / 2 - w.left) / z, y: (a.top - w.top) / z }; }
 function beliTanda(q) { const bayar = q.uang - G.money, porsi = beliPorsi() - q.porsi; if (!(bayar > 0) && !(porsi > 0)) return; if ($('menu').classList.contains('hidden')) return;
   const fly = el('div', { class: 'beli-fly', html: `${q.im ? `<img src="${q.im}">` : ''}<b>+${porsi > 0 ? porsi : q.n}</b>` }); fly.style.left = q.x + 'px'; fly.style.top = q.y + 'px'; $('menu').append(fly); setTimeout(() => fly.remove(), 950); if (bayar > 0) sfx('coin'); else sfx('pop');
   const now0 = Date.now(), nm = q.nm || 'Barang'; if (BELI.k !== nm || now0 - BELI.t > 2600) { BELI.k = nm; BELI.n = BELI.rp = 0; } BELI.n += porsi > 0 ? porsi : q.n; BELI.rp += Math.max(0, bayar); BELI.t = now0;
-  let p = $('beli-ok'); if (!p) { p = el('div', { id: 'beli-ok' }); $('menu').append(p); } p.innerHTML = `<span>${porsi > 0 ? 'Porsi ditambah' : 'Terbeli'}:</span> <b>${nm}</b> <b class="n">+${BELI.n}</b>${BELI.rp ? ` · <span>${rp(BELI.rp)}</span>` : ''}`; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on'); clearTimeout(BELI.tm); BELI.tm = setTimeout(() => p.remove(), 2400);
+  let p = $('beli-ok'); if (!p) { p = el('div', { id: 'beli-ok' }); $('menu').append(p); } p.innerHTML = `<span>${porsi > 0 ? 'Porsi ditambah' : 'Terbeli'}:</span> <b>${nm}</b> <b class="n">+${BELI.n}</b>${BELI.rp ? ` · <span>${rp(BELI.rp)}</span>` : ''}${bahanTot() > q.bahan ? ' · <span>masuk stok dapur</span>' : ''}`; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on'); clearTimeout(BELI.tm); BELI.tm = setTimeout(() => p.remove(), 2400);
   for (const t of $('menu-body').querySelectorAll('.row')) { const nb = t.querySelector('.grow b'); if (nb && nb.textContent.trim() === q.nm) { t.classList.add('beli-row'); break; } } }
 function button(label, cls, fn, disabled) {
   const b = el('button', { class: 'btn ' + (cls || '') }, label); b.onclick = () => { sfx('click'); const beli = beliSiap(b); fn(); menuRefresh && menuRefresh(); if (beli) beliTanda(beli); };
@@ -5980,13 +5980,13 @@ function menuToko() {
       return;
     }
     const punya = Object.keys(RESEP).filter(tokoPunya), pakai = new Set(punya.flatMap(d => RESEP[d].bahan));
-    body.append(el('h3', {}, '🍳 Belanja sesuai resepmu'), el('div', { class: 'sub', html: 'Sekali tekan, bahan untuk 5 porsi langsung lengkap.' }));
+    body.append(el('h3', {}, '🍳 Belanja sesuai resepmu'), el('div', { class: 'sub', html: 'Sekali tekan, bahan untuk 5 porsi langsung lengkap. Semua belanjaan langsung masuk <b>stok dapur</b> rumah makan.' }));
     for (const d of punya) if (!DISH[d].olah) tokoResepRow(body, d);
     const baris = b => { const B = BAHAN[b], dp = punya.filter(d => RESEP[d].bahan.includes(b));
       body.append(el('div', { class: 'row' }, el('img', { src: bahanImg(b) }),
-        el('div', { class: 'grow', html: `<b>${B.name}</b> — ${rp(B.price)}<div class="sub">Punya: <b>${G.bahan[b] || 0}</b> · dipakai di: ${(dp.length ? dp : Object.keys(RESEP).filter(d => RESEP[d].bahan.includes(b))).slice(0, 6).map(d => DISH[d].name).join(', ')}</div>` }),
+        el('div', { class: 'grow', html: `<b>${B.name}</b> — ${rp(B.price)}<div class="sub">Stok dapur: <b>${G.bahan[b] || 0}</b> · dipakai di: ${(dp.length ? dp : Object.keys(RESEP).filter(d => RESEP[d].bahan.includes(b))).slice(0, 6).map(d => DISH[d].name).join(', ')}</div>` }),
         button('+1', '', () => { G.money -= B.price; G.bahan[b] = (G.bahan[b] || 0) + 1; }, G.money < B.price),
-        button(`+5 (${rp(B.price * 5)})`, 'green', () => { G.money -= B.price * 5; G.bahan[b] = (G.bahan[b] || 0) + 5; toast(`🧺 +5 ${B.name}`); }, G.money < B.price * 5))); };
+        button(`+5 (${rp(B.price * 5)})`, 'green', () => { G.money -= B.price * 5; G.bahan[b] = (G.bahan[b] || 0) + 5; }, G.money < B.price * 5))); };
     body.append(el('h3', {}, '🌶️ Bahan satuan')); for (const b in BAHAN) if (pakai.has(b)) baris(b);
     const sisa = Object.keys(BAHAN).filter(b => !pakai.has(b));
     if (sisa.length) { body.append(el('h3', {}, '🥥 Bahan lain'), el('div', { class: 'sub' }, 'Belum terpakai. Berguna kalau resepnya sudah kamu punya.')); sisa.forEach(baris); }
@@ -7335,6 +7335,7 @@ function menuPapan() {
     body.append(el('div', { class: 'sub', html: VENUE === 'kawi' ? 'Satu ikan = satu porsi. Porsi masuk antrean, lalu <b>Dambi memasaknya di kompor kiri</b> (3 porsi sekali masak). Ikan pancingan sendiri = harga lebih tinggi.' : 'Satu ikan = satu porsi. Porsi yang direncanakan <b>dimasak koki saat shift dibuka</b>. Pelanggan hanya memesan menu yang pancinya berisi.' }));
     const stocked = VD().filter(d => G.dishes[d] > 0 || G.cookQ.some(o => o.dish === d)); if (thp >= 2) body.append(klsCard());
     body.append(el('div', { class: 'sub', html: `Panci terpakai: <b>${stocked.length}/5</b> menu · Ikan di cooler: <b>${G.cooler.length}</b> · <a href="#" id="lnk-tas">🎒 lihat tas (I)</a>` }));
+    stokDapur(body);
     const totalCan = VD().reduce((a, d) => a + canMake(d), 0);
     body.append(el('div', { class: 'big-actions' }, button(`🍳 Masak Semua yang Bisa`, 'orange', cookAll, !totalCan)));
     setTimeout(() => { const l = document.getElementById('lnk-tas'); if (l) l.onclick = e => { e.preventDefault(); menuTas(); }; });
@@ -7407,6 +7408,11 @@ function cookAll() { // masak semua yang bisa: resep paling mahal dulu
 }
 const iconImg = (src, sz = 28) => `<img src="${src}" style="width:${sz}px;height:${sz}px;object-fit:contain;vertical-align:middle;image-rendering:auto">`;
 // ---------------------------------------------------------------- TAS DAMBI (tombol I)
+// v579 (permintaan pemilik): bumbu belanjaan langsung masuk stok dapur rumah makan (G.bahan, satu stok untuk semua rumah makan), tidak tampil di Tas. Lihat stoknya di Papan Menu
+let STOK_BUKA = false;
+function stokDapur(body) { const own = Object.keys(BAHAN).filter(b => (G.bahan[b] || 0) > 0), perlu = [...new Set(VD().filter(d => G.recipes[d]).flatMap(d => Object.keys(needOf(d))))], habis = perlu.filter(b => !(G.bahan[b] > 0));
+  const d = el('details', { class: 'stok-dapur', html: `<summary><span>🧺 <b>Stok Dapur</b></span> <span>${own.length} macam bumbu</span>${habis.length ? ` · <b style="color:#c0392b">${habis.length} habis</b>` : ''}</summary>${habis.length ? `<div class="sub"><span>Habis:</span> ${habis.map(b => `<b>${BAHAN[b].name}</b>`).join(', ')}. <span>Beli di Toko Bumbu, langsung masuk ke sini.</span></div>` : ''}<div class="dex">${own.map(b => `<div>${iconImg(bahanImg(b), 40)}<br><b>${BAHAN[b].name}</b><br>×${G.bahan[b]}</div>`).join('')}</div>` });
+  d.open = STOK_BUKA; d.ontoggle = () => { STOK_BUKA = d.open; }; body.append(d); }
 function menuTas() {
   openMenu('🎒 Tas Dambi', body => {
     tasMakanan(body);
@@ -7420,11 +7426,6 @@ function menuTas() {
         el('div', { class: 'grow', html: `<b>${FISH[t].name}</b> ×${items.length} <span class="tag t-${FISH[t].rar}">${FISH[t].rar}</span>
           <div class="sub">${items.map(f => f.kg.toFixed(1) + ' kg').join(', ')} · jual mentah ±${rp(sum)}</div>` })));
     }
-    // bahan
-    body.append(el('h3', {}, '🧺 Bahan Masakan'));
-    const own = Object.keys(BAHAN).filter(b => (G.bahan[b] || 0) > 0);
-    if (!own.length) body.append(el('div', { class: 'empty' }, 'Belum punya bahan — beli di Toko Bumbu & Resep (lapak kanan pasar).'));
-    else body.append(el('div', { class: 'dex', html: own.map(b => `<div>${iconImg(bahanImg(b), 40)}<br><b>${BAHAN[b].name}</b><br>×${G.bahan[b]}</div>`).join('') }));
     olTasRows(body);
     // panci
     body.append(el('h3', {}, '🍲 Di Panci & Dimasak'));
@@ -20631,14 +20632,14 @@ function tidurInfo(k) { const b = (t, h) => `<div class="sub"${t === k ? ' style
 function simpanBtn(k) { return button('💾 Simpan permainan', 'blue', () => { save(); sfx('catch'); closeMenu(); toast(`💾 <b>Tersimpan</b> di ${BED_NAME[k] || 'sini'}`, 2600); }); }
 zzzThen = (z0 => function (fn, tent) { return z0(() => { const d = G.day; fn(); if (G.day !== d) setTimeout(() => { save(); toast(`💾 <b>Tersimpan</b> di ${BED_NAME[G.bedAt] || 'sini'}`, 2600); }, 7500); }, tent); })(zzzThen); // tiap bangun tidur = titik simpan
 setTimeout(() => { BED_NAME.kapal = BED_NAME.kapal || '🚢 Kapal Pak Darsono'; }, 0);
-function kotakS() { const K = G.kotak = G.kotak || {}; K.f = K.f || []; K.b = K.b || {}; K.s = K.s || {}; return K; }
+function kotakS() { const K = G.kotak = G.kotak || {}; K.f = K.f || []; K.b = K.b || {}; K.s = K.s || {}; for (const k in K.b) { if (BAHAN[k] && K.b[k] > 0) G.bahan[k] = (G.bahan[k] || 0) + K.b[k]; delete K.b[k]; } return K; } // v579: bumbu lama di kotak kembali ke stok dapur
 const kotakTas = { b: () => G.bahan, s: () => (G.snack = G.snack || {}) }, kotakNm = { b: k => [BAHAN[k].name, bahanImg(k)], s: k => [SNACK[k][0], `assets/camp/${SNACK[k][2]}.webp`] };
 const kotakAda = (t, k) => t === 'b' ? !!BAHAN[k] : !!SNACK[k] && !SNACK_ITEM.includes(k);
 function kotakMenu() { const K = kotakS(); openMenu('📦 Kotak Simpan', body => {
   body.append(el('div', { class: 'sub', html: '<span>Tempat menaruh barang kalau bawaan Dambi sudah penuh.</span> <span>Kotak ini ikut ke tenda mana pun yang Dambi pasang.</span>' }));
   body.append(el('div', { class: 'row' }, el('img', { src: 'assets/extra/up_cooler.webp' }), el('div', { class: 'grow', html: `<b>Ikan di Kotak</b> ${K.f.length}/${KOTAK_IKAN}<div class="sub">Cooler: ${G.cooler.length}/${coolerMax()}</div>` }), button('Buka', 'green', () => { closeMenu(); setTimeout(() => kosStore('box'), 40); })));
   const pindah = (t, k, masuk) => { const A = kotakTas[t](), B = K[t], n = (masuk ? A : B)[k] || 0; if (!n) return; if (masuk) { B[k] = (B[k] || 0) + n; A[k] = 0; } else { A[k] = (A[k] || 0) + n; delete B[k]; } sfx('pop'); save(); menuRefresh(); };
-  for (const [t, jd] of [['b', '🧺 Bahan Masakan'], ['s', '🍱 Makanan & Minuman']]) { const A = kotakTas[t](), ks = [...new Set([...Object.keys(A), ...Object.keys(K[t])])].filter(k => kotakAda(t, k) && ((A[k] || 0) + (K[t][k] || 0)) > 0);
+  for (const [t, jd] of [['s', '🍱 Makanan & Minuman']]) { const A = kotakTas[t](), ks = [...new Set([...Object.keys(A), ...Object.keys(K[t])])].filter(k => kotakAda(t, k) && ((A[k] || 0) + (K[t][k] || 0)) > 0);
     body.append(el('h3', {}, jd)); if (!ks.length) { body.append(el('div', { class: 'sub' }, 'Masih kosong.')); continue; }
     body.append(el('div', { class: 'big-actions' }, button('⬇️ Simpan semua', 'green', () => { for (const k of ks) pindah(t, k, true); }, !ks.some(k => A[k] > 0)), button('⬆️ Ambil semua', 'blue', () => { for (const k of ks) pindah(t, k, false); }, !ks.some(k => K[t][k] > 0))));
     for (const k of ks) { const [nm, src] = kotakNm[t](k), a = A[k] || 0, b = K[t][k] || 0; body.append(el('div', { class: 'row' }, el('img', { src, style: 'width:40px;height:40px;object-fit:contain' }), el('div', { class: 'grow', html: `<b>${nm}</b><div class="sub"><span>Di tas: ${a}</span> · <span>Di kotak: ${b}</span></div>` }), button('Simpan', 'green', () => pindah(t, k, true), !a), button('Ambil', '', () => pindah(t, k, false), !b))); } } }); }
