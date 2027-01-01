@@ -24,9 +24,9 @@ let RES = 1, QCAP = 2.2;   // QCAP: batas resolusi (diturunkan otomatis kalau pe
 // v576 TAMPILAN BESAR DI HP (permintaan pemilik: di HP terlalu kecil): kamera mendekat ke Dambi, gambar memenuhi sisi kiri-kanan layar, tulisan & menu lebih besar (body.hp di style.css).
 //  Tampilan kamera = memperbesar elemen kanvas (ringan, ukuran kanvas tidak berubah). Panel layar yang digambar di kanvas scene jalan WAJIB lewat hpUI(f) supaya tidak ikut terpotong.
 const LAYAR_HP = 'ontouchstart' in window || navigator.maxTouchPoints > 0, hpBesar = () => { try { return localStorage.getItem('bambi_besar') !== '0'; } catch (e) { return true; } };
-const HZ = { on: false, ex: 0, z: 1, x: 0, y: 0, f: null, fx: 640, fy: 400, sc: '' }, HZ_K = 1.35;
+const HZ = { on: false, ex: 0, z: 1, x: 0, y: 0, f: null, fx: 640, fy: 400, sc: '' }, hpUkur = () => { try { return localStorage.getItem('bambi_besar') || '2'; } catch (e) { return '2'; } }; let HZ_K = 1.15; // v578: 1 besar (1,35×), 2 sedang (bawaan: secukupnya sampai sisi layar terisi), 0 kecil
 function hpFokus(x, y) { const m = ctx.getTransform(); HZ.f = { sc: scene, x: (m.a * x + m.c * y + m.e) / RES, y: (m.b * x + m.d * y + m.f) / RES }; }
-function hpKamera(dt) { const F = HZ.f && HZ.f.sc === scene ? HZ.f : null, on = HZ.on && F && !SPEED && !RIDE && !nap && !chill.on && !(camp.cook && camp.cook.phase === 'cook') && !(bgWait > 0.15), zt = on ? (inResto() || scene === 'perahu' ? (PG ? 1 : KPL && KPL.makan ? 1.6 : Math.max(1, (W + 2 * HZ.ex) / W)) : Math.max(HZ_K, (W + 2 * HZ.ex) / W)) : 1, snap = HZ.sc !== scene || fade >= 0.95;
+function hpKamera(dt) { const F = HZ.f && HZ.f.sc === scene ? HZ.f : null, on = HZ.on && F && !SPEED && !RIDE && !nap && !chill.on && !(camp.cook && camp.cook.phase === 'cook') && !(bgWait > 0.15), zt = on ? (inResto() || scene === 'perahu' ? (PG ? 1 : KPL && KPL.makan ? 1.45 : Math.max(1, (W + 2 * HZ.ex) / W)) : Math.max(HZ_K, (W + 2 * HZ.ex) / W)) : 1, snap = HZ.sc !== scene || fade >= 0.95;
   if (!HZ.on && HZ.z === 1 && !HZ.css) return; HZ.sc = scene; const k = snap ? 1 : 1 - Math.exp(-5 * dt); HZ.z += (zt - HZ.z) * k; if (Math.abs(HZ.z - zt) < 0.002) HZ.z = zt;
   if (F) { const k2 = snap ? 1 : 1 - Math.exp(-9 * dt); HZ.fx += (F.x - HZ.fx) * k2; HZ.fy += (F.y - HZ.fy) * k2; }
   const z = HZ.z, vw = (W + 2 * HZ.ex) / z, vh = H / z; HZ.x = vw >= W ? (W - vw) / 2 : clamp(HZ.fx - vw / 2, 0, W - vw); HZ.y = clamp(HZ.fy - 60 - vh / 2, 0, H - vh);
@@ -41,7 +41,7 @@ function fit() {
   const s = Math.min(vw / W, vh / H);
   // pakai CSS zoom (bukan transform scale) → teks HTML (dialog, menu) dirender ulang tajam, tidak blur
   const wr = document.getElementById('wrap');
-  const besar = LAYAR_HP && s < 0.8 && hpBesar(); document.body.classList.toggle('hp', besar); HZ.on = besar; HZ.ex = besar ? Math.max(0, (vw / s - W) / 2) : 0; wr.style.setProperty('--ex', HZ.ex * 0.8 + 'px');
+  const besar = LAYAR_HP && s < 0.8 && hpBesar(); document.body.classList.toggle('hp', besar); HZ.on = besar; HZ_K = hpUkur() === '1' ? 1.35 : 1.15; HZ.ex = besar ? Math.max(0, (vw / s - W) / 2) : 0; wr.style.setProperty('--ex', HZ.ex * 0.8 + 'px');
   wr.style.transform = 'none'; wr.style.zoom = s;
   wr.style.left = ((vw - W * s) / 2 / s) + 'px'; wr.style.top = ((vh - H * s) / 2 / s) + 'px';
   const r = Math.min(2.2, QCAP, Math.max(1, Math.round(s * (devicePixelRatio || 1) * 100) / 100));
@@ -20197,7 +20197,7 @@ function phoneShow(id, arg) {
       ca.append(btn(G.alarm ? '🔕 Matikan alarm' : '⏰ Nyalakan alarm', '', () => { G.alarm = !G.alarm; save(); phone.stack.pop(); phoneShow('setting'); })); }
     { const cd = card(`<b>🎚️ Mode Kesulitan</b><div class="sub">Sekarang: <b>${DIFF[diffId()].nm}</b>. Bisa diganti kapan saja tanpa hukuman.</div>`); cd.append(btn('Ganti mode', '', () => { phoneClose(); diffPick(); })); }
     card(`<b>Nama tokoh</b><div class="sub">Sekarang: <b>${NAMA}</b>. Semua teman akan memanggilmu dengan nama ini.</div>`).append(btn('Ganti nama', '', () => { phoneClose(); nmPilih(nm => { NAMA = G.nama = nm; nmSigns(); updateHUD(); save(); toast(`Mulai sekarang kamu dipanggil <b>${nm}</b>`, 3500); }); }));
-    if (LAYAR_HP) { const b = hpBesar(), cz = card(`<b>Ukuran tampilan di HP</b><div class="sub">Sekarang: <b>${b ? 'besar' : 'kecil'}</b>. Besar = kamera lebih dekat ke ${NAMA} dan tulisan lebih besar.</div>`); for (const [n, v] of [['Besar', '1'], ['Kecil', '0']]) cz.append(btn(n, '', () => { localStorage.setItem('bambi_besar', v); fit(); hudFitKey = ''; hudFit(); phone.stack.pop(); phoneShow('setting'); })); }
+    if (LAYAR_HP) { const b = hpUkur(), cz = card(`<b>Ukuran tampilan di HP</b><div class="sub">Sekarang: <b>${{ 1: 'besar', 2: 'sedang', 0: 'kecil' }[b]}</b>. Makin besar, kamera makin dekat ke ${NAMA}.</div>`); for (const [n, v] of [['Besar', '1'], ['Sedang', '2'], ['Kecil', '0']]) cz.append(btn(n, '', () => { localStorage.setItem('bambi_besar', v); fit(); hudFitKey = ''; hudFit(); phone.stack.pop(); phoneShow('setting'); })); }
     { const v = hematSet(), st = v === '1' ? 'selalu nyala' : v === '0' ? 'mati' : `otomatis (sekarang ${HEMAT ? 'nyala' : 'mati'})`, ch = card(`<b>Mode Hemat</b><div class="sub">Untuk HP yang patah-patah atau cepat panas: gambar sedikit lebih sederhana, jalan lebih stabil. Sekarang: <b>${st}</b></div>`);
       for (const [n, on, s] of [['Nyala', true, '1'], ['Mati', false, '0'], ['Otomatis', false, null]]) ch.append(btn(n, '', () => { hematOn(on, s); phone.stack.pop(); phoneShow('setting'); })); }
     { const cb = card(`<b>Bahasa / Language</b><div class="sub">${EN ? 'English (Beta)' : 'Bahasa Indonesia'}</div>`); cb.append(btn(EN ? 'Ganti ke Bahasa Indonesia' : 'Switch to English (Beta)', '', () => gantiBahasa(EN ? 'id' : 'en'))); }
