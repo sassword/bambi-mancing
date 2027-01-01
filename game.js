@@ -464,7 +464,7 @@ function questProgress(type, n = 1) {
   if (!G.lq) return;
   for (const L of LOCKS) { const q = G.lq[L.id]; if (!q || isUnlocked(L.id) || L.goal !== type) continue;
     q.got = Math.min(L.n, q.got + n);
-    if (q.got >= L.n) { G.unlocked[L.id] = true; sfx('catch'); setTimeout(() => toast(`🔓 <b>Lokasi baru terbuka: ${L.ic} ${L.name}!</b> Naik bus dari halte pasar.`, 6000), 600); gainXp(100, 'lokasi baru'); if (PANDU_BUKA[L.id]) setTimeout(() => chPushMsg('ujang', PANDU_BUKA[L.id]), 7000); }
+    if (q.got >= L.n) { G.unlocked[L.id] = true; sfx('catch'); setTimeout(() => toast(`🔓 <b>Lokasi baru terbuka: ${L.ic} ${L.name}!</b> Naik bus dari halte pasar.`, 6000), 600); gainXp(100, 'lokasi baru'); if (PANDU_BUKA[L.id]) setTimeout(() => chPushMsg(...PANDU_BUKA[L.id]), 7000); }
   }
 }
 function lvReward(l) { const money = l * 2500; G.money += money; return `+${rp(money)}`; }
@@ -973,7 +973,7 @@ const TD_SETS = ['segitiga', 'batik', 'dome', 'tunnel_putih', 'tunnel_gelap', 'k
 for (const k of ['segitiga_krem', 'segitiga_kuning', 'segitiga_hijau', 'segitiga_batik', 'dome_biru', 'dome_oranye', 'dome_hijau', 'dome_merah', 'tunnel_putih', 'tunnel_gelap', 'kabin_hijau', 'tipi', 'bell', 'geodome', 'glamping', 'rumah_panggung']) toLoad['tenda_d_' + k] = `assets/bg/tenda_d_${k}.webp?v2`; for (const k of ['s', 'm', 'l']) toLoad['tenda_d_tepi_' + k] = `assets/bg/tenda_d_tepi_${k}.webp`; for (const k of ['siang', 'sore', 'malam']) toLoad['kavling_' + k] = `assets/bg/kavling_${k}.webp`; // dalam tenda per jenis & warna (v539)
 for (const k of ['krem', 'kuning', 'hijau', 'batik', 'biru', 'oranye', 'merah', 'abu']) toLoad['td_tidur_' + k] = `assets/bambi_hd/tidur_${k}.webp`; toLoad.td_gitar = 'assets/bambi_hd/gitar.webp'; toLoad.fx_not = 'assets/extra/fx_not.webp'; // v539 animasi tidur & main gitar
 for (const k of ['tanah', 'fly1', 'fly2', 'fly3']) toLoad['tenda_teras_' + k] = `assets/bg/tenda_teras_${k}.webp`; // v538
-toLoad.np_iwan = 'assets/npc/iwan.webp'; for (let i = 0; i < 6; i++) toLoad['pk_' + i] = `assets/ui/pk_${i}.webp`;
+toLoad.np_iwan = 'assets/npc/iwan.webp?t2'; for (let i = 0; i < 6; i++) toLoad['pk_' + i] = `assets/ui/pk_${i}.webp`;
 toLoad.lapak_pancing = 'assets/extra/lapak_pancing.webp'; toLoad.fx_kilau = 'assets/extra/fx_kilau.webp'; toLoad.fx_buih = 'assets/extra/fx_buih.webp';
 function signPost(x, yb, k, w = 82) { // papan bertulisan sudah digambar di sprite (OpenAI)
   const im = IMG['papan_' + k]; if (!im) return; const h = w * im.height / im.width;
@@ -7530,7 +7530,7 @@ const LAYOUTS = {
 };
 let VENUE = 'warung', LY = LAYOUTS.warung;
 let WR = LY.wr, POT_X0 = LY.potX0, POT_Y = LY.potY, POT_STEP = 68, TABLES = [], SEATS = [], PAY = LY.pay, CHEF = LY.chef, STOVE = LY.stove;
-function setVenue(v) {
+function setVenue(v) { if (v === 'kafe' && G) G.kafeSeen = 1;
   VENUE = v; LY = LAYOUTS[v]; WR = LY.wr; POT_X0 = LY.potX0; POT_Y = LY.potY; POT_STEP = LY.potStep; PAY = LY.pay; CHEF = LY.chef; STOVE = LY.stove;
   TABLES = LY.tables.map(t => Array.isArray(t) ? { x: t[0], y: t[1] } : { ...t, x: t.cx, y: t.sitY + 33 }); SEATS = [];
   TABLES.forEach(t => { for (const sx of t.seats || [t.x - 45, t.x + 45]) SEATS.push({ t, x: sx, tier: 1 });
@@ -7645,10 +7645,14 @@ function lokerPasang() { G.money -= 15000; G.cands = { post: G.day, v: VENUE, li
 setInterval(() => { const C = G && G.cands; if (!C || !C.post || C.kabar || G.day <= C.post || G.day > C.post + 2 || G.minute < 360 || menuOpen || fadeTo || resto.active) return; C.kabar = 1; const L = staffCands().list; toast(`📋 <b>${L.length} pelamar datang!</b> Lihat di papan menu ${VEN_NM[C.v] || 'Warung Pasar'}, mereka menunggu sampai besok.`, 4500); }, 2500);
 const staffHere = v => (G.staff || []).filter(s => s.venue === v);
 const VEN_NM = { warung: 'Warung Pasar', kafe: 'Saung Seafood', kawi: 'Penyetan Kawi' };
-const venNext = v => { const L = ['warung', 'kafe'].concat(kwRmOpen() ? ['kawi'] : []); return L[(L.indexOf(v) + 1) % L.length]; };
+// v572: pegawai hanya bisa ditugaskan ke rumah makan yang sudah pernah didatangi (dulu tombol "→ Saung" memindahkan ke tempat yang belum terbuka)
+const venBuka = v => v === 'warung' || (v === 'kawi' ? kwRmOpen() : !!(VENUE === 'kafe' || G.kafeSeen || G.kafeDay || Object.keys(G.shiftLog || {}).some(k => k.startsWith('kafe'))));
+const venList = () => ['warung', 'kafe', 'kawi'].filter(venBuka);
+const venNext = v => { const L = venList(); return L[(L.indexOf(v) + 1) % L.length]; };
+const venPulang = () => { for (const s of (G && G.staff) || []) if (!venBuka(s.venue)) s.venue = 'warung'; };
 // --- saat shift dimulai
 function staffStart(S) {
-  staffFix();
+  staffFix(); venPulang();
   S.staff = staffHere(VENUE).filter(s => s.role !== 'pemasok').map((s, i) => ({ s, x: WR.door.x + (i - 0.5) * 50, y: Math.min(WR.door.y - 30, 660), task: null, path: null, t: 0, dir: 'u', carry: null }));
   S.wages = 0; S.stServed = 0; S.stClean = 0; if (S.staff.length && kplS().fokus) { S.fokus = 1; kplS().fokus = 0; }
   if (S.staff.length) setTimeout(() => toast(`👥 <b>${S.staff.map(w => w.s.name).join(' & ')}</b> <span>masuk kerja</span>`, 3500), 900); // v568: dulu masuk tanpa kabar, dikira tidak datang
@@ -7737,7 +7741,7 @@ function drawStaff(w) {
 // --- panel pegawai di papan menu
 function staffPanel(body) {
   staffFix();
-  G.staff = G.staff || []; const mx = staffMax(), here = G.staff;
+  G.staff = G.staff || []; venPulang(); const mx = staffMax(), here = G.staff;
   body.append(el('div', { class: 'row', html: `<div class="grow">${pkKartu()}</div>` }));
   body.append(el('h3', {}, `👥 Pegawai (${here.length}/${mx})`));
   if (!mx && !here.length) { body.append(el('div', { class: 'sub', html: `Lowongan pegawai terbuka di peringkat <b>Perunggu</b>. Pegawai ke-2 di Perak, ke-3 di Emas.` })); return; }
@@ -7752,12 +7756,12 @@ function staffPanel(body) {
       el('div', { class: 'grow', html: `<b style="font-size:15px">${R0.ic} ${s.name}</b> · <b>Lv ${s.lv}</b>/${STAFF_LV_MAX}${s.lv >= 10 ? ' 🏅' : ''}
         <div style="font-size:12px;margin:3px 0">⚡ Cepat ${bar(s.st.cepat, '#4aa3df')} 😊 Ramah ${bar(s.st.ramah, '#f39c6b')} 🥤 Racik ${bar(s.st.masak, '#e05d5d')}</div>
         <div>${sk}</div>
-        <div class="sub">${R0.name} di <b>${VEN_NM[s.venue] || 'Warung Pasar'}</b> · gaji ${rp(staffWage(s))}/shift · semangat ${moodIc(m)} ${Math.round(m)}${nextM ? ` · Lv ${nextM}: ${STAFF_MILE[nextM]}` : ''}</div>` }),
+        <div class="sub">${R0.name} di <b${s.venue !== VENUE ? ' style="color:#c0392b"' : ''}>${VEN_NM[s.venue] || 'Warung Pasar'}</b>${s.venue !== VENUE ? ' <b style="color:#c0392b">(tidak di sini)</b>' : ''} · gaji ${rp(staffWage(s))}/shift · semangat ${moodIc(m)} ${Math.round(m)}${nextM ? ` · Lv ${nextM}: ${STAFF_MILE[nextM]}` : ''}</div>` }),
       el('div', { style: 'display:flex;flex-direction:column;gap:4px' },
         button(s.lv >= STAFF_LV_MAX ? 'MAX' : `📚 Latih ${rp(tc.money)}+💡${tc.ilham}`, 'green', () => { staffTrain(s); menuRefresh(); }, s.lv >= STAFF_LV_MAX || G.money < tc.money || (G.ilham || 0) < tc.ilham || resto.active),
         button(treat ? '🍱 Sudah ditraktir' : '🍱 Traktir Rp 15.000', 'orange', () => { G.money -= 15000; s.treatDay = G.day; s.mood = Math.min(100, m + 25); sfx('coin'); toast(`🍱 ${s.name}: "Hatur nuhun! Semangat lagi!" ${moodIc(s.mood)}`); menuRefresh(); }, treat || G.money < 15000),
         button(`Peran: ${R0.name}`, '', () => { s.role = roles[(roles.indexOf(s.role) + 1) % roles.length]; menuRefresh(); }),
-        button('→ ' + VEN_NM[venNext(s.venue)], '', () => { s.venue = venNext(s.venue); menuRefresh(); }),
+        venList().length > 1 ? button(`Pindah ke ${VEN_NM[venNext(s.venue)]}`, '', () => { s.venue = venNext(s.venue); toast(`👥 <b>${s.name}</b> <span>sekarang bertugas di</span> <b>${VEN_NM[s.venue]}</b>`, 2800); menuRefresh(); }, resto.active) : '',
         button('Pecat', 'red', () => { if (confirm(`Berhentikan ${s.name}?`)) { G.staff = G.staff.filter(o => o !== s); menuRefresh(); } }, resto.active))));
   }
   if (here.some(s => s.venue !== VENUE)) body.append(el('div', { class: 'big-actions' }, button('Bawa semua tim ke sini', 'orange', () => { for (const s of here) s.venue = VENUE; sfx('pop'); toast('👥 <b>Semua pegawai</b> <span>sekarang bertugas di sini.</span>', 2800); save(); menuRefresh(); }, resto.active)));
@@ -7772,6 +7776,14 @@ function staffPanel(body) {
       button(`Rekrut ${rp(hc)}`, 'green', () => { G.money -= hc; c.venue = VENUE; G.staff.push(c); C.list = C.list.filter(o => o !== c); sfx('catch'); toast(`🤝 <b>${c.name}</b> <span>bergabung!</span> <span>${c.role === 'pemasok' ? 'Pemasok tidak tampak di warung: dia belanja sendiri tiap kali kamu buka.' : 'Mulai bekerja saat kamu buka di sini.'}</span>`, 5000); menuRefresh(); }, G.money < hc || resto.active)));
   }
 }
+// v572: salah ambil → taruh lagi. Makanan kembali ke pancinya (porsi & harga utuh), minuman dibuang (gratis). Yang tidak dipesan siapa pun didahulukan.
+const diMau = p => { const S = resto.S; return !!S && (p.dish ? S.cust.some(c => needD(c) === p.dish && (c.state === 'order' || c.state === 'menu')) || !!(S.kur && S.kur.dish === p.dish) || !!(S.grp && S.grp.need && S.grp.need.some((d, i) => d === p.dish && !S.grp.got[i])) : S.cust.some(c => c.drink === p.drink && !c.gotDrink && c.state !== 'out')); };
+const taruhI = () => { const i = R.carry.findIndex(p => !diMau(p)); return i >= 0 ? i : R.carry.length - 1; };
+const bawaNm = p => p.dish ? DISH[p.dish].name : DRINKS[p.drink].name;
+const taruhDekat = () => R.carry.length && !R.mix && !R.clean && (potNear() || dist(R.x, R.y, WR.drink.x, WR.drink.y) < 70);
+const taruhHint = () => { if (!taruhDekat()) return ''; const p = R.carry[taruhI()]; return ` · <kbd>X</kbd> ${p.dish ? 'Kembalikan' : 'Buang'} <b>${bawaNm(p)}</b>`; };
+function taruhLagi() { const p = R.carry.splice(taruhI(), 1)[0]; if (p.dish) { G.dishes[p.dish]++; (G.dishPrices[p.dish] = G.dishPrices[p.dish] || []).unshift(p.price); } sfx('pop');
+  toast(p.dish ? `<b>${bawaNm(p)}</b> <span>kembali ke panci</span>` : `<b>${bawaNm(p)}</b> <span>dibuang</span>`, 1800); }
 const resto = {
   S: null,
   start() {
@@ -7903,13 +7915,13 @@ const resto = {
       if (ci >= 0 && !S.cust.some(c => needD(c) === pot.dish && c.state === 'order') && !(S.kur && S.kur.dish === pot.dish)) { // kembalikan ke panci
         const p = R.carry.splice(ci, 1)[0]; G.dishes[p.dish]++; G.dishPrices[p.dish].unshift(p.price); return;
       }
-      if (R.carry.length >= 2) { toast('Tangan penuh! (maks 2)'); return; }
+      if (R.carry.length >= 2) { toast('Tangan penuh! Antar dulu, atau taruh lagi yang salah.'); return; }
       if (G.dishes[pot.dish] <= 0) { toast(`Panci ${DISH[pot.dish].name} kosong`); return; }
       G.dishes[pot.dish]--; const price = (G.dishPrices[pot.dish] || []).shift() || DISH_BASE[pot.dish];
       R.carry.push({ dish: pot.dish, price }); sfx('bite'); return;
     }
     if (dist(R.x, R.y, WR.drink.x, WR.drink.y) < 70) {
-      if (R.carry.length >= 2) { toast('Tangan penuh! (maks 2)'); return; }
+      if (R.carry.length >= 2) { toast('Tangan penuh! Antar dulu, atau taruh lagi yang salah.'); return; }
       const want = S.cust.find(c => c.drink && !c.gotDrink && c.state !== 'out' && !R.carry.some(p => p.drink === c.drink));
       R.mix = { d: want ? want.drink : DV()[0], t: 0 }; R.dir = 'u'; sfx('pop'); // v469: animasi meracik (ambil gelas → es batu → tuang)
     }
@@ -8107,7 +8119,7 @@ function warungUpdate(dt) {
   if (restoExtraInteract()) return;
   const pot = potNear();
   if (resto.active) {
-    const S = resto.S;
+    const S = resto.S; if (taruhDekat() && hit('x')) { taruhLagi(); return; }
     if (VENUE === 'kawi' && dist(R.x, R.y, STOVE.x, STOVE.y) < 72 && !R.carry.length) { const n = kwQ().length; hint(n ? `<kbd>E</kbd> 🍳 Masak penyetan (${n} porsi antre)` : '🍳 Antrean masak kosong — tambah porsi di papan menu'); if (hit('e') && n) pgStart(); return; }
     if (VENUE === 'kawi' && S.grp && S.grp.up && dist(R.x, R.y, STAIR.x, STAIR.y) < 75) { const g = S.grp; hint(`<kbd>E</kbd> 🪜 Antar ke lantai 2 · ${g.who} (${g.got.filter(Boolean).length}/${g.need.length}): ${g.need.filter((d, i) => !g.got[i]).map(d => DISH[d].name).join(', ')}`); if (hit('e')) grpDeliver(); return; }
     if (VENUE !== 'kawi' && !LY.noChef && dist(R.x, R.y, STOVE.x, STOVE.y) < 72 && !R.carry.length && (helpQ().length || !resto.dirtyNear().length)) { const n = helpQ().length, tw = VENUE === 'kafe' ? 'panggangan' : 'hawu'; hint(n ? `<kbd>E</kbd> 🔥 Bantu masak di ${tw} (${n} porsi antre) · hasil bagus = porsi spesial ✨` : `🔥 ${tw[0].toUpperCase() + tw.slice(1)} · belum ada antrean masak (isi lewat papan menu)`); if (hit('e') && n) pgStart(); return; }
@@ -8118,8 +8130,9 @@ function warungUpdate(dt) {
     if (c) { const nd = needD(c); hint(R.carry.some(p => p.dish === nd) || (c.drink && !c.gotDrink && R.carry.some(p => p.drink === c.drink))
       ? '<kbd>E</kbd> Sajikan pesanan' : `${c.bOnly ? '🌟 Minta dilayani Dambi · ' : ''}Pesan <b>${nd ? DISH[nd].name : ''}</b>${c.side && !c.gotFood ? ' + ' + DISH[c.side].name + ' (paket)' : ''}${c.drink && !c.gotDrink ? ' + ' + DRINKS[c.drink].name : ''} — ambil di panci${c.drink && !c.gotDrink ? ' / toples minuman' : ''}`); }
     else if (resto.dirtyNear().length) hint(`<kbd>E</kbd> 🧽 Bersihkan meja (${resto.dirtyNear().length} piring kotor)${(resto.S.staff || []).length || (G.stat && G.stat.clean > 20) ? '' : ' · butuh waktu, antar pesanan dulu'}`);
-    else if (pot) hint(G.dishes[pot.dish] > 0 ? `<kbd>E</kbd> Sendok <b>${DISH[pot.dish].name}</b> (sisa ${G.dishes[pot.dish]})` : `Panci <b>${DISH[pot.dish].name}</b> kosong`);
-    else if (dist(R.x, R.y, WR.drink.x, WR.drink.y) < 70) hint('<kbd>E</kbd> Ambil minuman');
+    else if (pot) hint(G.dishes[pot.dish] > 0 ? `<kbd>E</kbd> Sendok <b>${DISH[pot.dish].name}</b> (sisa ${G.dishes[pot.dish]})${taruhHint()}` : `Panci <b>${DISH[pot.dish].name}</b> kosong${taruhHint()}`);
+    else if (dist(R.x, R.y, WR.drink.x, WR.drink.y) < 70) hint('<kbd>E</kbd> Ambil minuman' + taruhHint());
+    else if (R.carry.some(p => !diMau(p))) hint(`Belum ada yang pesan <b>${bawaNm(R.carry[taruhI()])}</b>. <span>Salah ambil? Taruh lagi di dekat panci.</span>`);
     else hint(`Tangan: ${R.carry.length ? R.carry.map(p => p.dish ? DISH[p.dish].name : DRINKS[p.drink].name).join(', ') : 'kosong'}`);
     if (hit('e')) resto.interact();
     return;
@@ -12922,7 +12935,7 @@ const SWAY_PUNCAK = [[0, 0, 410, 250, 'bottom', 0.45], [420, 60, 512, 245, 'bott
 // topi = sprite ditempel di kepala (posisi kepala dihitung otomatis dari sprite tiap frame), warna baju = baju biru Dambi diwarnai ulang (semua pose),
 // kostum = lembar jalan 4×4 (diam, jalan, lari); pose lain (mancing, duduk) tetap baju biasa. Ganti baju: cermin & ruang ganti distro, lemari rumah/kos, menu Tenda.
 Object.assign(toLoad, { distro_dalam: 'assets/bg/distro_dalam.webp', dj_depan_siang: 'assets/baju/distro_siang.webp', dj_depan_sore: 'assets/baju/distro_sore.webp', dj_depan_malam: 'assets/baju/distro_malam.webp',
-  kk_nadia: 'assets/npc/kk_nadia.webp', bj_topi: 'assets/baju/topi.webp', bj_k_pangsi: 'assets/baju/pangsi.webp', bj_k_pendaki: 'assets/baju/pendaki.webp' });
+  kk_nadia: 'assets/npc/kk_nadia.webp', bj_k_pangsi: 'assets/baju/pangsi.webp', bj_k_pendaki: 'assets/baju/pendaki.webp' });
 SPR_LAZY.push([/^dj_depan_/, ['kawung']], [/^kk_nadia$/, ['distro']]);
 Object.assign(BG_SETS, { distro: /^distro_dalam$/ });
 Object.assign(LOCNAME, { distro: 'Distro Kawung Clothing' }); Object.assign(PLACE_NAME, { distro: 'Kawung Clothing' }); LOC_NEW.distro = 'kota';
@@ -12930,8 +12943,8 @@ SPK.nd = { name: 'Teh Nadia', face: 'assets/npc/kk_nadia_potret.webp' };
 const DJ_FRONT = { x: 104, y: 378, w: 228, h: 238 }, DJ_DOOR = [272, 664];
 const djOpen = () => { const m = G.minute % 1440; return m >= 9 * 60 && m < 21 * 60; };
 // [nama, harga, indeks/hue, [lebar × lebar kepala, turun × lebar kepala], tokoh yang suka]
-const BJ_TOPI = { caping: ['Caping Bambu', 35000, 0, [1.5, 0.64], 'ujang'], rimba: ['Topi Rimba', 45000, 1, [1.32, 0.74], 'jaka'], kupluk: ['Kupluk Rajut', 30000, 2, [1.12, 0.76]], iket: ['Iket Sunda', 40000, 3, [1.12, 0.64], 'dadang'],
-  koboi: ['Topi Koboi', 80000, 4, [1.6, 0.68], 'doel'], bunga: ['Mahkota Bunga', 25000, 5, [1.1, 0.5], 'sari'], helm: ['Helm Proyek', 30000, 6, [1.15, 0.62]], pet: ['Topi Pet', 35000, 7, [1.12, 0.68], 'odo'] };
+const BJ_TOPI = { caping: ['Caping Bambu', 35000, 0, [1.5, 0.64], 'ujang'], rimba: ['Topi Rimba', 45000, 1, [1.45, 0.66], 'jaka'], kupluk: ['Kupluk Rajut', 30000, 2, [1.3, 0.74]], iket: ['Iket Sunda', 40000, 3, [1.2, 0.64], 'dadang'],
+  koboi: ['Topi Koboi', 80000, 4, [1.6, 0.68], 'doel'], bunga: ['Mahkota Bunga', 25000, 5, [1.06, 0.6], 'sari'], helm: ['Helm Proyek', 30000, 6, [1.15, 0.62]], pet: ['Topi Pet', 35000, 7, [1.3, 0.66], 'odo'] };
 const BJ_WARNA = { merah: ['Flanel Merah', 60000, 356, '#b8322e'], hijau: ['Hijau Lumut', 60000, 100, '#5b7d36'], kuning: ['Kuning Mustard', 60000, 42, '#d9a52a'], ungu: ['Ungu Anggur', 70000, 285, '#6d3c8f'],
   abu: ['Abu Monyet', 50000, -1, '#8a8f93'], hitam: ['Hitam Distro', 70000, -2, '#2b2b30'] };
 const BJ_KOSTUM = { pangsi: ['Baju Pangsi Sunda', 250000, 'bj_k_pangsi', 'Pangsi hitam, iket batik, sarung di bahu. Gagah ala jawara Sunda.', 'dadang'],
@@ -12951,9 +12964,14 @@ function bjHead(img, sx, sy, sw, sh) { let M = BJ_HEAD.get(img); if (!M) BJ_HEAD
   for (let oy = sy % sh; oy + sh <= IH; oy += sh) for (let ox = sx % sw; ox + sw <= IW; ox += sw) M[ox + ',' + oy] = hitung(ox, oy);
   if (M[key] === undefined) M[key] = null; BJ_SCAN.width = BJ_SCAN.height = 1; return M[key]; }
 function bjSiapkan() { const B = G && bjS(); if (!B || (!B.topi && !B.kostum)) return; if (B.kostum) { const K = BJ_KOSTUM[B.kostum], im = K && IMG[K[2]]; if (im && !im.ph) bjHead(im, 0, 0, 112, 184); } if (B.topi && !B.kostum) for (const a of ['idle', 'walk_down', 'walk_left', 'walk_right', 'walk_up', 'run_left', 'run_right', 'run_down', 'run_up']) { const s = SPR[a], im = IMG['b_' + a]; if (s && im && !im.ph) swAntre('kepala|' + a + '|' + (BJ_DONE['b_' + a] || ''), () => bjHead(IMG['b_' + a], 0, 0, s.w, s.h)); } }
-function bjHatDraw(hx, hy, hw, flip, filter, g = ctx) { const B = bjS(), T = BJ_TOPI[B.topi], im = IMG.bj_topi; if (!T || !im || im.ph) return;
-  const [m, dn] = T[3], w = hw * m, h = w * 160 / 200; g.save(); if (filter) g.filter = filter; g.translate(hx, hy + hw * dn); if (flip) g.scale(-1, 1);
-  g.drawImage(im, T[2] * 200, 0, 200, 160, -w / 2, -h, w, h); g.restore(); }
+// v572: topi berlapis per arah (permintaan pemilik: harus menyatu, wajah tetap). Lembar assets/baju/topi_lapis.webp (hasil_ai/topi_rapi/lapis.py), sel 200×190:
+// kolom 0-2 rambut (depan, kanan, belakang) yang dipasang DI BELAKANG piksel asli, 3-5 topinya. Titik kepala frame 0 lembar jalan = BJ_REF.
+const BJ_HAT = { caping: 0, rimba: 1, kupluk: 2, iket: 3, koboi: 4, bunga: 5, helm: 6, pet: 7, kupluk2: 8, mahkota: 9 }, BJ_REF = [[64, 6], [78.5, 3], [65.5, 2]];
+const bjArah = a => /_up/.test(a) ? 2 : /_(left|right)|cast|reel|catch|sit$/.test(a) ? 1 : 0;
+function bjLapis(g, kol, anim, topi, cx, top, u, clip, im = IMG.bj_lapis) { const r = BJ_HAT[topi]; if (r === undefined || !im || im.ph) return false; const d = bjArah(anim), [rx, ry] = BJ_REF[d]; g.save(); if (clip) { g.beginPath(); g.rect(...clip); g.clip(); g.globalCompositeOperation = 'destination-over'; }
+  g.translate(cx, top); if (/_left/.test(anim)) g.scale(-1, 1); g.drawImage(im, (kol + d) * 200, r * 190, 200, 190, -(rx + 30) * u, -(ry + 50) * u, 200 * u, 190 * u); g.restore(); return true; }
+function bjHatDraw(x, y, u, flip, filter, g = ctx, anim = '') { g.save(); if (filter) g.filter = filter; g.translate(x, y); if (flip) g.scale(-1, 1); bjLapis(g, 3, anim, bjS().topi, 0, 0, u); g.restore(); }
+function bjKepala(a, f) { const k = (a === 'cast' || a === 'reel') ? `b_${a}_r${(G.upg && G.upg.rod) || 0}` : 'b_' + a, key = IMG[k] ? k : 'b_' + a; if (!(BJ_DONE[key] || '').endsWith('|t' + bjS().topi)) return null; const h = (BJ_KEP[bjKepKey(key)] || [])[f]; return h ? { cx: h.cx, top: h.top, u: h.u } : null; }
 // ---- kostum: lembar 4×4 (112×184), baris bawah/kiri/kanan/atas
 const BJ_DIRROW = { down: 0, left: 1, right: 2, up: 3 };
 function bjCostume(anim, frame, x, feetY, scale, flip, filter) { const K = BJ_KOSTUM[bjS().kostum], im = K && IMG[K[2]]; if (!im || im.ph) return false;
@@ -12964,16 +12982,45 @@ function bjCostume(anim, frame, x, feetY, scale, flip, filter) { const K = BJ_KO
   const q = scale / (ref.k || 1), bodyH = (ref.h - 1 - rh.top) * q, ch = bjHead(im, (row * 4 + col) * 112, 0, 112, 184), c0 = bjHead(im, 0, 0, 112, 184); if (!ch || !c0) return false;
   const k = bodyH / (c0.bot - c0.top), dx = x - 56 * k, dy = feetY - ch.bot * k; ctx.save(); filter = filter || charFilter(); if (filter) ctx.filter = filter;
   ctx.drawImage(im, (row * 4 + col) * 112, 0, 112, 184, dx, dy, 112 * k, 184 * k); ctx.restore();
-  if (bjS().topi) bjHatDraw(dx + ch.cx * k, dy + ch.top * k, ch.w * k, dir === 'left', filter); return true; }
+  return true; } // v572: kostum sudah punya penutup kepala sendiri, topi lain tidak ditumpuk
 { const _dc = drawChar; drawChar = function (anim, frame, x, feetY, scale = 1, flip = false, filter = null) { const B = G && bjS();
   if (B && B.kostum && bjCostume(anim, frame, x, feetY, scale, flip, filter)) return;
   _dc.call(this, anim, frame, x, feetY, scale, flip, filter); if (!B || !B.topi) return;
   let a = anim; if (P.lamp && SPR[a + '_lamp'] && IMG['b_' + a + '_lamp']) a += '_lamp'; const s = SPR[a], img = (a === 'cast' || a === 'reel') && IMG['b_' + a + '_r' + ((G.upg && G.upg.rod) || 0)] || IMG['b_' + a]; if (!s || !img) return;
-  const f = Math.floor(frame) % s.n, hd = bjHead(img, f * s.w, 0, s.w, s.h); if (!hd) return; const q = scale / (s.k || 1), sg = flip ? -1 : 1;
-  bjHatDraw(x + (hd.cx - s.ax) * q * sg, feetY - (s.h - 1 - hd.top) * q, hd.w * q, flip, filter || charFilter()); }; }
+  const f = Math.floor(frame) % s.n, hd = bjKepala(a, f); if (!hd) return; // topi asli belum selesai dilepas / kepala tidak tampak: tanpa topi tambahan
+  const q = scale / (s.k || 1), sg = flip ? -1 : 1;
+  bjHatDraw(x + (hd.cx - s.ax) * q * sg, feetY - (s.h - 1 - hd.top) * q, hd.u * q, flip, filter || charFilter(), ctx, a); }; }
 // pose khusus (duduk di bangku/kemah, makan) memakai drawImage langsung → topi ikut lewat drawPlayer? cukup pose utama.
 // ---- warna baju: piksel biru baju Dambi digeser warnanya di semua lembar Dambi (b_*, bambi_*)
 const BJ_ORIG = {}, BJ_DONE = {}; let bjTint = null;
+// v572: topi lain dulu ditempel di atas topi asli Dambi (dobel, menutupi mata dari samping). Sekarang topi asli dihapus dari lembarnya:
+// bagian kepala jadi rambut, lidah topi & kacamata jadi transparan. BJ_KEP[kunci][frame] = {cx, top, w, bot} letak kepala yang sebenarnya.
+const BJ_KEP = {}, BJ_BISA = /^b_(idle|walk_\w+|run_\w+|wave|cast|reel|catch|ngemil|sit)(_r\d)?$/; // pose lain (belut, senter kepala, duduk pegang joran) tetap memakai topi asli
+const bjKepKey = k => k.replace(/_r\d$/, '');
+function bjLepasTopi(im, k) { const S = SPR[bjKepKey(k).slice(2)]; if (!S || !BJ_BISA.test(k)) return null; const sw = Math.round(S.w), sh = Math.round(S.h), W0 = im.width, H0 = im.height, c = document.createElement('canvas'); c.width = W0; c.height = H0; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+  const L = []; for (let f = 0; f < S.n && (f + 1) * sw <= W0 + 1; f++) { const cw = Math.min(sw, W0 - f * sw), ch = Math.min(sh, H0), D = g.getImageData(f * sw, 0, cw, ch), d = D.data, N = cw * ch, kind = new Uint8Array(N); // 1 = warna topi, 2 = gelap (garis/rambut)
+    let y0 = ch, y1 = 0; for (let i = 0; i < N; i++) { const a = d[i * 4 + 3]; if (a < 40) continue; const y = i / cw | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; const R1 = d[i * 4], G1 = d[i * 4 + 1], B1 = d[i * 4 + 2], mx = Math.max(R1, G1, B1), mn = Math.min(R1, G1, B1), dl = mx - mn, st = mx ? dl / mx : 0; let h = 0; if (dl) { h = mx === R1 ? ((G1 - B1) / dl) % 6 : mx === G1 ? (B1 - R1) / dl + 2 : (R1 - G1) / dl + 4; h *= 60; if (h < 0) h += 360; }
+      if (mx < 62) kind[i] = 2; else if ((h > 195 && h < 262 && st > 0.2) || (mx > 168 && st < 0.2) || (h > 12 && h < 52 && st > 0.66)) kind[i] = 1; }
+    const H = y1 - y0; if (H < 20) { L.push(null); continue; } const u = S.topi || H / 245, lim = y0 + H * 0.62; // u = skala terhadap lembar jalan
+    // gumpalan warna topi: biru & putih bercampur, lebar, paling atas
+    const jump = Math.max(2, Math.round(4 * u)), seen = new Uint8Array(N); let best = null;
+    for (let i = 0; i < N; i++) { if (kind[i] !== 1 || seen[i] || (i / cw | 0) > lim) continue; const q = [i], m = []; seen[i] = 1; let bx0 = cw, bx1 = 0, by0 = ch, by1 = 0, bi = 0, pu = 0;
+      while (q.length) { const j = q.pop(), x = j % cw, y = j / cw | 0; m.push(j); if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; if (d[j * 4 + 2] > d[j * 4] + 25) bi++; else if (d[j * 4 + 2] > 150) pu++;
+        for (let yy = Math.max(0, y - jump); yy <= Math.min(ch - 1, y + jump); yy++) for (let xx = Math.max(0, x - jump); xx <= Math.min(cw - 1, x + jump); xx++) { const n = yy * cw + xx; if (kind[n] === 1 && !seen[n] && yy < lim) { seen[n] = 1; q.push(n); } } }
+      if (m.length < 500 * u * u || bi < m.length * 0.06 || pu < m.length * 0.06) continue; if (!best || by0 < best.by0 - 4) best = { m, bx0, bx1, by0, by1 }; }
+    if (!best) { L.push(null); continue; }
+    { const baris = new Uint16Array(ch); for (const j of best.m) if (d[j * 4 + 2] > d[j * 4] + 40) baris[j / cw | 0]++; let b = best.by0; for (let y = best.by0, kosong = 0; y < ch && kosong < 9 * u; y++) if (baris[y] >= 5 * u) { b = y; kosong = 0; } else if (y > best.by0 + 30 * u) kosong++; best.by1 = Math.min(best.by1, b); best.m = best.m.filter(j => (j / cw | 0) <= b); } // batas bawah = lidah topi biru (putih mata bukan topi)
+    const M = new Uint8Array(N); for (const j of best.m) M[j] = 1; const pad = Math.ceil(4 * u), capH = best.by1 - best.by0; // kubah = lebar di 62% bagian atas topi (lidah topi lebih rendah)
+    let dx0 = cw, dx1 = 0; for (const j of best.m) { const x = j % cw, y = j / cw | 0; if (y < best.by0 + capH * 0.5) { if (x < dx0) dx0 = x; if (x > dx1) dx1 = x; } } dx0 -= 2 * u; dx1 += 2 * u;
+    for (let y = Math.max(0, best.by0 - pad - 1); y <= Math.min(ch - 1, best.by1 + pad); y++) for (let x = Math.max(0, best.bx0 - pad); x <= Math.min(cw - 1, best.bx1 + pad); x++) { const i = y * cw + x; if (d[i * 4 + 3] < 8) continue;
+      let dekat = M[i]; if (!dekat) { const gelap = kind[i] === 2; for (let e = 1; e <= pad && !dekat; e++) if ((x >= e && M[i - e]) || (x + e < cw && M[i + e]) || (y >= e && M[i - e * cw]) || (y + e < ch && M[i + e * cw])) dekat = gelap || e <= 2 || (x > dx0 && x < dx1 && y < best.by0 + capH * 0.8) ? 1 : 0; if (!dekat) continue; }
+      d[i * 4 + 3] = 0; }
+    { const s2 = new Uint8Array(N); for (let y = Math.max(0, best.by0 - pad - 1); y <= Math.min(ch - 1, best.by1 + pad * 3); y++) for (let x = Math.max(0, best.bx0 - pad - 2); x <= Math.min(cw - 1, best.bx1 + pad + 2); x++) { const i = y * cw + x; if (s2[i] || d[i * 4 + 3] < 20) continue; const q = [i], m = []; s2[i] = 1; while (q.length) { const j = q.pop(), jx = j % cw; m.push(j); if (jx > 0 && !s2[j - 1] && d[j * 4 - 1] >= 20) { s2[j - 1] = 1; q.push(j - 1); } if (jx < cw - 1 && !s2[j + 1] && d[j * 4 + 7] >= 20) { s2[j + 1] = 1; q.push(j + 1); } if (j >= cw && !s2[j - cw] && d[(j - cw) * 4 + 3] >= 20) { s2[j - cw] = 1; q.push(j - cw); } if (j + cw < N && !s2[j + cw] && d[(j + cw) * 4 + 3] >= 20) { s2[j + cw] = 1; q.push(j + cw); } } if (m.length < 750 * u * u) for (const j of m) d[j * 4 + 3] = 0; } // serpihan
+      if (/walk_left/.test(k)) for (let y = best.by0; y < best.by1 - 2 * u; y++) for (let x = Math.max(0, best.bx0 - pad - 2); x < dx0; x++) d[(y * cw + x) * 4 + 3] = 0;
+      for (let y = best.by1 + 1; y < Math.min(ch, best.by1 + 9 * u); y++) { const v = 0.66 + 0.34 * (y - best.by1) / (9 * u); for (let x = Math.ceil(dx0); x < dx1; x++) { const i = (y * cw + x) * 4; d[i] *= v; d[i + 1] *= v; d[i + 2] *= v; } } } // bayangan topi di dahi
+    g.putImageData(D, f * sw, 0); bjLapis(g, 0, k, bjS().topi, f * sw + (dx0 + dx1) / 2, best.by0, u, [f * sw, 0, cw, Math.min(ch, best.by1 + 7 * u)]); // rambut di belakang wajah asli
+    L.push({ cx: (dx0 + dx1) / 2, top: best.by0, w: dx1 - dx0, bot: best.by1, u }); }
+  BJ_KEP[bjKepKey(k)] = L; if (im.hd) c.hd = im.hd; return c; }
 function bjRecolorImg(im, wid) { const W0 = im.width, H0 = im.height, c = document.createElement('canvas'); c.width = W0; c.height = H0; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
   const D = g.getImageData(0, 0, W0, H0), d = D.data, hue = BJ_WARNA[wid][2];
   for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 20) continue; const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2, dl = mx - mn; if (dl < 0.08 || mx !== b) continue;
@@ -12982,12 +13029,12 @@ function bjRecolorImg(im, wid) { const W0 = im.width, H0 = im.height, c = docume
     const q2 = L2 < 0.5 ? L2 * (1 + S2) : L2 + S2 - L2 * S2, p2 = 2 * L2 - q2, hk = H2 / 360, t2c = t => { t = (t + 1) % 1; return t < 1 / 6 ? p2 + (q2 - p2) * 6 * t : t < 0.5 ? q2 : t < 2 / 3 ? p2 + (q2 - p2) * (2 / 3 - t) * 6 : p2; };
     d[i] = t2c(hk + 1 / 3) * 255; d[i + 1] = t2c(hk) * 255; d[i + 2] = t2c(hk - 1 / 3) * 255; }
   g.putImageData(D, 0, 0); if (im.hd) c.hd = im.hd; return c; }
-function bjRecolorTick() { if (!G) return; const wid = bjS().warna || null; const keys = Object.keys(IMG).filter(k => /^(b_|bambi_)/.test(k) && !/potret/.test(k));
-  let budget = 3; for (const k of keys) { const cur = IMG[k]; if (!cur || cur.ph) continue;
+function bjRecolorTick() { if (!G) return; const warna = bjS().warna || null, topi = bjS().topi && IMG.bj_lapis && !IMG.bj_lapis.ph ? bjS().topi : ''; const keys = Object.keys(IMG).filter(k => /^(b_|bambi_)/.test(k) && !/potret/.test(k));
+  let budget = topi ? 1 : 3; const b0 = budget; if (topi) keys.sort((a, b) => /walk|idle|run/.test(b) - /walk|idle|run/.test(a)); for (const k of keys) { const cur = IMG[k]; if (!cur || cur.ph) continue; const t = topi && BJ_BISA.test(k) && !/_lamp/.test(k) && !!SPR[bjKepKey(k).slice(2)], wid = (warna || '') + (t ? '|t' + topi : '');
     if (!wid) { if (BJ_ORIG[k]) { IMG[k] = BJ_ORIG[k]; delete BJ_ORIG[k]; delete BJ_DONE[k]; } continue; }
     if (BJ_DONE[k] === wid && cur === BJ_DONE[k + '#c']) continue; if (budget-- <= 0) break;
-    const base = BJ_ORIG[k] && cur === BJ_DONE[k + '#c'] ? BJ_ORIG[k] : cur; try { const c = bjRecolorImg(base, wid); BJ_ORIG[k] = base; IMG[k] = c; BJ_DONE[k] = wid; BJ_DONE[k + '#c'] = c; } catch (e) { BJ_DONE[k] = wid; BJ_DONE[k + '#c'] = cur; } }
-  if (budget < 3) BJ_HEAD.clear(); }
+    const base = BJ_ORIG[k] && cur === BJ_DONE[k + '#c'] ? BJ_ORIG[k] : cur; try { let c = base; if (t) c = bjLepasTopi(c, k) || c; if (warna) c = bjRecolorImg(c, warna); BJ_ORIG[k] = base; IMG[k] = c; BJ_DONE[k] = wid; BJ_DONE[k + '#c'] = c; } catch (e) { BJ_DONE[k] = wid; BJ_DONE[k + '#c'] = cur; } }
+  if (budget < b0) BJ_HEAD.clear(); }
 setInterval(bjRecolorTick, 300); setInterval(bjSiapkan, 1500);
 // ---- suka-tidaknya tokoh: memakai barang kesukaan tokoh → ❤/★ +1 saat ngobrol pertama hari itu
 function bjLikes(id) { const B = bjS(), L = []; if (B.topi && BJ_TOPI[B.topi][4] === id) L.push(BJ_TOPI[B.topi][0]); if (B.kostum && BJ_KOSTUM[B.kostum][4] === id) L.push(BJ_KOSTUM[B.kostum][0]); return L; }
@@ -12996,12 +13043,12 @@ function bjLikes(id) { const B = bjS(), L = []; if (B.topi && BJ_TOPI[B.topi][4]
 function bjPreview(sz = 120) { const c = el('canvas', { width: sz, height: Math.round(sz * 1.4), style: `width:${sz}px;height:${Math.round(sz * 1.4)}px;image-rendering:pixelated;background:radial-gradient(#fff6e0,#e8d3a8);border:2px solid #8a5a2b;border-radius:10px;flex:none` });
   const g = c.getContext('2d'), draw = () => { if (!c.isConnected) return; try { g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false;
     const dir = ['down', 'right', 'down', 'left'][Math.floor(now / 2.5) % 4], fr = Math.floor(now * 6) % 4, B = bjS(), K = BJ_KOSTUM[B.kostum], kim = K && IMG[K[2]];
-    const fitH = c.height * 0.86, foot = c.height * 0.95, cx = c.width / 2; let hd, hx, hy, hw, flip = false;
+    const fitH = c.height * (B.topi && !B.kostum ? 0.7 : 0.86), foot = c.height * 0.95, cx = c.width / 2; let hd, hx, hy, hw, flip = false;
     if (kim && !kim.ph) { const col = (BJ_DIRROW[dir] * 4 + fr) * 112, d = bjHead(kim, col, 0, 112, 184); if (d) { const k = fitH / (d.bot - d.top), dx = cx - 56 * k, dy = foot - d.bot * k;
-      g.drawImage(kim, col, 0, 112, 184, dx, dy, 112 * k, 184 * k); hx = dx + d.cx * k; hy = dy + d.top * k; hw = d.w * k; flip = dir === 'left'; } }
+      g.drawImage(kim, col, 0, 112, 184, dx, dy, 112 * k, 184 * k); flip = dir === 'left'; } }
     else { const a = 'walk_' + dir, sp = SPR[a], im = IMG['b_' + a]; if (sp && im && !im.ph) { const f = fr % sp.n, d = bjHead(im, f * sp.w, 0, sp.w, sp.h); if (d) { const k = fitH / (d.bot - d.top), dx = cx - (d.cx) * k, dy = foot - d.bot * k;
-      g.drawImage(im, f * sp.w, 0, sp.w, sp.h, dx, dy, sp.w * k, sp.h * k); hx = dx + d.cx * k; hy = dy + d.top * k; hw = d.w * k; } } }
-    if (hw && B.topi) bjHatDraw(hx, hy, hw, flip, null, g); } catch (e) {} requestAnimationFrame(draw); };
+      g.drawImage(im, f * sp.w, 0, sp.w, sp.h, dx, dy, sp.w * k, sp.h * k); const e = bjKepala(a, f); if (e) { hx = dx + e.cx * k; hy = dy + e.top * k; hw = e.u * k; } } } }
+    if (hw && B.topi) bjHatDraw(hx, hy, hw, false, null, g, 'walk_' + dir); } catch (e) {} requestAnimationFrame(draw); };
   requestAnimationFrame(draw); return c; }
 function bjRows(body, shop) { const B = bjS();
   const row = (t, id, nm, pr, ic, sub, onWear) => { const own = bjHas(t, id), worn = (t === 'topi' ? B.topi : t === 'warna' ? B.warna : B.kostum) === id;
@@ -13011,7 +13058,7 @@ function bjRows(body, shop) { const B = bjS();
           toast(`👕 <b>${nm}</b> dibeli & langsung dipakai!`, 2600); statAdd && statAdd('baju'); menuRefresh && menuRefresh(); }, G.money < pr))); };
   const lk = id => { const f = FRIENDS[id]; return f ? ` · disukai ${f.name}` : ''; };
   body.append(el('h3', {}, '🧢 Topi & Aksesori'));
-  for (const id in BJ_TOPI) { const T = BJ_TOPI[id]; row('topi', id, T[0], T[1], el('img', { src: `assets/baju/ik_${id}.webp`, style: 'width:48px;height:48px;image-rendering:pixelated' }), `Dipakai di semua pose.${T[4] ? lk(T[4]) : ''}`); }
+  for (const id in BJ_TOPI) { const T = BJ_TOPI[id]; row('topi', id, T[0], T[1], el('img', { src: `assets/baju/ik_${id}.webp?t3`, style: 'width:48px;height:48px;image-rendering:pixelated' }), `Dipakai saat jalan, lari, dan mancing (baju khusus sudah punya topi sendiri).${T[4] ? lk(T[4]) : ''}`); }
   body.append(el('h3', {}, '🎨 Warna Baju'));
   for (const id in BJ_WARNA) { const T = BJ_WARNA[id]; row('warna', id, T[0], T[1], el('div', { style: `width:44px;height:44px;border-radius:8px;border:2px solid #5a3412;background:${T[3]};flex:none` }), 'Kaos Dambi diwarnai ulang di semua pose (jalan, mancing, duduk).'); }
   body.append(el('h3', {}, '🥋 Kostum'));
@@ -13482,7 +13529,7 @@ function lwCapung() { const im = IMG.capung; if (!im || im.ph || isRaining() || 
 //  Pola: ★7 masalah (adegan `..7a`, Dambi memilih sikap) → tugas (KIS_Q) → jalan keluar (`..7b`) → ★10 puncak + hadiah spesial (`..10k`).
 //  Simpanan G.kisah[id] = {c: pilihan 0/1, day, s: {langkah: jumlah}, last: hari langkah terakhir}. Tokoh baru: tambah KIS_Q + adegan lewat kisAdd.
 // =====================================================================
-Object.assign(toLoad, { bj_k_nelayan: 'assets/baju/nelayan.webp', wh_f_sambalpusaka: 'assets/kawi/menu_mujairpenyet.webp', wh_f_colenak: 'assets/fest/ms_colenak.webp', wh_f_cilokikan: 'assets/jajan/cilok.webp' });
+Object.assign(toLoad, { bj_k_nelayan: 'assets/baju/nelayan.webp?t2', wh_f_sambalpusaka: 'assets/kawi/menu_mujairpenyet.webp', wh_f_colenak: 'assets/fest/ms_colenak.webp', wh_f_cilokikan: 'assets/jajan/cilok.webp' });
 Object.assign(SPK, { kr: { name: 'Abah Karta', face: null, ic: '🌾' }, hn: { name: 'dr. Hendri', face: null, ic: '🩺' }, eg: { name: 'Mang Engkos', face: 'assets/npc/lb_engkos_potret.webp' }, rn: { name: 'Mbak Rina', face: 'assets/npc/sm_rina_potret.webp' }, dk: { name: 'Mas Dodik', face: 'assets/npc/sm_dodik_potret.webp' } });
 const KIS_CG = {}; // adegan → gambar, mis. uj10k: 'assets/extra/cg_kisah_ujang.webp' (isi kalau gambarnya sudah dibuat)
 const KIS_Q = { // langkah tugas: [kunci, jumlah, keterangan]
@@ -13537,12 +13584,12 @@ kisAdd('ujang', { title: 'Simpul yang Meleset', hint: 'Mang Ujang lama sekali me
     { ask: 'Mang Ujang melepas kacamatanya dan mengelapnya pelan…', opts: [{ t: 'Sekarang ikannya nggak bisa ngetawain lagi.', gain: 2, then: [['u', 2, 'Hahaha! Sekarang giliran Mamang ngetawain mereka!']] }, { t: 'Lain kali cerita ya, Mang, jangan disimpan.', gain: 2, then: [['u', 1, 'Iya, Nak. Janji.']] }] },
   ]),
   kisGet({ title: 'Baju yang Dilipat Rapi', hint: 'Mang Ujang membawa bungkusan kain ke dermaga.', when: () => ujFishing() }, () => [
-    ['n', 0, 'Mang Ujang membuka bungkusan kain. Isinya kemeja biru pudar, sarung kotak-kotak, dan caping yang masih kokoh.'],
+    ['n', 0, 'Mang Ujang membuka bungkusan kain. Isinya kemeja biru pudar, sarung kotak-kotak, dan ikat kepala batik yang masih rapi.'],
     ['u', 0, 'Ini baju Mamang waktu muda. Dipakai pertama kali waktu waduk baru penuh. Semua orang pindah, Mamang malah belajar jadi nelayan.'],
     ['b', 0, 'Masih bagus banget, Mang.'],
     ['u', 1, 'Tiap tahun Mamang cuci, Mamang lipat lagi. Nggak tahu buat siapa. Sekarang tahu.'],
     { ask: 'Dambi menerima baju itu dengan dua tangan…', opts: [{ t: 'Saya pakai sekarang juga, Mang.', gain: 3, then: [['u', 2, 'Euleuh, pas! Mirip Mamang waktu muda. Bedanya, Mamang lebih kasep!']] }, { t: 'Saya jaga baik-baik, Mang.', gain: 3, then: [['u', 1, 'Jangan cuma dijaga. Dipakai. Baju nelayan mah harus bau ikan.']] }] },
-    ['n', 0, 'Dua nelayan Saguling duduk di ujung dermaga. Yang tua memakai kacamata, yang muda memakai caping.'],
+    ['n', 0, 'Dua nelayan Saguling duduk di ujung dermaga. Yang tua memakai kacamata, yang muda memakai ikat kepala.'],
   ]));
 SCENES.ujang[SCENES.ujang.length - 1].reward = () => { const B = bjS(); B.own['kostum:nelayan'] = G.day; B.kostum = 'nelayan'; return '👕 Dapat <b>Baju Nelayan Saguling</b>, langsung dipakai. Tidak dijual di mana pun. Bisa diganti di lemari atau tenda.'; };
 
@@ -13688,10 +13735,10 @@ Object.assign(RESEP, { sambalpusaka: { bahan: ['cabai', 'terasi', 'tomat'], pric
 Object.assign(DISH_BASE, { sambalpusaka: 27000, colenak: 16000, cilokikan: 15000 });
 Object.assign(DISH_SHORT, { sambalpusaka: 'Pusaka', colenak: 'Colenak', cilokikan: 'Cilok Ikan' });
 { const _r = risetReq; risetReq = d => !G.recipes[d] && DISH[d].kisah ? `Hadiah kisah ${DISH[d].kisah}` : _r(d); }
-BJ_KOSTUM.nelayan = ['Baju Nelayan Saguling', 0, 'bj_k_nelayan', 'Kemeja biru pudar, sarung kotak, dan caping pemberian Mang Ujang.', 'ujang', 'Mang Ujang'];
+BJ_KOSTUM.nelayan = ['Baju Nelayan Saguling', 0, 'bj_k_nelayan', 'Kemeja biru pudar, sarung kotak, dan ikat kepala batik pemberian Mang Ujang.', 'ujang', 'Mang Ujang'];
 
 // ---- halaman Kisah di Menu Dambi › Teman
-const KIS_GIFT = { ujang: ['assets/baju/ik_caping.webp', 'Baju Nelayan Saguling'], dadang: ['assets/kawi/menu_mujairpenyet.webp', 'Resep Sambal Pusaka'], euis: ['assets/fest/ms_colenak.webp', 'Resep Colenak Ceu Euis'], asep: ['assets/jajan/cilok.webp', 'Resep Cilok Ikan Kang Asep'] };
+const KIS_GIFT = { ujang: ['assets/baju/ik_iket.webp?t3', 'Baju Nelayan Saguling'], dadang: ['assets/kawi/menu_mujairpenyet.webp', 'Resep Sambal Pusaka'], euis: ['assets/fest/ms_colenak.webp', 'Resep Colenak Ceu Euis'], asep: ['assets/jajan/cilok.webp', 'Resep Cilok Ikan Kang Asep'] };
 function kisPage(B, id) { const F = FRIENDS[id], h = fHearts(id), L = SCENES[id] || [], nx = sceneNext(id), seen = G.scenes || {}, g = KIS_GIFT[id];
   const bk = el('button', { class: 'btn', style: 'margin-bottom:8px' }, '← Kembali ke daftar teman'); bk.onclick = () => { BM.kis = null; bmRender(); }; B.append(bk);
   B.append(el('div', { class: 'bm-card', html: `<div class="bm-face" style="${faceStyle(F)}">${F.face ? '' : F.ic}</div><div style="flex:1"><div style="font-size:20px;font-weight:700">📖 Kisah ${F.name}</div><div>${heartStr(h, id)}</div><div class="sub">${L.filter(s => seen[s.id]).length} dari ${L.length} bab sudah dilihat</div></div>` }));
@@ -13831,10 +13878,10 @@ if (window.APLIKASI) setTimeout(iklMulai, 1500);
 // ===== KUNANG-KUNANG (v526): mata uang khusus + pedagang malam Aki Cahya + barang eksklusif =====
 // Didapat dari bermain (masuk tiap hari, pencapaian, penguasa, piala) atau video berhadiah; TIDAK dijual pakai uang. Semua barang hanya gaya, tidak menambah kekuatan, tanpa undian.
 // Batas harian memakai tanggal asli HP (bukan hari dalam game). Gambar: ../hasil_ai/kunang/olah.py
-Object.assign(toLoad, { bj_topi: 'assets/kunang/topi.webp', kk_aki: 'assets/kunang/aki.webp', kk_toples: 'assets/kunang/toples.webp', kk_jr_cast: 'assets/kunang/joran_cast.webp', kk_jr_reel: 'assets/kunang/joran_reel.webp', kk_tunggul: 'assets/camp/tunggul.webp', bj_k_kunang: 'assets/baju/kunang.webp' });
+Object.assign(toLoad, { bj_lapis: 'assets/baju/topi_lapis.webp', kk_aki: 'assets/kunang/aki.webp?t2', kk_toples: 'assets/kunang/toples.webp', kk_jr_cast: 'assets/kunang/joran_cast.webp', kk_jr_reel: 'assets/kunang/joran_reel.webp', kk_tunggul: 'assets/camp/tunggul.webp', bj_k_kunang: 'assets/baju/kunang.webp' });
 SPR_LAZY.push([/^kk_(aki|tunggul|toples)$/, ['camp', 'hutan', 'bedul', 'pantai', 'gatra']]);
-SPK.ak = { name: 'Aki Cahya', face: 'assets/kunang/aki_potret.webp' };
-BJ_TOPI.kupluk2 = ['Kupluk Toska', 0, 9, [1.12, 0.76], null, 'kk']; BJ_TOPI.mahkota = ['Mahkota Bunga Malam', 0, 8, [1.1, 0.5], null, 'kk'];
+SPK.ak = { name: 'Aki Cahya', face: 'assets/kunang/aki_potret.webp?t2' };
+BJ_TOPI.kupluk2 = ['Kupluk Toska', 0, 9, [1.3, 0.74], null, 'kk']; BJ_TOPI.mahkota = ['Mahkota Bunga Malam', 0, 8, [1.06, 0.6], null, 'kk'];
 Object.assign(BJ_WARNA, { senja: ['Merah Muda Senja', 0, 330, '#c2477f', 'kk'], toska: ['Toska Danau', 0, 172, '#2a9d8f', 'kk'], bara: ['Oranye Bara', 0, 20, '#c9602a', 'kk'] });
 BJ_KOSTUM.kunang = ['Jaket Kunang-kunang', 0, 'bj_k_kunang', 'Jaket toska dan kupluk ungu malam dari Aki Cahya.', null, 'Aki Cahya'];
 const KK_ITEM = { // [nama, harga, jenis, keterangan, 1 = barang mingguan (bergiliran)]
@@ -13924,7 +13971,7 @@ function kkCoba(id) { const j = KK_ITEM[id][2], c = el('canvas', { width: 92, he
       else if (j === 'cip') kkSembur(g, id, 46, 84, (now - t0) % 3, 0.3);
       else if (j === 'lampu') { const C = campState(), im = IMG['tn_' + (C.tent ? C.tent.type : 'dome_biru')]; if (im && !im.ph) { const w = 62, h = w * im.height / im.width; g.drawImage(im, 46 - w / 2, 84 - h, w, h); kkLampu(g, id, 46, 84, w, h, 1); } }
       else { const s = SPR.walk_down, im = IMG.b_walk_down, q = 78 / s.h; g.drawImage(im, 0, 0, s.w, s.h, 46 - s.ax * q, 90 - s.h * q, s.w * q, s.h * q); kkJejak(g, 46, 90, 0.75, 1); } } catch (e) {} requestAnimationFrame(d); }; requestAnimationFrame(d); return c; }
-function kkGambar(id) { const [, , j] = KK_ITEM[id]; if (['joran', 'cip', 'lampu', 'jejak'].includes(j)) return kkCoba(id); if (j === 'topi') return el('img', { src: `assets/baju/ik_${id}.webp`, style: 'width:64px;height:64px;image-rendering:pixelated' }); if (j === 'warna') return el('div', { style: `width:56px;height:56px;border-radius:6px;border:2px solid #5a3412;background:${BJ_WARNA[id][3]};flex:none` });
+function kkGambar(id) { const [, , j] = KK_ITEM[id]; if (['joran', 'cip', 'lampu', 'jejak'].includes(j)) return kkCoba(id); if (j === 'topi') return el('img', { src: `assets/baju/ik_${id}.webp?t3`, style: 'width:64px;height:64px;image-rendering:pixelated' }); if (j === 'warna') return el('div', { style: `width:56px;height:56px;border-radius:6px;border:2px solid #5a3412;background:${BJ_WARNA[id][3]};flex:none` });
   if (j === 'kostum') { const w = 92 * 112 / 184; return el('div', { style: `width:${w}px;height:92px;flex:none;background:url(assets/baju/kunang.webp) 0 0/${w * 16}px 92px no-repeat;image-rendering:pixelated` }); } return el('img', { src: 'assets/ui/ti/radio.webp', style: 'width:56px;height:56px;image-rendering:pixelated' }); }
 const kkBaju = j => j === 'warna' || j === 'topi' || j === 'kostum';
 const kkPakai = id => { const j = KK_ITEM[id][2]; return kkBaju(j) ? bjS()[j] === id : kkS().on[j] === id; };
@@ -14322,15 +14369,16 @@ exitArrows = (f0 => function () { f0(); baruPanah(); })(exitArrows);
 //  PEMANDU (v567, permintaan pemilik): Mang Ujang mengantar keliling di hari pertama, lalu warga setempat
 //  menjelaskan tiap daerah baru saat pertama kali dikunjungi. Daerah baru: tambah di PANDU (dan PANDU_BUKA kalau terkunci misi).
 // =====================================================================
-Object.assign(SPK, { ah: { name: 'Koh Ahong', face: 'assets/npc/kl_ahong_potret.webp' }, cs: { name: 'Petugas Stasiun', face: 'assets/npc/st_cs_potret.webp' }, dr: { name: 'Pak Darmo (kusir)', face: 'assets/npc/sar_kusir_potret.webp' }, iy: { name: 'Ceu Iyah', face: 'assets/npc/kt_iyah_potret.webp' } });
+Object.assign(SPK, { ah: { name: 'Koh Ahong', face: 'assets/npc/kl_ahong_potret.webp' }, cs: { name: 'Petugas Stasiun', face: 'assets/npc/st_cs_potret.webp' }, dr: { name: 'Pak Darmo (kusir)', face: 'assets/npc/sar_kusir_potret.webp' }, iy: { name: 'Ceu Iyah', face: 'assets/npc/kt_iyah_potret.webp' }, iw: { name: 'Kang Iwan', face: 'assets/npc/iwan_potret.webp?t2' } });
 SPK.kr.face = 'assets/npc/petani_potret.webp'; SPK.hn.face = 'assets/npc/kl_hendri_potret.webp';
-// --- tur hari pertama: [scene, titik masuk Mang Ujang, titik masuk Dambi, jalur Mang Ujang, kalimat, wajah, 1 = dialog di bawah]
+// --- tur hari pertama: [scene, titik masuk Mang Ujang, titik masuk Dambi, jalur Mang Ujang, kalimat, wajah, 1 = dialog di bawah, kode SPK yang bicara (bawaan Mang Ujang)]
+//     v572 (permintaan pemilik): Mang Ujang hanya mengantar; tiap tempat dijelaskan orang setempat
 const TUR_L = () => { const s = (x, y) => [x * SS, y * SS], h = (x, y) => [x * HS, y * HS]; return [
   ['dermaga', null, null, [[780, 655], [850, 640]], 'Ini perahu buat mancing. Naik, lempar kail, sentak waktu umpannya disambar. Siang saja, ya. Kalau sudah gelap perahunya istirahat.', 1],
-  ['kavling', s(1540, 740), s(1606, 740), [s(1340, 712)], 'Di kiri dermaga ada lapak Kang Iwan. Joran, senar, umpan, sama cooler ada di sini. Nanti joran yang paling bagus dijual di Bandung.', 0],
+  ['kavling', s(1540, 740), s(1606, 740), [s(1340, 712)], 'Wah, ini Dambi yang diceritakan Mang Ujang? Saya Iwan. Joran, senar, umpan, sama cooler belinya di sini. Joran yang paling bagus nanti ada di Bandung.', 1, 0, 'iw'],
   ['kavling', null, null, [s(1000, 712), [TD_D.x + 78, TD_D.y + 34]], 'Nah, ini tenda Nak Dambi. Masuk buat tidur dan simpan permainan. Ada kotak buat menaruh barang kalau tas penuh.', 1],
-  ['lebak', s(150, 665), s(84, 665), [s(440, 668)], 'Lewat Lembur di sebelah kiri tenda, ada Sawah Lebak. Di sini tempatnya cari belut. Tanya saja ke Mang Engkos, dia jagonya.', 2],
-  ['hub', h(140, 372), h(76, 372), [h(560, 372)], 'Ini pasar, dan ini Warung Sambelan punya Mang Dadang. Ikan hasil mancing bisa dimasak di sini, lalu dijual ke pelanggan.', 1, 1],
+  ['lebak', s(150, 665), s(84, 665), [s(440, 668)], 'Eh, Ujang bawa tamu! Mang Engkos, pemburu belut. Ini Sawah Lebak, jalannya lewat Lembur di sebelah kiri tenda. Kalau mau cari belut, ke sini saja.', 1, 0, 'eg'],
+  ['hub', h(140, 372), h(76, 372), [h(560, 372)], 'Nah, ini Nak Dambi, ya? Saya Dadang, ini warung saya. Ikan hasil mancing bawa ke sini, kita masak, lalu dijual ke pelanggan.', 1, 1, 'd'],
   ['hub', null, null, [h(640, 372), h(640, 420), h(640, 560), h(682, 748)], 'Kiri, lapak buat jual ikan mentah. Kanan, Toko Bumbu buat beli bahan dan resep. Dimasak dulu biasanya lebih untung.', 0],
   ['hub', null, null, [h(640, 560), h(640, 420), h(640, 368), h(1262, 368), h(1345, 420), h(1400, 445)], 'Yang ini halte. Nanti kalau Nak Dambi makin jago, bus dari sini bisa ke tempat kemah, pantai, sampai Jawa Timur.', 1, 1],
   ['dermaga', [592, 660], [672, 656], [], 'Sudah, segitu dulu kelilingnya. Sekarang coba naik perahu dan tangkap ikan pertama. Mamang mancing di titian, ya!', 1],
@@ -14356,10 +14404,10 @@ function turUpdate(dt) { const T = TUR, u = T.uj; if (T.fase === 'pindah' || uja
     if (d <= s) { P.x = tx; P.y = ty; T.tr.shift(); s -= Math.max(d, 0.01); } else { P.x += dx / d * s; P.y += dy / d * s; s = 0; } }
   if (P.moving) P.t += dt * 11;
   if (!T.pts.length && !P.moving || T.t > 15) { const ka = P.x < u.x; u.dir = ka ? 'l' : 'r'; P.dir = ka ? 'right' : 'left'; u.mv = false; if ((T.diam = (T.diam || 0) + dt) > 0.35) { T.diam = 0; turBicara(); } } }
-function turBicara() { const T = TUR, S = T.L[T.i], akhir = T.i >= T.L.length - 1, lanjut = () => { ujDialogClose(); menuOpen = true; turLanjut(); };
+function turBicara() { const T = TUR, S = T.L[T.i]; if (S[0] === 'kavling' || S[0] === 'hub') G.pandu[S[0]] = G.day; const akhir = T.i >= T.L.length - 1, lanjut = () => { ujDialogClose(); menuOpen = true; turLanjut(); };
   const n = el('button', { class: 'btn green' }, akhir ? 'Siap, Mang! 🎣 (E)' : 'Lanjut ▶ (E)'); n.onclick = lanjut; const b = [n];
   if (!akhir) { const x = el('button', { class: 'btn' }, 'Lewati keliling'); x.onclick = () => turSelesai(true); b.push(x); }
-  document.body.classList.toggle('tur', !S[6]); sceneShow('u', S[5], S[4], b); ujang.next = lanjut; sfx('pop'); }
+  document.body.classList.toggle('tur', !S[6]); sceneShow(S[7] || 'u', S[5], S[4], b); ujang.next = lanjut; sfx('pop'); }
 function turTawar(akhir) { G.tur = 1; const ya = () => { ujDialogClose(); turMulai(akhir); }, tdk = () => { ujDialogClose(); akhir(); };
   const a = el('button', { class: 'btn green' }, 'Ayo, Mang! (E)'), b = el('button', { class: 'btn' }, 'Nanti saja'); a.onclick = ya; b.onclick = tdk;
   sceneShow('u', 1, 'Eh, sebelum mancing, mau Mamang antar keliling dulu? Sebentar saja: tenda, sawah belut, pasar, warung, sama halte.', [a, b]); ujang.next = ya; sfx('pop'); }
@@ -14372,10 +14420,13 @@ drawPlayer = (f0 => function (sc) { if (!TUR || !IMG.wh_walk_ujang) return f0(sc
   if (TUR.fase === 'pindah' && fadeTo) { return f0(sc); } if (u.y <= P.y) d(); f0(sc); if (u.y > P.y) d(); })(drawPlayer);
 // --- pemandu tiap daerah: [judul, [kode SPK, wajah, kalimat]…], muncul sekali per simpanan
 const PANDU = {
-  camp: [['u', 1, 'Sampai juga, Nak! Ini Area Camping Situ Datar Buana. Mamang sempatkan mengantar.'], ['u', 0, 'Beli tenda di pos jaga, lalu pasang di kavling bertulisan Dambi. Malamnya masak dan ngobrol di api unggun.'], ['u', 2, 'Mancing bisa dari dermaga sini, ikannya lebih mahal dari Saguling. Di ujung bawah ada jalan ke Hutan Pinus.']],
+  // dua ini hanya untuk pemain baru yang melewati tur (lihat PANDU_BARU)
+  kavling: [['iw', 1, 'Halo, Kang! Saya Iwan, yang punya lapak pancing di sini.'], ['iw', 0, 'Joran, senar, umpan, sama cooler belinya di saya. Joran yang paling bagus nanti ada di Bandung.'], ['iw', 1, 'Tenda di sebelah itu punya Kang Dambi, kan? Masuk saja buat tidur dan simpan permainan.']],
+  hub: [['d', 1, 'Wilujeng sumping, Nak! Saya Dadang, yang punya Warung Sambelan ini.'], ['d', 0, 'Ikan hasil mancing bisa dimasak di warung saya, lalu dijual ke pelanggan. Bahan dan resep belinya di Toko Bumbu.'], ['d', 1, 'Lapak di kiri mau beli ikan mentah. Halte di kanan, kalau sudah waktunya pergi lebih jauh.']],
+  camp: [['rn', 1, 'Halo, Kak! Selamat datang di Area Camping Situ Datar Buana. Saya Rina, jaga SerbaMart di sebelah halte.'], ['rn', 0, 'Beli tenda di pos jaga, lalu pasang di kavling bertulisan Dambi. Malamnya banyak yang kumpul di api unggun.'], ['rn', 1, 'Mancing bisa dari dermaga sini, ikannya lebih mahal dari Saguling. Di ujung bawah ada jalan ke Hutan Pinus.']],
   hutan: [['rt', 1, 'Wilujeng sumping di Bumi Perkemahan Hutan Pinus! Saya Teh Ratna, yang jaga warung di sini.'], ['rt', 0, 'Jamur sama pakis boleh dipetik. Kalau mau mancing, ada Leuwi, sungai di tepi hutan. Ikan sungainya lain sama yang di danau.'], ['rt', 2, 'Kalau menginap, bangun jam lima terus naik ke Puncak Bukit. Lautan awannya bagus pisan.']],
   lembur: [['kr', 1, 'Eh, Jang Dambi! Ini Lembur Saguling. Abah Karta, yang garap sawah di sini.'], ['kr', 0, 'Yang berkilau di pinggir jalan boleh diambil: rebung, kangkung, genjer, keong. Besok tumbuh lagi.'], ['kr', 2, 'Di dekat sawah ada jalan turun ke Sawah Lebak, tempat belut. Di sebelahnya Kolam Barokah, lomba mancingnya Rabu dan Minggu.']],
-  lebak: [['eg', 1, 'Wah, orang baru! Mang Engkos, pemburu belut. Di sini ada empat cara.'], ['eg', 0, 'Siang turun ke lumpur, rogoh yang beriak. Pagi dan sore, pancing lubang di pematang. Dua itu tidak perlu alat.'], ['eg', 2, 'Sore pasang bubu, diambil besok paginya. Malam pakai senter, paling ramai. Alatnya Mamang yang jual. Hati-hati ular, ya!']],
+  lebak: [['eg', 1, 'Nah, datang juga! Mang Engkos, pemburu belut Sawah Lebak. Di sini ada empat cara.'], ['eg', 0, 'Siang turun ke lumpur, rogoh yang beriak. Pagi dan sore, pancing lubang di pematang. Dua itu tidak perlu alat.'], ['eg', 2, 'Sore pasang bubu, diambil besok paginya. Malam pakai senter, paling ramai. Alatnya Mamang yang jual. Hati-hati ular, ya!']],
   pantai: [['o', 1, 'Selamat datang di Ciletuh, Nak! Abah Odo, yang suratnya sudah kamu baca.'], ['o', 0, 'Saung Seafood bisa kamu kelola seperti warung di Saguling. Ikan lautnya dipancing dari perahu di dermaga.'], ['o', 2, 'Ada padang buat kemah, ada rak penjemur ikan asin. Jalan terus ke kanan, sampai ke Susur Pantai.']],
   susur: [['j', 1, 'Halo! Saya Rahmat, penjaga pantai di sini.'], ['j', 0, 'Waktu air surut, kolam karang banyak isinya. Kerang, siput, kadang mutiara. Mang Oyo mau membelinya.'], ['j', 2, 'Mau lihat bawah laut? Cari papan SNORKEL. Perhatikan oksigennya, naik sebelum habis!']],
   sarangan: [['dr', 1, 'Sugeng rawuh ing Sarangan, Mas! Saya Darmo, kusir kuda.'], ['dr', 0, 'Mancing di telaga bisa sewa perahu. Ikannya dihargai paling tinggi dibanding Saguling, Situ, dan pantai.'], ['dr', 2, 'Ada sate kelinci, speedboat, sama naik kuda. Toko oleh-oleh jual resep Jawa Timur, tidak ada di Jawa Barat.']],
@@ -14390,15 +14441,17 @@ const PANDU = {
   akbar: [['gt', 1, 'Selamat datang di Kolam Sumber Rejeki, Mas. Saya Gatot, panitia Galatama Akbar.'], ['gt', 0, 'Liganya tiap Sabtu dan main berdua dengan Kang Ade. Penyisihan, semifinal, lalu final.'], ['gt', 2, 'Ada ikan target yang nilainya lebih tinggi. Hadiah juaranya sebuah motor.']],
   stasiun: [['cs', 1, 'Selamat datang di stasiun, Kak. Ada yang bisa saya bantu?'], ['cs', 0, 'Beli tiket di loket, lalu masuk lewat pintu utama ke peron. Kereta masuk tiga puluh menit sebelum berangkat.'], ['cs', 2, 'Di kereta malam Kakak bisa tidur, jadi tiba besok pagi dengan segar. Kalau mau ganti jadwal, temui saya.']],
 };
-// kabar Mang Ujang lewat HP saat daerah baru terbuka
-const PANDU_BUKA = { situ: 'Nak, Situ Datar Buana sudah bisa didatangi! Naik bus BARAYA dari halte pasar. Di sana bisa kemah, dan ikannya lebih mahal dari Saguling.',
-  pantai: 'Abah Odo sudah menunggu di Ciletuh, Nak! Naik bus Doa Ema dari halte pasar. Ikan laut harganya bagus, dan ada saung yang bisa kamu kelola.',
-  sarangan: 'Sarangan terbuka, Nak! Busnya Sugeng Rawuh, perjalanannya jauh, jadi bawa bekal. Harga ikan di sana hampir dua kali lipat.',
-  kawi: 'Pulang kampung, Nak? Bus ke Malang ada di halte pasar. Salam buat Ibu, ya. Siapa tahu kamu buka usaha di sana.',
-  bedul: 'Hati-hati ke Bedul, Nak, ada buaya! Tapi udang dan kepitingnya mahal. Dengarkan kata Pak Slamet, dia yang paling paham.' };
+// kabar lewat HP saat daerah baru terbuka, dikirim orang daerah itu: [kontak, pesan]
+const PANDU_BUKA = { situ: ['rina', 'Halo Kak Dambi! Ini Rina dari SerbaMart Situ Datar Buana, nomornya dikasih Mang Ujang. Sudah bisa ke sini naik bus BARAYA dari halte pasar. Tempat kemahnya bagus, ikannya juga lebih mahal dari Saguling.'],
+  pantai: ['odo', 'Nak Dambi, Abah Odo sudah tunggu di Ciletuh! Naik bus Doa Ema dari halte pasar. Ikan laut harganya bagus, dan saung Abah bisa kamu kelola.'],
+  sarangan: ['darmo', 'Sugeng rawuh, Mas Dambi! Saya Darmo, kusir kuda di Sarangan. Busnya Sugeng Rawuh, dan perjalanannya jauh, jadi bawa bekal. Harga ikan di sini hampir dua kali lipat.'],
+  kawi: ['ibu', 'Le, kapan pulang? Bus ke Malang ada di halte pasar. Ibu tunggu di Jalan Kawi, ya.'],
+  bedul: ['slamet', 'Mas Dambi, saya Slamet, ranger Alas Purwo. Kang Dimas cerita soal sampeyan. Udang dan kepiting di sini mahal, tapi ada buaya. Kalau sudah sampai, temui saya dulu, ya.'] };
+setTimeout(() => Object.assign(CONTACTS, { rina: { name: 'Mbak Rina (SerbaMart Situ)', ic: '👩', face: 'assets/npc/sm_rina_potret.webp' }, darmo: { name: 'Pak Darmo (Sarangan)', ic: '🐴', face: 'assets/npc/sar_kusir_potret.webp' }, slamet: { name: 'Pak Slamet (ranger Bedul)', ic: '🧭' } }), 0);
+const PANDU_BARU = new Set(['kavling', 'hub']);
 let pnSc = '', pnT = 0;
 function panduTick() { if (!G || TUR || !G.prolog) return; if (!G.pandu) { G.pandu = {}; for (const s of statOf().visit || []) G.pandu[s] = 1; } // simpanan lama: daerah yang sudah pernah didatangi dilewati
-  if (scene !== pnSc) { pnSc = scene; pnT = now; } if (!PANDU[scene] || G.pandu[scene] || now - pnT < 1) return;
+  if (scene !== pnSc) { pnSc = scene; pnT = now; } if (!PANDU[scene] || G.pandu[scene] || now - pnT < 1 || (PANDU_BARU.has(scene) && !(G.baru && G.day <= 3)) || (scene === 'hub' && !G.tur)) return;
   if (menuOpen || fadeTo || fade > 0.05 || introWalk || nap || EAT || DINE || phone.open || (BOARD && BOARD.on) || ujang.dlg || P.moving) { if (now - pnT < 6 || !P.moving || menuOpen || fadeTo) return; }
   G.pandu[scene] = G.day; keysLepas(); panduTawar(PANDU[scene]); }
 function panduTawar(L) { document.body.classList.add('scene-mode'); const ya = () => narrate('', L.slice(1)), tdk = () => ujDialogClose(); // permintaan pemilik: boleh pilih dijelaskan atau tidak
@@ -15131,7 +15184,7 @@ SCENES.dewi = [
 // ---- HP & Menu Dambi bersatu: wajah tokoh pakai potret asli
 function faceIco(src, fs, size = 28, ic = '') { return src ? `<span class="fico" style="width:${size}px;height:${size}px;background-image:url(${src});background-size:${fs === 2 ? '200%' : '300%'} auto;background-position:0 ${fs === 2 ? '8%' : '0'}"></span>` : `<span style="font-size:${Math.round(size * 0.8)}px">${ic}</span>`; }
 const fFace = (id, size) => { const F = FRIENDS[id] || {}; return faceIco(F.face, F.fs, size, F.ic); };
-const cFace = (k, size) => { const C = CONTACTS[k] || {}, F = FRIENDS[k]; return F ? fFace(k, size) : faceIco(k === 'ibu' ? 'assets/npc/kawi_ibu_potret.webp' : null, 3, size, C.ic); };
+const cFace = (k, size) => { const C = CONTACTS[k] || {}, F = FRIENDS[k]; return F ? fFace(k, size) : faceIco(k === 'ibu' ? 'assets/npc/kawi_ibu_potret.webp' : C.face || null, 3, size, C.ic); };
 document.head.append(el('style', {}, '.fico{display:inline-block;vertical-align:middle;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);background-color:#f3dfb4;background-repeat:no-repeat;margin-right:4px}'));
 const PK_TXT = { caping: '🎩 Caping Mang Ujang — ikan cepat mendekat saat hujan', pepes: '🍃 Rahasia Pepes — harga Pepes Ikan +10%', lubuk: '🗺️ Lubuk Rahasia — ikan langka lebih sering di Saguling', warisan: '🎣 Joran Warisan — sentak lebih lama, ikan Legenda lebih sering', mitraW: '🤝 Pemilik bersama warung — harga masakan +5%', bandrek: '☕ Bandrek Ceu Euis — tip pelanggan warung +20%', lensa: '📷 Ilmu fotografer — meter santai +25% lebih cepat', fajar: '🌄 Semangat Subuh — ikan cepat mendekat sebelum 08:00', regu: '🏕️ Regu Saguling — Dimas & Sari datang kemah bersama' };
 const PETA_INFO = [['sendangbiru', '🚢 Pelabuhan Sendang Biru (Malang Selatan)', 'Elf dari halte Jalan Kawi (Rp 25.000, 90 menit, 05:00–15:00). Ikut melaut dengan Pak Darsono ke rumpon: pancing ulur, tonda, jigging. Ikan: cakalang, lemadang, tuna sirip kuning… Lelang ikan di TPI tiap pagi. Bos: Si Raja Samudra.'], ['dermaga', '⛵ Dermaga Saguling', 'Mancing ikan waduk & ikan langka di kedalaman. Jalan ke kanan → pasar.'],
@@ -19039,7 +19092,7 @@ const ENGKOS_TIPS = ['Lamun aya gelembung leutik dina leutak, éta belut keur ng
   'Usum hujan mah belut loba pisan. Usum halodo leutakna teuas, belutna nyumput jero, tapi gedé-gedé.', 'Kungsi Mamang nyuluh, nu kajepit téh oray sawah. Orayna ambek, Mamang lumpat ka saung, hahaha!',
   'Kodok sawah gé laku, Jang. Warung pecel kodok di kota sok meuli ka Mamang.', 'Awas oray weling, Jang! Belang hideung-bodas, kaluarna peuting. Lamun katémbong dina senter, mundur laun-laun, ulah dijepit!', 'Oray sawah mah teu matak nanaon, tapi weling mah kudu ka rumah sakit, dibéré antibisa.', 'Belut babon mah bisa sakilo leuwih. Langka, tapi aya. Mamang kungsi meunang hiji, gedéna siga oray!'];
 // v445: Mang Engkos tidak 24 jam lagi: pagi 06:30–11:00, sore 14:00–17:30 (siang pulang makan & tidur siang), malam nyuluh 19:30–22:00 kecuali malam Jumat (pengajian) & hujan deras
-function engkosHere() { const m = G.minute % 1440, d = dow(G.day); return (m >= 6.5 * 60 && m < 11 * 60) || (m >= 14 * 60 && m < 17.5 * 60) ? 'day' : m >= 19.5 * 60 && m < 22 * 60 && d !== 4 && rainLevel() < 0.6 ? 'night' : null; }
+function engkosHere() { if (TUR) return 'day'; const m = G.minute % 1440, d = dow(G.day); return (m >= 6.5 * 60 && m < 11 * 60) || (m >= 14 * 60 && m < 17.5 * 60) ? 'day' : m >= 19.5 * 60 && m < 22 * 60 && d !== 4 && rainLevel() < 0.6 ? 'night' : null; }
 function engkosAway() { const m = G.minute % 1440; return m >= 11 * 60 && m < 14 * 60 ? 'Mang Engkos pulang makan & tidur siang. Balik lagi jam 14:00.' : m >= 17.5 * 60 && m < 19.5 * 60 ? 'Mang Engkos pulang mandi & magrib. Malam (19:30) biasanya nyuluh di petak kanan.' : m >= 22 * 60 || m < 6.5 * 60 ? 'Mang Engkos sudah tidur. Besok pagi jam 06:30 ke sawah lagi.' : dow(G.day) === 4 ? 'Malam Jumat Mang Engkos ikut pengajian, tidak nyuluh.' : 'Hujan deras, Mang Engkos tidak nyuluh malam ini.'; }
 function engkosTalk() { const L = lkS(); L.talk++; const tip = ENGKOS_TIPS[(G.day + L.talk) % ENGKOS_TIPS.length];
   openMenu('🐍 Mang Engkos (pemburu belut)', body => {
