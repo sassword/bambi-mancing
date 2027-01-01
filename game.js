@@ -7757,6 +7757,7 @@ function staffPanel(body) {
         button('→ ' + VEN_NM[venNext(s.venue)], '', () => { s.venue = venNext(s.venue); menuRefresh(); }),
         button('Pecat', 'red', () => { if (confirm(`Berhentikan ${s.name}?`)) { G.staff = G.staff.filter(o => o !== s); menuRefresh(); } }, resto.active))));
   }
+  if (here.some(s => s.venue !== VENUE)) body.append(el('div', { class: 'big-actions' }, button('Bawa semua tim ke sini', 'orange', () => { for (const s of here) s.venue = VENUE; sfx('pop'); toast('👥 <b>Semua pegawai</b> <span>sekarang bertugas di sini.</span>', 2800); save(); menuRefresh(); }, resto.active)));
   if (here.length >= mx) { body.append(el('div', { class: 'sub' }, mx < 3 ? `Slot pegawai penuh. Slot berikutnya di peringkat ${pkNm(mx + 1)}.` : 'Slot pegawai penuh.')); return; }
   const C = staffCands();
   if (C.post && !C.open) { body.append(el('div', { class: 'row', html: '<div class="grow">📋 <b>Lowongan sudah dipasang</b><div class="sub">Pelamar datang besok pagi.</div></div>' })); return; }
@@ -14455,6 +14456,53 @@ function kplPilih(S, tim, i0, id) { const T = kplS(), sisa = Object.keys(G.dishe
   const B = [['Puji kerja mereka (E)', 'green', puji, 0], [sisa ? 'Makan bareng sisa panci' : `Makan bareng (${rp(bea)})`, 'orange', makan, !sisa && G.money < bea], ['Bahas yang kurang', '', bahas, 0]].map(([t, c, f, off]) => { const b = el('button', { class: 'btn ' + c }, t); if (off) b.disabled = true; else b.onclick = f; return b; });
   sceneShow('b', 0, 'Mereka masih duduk sebentar sebelum pulang. Enaknya ngapain, ya?', B); ujang.next = puji; sfx('pop'); }
 function kplTombol(S) { return kplBisa(S) ? [button((S.staff || []).length ? 'Kumpul dulu sama tim' : 'Ngobrol sebentar sama pemilik', 'orange', () => { closeMenu(); kplBuka(S); })] : []; }
+// =====================================================================
+//  PEGAWAI JALAN-JALAN DI LUAR JAM KERJA (v570, permintaan pemilik): pegawai yang sudah direkrut kadang terlihat
+//  di sekitar tempat kerjanya dengan baju santai, menyapa Dambi, dan bisa diajak ngobrol (semangat +5, sekali sehari).
+//  Gambar assets/pegawai/santai{baris}{warna}.webp dimuat hanya untuk pegawai yang dimiliki.
+// =====================================================================
+const PGJ_SC = { warung: ['hub', 'dermaga'], kafe: ['pantai'], kawi: ['kawi'] };
+const PGJ_LN = { hub: () => [620 * HS, 364 * HS, hubStand, () => HUB_K], dermaga: () => [720, 664, dermagaStand, dermagaScale], pantai: () => [1240 * SS, 770 * SS, pantaiStand, campScale], kawi: () => [1500 * SS, 706 * SS, kwStand, kwScale] };
+const PGJ = { sc: null, L: [], im: {} };
+function pgjWarna(s) { const L = (G.staff || []).filter(o => staffRow(o) === staffRow(s)); return Math.max(0, L.indexOf(s)) % 3; } // sesama laki-laki / perempuan tidak pernah kembar
+function pgjImg(s) { const k = staffRow(s) + '' + pgjWarna(s); let I = PGJ.im[k]; if (!I) { I = PGJ.im[k] = new Image(); I.src = `assets/pegawai/santai${k}.webp`; } return I.complete && I.naturalWidth ? I : null; }
+const pgjFoto = {};
+function pgjPotret(s) { const k = staffRow(s) + '' + pgjWarna(s), I = pgjImg(s); if (pgjFoto[k] || !I) return pgjFoto[k] || null; const c = document.createElement('canvas'); c.width = 480; c.height = 160; const g = c.getContext('2d');
+  for (let j = 0; j < 3; j++) g.drawImage(I, 12, 6, 88, 88, j * 160, 0, 160, 160); return pgjFoto[k] = c.toDataURL('image/png'); }
+// siapa yang keluar: diundi per pegawai per 2 jam, 06:30–21:00; hujan = di rumah. Diputuskan saat Dambi masuk area supaya tidak muncul/hilang di depan mata
+function pgjKe(s) { const m = G.minute % 1440; if (m < 390 || m > 1260 || isRaining()) return null; const P0 = PGJ_SC[s.venue]; if (!P0) return null; let h = 0; for (const c of s.name) h = h * 31 + c.charCodeAt(0) & 65535;
+  const u = hash01(G.day * 5.3 + Math.floor(m / 120) * 2.9 + h * 0.37); return u < 0.25 ? null : P0[Math.floor((u - 0.25) / 0.75 * P0.length) % P0.length]; }
+function pgjMasuk() { PGJ.sc = scene; PGJ.L = []; if (!G || !PGJ_LN[scene]) return; const [cx, cy, st] = PGJ_LN[scene]();
+  const L = (G.staff || []).filter(s => pgjKe(s) === scene); L.forEach((s, i) => { const y = cy + (i - (L.length - 1) / 2) * 7; let a = cx, b = cx; while (a > cx - 420 && st(a - 10, y)) a -= 10; while (b < cx + 420 && st(b + 10, y)) b += 10; if (b - a < 60) return;
+    pgjImg(s); PGJ.L.push({ s, y, a, b, x: a + (b - a) * ((i + 0.5) / L.length), v: i % 2 ? -1 : 1, w: 1 + i * 1.7, mv: false, sapa: 0 }); }); }
+function pgjGerak(dt) { if (PGJ.sc !== scene) pgjMasuk(); for (const o of PGJ.L) { if (o.sapa > 0) o.sapa -= dt; const d = dist(P.x, P.y, o.x, o.y); o.mv = false;
+  if (d < 95) { if (!o.ok && !menuOpen && !fadeTo) { o.ok = 1; o.sapa = 3; o.kata = pgjSapa(o.s); sfx('pop'); } o.w = 1.2; continue; }
+  if (o.w > 0) { o.w -= dt; continue; } o.mv = true; o.x += o.v * 42 * dt; if (o.x > o.b || o.x < o.a) { o.x = clamp(o.x, o.a, o.b); o.v = -o.v; o.w = 2.5; } } }
+function pgjSapa(s) { const m = G.minute % 1440, L = [m < 660 ? 'Pagi, Bos Dambi!' : m < 900 ? 'Siang, Bos Dambi!' : m < 1080 ? 'Sore, Bos Dambi!' : 'Malam, Bos Dambi!', 'Eh, Bos! Lagi jalan juga?', 'Bos Dambi! Sini dulu!']; return L[(G.day + s.name.length) % 3]; }
+function pgjGambar(o, cf) { const I = pgjImg(o.s); if (!I) return; const tall = 100 * PGJ_LN[scene]()[3](o.y), k = tall / 184, near = dist(P.x, P.y, o.x, o.y) < 110, dir = near ? 0 : o.mv ? (o.v > 0 ? 2 : 1) : 0, f = dir * 4 + (o.mv ? Math.floor(now * 6) % 4 : 0);
+  shadow(o.x, o.y, tall * 0.17); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, f * 112, 0, 112, 184, o.x - 56 * k, o.y - tall, 112 * k, tall); ctx.restore();
+  if (isRaining()) umbDraw(o.x, o.y, tall, o.s.name.length, 'dlru'[dir], o.x);
+  if (o.sapa > 0) speech(o.x, o.y - tall - 8, enT(o.kata)); else if (near && !menuOpen) label(o.s.name, o.x, o.y - tall - 10, 12, '#9fe0ff'); }
+const PGJ_OBROL = [
+  ['Libur sebentar, Bos. Enak ya, lihat orang makan tapi bukan saya yang mengantar.', 'Nikmati saja. Nanti piringnya kembali ke kita lagi.'],
+  ['Saya lagi cari kado buat Ibu. Uangnya dari gaji pertama di warung.', 'Ibumu pasti senang, apa pun kadonya.'],
+  ['Tadi ada pelanggan kita yang mengenali saya. Dia bilang, "Eh, yang di warung!" Rasanya kayak artis.', 'Jangan lupa tanda tangannya di nota.'],
+  ['Biasanya lihat Bos lari-lari bawa piring. Ternyata bisa jalan santai juga.', 'Itu karena ada kalian.'],
+  ['Saya sengaja lewat sini, siapa tahu warung butuh bantuan mendadak.', 'Istirahat dulu. Nanti kalau buka, aku panggil.'],
+  ['Semalam saya mimpi mengantar pesanan, tapi mejanya tidak habis-habis.', 'Wah, itu tanda kamu butuh libur.'],
+];
+function pgjTalk(o) { const s = o.s; SPK.santai = { name: s.name, face: pgjPotret(s), ic: STAFF_ROLES[s.role].ic }; const first = s.ketemu !== G.day; o.sapa = 0; s.ob = (s.ob || 0) + 1;
+  const capek = staffMood(s) < 35, C = capek ? ['Maaf kalau belakangan saya lambat, Bos. Badan lagi pegal.', 'Istirahat yang cukup. Warung tidak ke mana-mana.'] : s.role === 'pemasok' && s.ob % 3 === 1 ? ['Saya habis tanya harga di beberapa lapak, Bos. Besok belanjanya bisa lebih pintar.', 'Pantas bahan kita jarang kehabisan.'] : PGJ_OBROL[(s.ob + s.name.length) % PGJ_OBROL.length];
+  if (first) { s.ketemu = G.day; s.mood = Math.min(100, staffMood(s) + 5); }
+  narrate('', [['santai', 0, C[0]], ['b', 1, C[1]]], () => { if (first) toast(`<b>${s.name}</b> <span>senang disapa di luar kerja · semangat +5</span>`, 2800); save(); }); }
+function pgjWrap(fn) { return function (dt) { let n = null; pgjGerak(dt); if (!menuOpen && !BOARD && !TUR && !(typeof ANG !== 'undefined' && ANG)) for (const o of PGJ.L) if (dist(P.x, P.y, o.x, o.y) < 54) n = o;
+  const sibuk = n && scene === 'hub' && Math.min(...Object.values(HUB_SPOTS).map(s => dist(P.x, P.y, s.x, s.y))) < dist(P.x, P.y, n.x, n.y); if (sibuk) n = null; // pintu warung & lapak didahulukan
+  if (n && hit('e')) { pressed.e = false; pgjTalk(n); }
+  fn(dt); if (n && !menuOpen && !fadeTo) hint(`<kbd>E</kbd> 💬 <span>Ngobrol sama</span> <b>${n.s.name}</b>`); }; }
+hubUpdate = pgjWrap(hubUpdate); dermagaUpdate = pgjWrap(dermagaUpdate); pantaiUpdate = pgjWrap(pantaiUpdate); kawiUpdate = pgjWrap(kawiUpdate);
+{ const _p = pasDraw; pasDraw = function (sc, items, cf) { _p(sc, items, cf); if (items && (sc === 'pantai' || sc === 'kawi') && PGJ.sc === sc) for (const o of PGJ.L) items.push({ y: o.y, d: () => pgjGambar(o, cf) }); }; }
+{ const _d = drawPlayer; drawPlayer = function (sc) { if ((scene !== 'hub' && scene !== 'dermaga') || PGJ.sc !== scene || !PGJ.L.length) return _d(sc); const cf = charFilter(); for (const o of PGJ.L) if (o.y <= P.y) pgjGambar(o, cf); _d(sc); for (const o of PGJ.L) if (o.y > P.y) pgjGambar(o, cf); }; }
+{ const _e = enterScene; enterScene = function (sc) { PGJ.sc = null; return _e(sc); }; }
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
