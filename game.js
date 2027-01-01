@@ -109,7 +109,7 @@ const WARUNG2 = ['api1', 'api2', 'coin', 'd_bandrek', 'd_cendol', 'd_esjeruk', '
 for (const k of WARUNG2) toLoad['w_' + k] = `assets/warung2/${k}.webp`;
 for (const k of ['dadang', 'euis', 'abah_odo']) toLoad['wc_' + k] = `assets/warung_hd/${k}.webp`;
 for (const k of ['dadang_hawu', 'wajan_aduk', 'odo_bakar']) toLoad[k] = `assets/warung_hd/${k}.webp`; // Mang Dadang masak di hawu (tampak belakang) + wajan di lubang tungku // koki & kasir baru
-Object.assign(toLoad, { pg_pose: 'assets/pegawai/pose.webp', pg_jalan0: 'assets/pegawai/jalan0.webp', pg_jalan1: 'assets/pegawai/jalan1.webp', pg_jalan2: 'assets/pegawai/jalan2.webp', pg_jalan3: 'assets/pegawai/jalan3.webp', pg_nampan0: 'assets/pegawai/nampan0.webp', pg_nampan1: 'assets/pegawai/nampan1.webp', pg_nampan2: 'assets/pegawai/nampan2.webp', pg_nampan3: 'assets/pegawai/nampan3.webp',
+Object.assign(toLoad, { pg_pose: 'assets/pegawai/pose.webp?t3', pg_jalan0: 'assets/pegawai/jalan0.webp', pg_jalan1: 'assets/pegawai/jalan1.webp', pg_jalan2: 'assets/pegawai/jalan2.webp?t3', pg_jalan3: 'assets/pegawai/jalan3.webp?t3', pg_nampan0: 'assets/pegawai/nampan0.webp', pg_nampan1: 'assets/pegawai/nampan1.webp', pg_nampan2: 'assets/pegawai/nampan2.webp?t3', pg_nampan3: 'assets/pegawai/nampan3.webp?t3',
   tr_depan: 'assets/kafe/turis/turis_depan.webp', tr_belakang: 'assets/kafe/turis/turis_belakang.webp', tr_samping: 'assets/kafe/turis/turis_samping.webp', tw_walk0: 'assets/kafe/turis/walk_turis0.webp?s3', tw_walk1: 'assets/kafe/turis/walk_turis1.webp?s3', tw_walk2: 'assets/kafe/turis/walk_turis2.webp?s3', tw_walk3: 'assets/kafe/turis/walk_turis3.webp?s3', tw_walk4: 'assets/kafe/turis/walk_turis4.webp?s3', tw_walk5: 'assets/kafe/turis/walk_turis5.webp?s3',
   kafe_bg: 'assets/bg/kafe_bg.webp', warung_bg: 'assets/bg/warung_bg.webp', warung_fg: 'assets/bg/warung_fg.webp', meja_set: 'assets/warung_hd/meja_set.webp', meja_depan: 'assets/warung_hd/meja_depan.webp', pelanggan_duduk: 'assets/warung_hd/pelanggan_duduk.webp', pelanggan_duduk_jatim: 'assets/warung_hd/pelanggan_duduk_jatim.webp' });
 // versi HD (3x, dipertajam) untuk tampilan dalam warung
@@ -1757,6 +1757,7 @@ function drawGuide() { // panel tutorial / misi di kiri layar
   else if (baruAda()) html = baruHtml();
   else if (G.missions && !G.guideHide) html = `<div class="g-h">📋 Misi Hari ${G.day}${mStreakNow() > 1 ? ` <span title="hari beruntun">🔥${mStreakNow()}</span>` : ''} <span id="g-skip" title="Sembunyikan">–</span></div>` + G.missions.map(m => `<div class="${m.done ? 'g-done' : ''}">${m.done ? '✅' : '▫️'} ${missionText(m)} <b>${m.type === 'earn' ? Math.round(m.got / 1000) + 'rb/' + Math.round(m.n / 1000) + 'rb' : m.got + '/' + m.n}</b></div>`).join('') + (G.missions.every(m => m.done) ? '<div class="g-sub">🎁 Bonus harian sudah diambil ✅</div>' : `<div class="g-sub">🎁 Beres semua: bonus ${rp(missionBonus())}</div>`);
   else if (G.missions) html = `<div class="g-h" id="g-show" style="cursor:pointer">📋 Misi ▸</div>`;
+  { const kb = bkmPandu(); if (kb) html = kb + (html && !bkmAda().length ? '<div style="height:8px"></div>' + html : ''); } // v573: kemah bareng
   if (box.dataset.h !== html) { box.innerHTML = html; box.dataset.h = html;
     const sk = $('g-skip'); if (sk) sk.onclick = () => { if (G.tut >= 0) { if (!confirm('Lewati tutorial? Hadiah tutorial (Rp 20.000) tidak akan didapat.')) return; G.tut = -1; toast('Tutorial dilewati'); } else if (baruAda()) { if (!confirm('Lewati tujuan ini? Hadiahnya tidak akan didapat.')) return; baruLanjut(false); } else G.guideHide = true; box.dataset.h = ''; };
     const sh = $('g-show'); if (sh) sh.onclick = () => { G.guideHide = false; box.dataset.h = ''; }; }
@@ -2884,7 +2885,7 @@ function campTick(dt) { // dipanggil tiap frame di Situ; true = Dambi sedang sib
   if (campFireLit() && Math.random() < dt * 6) { const f = CP('fire'); camp.sparks.push({ x: f.x + rand(-8, 8), y: f.y - 30, v: rand(25, 55), t: rand(0.6, 1.4), p: rand(0, 6) }); }
   if (camp.pitch) { camp.pitch.t -= dt; if (camp.pitch.t <= 0) { const C = campState(); C.tent = { type: camp.pitch.type, spot: camp.pitch.spot, site: campSite() }; camp.pitch = null; sfx('catch'); toast(`🏕️ ${TENTS[C.tent.type] ? TENTS[C.tent.type][0] : 'Tenda'} terpasang!`); save(); } return true; }
   if (camp.cook) { cookUpdate2(dt); return true; }
-  if (camp.sit) { if (down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) (camp.sit = false, camp.seatAt = null); else { hint(chill.on ? null : `<kbd>E</kbd> Masak lagi · gerak untuk berdiri · <i>diam sebentar untuk bersantai…</i>`); if (hit('e') && !menuOpen) { chill.idle = 0; chill.on = false; menuCampCook(); } return true; } }
+  if (camp.sit) { if (down('a', 'arrowleft', 'd', 'arrowright', 'w', 'arrowup', 's', 'arrowdown')) (camp.sit = false, camp.seatAt = null); else { const kb = bkmAda(); hint(chill.on ? null : kb.length ? `<kbd>B</kbd> Kemah bareng ${bkmNm(kb)} · <kbd>E</kbd> Masak · gerak untuk berdiri` : `<kbd>E</kbd> Masak lagi · gerak untuk berdiri · <i>diam sebentar untuk bersantai…</i>`); if (kb.length && hit('b') && !menuOpen) { chill.idle = 0; chill.on = false; bkmMalam(kb[0]); return true; } if (hit('e') && !menuOpen) { chill.idle = 0; chill.on = false; menuCampCook(); } return true; } }
   return false;
 }
 // ---------------------------------------------------------------- MOMEN SANTAI (duduk diam di api unggun → kamera "menengadah" ke langit)
@@ -3524,7 +3525,7 @@ function hutanUpdate(dt) {
   if (py > 915 && Math.abs(px - ex.camp[0]) < 80) { goto('camp', () => { advanceTime(25); P.x = 950 * SS; P.y = 1600 * SS; P.dir = 'up'; toast('🏕️ Kembali ke Area Camping Situ Datar Buana (jalan kaki 25 menit)', 3000); }); return; }
   if (py < 118 && Math.abs(px - ex.puncak[0]) < 60) { goto('puncak', () => { advanceTime(35); P.x = 230 * SS; P.y = 880 * SS; P.dir = 'up'; toast('⛰️ Mendaki 35 menit… sampai di <b>Puncak Bukit</b>!', 3000); }); return; }
   if (deerInteract()) return;
-  { const n = npcNear(); if (n) { hint(`<kbd>E</kbd> Ngobrol sama <b>${NPCS[n.id].name}</b>`); if (hit('e')) npcTalk(n.id); return; } }
+  { const n = npcNear(); if (n) { hint(bkmHint(n.id)); if (hit('e')) npcTalk(n.id); return; } }
   if (Math.hypot(px - LEUWI_PT[0], py - LEUWI_PT[1]) < 55) { hint('<kbd>E</kbd> 🎣 <b>Mancing di pinggir sungai</b> (Leuwi)'); if (hit('e')) { fishing.loc = 'leuwi'; goto('perahu'); } return; }
   if (dist(P.x, P.y, CP('stall').x, CP('stall').y) < 60) { { const K = KIOSK[scene]; hint(K ? kioskHint() : '<kbd>E</kbd> 🪧 Papan Ranger — tenda, bahan & perlengkapan'); } if (hit('e')) menuCampShop(); return; }
   if (campInteract()) return;
@@ -4650,7 +4651,7 @@ function euisTalk() {
 
 // ---- TEMAN KEMAH: ajak Kang Dimas / Neng Sari ke api unggun (lewat HP, ❤️4+). Datang 17:00, pulang 21:30.
 const CAMP_FRIENDS = ['dimas', 'sari'];
-const inviteOk = id => CAMP_FRIENDS.includes(id) && fHearts(id) >= 4 && G.minute < (G.car && G.car.type === 'mpv' ? 19 : 17) * 60 && !(G.invite && G.invite.day === G.day);
+const inviteOk = id => CAMP_FRIENDS.includes(id) && fHearts(id) >= 4 && G.minute < (G.car && G.car.type === 'mpv' ? 19 : 17) * 60 && !(G.invite && G.invite.day >= G.day);
 const inviteNow = id => !!(G && G.invite && G.invite.day === G.day && (G.invite.id === id || (hperk('regu') && CAMP_FRIENDS.includes(id))));
 function inviteWhere(id, seat, halte, S) {
   if (!inviteNow(id) || invSite() !== 'camp') return null; const m = G.minute, t0 = 17 * 60, t1 = 21 * 60 + 30, st = [seat.x, seat.y], path = [halte, S(1400, 470), S(950, 700), st];
@@ -4924,7 +4925,7 @@ function campSceneUpdate(dt) {
   if (asepNear()) { hint('<kbd>E</kbd> 🛒 <b>Kang Asep</b> — jual ikan di sini'); if (hit('e')) asepTalk(); return; }
   if (pasCheck('camp')) return;
   if (festInteract()) return;
-  { const n = npcNear(); if (n) { hint(sceneReady(n.id) ? `<kbd>E</kbd> ✨ ${NPCS[n.id].name} ingin bercerita…` : `<kbd>E</kbd> Ngobrol sama <b>${NPCS[n.id].name}</b>`); if (hit('e')) npcTalk(n.id); return; } }
+  { const n = npcNear(); if (n) { hint(sceneReady(n.id) ? `<kbd>E</kbd> ✨ ${NPCS[n.id].name} ingin bercerita…` : bkmHint(n.id)); if (hit('e')) npcTalk(n.id); return; } }
   if (P.y / SS > 1580 && Math.abs(P.x / SS - 950) < 70) { hint('<kbd>E</kbd> 🥾 Jalan setapak → <b>Bumi Perkemahan Hutan Pinus</b> (25 menit)'); if (hit('e')) goto('hutan', () => { advanceTime(25); P.x = 650 * SS; P.y = 880 * SS; P.dir = 'up'; toast('🌲 Sampai di <b>Bumi Perkemahan Hutan Pinus</b>. Udaranya sejuk sekali!', 3500); }); return; }
   if (campInteract()) return;
   if (P.y / SS < 300 && Math.abs(P.x / SS - 852) < 70) hint('⬆ Lewat gerbang → <b>danau Situ Datar Buana</b>'); else hint(null);
@@ -7609,7 +7610,7 @@ const teamK = S => (S && S.staff && S.staff.some(w => hasSk(w.s, 'teladan')) ? 1
 const moodIc = m => m >= 75 ? '😄' : m >= 45 ? '🙂' : m >= 25 ? '😐' : '😩';
 function staffFace(s, sz = 64) { // foto pegawai dari sprite pose (sel 170×210, kolom 3 = senyum bawa piring)
   const k = sz / 105, w = 170 * k, h = 210 * k, row = staffRow(s);
-  return `<div style="width:${w}px;height:${h}px;flex:none;border-radius:10px;background:#f6e7c6 url(assets/pegawai/pose.webp) no-repeat;background-size:${680 * k}px ${840 * k}px;background-position:-${2 * w}px -${row * h}px;border:2px solid #b8894a;image-rendering:pixelated"></div>`; }
+  return `<div style="width:${w}px;height:${h}px;flex:none;border-radius:10px;background:#f6e7c6 url(assets/pegawai/pose.webp?t3) no-repeat;background-size:${680 * k}px ${840 * k}px;background-position:-${2 * w}px -${row * h}px;border:2px solid #b8894a;image-rendering:pixelated"></div>`; }
 function staffTrain(s) { // latih: naik level, statistik naik, dan hadiah di level tertentu
   const tc = staffTrainCost(s); G.money -= tc.money; G.ilham -= tc.ilham; s.lv++;
   const k = s.role === 'minuman' ? 'masak' : s.role === 'pelayan' ? (Math.random() < 0.5 ? 'cepat' : 'ramah') : 'masak'; s.st[k] = Math.min(9, s.st[k] + 1);
@@ -12783,7 +12784,7 @@ function kmPanel() { KM_RECT = null;
   ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe9b8'; ctx.fillText(`🏕️ Malam Ini di Kemah ${n}/6`, x + 14, y + 19); ctx.fillStyle = '#d8c59a'; ctx.font = '12px sans-serif'; ctx.textAlign = 'right'; ctx.fillText('▲', x + w - 12, y + 19); ctx.textAlign = 'left';
   KM_STEP.forEach(([id, ic, nm], i) => { const yy = y + 42 + i * 21, ok = M.s[id]; ctx.font = '13px sans-serif'; ctx.fillStyle = ok ? '#9be27a' : '#f4ead8'; ctx.globalAlpha = ok ? 0.85 : 1; ctx.fillText(`${ok ? '✔' : '○'} ${ic} ${nm}`, x + 16, yy); ctx.globalAlpha = 1; });
   ctx.restore();
-  if (!kmS().tut && kmScene() && !menuOpen) { kmS().tut = 1; save(); setTimeout(kmTutorial, 600); }
+  if (!kmS().tut && kmScene() && !menuOpen) { kmS().tut = 1; save(); setTimeout(() => { if (menuOpen) kmS().tut = 0; else kmTutorial(); }, 600); }
 }
 function kmTutorial() { const J = typeof SPK !== 'undefined' && SPK.jk ? 'jk' : 'u';
   narrate('🏕️ Cara berkemah', [[J, 0, 'Wilujeng sumping di kemah, Dambi! Biar kemahnya seru, ikuti daftar <b>Malam Ini di Kemah</b> di kanan atas.'],
@@ -12839,7 +12840,7 @@ function kcPetInteract(s, inHome) { const C = kbS().cat; if (dist(P.x, P.y, s.x 
 // ---------- HUJAN: PAYUNG, JAS HUJAN, NGIYUP, KEBASAHAN (v497, USULAN_HUJAN.md) ----------
 // payung = sprite terpisah dipegang di atas kepala (dipakai semua pejalan & Dambi, lembar jalan lama tidak digambar ulang)
 toLoad.rn_payung = 'assets/extra/payung.webp?p2';
-for (let i = 12; i <= 16; i++) { toLoad['nd_walk' + i] = `assets/npc/walk_daerah${i}.webp`; WALKSHEET[45 + i] = ['nd_walk' + i, 10]; } // 57 jas hujan biru, 58 ponco pink, 59 nelayan jas kuning, 60 petani caping, 61 anak main hujan
+for (let i = 12; i <= 16; i++) { toLoad['nd_walk' + i] = `assets/npc/walk_daerah${i}.webp?t3`; WALKSHEET[45 + i] = ['nd_walk' + i, 10]; } // 57 jas hujan biru, 58 ponco pink, 59 nelayan jas kuning, 60 petani caping, 61 anak main hujan
 const RAIN_COAT = { 57: 1, 58: 1, 59: 1, 60: 1, 61: 1 };
 const RN_INDOOR = /^(rumah|kos|klinik|tokopancing|tokobuku|distro|showroom|minimarket|pabrik|homestay|tenda|warung|kafe|penyetan|selam|title|laut)$/;
 const rnOut = () => !RN_INDOOR.test(scene);
@@ -14561,6 +14562,99 @@ hubUpdate = pgjWrap(hubUpdate); dermagaUpdate = pgjWrap(dermagaUpdate); pantaiUp
 { const _p = pasDraw; pasDraw = function (sc, items, cf) { _p(sc, items, cf); if (items && (sc === 'pantai' || sc === 'kawi') && PGJ.sc === sc) for (const o of PGJ.L) items.push({ y: o.y, d: () => pgjGambar(o, cf) }); }; }
 { const _d = drawPlayer; drawPlayer = function (sc) { if ((scene !== 'hub' && scene !== 'dermaga') || PGJ.sc !== scene || !PGJ.L.length) return _d(sc); const cf = charFilter(); for (const o of PGJ.L) if (o.y <= P.y) pgjGambar(o, cf); _d(sc); for (const o of PGJ.L) if (o.y > P.y) pgjGambar(o, cf); }; }
 { const _e = enterScene; enterScene = function (sc) { PGJ.sc = null; return _e(sc); }; }
+// =====================================================================
+//  KEMAH BARENG (v573): satu alur jelas untuk mengajak & berkemah dengan Kang Dimas / Neng Sari.
+//  1 ajak (obrolan, Menu Teman, chat) → 2 pengingat di panel kiri → 3 empat kegiatan malam → 4 hadiah kalau lengkap.
+//  Simpanan G.kmbr = {day, act:{ngobrol,masak,bintang,foto}, tiba, full, akhir}, urutan cerita G.npc[id].bkmN.
+// =====================================================================
+const BKM_ACT = [['ngobrol', '💬', 'Ngobrol dekat api'], ['masak', '🍲', 'Masak liwet bareng'], ['bintang', '🔭', 'Lihat bintang'], ['foto', '📷', 'Foto bareng']];
+const BKM_SITE = { camp: ['Area Camping Situ', '🔥'], hutan: ['Hutan Pinus', '🌲'] };
+const BKM_HATI = 4, bkmTutup = () => (G.car && G.car.type === 'mpv' ? 19 : 17) * 60;
+const bkmS = () => (G.kmbr && G.kmbr.day === G.day ? G.kmbr : (G.kmbr = { day: G.day, act: {} }));
+const bkmNm = L => L.map(id => FRIENDS[id].name).join(' & ');
+const bkmInv = () => G.invite && G.invite.day >= G.day ? G.invite : null;              // janjian yang masih berlaku (malam ini / besok)
+const bkmTamu = () => CAMP_FRIENDS.filter(id => inviteNow(id));
+const bkmAda = () => scene !== 'camp' && scene !== 'hutan' ? [] : CAMP_FRIENDS.filter(id => { const w = npcWhere(id); return w && w.fire && w.mode === 'pose' && G.minute >= 17 * 60; }); // yang sudah duduk di api unggun malam ini
+const bkmBintang = () => isRaining() ? ['🎲', 'Tebak-tebakan (hujan)'] : ['🔭', starOk() ? 'Lihat bintang' : 'Lihat bintang (mulai 19:30)'];
+const bkmNama = a => a[0] === 'bintang' ? bkmBintang() : [a[1], a[2]];
+const bkmN = () => { const A = bkmSinkron(); return BKM_ACT.filter(a => A[a[0]]).length; };
+function bkmSinkron() { const A = { ...bkmS().act }; if ((campState().meals || {}).bareng === G.day) A.masak = 1; const T = G.campLog && G.campLog.today; if (T && T.day === G.day && T.starDone) A.bintang = 1; return A; }
+{ const _if = inviteFriend; inviteFriend = function (id, site = 'camp') { const besok = G.minute >= bkmTutup(); _if(id, site); if (besok) { G.invite.day = G.day + 1; save(); }
+  const both = hperk('regu'), S = BKM_SITE[site]; $('toast') && ($('toast').innerHTML = '');
+  toast(`${S[1]} Janjian! <b>${both ? 'Kang Dimas & Neng Sari' : FRIENDS[id].name}</b> datang ${besok ? 'besok' : 'malam ini'} jam <b>17:00</b> di <b>${S[0]}</b>. Lihat catatannya di panel kiri.`, 6500); }; }
+const bkmHint = id => bkmAda().includes(id) ? `<kbd>E</kbd> 🔥 Kemah bareng <b>${NPCS[id].name}</b> (${bkmN()}/4)` : `<kbd>E</kbd> Ngobrol sama <b>${NPCS[id].name}</b>`;
+// ---- halaman ajakan
+function bkmMenu() {
+  openMenu('🔥 Kemah Bareng', body => {
+    const inv = bkmInv(), besok = G.minute >= bkmTutup();
+    body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<b>Caranya</b><div class="sub">1. Ajak teman dari daftar di bawah.<br>2. Jam 17:00 temui dia di api unggun tempat janjian.<br>3. Lakukan 4 kegiatan: ${BKM_ACT.map(a => a[2].toLowerCase()).join(', ')}.<br>4. Lengkap 4 kegiatan = ♥/★ +2, XP, dan 💡 1. Tidak lengkap juga tidak apa-apa.</div>` })));
+    if (inv) body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `✅ <b>Sudah janjian ${inv.day === G.day ? 'malam ini' : 'besok'}</b><div class="sub">${hperk('regu') ? 'Kang Dimas & Neng Sari' : FRIENDS[inv.id].name} · jam 17:00 · ${BKM_SITE[inv.site || 'camp'][0]}</div>` }),
+      inv.day === G.day && G.minute >= 17 * 60 ? '' : button('Batalkan', '', () => { G.invite = null; toast('Janjian dibatalkan. Kapan-kapan lagi ya!', 2600); save(); })));
+    for (const id of CAMP_FRIENDS) { const h = fHearts(id), F = FRIENDS[id], ok = h >= BKM_HATI, K = ok && !inv;
+      body.append(el('div', { class: 'row' }, el('div', { html: fFace(id, 46) }), el('div', { class: 'grow', html: `<b>${F.name}</b> <span style="white-space:nowrap">${heartStr(h, id)}</span><div class="sub">${ok ? (inv ? 'Selesaikan janjian yang sekarang dulu.' : `Bisa diajak ${besok ? 'untuk besok malam (hari ini sudah lewat jam ' + clock(bkmTutup()) + ')' : 'malam ini'}.`) : `Belum cukup akrab: ${fIcS(id)}${h} dari ${fIcS(id)}${BKM_HATI}. Ngobrol tiap hari & beri hadiah. Dia ada di Area Camping tiap akhir pekan.`}</div>` }),
+        el('div', { style: 'display:flex;flex-direction:column;gap:6px' }, button('🔥 Ajak ke Situ', 'green', () => inviteFriend(id, 'camp'), !K), G.hutanSeen ? button('🌲 Ajak ke Hutan', 'green', () => inviteFriend(id, 'hutan'), !K) : ''))); }
+    if (!G.hutanSeen) body.append(el('div', { class: 'sub' }, '🌲 Hutan Pinus bisa dipilih setelah Dambi pernah ke sana (jalan setapak di ujung bawah Area Camping).'));
+    body.append(el('div', { class: 'sub' }, '⛺ Di Situ teman pulang jam 21:30. Di Hutan Pinus teman mendirikan tenda, menginap, dan subuhnya ikut naik ke Puncak.'));
+  });
+}
+// ---- malam hari: pilih kegiatan
+const BKM_OBROL = {
+  dimas: [
+    [['m', 0, 'Tahu nggak, kenapa aku suka motret pagi buta? Karena jam segitu orang belum sempat pura-pura sibuk.'], ['b', 1, 'Dulu aku juga sibuk pura-pura sibuk, Kang. Laptop menyala, pikiran ke mana-mana.'], ['m', 2, 'Hahaha! Nah, sekarang lihat. Apinya menyala, pikirannya ikut diam.']],
+    [['b', 0, 'Kang, pernah nyesel nggak keluar dari kerjaan kota?'], ['m', 1, 'Pernah, waktu tabungan tinggal sedikit. Tapi kameraku laku dari satu foto bangau di Situ ini.'], ['m', 2, 'Jadi kalau kamu lagi ragu, ingat bangau itu. Rezeki kadang lewat sambil terbang.']],
+    [['m', 0, 'Ayahku yang pertama kali ngajak aku kemah. Tendanya bocor, nasinya gosong.'], ['b', 2, 'Wah, persis kemah pertamaku, Kang!'], ['m', 1, 'Anehnya, justru yang gosong itu yang paling kuingat sampai sekarang.']],
+    [['m', 1, 'Aku lagi nyiapin pameran foto kecil. Judulnya "Orang-orang di Tepi Air".'], ['b', 2, 'Keren, Kang! Ada Mang Ujang?'], ['m', 2, 'Ada. Kamu juga ada, lagi ketiduran di dekat api. Jangan marah ya!']],
+  ],
+  sari: [
+    [['sa', 1, 'Kak, di pramuka aku diajari: tinggalkan tempat kemah lebih bersih dari waktu kita datang.'], ['b', 1, 'Setuju. Nanti sebelum pulang kita pungut sampahnya bareng.'], ['sa', 2, 'Siap! Aku sudah bawa kantongnya, hehe.']],
+    [['sa', 0, 'Minggu depan reguku ikut lomba tali-temali. Aku yang jadi ketuanya… deg-degan, Kak.'], ['b', 1, 'Deg-degan itu tandanya kamu peduli. Yang penting latihan, terus nikmati lombanya.'], ['sa', 2, 'Iya ya! Kalau menang, pitanya aku tunjukin ke Kakak!']],
+    [['sa', 1, 'Kak Dambi takut gelap nggak? Aku dulu takut, sampai bawa senter ke mana-mana.'], ['b', 2, 'Aku takutnya lupa bawa nasi, rek.'], ['sa', 2, 'Hahaha! Itu mah lebih serem!']],
+    [['sa', 0, 'Cita-citaku jadi pemandu wisata alam. Biar orang kota tahu hutan itu bukan cuma tempat foto.'], ['b', 1, 'Kalau sudah jadi, aku tamu pertamamu ya.'], ['sa', 2, 'Janji! Tapi Kakak harus bangun subuh!']],
+  ],
+};
+const BKM_TEBAK = [
+  ['Ikan apa yang paling sering berhenti?', ['Ikan pari-parkir', 'Ikan lele', 'Ikan mas'], 0], ['Kenapa nyamuk bunyinya "nging"?', ['Karena lapar', 'Karena kalau "guk" itu anjing', 'Karena malam'], 1],
+  ['Tenda apa yang nggak bisa dipakai tidur?', ['Tenda bocor', 'Tenda kecil', 'Tendangan bola'], 2], ['Kayu apa yang paling ramah?', ['Kayu-kayu, apa kabar', 'Kayu jati', 'Kayu pinus'], 0],
+  ['Apa yang makin dibakar makin dicari orang?', ['Kayu basah', 'Jagung', 'Sandal'], 1], ['Hewan apa yang paling kaya di danau?', ['Katak', 'Bebek', 'Ikan mas'], 2],
+];
+function bkmMalam(id) {
+  const A = bkmSinkron(), L = bkmAda(), F = FRIENDS[id], n = bkmN(), bt = [], star = isRaining() || starOk();
+  if (!A.ngobrol) bt.push(['💬 Ngobrol', 'green', () => bkmNgobrol(id)]);
+  if (!A.masak) bt.push(['🍲 Masak bareng', 'orange', bkmMasak]);
+  if (!A.bintang && star) bt.push([isRaining() ? '🎲 Tebak-tebakan' : '🔭 Lihat bintang', 'green', () => bkmBintangGo(id)]);
+  if (!A.foto) bt.push(['📷 Foto bareng', 'green', () => bkmFoto(id)]);
+  const t = n >= 4 ? (id === 'dimas' ? 'Malam yang lengkap. Kapan-kapan kemah bareng lagi ya, Dambi!' : 'Seru banget, Kak! Kapan-kapan kemah bareng lagi ya!')
+    : n ? (id === 'dimas' ? 'Asyik. Habis ini kita ngapain lagi?' : 'Lanjut yuk, Kak! Habis ini apa?') : (id === 'dimas' ? 'Nah, akhirnya kumpul juga. Enaknya ngapain dulu malam ini?' : 'Kak Dambi! Ayo, malam ini kita ngapain dulu?');
+  friendChat(id, t + `<div class="dlg-req">🔥 <b>Kegiatan malam ini ${n}/4</b><br>${BKM_ACT.map(a => `${A[a[0]] ? '✅' : '○'} ${bkmNama(a)[1]}`).join(' · ')}</div>`, n ? 2 : 1, bt);
+}
+function bkmCatat(k) { const A = bkmS().act; if (A[k]) return; A[k] = 1; kmNote('teman'); const n = bkmN(), L = bkmAda(); sfx('bite');
+  if (n < 4) toast(`✅ Kemah bareng ${n}/4. Berikutnya: <b>${BKM_ACT.filter(a => !A[a[0]]).map(a => bkmNama(a)[1]).join('</b>, <b>')}</b>`, 4200); else bkmLengkap(L); save(); }
+function bkmLengkap(L) { const S = bkmS(); if (S.full) return; S.full = 1; L = L.length ? L : bkmTamu(); setTimeout(() => { for (const id of L) fAdd(id, 2); gainXp(40, 'kemah bareng'); G.ilham = (G.ilham || 0) + 1; santaiAdd(20, '🔥 Malam yang hangat bareng teman.'); statAdd('kemahBareng'); jingle('level');
+  toast(`🏕️ <b>Kemah bareng lengkap 4/4!</b> ${L.map(id => `${FRIENDS[id].name} <span style="color:${FEM_F.has(id) ? '#ff8fa3' : '#f5c542'}">${fIcS(id)} +2</span>`).join(' · ')} · 💡 +1`, 7000); save(); }, 900); }
+function bkmNgobrol(id) { const D = fData(id), L = BKM_OBROL[id], i = (D.bkmN || 0) % L.length; D.bkmN = (D.bkmN || 0) + 1; fTalk(id);
+  narrate('💬 Ngobrol dekat api', [['n', 0, 'Kayu berderak pelan. Asap tipis naik ke langit malam.'], ...L[i]], () => { document.body.classList.remove('scene-mode'); fAdd(id, 1); advanceTime(20); santaiAdd(12); bkmCatat('ngobrol'); }); }
+function bkmMasak() { const C = campState(); if (!campCanCook()) return toast('🔥 Api unggunnya belum menyala.');
+  if (!(C.items.liwet > 0)) { C.items.liwet = 1; toast(`🎒 ${bkmNm(bkmAda().slice(0, 1))} sudah membawa paket liwet!`, 3000); } cookBareng(); }
+function bkmBintangGo(id) { if (!isRaining()) { toast(hasGear('teleskop') ? '🔭 Pakai teleskop Dambi, ketuk bintang yang terang.' : `🔭 ${FRIENDS[id].name} membawa teropong. Ketuk bintang yang terang.`, 3200); return starGame(); }
+  const Q = BKM_TEBAK[(G.day + (fData(id).bkmT || 0)) % BKM_TEBAK.length]; friendChat(id, `🎲 Tebak ya! <b>${Q[0]}</b>`, 1, Q[1].map((t, i) => [t, 'green', () => { fData(id).bkmT = (fData(id).bkmT || 0) + 1; const ok = i === Q[2];
+    narrate('🎲 Tebak-tebakan', [[id === 'dimas' ? 'm' : 'sa', 2, ok ? 'Hahaha, betul! Kok tahu sih?' : `Salah! Jawabannya: ${Q[1][Q[2]]}. Hahaha!`], ['b', 2, ok ? 'Receh banget, tapi aku suka!' : 'Aduh, kena aku, rek!']], () => { document.body.classList.remove('scene-mode'); advanceTime(15); santaiAdd(10); bkmCatat('bintang'); }); }])); }
+function bkmFoto(id) { P.dir = 'down'; let n = 3; const it = () => { if (menuOpen) return setTimeout(it, 300); if (n) { toast(`📷 ${n}…`, 800); sfx('click'); n--; return setTimeout(it, 800); } photoReq = true; setTimeout(() => { const A = bkmAda(); for (const q of A) fAdd(q, 1); bkmCatat('foto'); }, 1200); }; camp.sit = false; camp.seatAt = null; it(); }
+{ const _nt = npcTalk; npcTalk = function (id) { if (!bkmAda().includes(id) || sceneReady(id)) return _nt(id); bkmMalam(id); }; }
+{ const _nd = npcDialog; npcDialog = function (id, ...a) { _nd(id, ...a); if (!CAMP_FRIENDS.includes(id)) return; const inv = bkmInv(), b = el('button', { class: 'btn orange' }, inv ? '🔥 Lihat janjian kemah' : '🔥 Ajak kemah bareng'); b.onclick = () => { ujDialogClose(); setTimeout(bkmMenu, 40); }; const bt = $('dlg-btns'); bt.insertBefore(b, bt.lastChild); }; }
+// ---- panel kiri: janjian & daftar kegiatan
+function bkmPandu() { if (!G || nap || chill.on) return ''; const inv = bkmInv(), m = G.minute, ada = bkmAda();
+  if (ada.length) { const A = bkmSinkron(); return `<div class="g-h"><span>🔥 Kemah bareng ${bkmN()}/4</span></div>` + BKM_ACT.map(a => `<div class="${A[a[0]] ? 'g-done' : ''}">${A[a[0]] ? '✅' : '○'} ${bkmNama(a)[1]}</div>`).join('') + (bkmN() < 4 ? `<div>Dekati <b>${bkmNm(ada)}</b>, tekan <kbd>E</kbd></div>` : ''); }
+  if (!inv || inv.day !== G.day) return ''; const s = inv.site || 'camp', tp = BKM_SITE[s][0], nm = bkmNm(bkmTamu()), end = s === 'hutan' ? 22 * 60 : 21 * 60 + 30; if (m >= end) return '';
+  const di = scene === s; return `<div class="g-h"><span>🔥 Kemah bareng</span></div><div>${m < 17 * 60 ? `<b>${nm}</b> datang jam <b>17:00</b>${di ? '. Tunggu di dekat api unggun ya.' : ` di <b>${tp}</b>`}` : di ? `<b>${nm}</b> sedang jalan ke api unggun…` : `<b>${nm}</b> menunggu di <b>${tp}</b> sampai ${clock(end)}`}</div>`; }
+// ---- kabar: teman tiba / sudah waktunya / tidak jadi datang
+function bkmTick() { if (!G || scene === 'title' || menuOpen || fadeTo || document.body.classList.contains('scene-mode')) return; const S = bkmS(), ada = bkmAda(), inv = G.invite, m = G.minute;
+  if (ada.length) { const A = bkmSinkron(); for (const k of ['masak', 'bintang']) if (A[k] && !S.act[k]) bkmCatat(k); }
+  if (ada.length && !S.tiba) { S.tiba = 1; sfx('bell'); toast(`🔥 <b>${bkmNm(ada)}</b> sudah duduk di api unggun. Dekati lalu tekan <b>E</b> untuk pilih kegiatan.`, 6000); }
+  if (!inv || inv.day !== G.day) return; const s = inv.site || 'camp', nm = FRIENDS[inv.id].name, end = s === 'hutan' ? 22 * 60 : 21 * 60 + 30;
+  if (m >= 17 * 60 && m < end - 30 && !S.kabar && scene !== s) { S.kabar = 1; chPushMsg(inv.id, inv.id === 'dimas' ? `Dambi, aku sudah di ${BKM_SITE[s][0]}. Kutunggu di api unggun ya!` : `Kak, aku sudah di ${BKM_SITE[s][0]}! Kutunggu di api unggun ya!`); }
+  if (m >= end && !S.akhir) { S.akhir = 1; const n = bkmN(); if (!n && !S.tiba) chPushMsg(inv.id, inv.id === 'dimas' ? 'Nggak jadi kemah ya? Santai aja, kapan-kapan kita atur lagi.' : 'Kak, tadi nggak jadi datang ya? Nggak apa-apa, lain kali ya!'); else if (n && n < 4) toast(`🌙 ${nm} ${s === 'hutan' ? 'masuk tenda' : 'pamit pulang'}. Kemah bareng malam ini ${n}/4 kegiatan.`, 4500); save(); } }
+setInterval(() => { try { bkmTick(); } catch (e) { console.warn('kb', e); } }, 1200);
+
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
@@ -19770,8 +19864,7 @@ function bmTeman(B) {
       <div class="sub">📍 Sekarang: ${loc ? MAP_LOC[loc][2] + ' · ' : ''}${act}</div>
       <div class="sub">💖 ${likes.length ? 'Suka: ' + likes.join(', ') : 'Kesukaan belum diketahui'}${no.length ? ` · 😖 ${no.join(', ')}` : ''}</div>${sTxt ? `<div class="sub">${sTxt}</div>` : ''}<div class="bm-acts"></div></div>` }); g.append(cd);
     const acts = cd.querySelector('.bm-acts'), ab = (t, fn, dis) => { const b = el('button', { class: 'btn green', style: 'font-size:12px;padding:4px 9px;margin:4px 4px 0 0' }, t); b.disabled = !!dis; b.onclick = () => { fn(); bmRender(); }; acts.append(b); };
-    if (CAMP_FRIENDS.includes(id)) { ab(h >= 4 ? (inviteNow(id) ? '🔥 Sudah diajak malam ini' : G.minute >= 17 * 60 ? '🔥 Ajak kemah (besok sebelum 17:00)' : '🔥 Ajak kemah malam ini') : '🔥 Ajak kemah (butuh ♥4)', () => inviteFriend(id), !inviteOk(id));
-      if (G.hutanSeen && h >= 4 && !inviteNow(id)) ab('🌲 Ajak ke Hutan Pinus', () => inviteFriend(id, 'hutan'), !inviteOk(id)); } }
+    if (CAMP_FRIENDS.includes(id)) ab(bkmInv() && inviteNow(id) ? '🔥 Lihat janjian kemah' : '🔥 Kemah bareng', () => { bmClose(); setTimeout(bkmMenu, 60); }); }
   B.append(g);
   { const got = Object.keys(G.hperk || {}).filter(k => PK_TXT[k]); if (got.length) B.append(el('div', { class: 'bm-card', style: 'margin-top:10px;display:block', html: '<b>🎁 Hadiah dari adegan</b>' + got.map(k => `<div class="sub">${PK_TXT[k]}</div>`).join('') })); }
 }
@@ -19993,8 +20086,7 @@ function phoneShow(id, arg) {
       const cd = card(`<div class="kn-row">${face}<div class="kn-info"><b>${F.name}</b> <span class="sub">${F.role}</span><div>${heartStr(hh, fid)}${hh < HEART_MAX ? ` <span class="sub">${fPts(fid) % HEART_PTS}/${HEART_PTS}</span>` : ' <span class="sub">sahabat!</span>'}</div>`
         + `<div class="sub">📍 ${F.where} · 🎉 hari spesial: ${HARI[F.day]}${fSpecial(fid) ? ' <b>(hari ini!)</b>' : ''}</div>`
         + `<div class="sub">💖 ${likes.length ? 'Suka: ' + likes.join(', ') : 'Kesukaan belum diketahui — coba beri hadiah'}</div>${no.length ? `<div class="sub">😖 Tidak suka: ${no.join(', ')}</div>` : ''}<div class="sub">${sTxt}</div>${inviteNow(fid) ? (invSite() === 'hutan' ? '<div class="sub">🌲 <b>Menginap di Hutan Pinus malam ini</b> (datang 17:00)</div>' : '<div class="sub">🔥 <b>Datang ke api unggun Area Camping malam ini</b> (17:00–21:30)</div>') : ''}</div></div>`);
-      if (CAMP_FRIENDS.includes(fid)) cd.append(btn(hh >= 4 ? (inviteNow(fid) ? '🔥 Sudah diajak malam ini' : G.minute >= 17 * 60 ? '🔥 Ajak kemah (besok sebelum 17:00)' : '🔥 Ajak kemah malam ini') : '🔥 Ajak kemah (butuh ♥4)', 'green', () => { inviteFriend(fid); phoneShow('kenalan'); phone.stack.pop(); }, !inviteOk(fid)));
-      if (CAMP_FRIENDS.includes(fid) && G.hutanSeen && hh >= 4 && !inviteNow(fid)) cd.append(btn('🌲 Ajak ke Hutan Pinus (menginap)', 'green', () => { inviteFriend(fid, 'hutan'); phoneShow('kenalan'); phone.stack.pop(); }, !inviteOk(fid)));
+      if (CAMP_FRIENDS.includes(fid)) cd.append(btn('🔥 Kemah bareng', 'green', () => { phoneClose(); setTimeout(bkmMenu, 60); }));
     }
     const PK = PK_TXT;
     const got = Object.keys(G.hperk || {}).filter(k => PK[k]);
@@ -20275,6 +20367,7 @@ requestAnimationFrame(loop);
 //  KALENDER (v542) — app HP & klik "Hari n" di HUD: lomba, festival, jadwal penting. Acara baru: tambahkan di kalEv(d)
 // =====================================================================
 function kalEv(d) { const w = dow(d), E = [], add = (ic, nm, jam, tp, ket, jenis) => E.push({ ic, nm, jam, tp, ket, jenis });
+  if (G.invite && G.invite.day === d && d >= G.day) add('🔥', 'Kemah bareng', '17:00', BKM_SITE[G.invite.site || 'camp'][0], `Janjian dengan ${FRIENDS[G.invite.id].name}. Temui di api unggun.`, 'fest');
   if (festSituDay(d)) add('🎉', 'Festival Situ', '08:00–23:00', 'Area Camping Situ', 'Lomba mancing 10:00 (daftar mulai 08:00), rakit hias, malam lampion.', 'fest');
   if (festMapagDay(d)) add('🎉', 'Hajat Lembur Mapag Sri', '07:00–22:30', 'Lembur Saguling', 'Ngagebug lisung, lomba ngurek belut, jajanan, wayang golek malam.', 'fest');
   if (festDayungDay(d)) add('🎉', 'Festival Layangan & Dayung', '08:00–22:00', 'Dermaga Saguling', 'Adu layangan, lomba dayung, pasar malam, kembang api 19:00.', 'fest');
