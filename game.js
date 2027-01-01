@@ -26,7 +26,7 @@ let RES = 1, QCAP = 2.2;   // QCAP: batas resolusi (diturunkan otomatis kalau pe
 const LAYAR_HP = 'ontouchstart' in window || navigator.maxTouchPoints > 0, hpBesar = () => { try { return localStorage.getItem('bambi_besar') !== '0'; } catch (e) { return true; } };
 const HZ = { on: false, ex: 0, z: 1, x: 0, y: 0, f: null, fx: 640, fy: 400, sc: '' }, hpUkur = () => { try { return localStorage.getItem('bambi_besar') || '2'; } catch (e) { return '2'; } }; let HZ_K = 1.15; // v578: 1 besar (1,35×), 2 sedang (bawaan: secukupnya sampai sisi layar terisi), 0 kecil
 function hpFokus(x, y) { const m = ctx.getTransform(); HZ.f = { sc: scene, x: (m.a * x + m.c * y + m.e) / RES, y: (m.b * x + m.d * y + m.f) / RES }; }
-function hpKamera(dt) { const F = HZ.f && HZ.f.sc === scene ? HZ.f : null, on = HZ.on && F && !SPEED && !RIDE && !nap && !chill.on && !(camp.cook && camp.cook.phase === 'cook') && !(bgWait > 0.15), zt = on ? (inResto() || scene === 'perahu' ? (PG ? 1 : KPL && KPL.makan ? 1.45 : Math.max(1, (W + 2 * HZ.ex) / W)) : Math.max(HZ_K, (W + 2 * HZ.ex) / W)) : 1, snap = HZ.sc !== scene || fade >= 0.95;
+function hpKamera(dt) { const F = HZ.f && HZ.f.sc === scene ? HZ.f : null, on = HZ.on && F && !SPEED && !RIDE && !nap && !chill.on && !(camp.cook && camp.cook.phase === 'cook') && !(bgWait > 0.15), zt = on ? (inResto() || scene === 'perahu' || scene === 'patroli' ? (PG ? 1 : KPL && KPL.makan ? 1.45 : Math.max(1, (W + 2 * HZ.ex) / W)) : Math.max(HZ_K, (W + 2 * HZ.ex) / W)) : 1, snap = HZ.sc !== scene || fade >= 0.95;
   if (!HZ.on && HZ.z === 1 && !HZ.css) return; HZ.sc = scene; const k = snap ? 1 : 1 - Math.exp(-5 * dt); HZ.z += (zt - HZ.z) * k; if (Math.abs(HZ.z - zt) < 0.002) HZ.z = zt;
   if (F) { const k2 = snap ? 1 : 1 - Math.exp(-9 * dt); HZ.fx += (F.x - HZ.fx) * k2; HZ.fy += (F.y - HZ.fy) * k2; }
   const z = HZ.z, vw = (W + 2 * HZ.ex) / z, vh = H / z; HZ.x = vw >= W ? (W - vw) / 2 : clamp(HZ.fx - vw / 2, 0, W - vw); HZ.y = clamp(HZ.fy - 60 - vh / 2, 0, H - vh);
@@ -1149,7 +1149,7 @@ function bgPrep(sc) {
 function enterScene(sc) {
   chill.on = false; chill.k = 0; chill.idle = 0; document.body.classList.remove('cinema');
   if (G) { const v = statOf().visit = statOf().visit || []; const pl = sc === 'perahu' ? 'f_' + fishing.loc : sc; if (!v.includes(pl)) v.push(pl); }
-  scene = sc; G.scene = sc === 'perahu' ? (fishing.loc === 'situ' ? 'situ' : fishing.loc === 'pantai' ? 'pantai' : fishing.loc === 'sarangan' ? 'sarangan' : fishing.loc === 'leuwi' ? 'hutan' : fishing.loc === 'bakau' ? 'bedul' : fishing.loc === 'galatama' ? 'galatama' : fishing.loc === 'akbar' ? 'akbar' : fishing.loc === 'laut' ? 'sendangbiru' : 'dermaga') : sc === 'kayak' ? 'bedul' : sc === 'selam' ? 'susur' : sc; ambientReset();
+  scene = sc; G.scene = sc === 'perahu' ? (fishing.loc === 'situ' ? 'situ' : fishing.loc === 'pantai' ? 'pantai' : fishing.loc === 'sarangan' ? 'sarangan' : fishing.loc === 'leuwi' ? 'hutan' : fishing.loc === 'bakau' ? 'bedul' : fishing.loc === 'galatama' ? 'galatama' : fishing.loc === 'akbar' ? 'akbar' : fishing.loc === 'laut' ? 'sendangbiru' : 'dermaga') : sc === 'kayak' || sc === 'patroli' ? 'bedul' : sc === 'selam' ? 'susur' : sc; ambientReset();
   CAMP_PT = CAMP_SITES[sc === 'pantai' ? 'pantai' : sc === 'hutan' ? 'hutan' : sc === 'bedul' ? 'bedul' : sc === 'gatra' ? 'gatra' : 'camp'];
   if (sc === 'warung' || sc === 'kafe' || sc === 'penyetan') setVenue(sc === 'kafe' ? 'kafe' : sc === 'penyetan' ? 'kawi' : 'warung');
   if (sc !== 'penyetan') PG = null;
@@ -1816,7 +1816,7 @@ function wilPanel() { const w = wilKini(), L = LOCKS.find(q => q.id === w.buka),
     + (lvOk ? '' : br('Capai Level Pemancing', G.lv || 1, lv)) + (q ? br(L.goalTxt, q.got, L.n) : beres && lvOk ? '<div class="g-sub">Semua syarat lengkap, tunggu kabar sebentar lagi.</div>' : ''); }
 function drawGuide() { // panel tutorial / misi di kiri layar
   const box = $('guide');
-  if (!G || scene === 'title' || menuOpen) { box.classList.add('hidden'); return; }
+  if (!G || scene === 'title' || scene === 'patroli' || menuOpen) { box.classList.add('hidden'); return; }
   let html = '';
   if (G.tut >= 0 && G.tut < TUT.length) html = `<div class="g-h">🎓 Tutorial ${G.tut + 1}/${TUT.length} <span id="g-skip" title="Lewati">✕</span></div><div class="g-bar"><i style="width:${Math.round(G.tut / TUT.length * 100)}%"></i></div><div>${tutText(G.tut)}</div>`;
   else if (baruAda()) html = baruHtml();
@@ -6542,6 +6542,7 @@ function kayakDraw() {
     ctx.fillStyle = '#c9a86a'; ctx.fillRect(x - 3, y - 70, 6, 78); ctx.fillStyle = t ? '#e74c3c' : '#f1c40f'; ctx.beginPath(); ctx.moveTo(x + 3, y - 70); ctx.lineTo(x + 30 + Math.sin(now * 3 + i) * 3, y - 62); ctx.lineTo(x + 3, y - 54); ctx.fill();
     if (t && IMG.cp_bubu) { ctx.globalAlpha = 0.85; ctx.drawImage(IMG.cp_bubu, x - 26, y - 22, 46, 46); ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(160,220,200,.35)'; ctx.fillRect(x - 32, y + 8, 60, 3); if (bubuReady(t)) label('✨', x, y - 80 + Math.sin(now * 4) * 3, 18); } }
   ctKayakDrawWorld(cam); // v454 riak udang, pelampung rakang, jala
+  babiKayak(cam);
   // buaya
   const C = KY.croc, cim = IMG.ky_buaya;
   if (C && cim) { const fw = cim.width / 3, cx = C.x - cam, side = Math.sign(C.x - KY.x) || 1;
@@ -7473,6 +7474,7 @@ function finishCooking() { // koki menyelesaikan semua antrean saat Dambi istira
 }
 const NAP_EN = 8; // energi per jam istirahat: 1 jam = camilan (3–12), 3 jam = sekali makan (18–30); makan tetap paling hemat waktu
 function menuNap() {
+  if (scene === 'patroli') { toast('Sedang patroli. Selesaikan dulu atau pulang (Q).'); return; }
   if (scene === 'perahu') { toast('Tidak bisa tidur di perahu — kembali ke darat dulu (Q)'); return; }
   if (resto.active) { toast('Warung sedang buka, tidak bisa istirahat!'); return; }
   openMenu('💤 Istirahat', body => {
@@ -9824,6 +9826,7 @@ function frame(ts) {
       else if (scene === 'hutan') hutanUpdate(dt);
       else if (scene === 'bedul') bedulUpdate(dt);
       else if (scene === 'kayak') kayakUpdate(dt);
+      else if (scene === 'patroli') patroliUpdate(dt);
       else if (scene === 'puncak') puncakUpdate(dt);
       else if (scene === 'pantai') pantaiUpdate(dt);
       else if (scene === 'sarangan') saranganUpdate(dt);
@@ -9869,6 +9872,7 @@ function frame(ts) {
     else if (scene === 'hutan') hutanDraw();
     else if (scene === 'bedul') bedulDraw();
     else if (scene === 'kayak') kayakDraw();
+    else if (scene === 'patroli') patroliDraw();
     else if (scene === 'puncak') puncakDraw();
     else if (scene === 'pantai') pantaiDraw();
     else if (scene === 'sarangan') saranganDraw();
@@ -14779,6 +14783,118 @@ function umpanDraw(h, b, st) {
   if (air && b === 'pelet') for (let i = 0; i < (HEMAT ? 4 : 7); i++) { const q = (t * 0.42 + i * 0.37) % 1, x = h.x + Math.sin(i * 3.1) * 9 + Math.sin(t * 2 + i) * 3 - (h.vx || 0) * q * 0.15; ctx.fillStyle = `rgba(${i % 2 ? '190,120,60' : '226,160,92'},${(0.95 * (1 - q)).toFixed(2)})`; const z = 3.2 - q * 1.4; ctx.fillRect(x, h.y + 26 + q * 30, z, z); }
   if (b === 'rahasia') for (let i = 0; i < 4; i++) { const q = (t * 0.9 + i * 0.25) % 1, a = i * 1.9 + Math.floor(t * 0.9 + i * 0.25) * 2.3, x = h.x + Math.cos(a) * 20, y = h.y + 20 + Math.sin(a) * 17, z = Math.sin(q * Math.PI) * 4.5; ctx.fillStyle = '#fff3b0'; ctx.fillRect(x - z, y - 0.8, z * 2, 1.6); ctx.fillRect(x - 0.8, y - z, 1.6, z * 2); }
 }
+// =====================================================================
+//  PATROLI BUAYA BERSAMA PAK SLAMET (v582, Bedul). Buaya muara dilindungi: dipindahkan ke muara yang jauh, TIDAK ditangkap untuk dijual.
+//  Scene 'patroli' (layar samping, 18:00–20:30): cari mata dengan senter → jerat → tarik → lepaskan. Simpanan bakau().pt {n, day (berhasil), coba (hari terakhir berangkat), msg}
+// =====================================================================
+Object.assign(toLoad, { pt_perahu: 'assets/bakau/patroli_perahu.webp', pt_buaya: 'assets/bakau/patroli_buaya.webp' });
+SPR_LAZY.push([/^pt_/, ['patroli']]); { const e = SPR_LAZY.find(q => q[0].test('ky_buaya')); if (e) e[1].push('patroli'); }
+bgNeedRe = (o => function (sc) { return sc === 'patroli' ? /^lorong_tengah$/ : o(sc); })(bgNeedRe);
+LOCNAME.patroli = 'Lokasi 7 · Patroli Malam, Alas Purwo'; PLACE_NAME.patroli = 'Hutan Bakau';
+const PT = { ph: 'cari' }, PT_BX = 300, PT_K = 0.5, PT_TOP = 308, PT_L = 2850, PT_JEDA = 7, PT_UANG = 150000; // sel gambar asli 768x512, digambar ×PT_K
+const ptS = () => { const B = bakau(); return B.pt || (B.pt = { n: 0 }); }, ptTenang = () => { const S = ptS(); return S.n > 0 && G.day < S.day + PT_JEDA; };
+const ptKenal = () => fHearts('slamet') >= 3 && (bakau().crocSafe || 0) + (bakau().crocLost || 0) > 0;
+const ptJam = () => G.minute >= 18 * 60 && G.minute <= 20 * 60 + 30;
+const ptOk = () => ptKenal() && !ptTenang() && ptS().coba !== G.day && ptJam() && !isRaining();
+kyCrocChance = (o => function () { return o() * (ptTenang() ? 0.3 : 1); })(kyCrocChance);
+function ptGo() { if (!ptOk()) return; if (G.energy < 15) return toast('⚡ Terlalu lemas untuk patroli. Makan dulu, ya.', 2600); const S = ptS(); closeMenu();
+  const go = () => { document.body.classList.remove('scene-mode'); S.coba = G.day; energyAdd(-8); ptMulai(); goto('patroli'); };
+  if (S.n) return go();
+  narrate('🐊 Patroli Buaya', [['s', 0, 'Mas Dambi, buaya yang sering ganggu kayak itu Mbah Rawa. Belakangan dia makin dekat ke dermaga, tempat anak-anak nelayan mandi.'],
+    ['b', 2, 'Terus… mau ditangkap, Pak?'],
+    ['s', 1, 'Dipindahkan, Mas. Buaya muara itu dilindungi. Kita jerat pelan-pelan, lalu lepas di muara yang jauh dari warga.'],
+    ['s', 0, 'Mas pegang senter. Mata <b>hijau</b> itu kodok, <b>kuning pucat</b> itu babi hutan. Mata <b>jingga berdekatan</b> itu anak buaya, biarkan. Cari mata <b>jingga yang jaraknya lebar</b>.'],
+    ['b', 1, 'Siap, Pak. Dia pernah bikin kayakku goyang, sekarang gantian kita antar dia pindah rumah.']], go); }
+function ptMulai() { const t = ['kodok', 'kodok', 'anak', 'babi', 'anak'].sort(() => Math.random() - 0.5), i = 2 + Math.floor(Math.random() * 4); t.splice(i, 0, 'besar');
+  Object.assign(PT, { ph: 'cari', x: 0, v: 0, a: 0, t: 0, sw: 0, shake: 0, say: null, mata: t.map((k, j) => ({ k, x: 820 + j * 430 + rand(-60, 60), y: rand(452, 535), lihat: 0, beres: 0, f: rand(0, 6) })) });
+  ptKata('s', 'Pelan-pelan saja, Mas. Arahkan senternya ke tepi bakau.', 4); }
+function ptKata(w, t, d = 2.6) { PT.say = { w, t, d }; }
+function ptPulang(msg) { const back = () => { P.x = (BEDUL_PT.kayak[0] + 70) * SS; P.y = (BEDUL_PT.kayak[1] + 25) * SS; P.dir = 'down'; if (msg) setTimeout(() => toast(msg, 4500), 500); save(); }; PT.ph = 'usai'; hint(null); goto('bedul', back); }
+function ptGagal(msg) { sfx('lose'); G.minute = Math.max(G.minute, 20 * 60); gainXp(15, 'patroli buaya'); ptPulang(`🐊 ${msg} Pak Slamet: <i>"Tidak apa-apa, Mas. Besok malam kita coba lagi."</i>`); }
+function ptJerat(m) { Object.assign(PT, { ph: 'jerat', t: 0, v: 0, sisa: easy() ? 4 : 3, jt: 0, kena: null, hx: 820, buka: 0, bukaT: rand(2, 3.4) }); m.beres = 1; sfx('strike'); ptKata('s', 'Itu dia, Mbah Rawa! Tunggu moncongnya tepat di bawah jerat!', 3.4); }
+function patroliUpdate(dt) {
+  PT.shake = Math.max(0, PT.shake - dt); ambientUpdate(dt, 'kayak'); if (menuOpen) return; advanceTime(dt * TIME_K); PT.t += dt; if (PT.say && (PT.say.d -= dt) <= 0) PT.say = null;
+  if (PT.ph === 'usai' || fadeTo) return;
+  if (PT.ph === 'cari') {
+    if (hit('q')) return ptPulang('🛶 Patroli dihentikan. Pak Slamet mengajak lagi besok malam.');
+    const L = down('a', 'arrowleft'), R = down('d', 'arrowright'), U = down('w', 'arrowup'), D = down('s', 'arrowdown');
+    PT.v += ((R ? 190 : L ? -130 : 0) - PT.v) * Math.min(1, dt * 2.4); PT.x = clamp(PT.x + PT.v * dt, 0, PT_L); if (PT.x <= 0 || PT.x >= PT_L) PT.v = 0;
+    PT.a = clamp(PT.a + ((D ? 1 : 0) - (U ? 1 : 0)) * 0.5 * dt, -0.04, 0.5);
+    const [lx, ly] = ptLampu(); let ada = null;
+    for (const m of PT.mata) { if (m.k === 'babi') m.x -= 16 * dt; if (m.beres) continue; const x = m.x - PT.x + PT_BX, d = Math.hypot(x - lx, m.y - ly), da = Math.abs(Math.atan2(m.y - ly, x - lx) - PT.a), kena = x > lx + 60 && d < 620 && da < 0.075; m.da = x > lx ? da : 9; m.d = d;
+      if (kena) { ada = m; m.lihat += dt; if (m.lihat > 1.1) { if (m.k === 'besar') return ptJerat(m); m.beres = now; sfx(m.k === 'kodok' ? 'pop' : 'splash', 0.5); gainXp(3, 'mengamati satwa malam');
+        if (m.k === 'babi') statAdd('babi'); ptKata('s', m.k === 'babi' ? 'Lho, moncong babi hutan! Dia jago berenang, Mas. Sedang menyeberang cari makan.' : m.k === 'kodok' ? 'Hijau. Itu cuma kodok, Mas.' : 'Anak buaya. Biarkan, dia tidak mengganggu siapa-siapa.', 2.8); } } else m.lihat = Math.max(0, m.lihat - dt * 0.7); }
+    hint(ada ? '<b>Tahan senternya di situ…</b>' : `<kbd>A</kbd>/<kbd>D</kbd> jalankan perahu · <kbd>W</kbd>/<kbd>S</kbd> arahkan senter · <kbd>Q</kbd> pulang`);
+    if (PT.x >= PT_L - 5 && PT.t > 8 && !PT.say) { ptKata('s', 'Ujung lorong, Mas. Ada yang kelewat, coba mundur pelan.', 3); PT.t = 0; } return; }
+  if (PT.ph === 'jerat') { const nx = ptJx();
+    if (PT.kena !== null) { PT.jt += dt; if (PT.jt > 0.42) { if (PT.kena) { Object.assign(PT, { ph: 'tarik', t: 0, prog: 0.22, ten: 0.15, st: 'tenang', stT: 2, jt: 0 }); sfx('catch'); PT.shake = 0.5; ptKata('s', 'Masuk! Tarik, Mas! Kalau dia mau berputar, kendurkan dulu!', 3.4); return; }
+        PT.sisa--; PT.kena = null; PT.jt = -0.7; if (PT.sisa <= 0) return ptGagal('Buayanya menyelam dan menghilang.'); ptKata('s', PT.luput === 'gigit' ? 'Awas, dia menggigit jeratnya! Tunggu mulutnya tertutup.' : 'Meleset. Tenang, dia masih di sini.', 2.4); } }
+    else { PT.jt = Math.min(0, PT.jt + dt); PT.sw += dt * (hard() ? 1.25 : 1); PT.hx = nx + 95 + Math.sin(PT.sw * 1.15) * 125 + Math.max(0, 1 - PT.t) * 260;
+      PT.bukaT -= dt; if (PT.bukaT <= 0) { PT.buka = 0.95; PT.bukaT = rand(2.6, 4.2); sfx('splash', 0.4); } PT.buka = Math.max(0, PT.buka - dt);
+      if (PT.t > 1.1 && PT.jt >= 0 && hit(' ', 'e')) { const pas = Math.abs(PT.hx - nx) < (easy() ? 44 : 34); PT.kena = pas && PT.buka <= 0; PT.luput = pas ? 'gigit' : 'meleset'; PT.jt = 0; sfx('cast'); } }
+    hint(`<kbd>SPASI</kbd> Jerat saat lingkarannya <b>hijau</b> · sisa ${PT.sisa}`); return; }
+  if (PT.ph === 'tarik') { const h = !!(keys[' '] || keys.e), K = hard() ? 1.2 : easy() ? 0.8 : 1; PT.h = h; PT.stT -= dt;
+    if (PT.stT <= 0) { if (PT.st === 'tenang') { PT.st = 'tanda'; PT.stT = 0.7; sfx('bite'); } else if (PT.st === 'tanda') { PT.st = 'putar'; PT.stT = rand(1.1, 1.6); sfx('splash'); PT.shake = 0.35; } else { PT.st = 'tenang'; PT.stT = rand(1.7, 2.8); } }
+    const putar = PT.st === 'putar'; if (putar && Math.random() < dt * 5) sfx('splash', 0.3);
+    PT.prog += (h ? (putar ? 0 : 0.105) : putar ? -0.035 : -0.022) * dt; PT.ten += (h ? (putar ? 1.25 : 0.26) * K : -0.55) * dt; PT.ten = clamp(PT.ten, 0, 1); if (h && putar) PT.shake = Math.max(PT.shake, 0.25);
+    hint(PT.st === 'tenang' ? 'Tahan <kbd>SPASI</kbd> untuk menarik, lepas kalau tali tegang' : '⚠️ <b>Lepas! Dia berputar!</b>');
+    if (PT.ten >= 1) return ptGagal('Talinya putus, buayanya kabur.'); if (PT.prog <= 0) return ptGagal('Talinya terlalu kendur, buayanya lolos.');
+    if (PT.prog >= 1) { Object.assign(PT, { ph: 'ikat', t: 0 }); hint(null); jingle('level'); ptKata('s', 'Dapat! Moncongnya sudah terikat aman. Kerja bagus, Mas!', 3); } return; }
+  if (PT.ph === 'ikat' && PT.t > 2.8) ptLepas(); }
+function ptLepas() { const S = ptS(), first = !S.n; PT.ph = 'usai'; hint(null); S.n++; S.day = G.day; advanceTime(50);
+  fadeBlink(() => { const ov = el('div', { class: 'meal-cg' }); ov.innerHTML = '<img src="assets/bakau/cg_patroli.webp" alt=""><div class="meal-title">🐊 Pulang ke Muara</div>'; $('wrap').append(ov); sfx('sparkle');
+    narrate('🐊 Patroli Buaya', first ? [['n', 0, 'Perahu melaju pelan ke muara yang sepi. Ikatannya dilepas, dan Mbah Rawa meluncur tanpa suara ke air yang diterangi bulan.'],
+      ['b', 1, 'Dari dekat ternyata… gagah, ya, Pak.'], ['s', 1, 'Dia sudah di sini sebelum kita semua lahir, Mas. Tugas kita cuma menjaga jarak yang aman.'],
+      ['s', 0, 'Buaya muara itu pintar mencari jalan pulang. Kalau minggu depan dia balik lagi, kita antar lagi.'], ['b', 1, 'Anggap saja langganan, Pak.']]
+      : [['n', 0, 'Sekali lagi Mbah Rawa meluncur ke muara, seperti tamu lama yang sudah hafal jalannya.'], ['s', 1, 'Sampai ketemu lagi, Mbah. Jangan cepat-cepat pulang!']],
+    () => { ov.remove(); document.body.classList.remove('scene-mode'); G.money += PT_UANG; missionProgress('earn', null, PT_UANG); fAdd('slamet', 3); gainXp(70, 'patroli buaya'); santaiAdd(15, '🐊 Mengantar buaya muara pulang ke tempat aman.'); updateHUD();
+      ptPulang(`🐊 <b>Buaya berhasil dipindahkan!</b> +${rp(PT_UANG)} dari balai taman nasional · ★ Pak Slamet +3<br>Selama ${PT_JEDA} hari buaya jauh lebih jarang mengganggu kayak.`); }); }); }
+// babi hutan berenang (asli Alas Purwo): pengecoh di patroli, dan sesekali menyeberang saat naik kayak pagi/sore
+toLoad.bk_babi = 'assets/bakau/babi_renang.webp'; SPR_LAZY.push([/^bk_babi$/, ['patroli', 'kayak']]);
+function babiDraw(x, y, k, al = 1, fr = -1, flip) { const I = IMG.bk_babi; if (!I || I.ph || !I.width) return; const w = I.width / 4; if (fr < 0) { const c = now % 4; fr = c > 3.3 ? 2 : Math.floor(now * 2.2) % 2; }
+  for (let i = 0; i < 3; i++) { const u = (now * 0.7 + i / 3) % 1; ctx.strokeStyle = `rgba(215,238,232,${(0.45 * al * (1 - u)).toFixed(2)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x + (flip ? -1 : 1) * (20 + u * 60), y + 2, 40 + u * 34, 4 + u * 4, 0, 0, Math.PI); ctx.stroke(); }
+  ctx.save(); ctx.globalAlpha *= al; ctx.translate(x, y + Math.sin(now * 3.1) * 1.8); if (flip) ctx.scale(-1, 1); ctx.drawImage(I, fr * w, 0, w, I.height, -384 * k, -380 * k, 768 * k, 512 * k); ctx.restore(); }
+function babiKayak(cam) { const jam = G.minute < 9 * 60 || G.minute > 16 * 60, B = KY.babi; if (!B) { if (!(now < (KY.babiT || 0))) { KY.babiT = now + 20; if (jam && !KY.croc && !menuOpen && Math.random() < 0.28) KY.babi = { x: KY.x + 900, t: now }; } return; }
+  const q = now - B.t, x = B.x - q * 46 - cam; if (x < -260 || q > 70) { KY.babi = null; return; } babiDraw(x, 512, 0.27);
+  if (!B.lihat && x < W - 200) { B.lihat = 1; statAdd('babi'); if (bakau().babi !== G.day) { bakau().babi = G.day; gainXp(5, 'mengamati satwa'); toast('<b>Babi hutan</b> menyeberang sungai, cuma moncongnya yang kelihatan. Dia perenang ulung!', 4000); } } }
+const ptBob = () => Math.sin(now * 1.9) * 2.5, ptTitik = (cx, cy) => [PT_BX + (cx - 384) * PT_K, PT_TOP + cy * PT_K + ptBob()]; // titik di sel gambar perahu → layar
+const ptLampu = () => ptTitik(682, 184), ptJx = () => PT_BX + (710 - 384) * PT_K;
+function ptBuaya(fr, hx, hy, k, sel) { const I = IMG.pt_buaya; if (!I || I.ph || !I.width) return; const w = I.width / 4; ctx.drawImage(I, fr * w, 0, w, I.height, hx - sel[0] * k, hy - sel[1] * k, 768 * k, 512 * k); }
+function patroliDraw() { hpFokus(640, 400); const ex = HZ.ex || 0, sh = PT.shake > 0 ? (Math.random() - 0.5) * 11 * PT.shake : 0; ctx.save(); ctx.translate(sh, 0); ctx.imageSmoothingEnabled = true;
+  const im = IMG.lorong_tengah, cam = 120 + PT.x * 0.9; if (im && !im.ph) for (let i = Math.floor((cam - ex) / KY_TW); i * KY_TW < cam + W + ex; i++) { const x = i * KY_TW - cam; ctx.save(); if (((i % 2) + 2) % 2) { ctx.translate(x + KY_TW, 0); ctx.scale(-1, 1); ctx.drawImage(im, -1, 0, KY_TW + 2, H); } else ctx.drawImage(im, x - 1, 0, KY_TW + 2, H); ctx.restore(); }
+  drawWater('kayak');
+  { const g = ctx.createLinearGradient(0, 0, 0, KY_WATER + 30); g.addColorStop(0, 'rgba(5,8,38,.74)'); g.addColorStop(0.7, 'rgba(6,12,44,.5)'); g.addColorStop(1, 'rgba(8,16,44,0)'); ctx.fillStyle = g; ctx.fillRect(-ex - 20, -20, W + ex * 2 + 40, KY_WATER + 50); } // langit malam
+  const cari = PT.ph === 'cari', [lx, ly] = ptLampu(), a = PT.a, far = 690, w = 0.1; // gelap malam dengan lubang seluas sorot senter
+  ctx.fillStyle = 'rgba(7,13,36,.68)'; ctx.beginPath(); ctx.rect(-ex - 20, -20, W + ex * 2 + 40, H + 40); if (cari) { ctx.moveTo(lx, ly); ctx.lineTo(lx + Math.cos(a + w) * far, ly + Math.sin(a + w) * far); ctx.arc(lx, ly, far, a + w, a - w, true); ctx.closePath(); } ctx.fill('evenodd');
+  if (cari) { const g = ctx.createRadialGradient(lx, ly, 10, lx, ly, far); g.addColorStop(0, 'rgba(255,244,196,.5)'); g.addColorStop(0.4, 'rgba(255,240,180,.14)'); g.addColorStop(0.68, 'rgba(70,80,80,.3)'); g.addColorStop(1, 'rgba(7,13,36,.68)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.arc(lx, ly, far, a - w, a + w); ctx.closePath(); ctx.fill();
+    const g2 = ctx.createRadialGradient(lx, ly, 10, lx, ly, far * 0.8); g2.addColorStop(0, 'rgba(255,246,205,.3)'); g2.addColorStop(1, 'rgba(255,246,205,0)'); ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.arc(lx, ly, far * 0.8, a - w * 0.5, a + w * 0.5); ctx.closePath(); ctx.fill(); }
+  else { const g = ctx.createRadialGradient(620, 480, 40, 620, 480, 560); g.addColorStop(0, 'rgba(255,236,170,.26)'); g.addColorStop(1, 'rgba(255,236,170,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); } // lampu perahu
+  for (let i = 0; i < (HEMAT ? 6 : 12); i++) { const fx = ((i * 197 + Math.sin(now * 0.4 + i) * 40 - PT.x * 0.5) % (W + 200) + W + 200) % (W + 200) - 100, fy = 170 + (i * 67) % 230 + Math.sin(now * 0.7 + i * 2) * 14, k = Math.max(0, Math.sin(now * 1.6 + i * 1.7)); ctx.fillStyle = `rgba(220,255,120,${(k * 0.8).toFixed(2)})`; ctx.fillRect(fx, fy, 3, 3); ctx.fillStyle = `rgba(220,255,120,${(k * 0.16).toFixed(2)})`; ctx.beginPath(); ctx.arc(fx + 1.5, fy + 1.5, 9, 0, 7); ctx.fill(); }
+  if (cari) for (const m of PT.mata) { const x = m.x - PT.x + PT_BX; if (x < -140 || x > W + ex + 140) continue; if (m.k === 'babi') { const al = m.beres ? clamp(5 - (now - m.beres), 0, 1) : clamp(m.lihat * 1.6, 0, 1); if (al > 0) babiDraw(x, m.y + 14, 0.24, al, m.beres && now - m.beres < 1 ? 3 : -1); if (m.beres || al > 0.6) continue; } if (m.beres) { const q = (now - m.beres) / 1.2; if (q < 1) for (let i = 0; i < 3; i++) { ctx.strokeStyle = `rgba(220,240,235,${0.7 * (1 - q)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, m.y + 8, 10 + q * 40 + i * 9, 3 + q * 9 + i * 2, 0, 0, 7); ctx.stroke(); } continue; }
+    const kl = Math.sin(now * 0.9 + m.f) > -0.93 ? 1 : 0.1, k = (0.3 + 0.7 * clamp(1 - (m.da == null ? 9 : m.da) / 0.16, 0, 1)) * kl, c = m.k === 'babi' ? '255,240,170' : m.k === 'kodok' ? '140,255,120' : '255,140,50', s = m.k === 'besar' ? 15 : m.k === 'babi' ? 8 : m.k === 'anak' ? 6.5 : 6, r = m.k === 'besar' ? 4.6 : m.k === 'anak' ? 2.8 : 3.2;
+    if (m.k !== 'kodok' && m.k !== 'babi') { ctx.fillStyle = `rgba(16,22,18,${(0.35 + k * 0.5).toFixed(2)})`; ctx.beginPath(); ctx.ellipse(x - s * 0.9, m.y + 5, s * 2.9, s * 0.62, 0, 0, 7); ctx.fill(); }
+    for (const q of [-1, 1]) { ctx.fillStyle = `rgba(${c},${(k * 0.26).toFixed(2)})`; ctx.beginPath(); ctx.arc(x + q * s, m.y, r * 3.2, 0, 7); ctx.fill(); ctx.fillStyle = `rgba(${c},${k.toFixed(2)})`; ctx.beginPath(); ctx.arc(x + q * s, m.y, r, 0, 7); ctx.fill(); ctx.fillStyle = `rgba(255,255,230,${k.toFixed(2)})`; ctx.fillRect(x + q * s - 1, m.y - 1, 2, 2); }
+    ctx.strokeStyle = `rgba(210,235,230,${(k * 0.35).toFixed(2)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, m.y + 8, 22 + (now * 9 + m.f * 5) % 14, 4, 0, 0, 7); ctx.stroke();
+    if (m.lihat > 0.05) { ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.arc(x, m.y, 36, 0, 7); ctx.stroke(); ctx.lineWidth = 3.5; ctx.strokeStyle = '#ffe066'; ctx.beginPath(); ctx.arc(x, m.y, 36, -Math.PI / 2, -Math.PI / 2 + Math.min(1, m.lihat / 1.1) * 6.283); ctx.stroke(); } }
+  const nx = ptJx(), [, ny] = ptTitik(710, 190);
+  if (PT.ph === 'jerat') { const C = IMG.ky_buaya; if (C && C.width) { const fw = C.width / 3, fr = PT.buka > 0 ? 2 : 1, h = fr === 2 ? 176 : 150, cw = h * fw / C.height, y = 540 + Math.sin(now * 2.3) * 3, ms = fr === 2 ? 0.12 : 0.09; ctx.globalAlpha = Math.min(1, PT.t * 1.4); ctx.drawImage(C, fr * fw, 0, fw, C.height, PT.hx - cw * ms - 18, y - h, cw, h); ctx.globalAlpha = 1; }
+    const ok = Math.abs(PT.hx - nx) < (easy() ? 44 : 34) && PT.buka <= 0 && PT.kena === null; ctx.strokeStyle = ok ? '#7dff8a' : PT.buka > 0 ? '#ff6a4d' : 'rgba(255,230,160,.7)'; ctx.lineWidth = ok ? 4 : 2.5; ctx.setLineDash([8, 6]); ctx.beginPath(); ctx.ellipse(nx, 510, 40, 13, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    if (PT.kena !== null) { const q = Math.min(1, PT.jt / 0.3), y = ny + 30 + (492 - ny - 30) * q * q; ctx.strokeStyle = '#8a6a35'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(nx, ny + 26); ctx.lineTo(nx, y - 22); ctx.stroke(); ctx.beginPath(); ctx.ellipse(nx, y, 27, 20, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = '#dcb877'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(nx, ny + 26); ctx.lineTo(nx, y - 22); ctx.stroke(); ctx.beginPath(); ctx.ellipse(nx, y, 27, 20, 0, 0, 7); ctx.stroke(); } }
+  if (PT.ph === 'tarik' || PT.ph === 'ikat') { const ik = PT.ph === 'ikat', fr = ik ? 3 : PT.st === 'putar' ? 1 + Math.floor(now * 5) % 2 : PT.st === 'tanda' ? 0 : 3, sel = [[265, 180], [277, 150], [180, 288], [162, 328]][fr], dasar = [430, 440, 425, 390][fr], k = 0.47, hx = ik ? 560 : 860 - PT.prog * 290 + Math.sin(now * 3) * 4, hy = 548 - (dasar - sel[1]) * k + Math.sin(now * 2.6) * 3, [rx, ry] = ptTitik(766, 152);
+    ptBuaya(fr, hx, hy, k, sel);
+    if (!ik) { const t = clamp(PT.ten, 0, 1), sag = (1 - t) * 46, j = t > 0.7 ? Math.sin(now * 60) * 2 : 0; for (const [c, lw] of [['#5d4420', 8], [t > 0.75 ? '#ff8a5c' : '#d9b36c', 4.5]]) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(rx, ry); ctx.quadraticCurveTo((rx + hx) / 2, (ry + hy) / 2 + sag + j, hx, hy); ctx.stroke(); } } }
+  { const B = IMG.pt_perahu, fr = PT.ph === 'jerat' ? 1 : PT.ph === 'tarik' ? 2 : PT.ph === 'ikat' || PT.ph === 'usai' ? 3 : 0, by = PT_TOP + 445 * PT_K, v = Math.abs(PT.v || 0) / 190; // perahu + riak haluan
+    if (B && !B.ph && B.width) { const fw = B.width / 4, dx = fr === 2 ? (PT.h ? Math.sin(now * 16) * 1.6 - 3 : 0) : 0; ctx.drawImage(B, fr * fw, 0, fw, B.height, PT_BX - 384 * PT_K + dx, PT_TOP + ptBob(), 768 * PT_K, 512 * PT_K); }
+    for (let i = 0; i < 4; i++) { const u = (now * (0.5 + v) + i / 4) % 1; ctx.strokeStyle = `rgba(215,238,235,${((0.25 + v * 0.45) * (1 - u)).toFixed(2)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(PT_BX - u * (30 + v * 130), by + 8, 165 + u * 40, 7 + u * 8, 0, 0.1, Math.PI - 0.1); ctx.stroke(); } }
+  ctx.restore();
+  hpUI(() => { if (PT.ph === 'tarik') { const x = W / 2 - 210, y = 232; uiPanel(x - 26, y - 18, 472, 108); label('Tarik ke perahu', x, y + 14, 14, '#ffe9b8', 'left'); pxBar(x + 150, y, 250, 18, clamp(PT.prog, 0, 1), '#4ad07a'); label('Tegangan tali', x, y + 52, 14, '#ffe9b8', 'left'); pxBar(x + 150, y + 38, 250, 18, PT.ten, PT.ten > 0.75 ? '#e74c3c' : '#f1c40f'); if (PT.st !== 'tenang') label('LEPAS!', 760, 366 + Math.sin(now * 20) * 3, 34, '#ff7a5a'); }
+    if (PT.say) { const q = PT.say, n = q.t.length > 46 ? q.t.lastIndexOf(' ', Math.ceil(q.t.length / 2) + 6) : -1, L = n > 0 ? [q.t.slice(0, n), q.t.slice(n + 1)] : [q.t]; ctx.font = '600 17px system-ui, sans-serif'; const bw = Math.max(...L.map(t => ctx.measureText(t).width)) + 34, bh = 18 + L.length * 24, bx = Math.max(14, 190 - bw / 2 + 60), b0 = 292 - bh; roundRect(bx, b0, bw, bh, 12, '#fffdf3', '#3a2a18'); ctx.fillStyle = '#fffdf3'; ctx.beginPath(); ctx.moveTo(200, b0 + bh - 2); ctx.lineTo(222, b0 + bh - 2); ctx.lineTo(214, b0 + bh + 13); ctx.fill(); ctx.fillStyle = '#2a1c0e'; ctx.textAlign = 'left'; ctx.font = '600 17px system-ui, sans-serif'; L.forEach((t, i) => ctx.fillText(t, bx + 17, b0 + 27 + i * 24)); } }); }
+menuSlamet = (o => function () { o(); const body = $('menu-body'); if (!body || !ptKenal()) return; const S = ptS(), ok = ptOk();
+  body.append(el('div', { class: 'row' }, el('img', { src: 'assets/badge/buaya.webp', style: 'width:48px;height:48px' }), el('div', { class: 'grow', html: `<b>Patroli Buaya</b><div class="sub">${ptTenang() ? `Mbah Rawa sedang di muara yang jauh. Patroli lagi mulai hari ke-${S.day + PT_JEDA}.` : ok ? 'Cari mata buaya dengan senter, jerat, lalu pindahkan ke muara.' : 'Berangkat pukul 18:00–20:30, tidak saat hujan, satu kali semalam.'}</div>` }), button('Berangkat', 'green', ptGo, !ok))); })(menuSlamet);
+slametTalk = (o => function () { if (ptOk() && !sceneReady('slamet')) { const first = fTalk('slamet'); return friendChat('slamet', (first ? 'Eh, Mas Dambi! ' : '') + (ptS().n ? 'Mbah Rawa kelihatan lagi dekat dermaga. Mau antar dia pulang malam ini?' : 'Mas, malam ini Bapak mau patroli buaya. Butuh orang yang tenang pegang senter. Ikut?'), 0, [['🐊 Ikut patroli', 'green', ptGo], ['🛖 Perlengkapan ranger', '', menuSlamet]]); } o(); })(slametTalk);
+passOut = (o => function () { if (scene === 'patroli') return ptPulang(); o(); })(passOut);
+setTimeout(() => { BADGES.push(['buaya', 'Sahabat Buaya', 'Pindahkan buaya ke muara 3 kali', () => ((G.bakau || {}).pt || {}).n || 0, 3, 75000]); }, 0);
+setInterval(() => { try { if (!G || scene === 'title' || !isUnlocked('bedul') || !G.bakau || menuOpen || scene === 'patroli') return; const S = ptS(); if (S.msg || !ptKenal()) return; S.msg = 1; chPushMsg('slamet', 'Mas Dambi, buaya makin dekat ke dermaga. Kalau ada waktu, temui Bapak di Bedul jam 18:00–20:30. Kita patroli, pindahkan dia ke muara.'); save(); } catch (e) {} }, 6000);
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
@@ -19160,7 +19276,7 @@ function faintWhere() { // 'klinik' atau scene dasar lokasi jauh
   if (FAINT_NEAR.includes(scene)) return 'klinik';
   if (['pantai', 'susur', 'kafe', 'selam'].includes(scene)) return 'pantai';
   if (scene === 'sarangan') return 'sarangan';
-  if (['bedul', 'kayak'].includes(scene)) return 'bedul';
+  if (['bedul', 'kayak', 'patroli'].includes(scene)) return 'bedul';
   if (['sendangbiru', 'laut', 'gatra', 'tigawarna', 'homestay', 'pabrik'].includes(scene)) return 'sendangbiru';
   if (['kawi', 'sigura', 'rumah', 'penyetan', 'rooftop', 'akbar'].includes(scene)) return 'kawi';
   return 'klinik'; }
@@ -20346,8 +20462,9 @@ function touchCtx() { { const n = pgPanah(); if (PG && inResto()) return n ? [['
 function tkBesar() {
   if (scene === 'perahu') { const f = fishing, st = f.state; return st === 'charge' ? 'Lepas!' : st === 'bite' ? 'Sentak!' : st === 'fight' ? (f.jump ? 'Lepas!' : 'Tarik') : st === 'caught' ? 'Lanjut' : st === 'idle' ? 'Lempar' : 'Gulung'; }
   if (scene === 'laut') { const M = LT.mg; if (!M) return 'Rem'; return M.ph === 'card' ? 'Lanjut' : M.gaff > 0 ? 'Gancu!' : M.tug ? 'Sentak!' : M.ph === 'fight' || M.ph === 'tarik' ? 'Tarik' : M.ph === 'turun' ? 'Turun' : 'Tekan'; }
+  if (scene === 'patroli') return PT.ph === 'jerat' ? 'Jerat!' : PT.ph === 'tarik' ? (PT.st === 'tenang' ? 'Tarik' : 'Lepas!') : null;
   return null; }
-const tkBalik = () => scene === 'perahu' || scene === 'kayak' || scene === 'selam' || (scene === 'laut' && !!LT.mg);
+const tkBalik = () => (scene === 'patroli' && PT.ph === 'cari') || scene === 'perahu' || scene === 'kayak' || scene === 'selam' || (scene === 'laut' && !!LT.mg);
 (function setupTouch() {
   const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   if (!isTouch) return;
@@ -20543,7 +20660,7 @@ const JAMU = [ // id, nama jamu, syarat, nilai sekarang, target, pesan Ibu, nama
 for (const J of JAMU) BADGES.push(['jm_' + J[0], J[6], J[2] + ' · jamu: ' + J[1], J[3], J[4], J[10]]); // tampil juga di Pencapaian, lencana assets/badge/jm_<id>.webp
 const JAMU_LAMA = { secang: 'cemcem', gulaasam: 'uwuh', madu: 'kudulaos' }; // nama di APK percobaan pertama
 const jamuS = () => { const S = G.jamu = G.jamu || {}; for (const a in JAMU_LAMA) if (S[a]) { S[JAMU_LAMA[a]] = S[JAMU_LAMA[a]] || S[a]; delete S[a]; } return S; }, jamuNilai = J => { try { return Math.min(J[4], J[3]() || 0); } catch (e) { return 0; } }, jamuTas = () => JAMU.filter(J => jamuS()[J[0]] && !jamuS()[J[0]].m);
-const jamuBisa = () => !['perahu', 'kayak', 'selam', 'laut', 'title'].includes(scene) && !inResto() && !resto.active && !fadeTo && !nap && !DINE && !EAT && !boardHide();
+const jamuBisa = () => !['perahu', 'kayak', 'patroli', 'selam', 'laut', 'title'].includes(scene) && !inResto() && !resto.active && !fadeTo && !nap && !DINE && !EAT && !boardHide();
 function jamuMinum(L) { const a = enMax(); for (const J of L) jamuS()[J[0]].m = G.day; const b = enMax(); closeMenu(); HOLD = null; G.energy = b; jingle('level');
   dineStart('jamu', `🍶 <b>Energi maksimal naik: ${a} → ${b}!</b> Badan Dambi terasa lebih kuat, energinya penuh lagi.`, 4.5); updateHUD(); energyHUD(); save(); }
 function menuJamu(L) { openMenu('Kiriman Jamu Ibu', body => {
