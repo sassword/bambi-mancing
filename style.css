@@ -526,3 +526,5 @@ html, body, #wrap, #game { touch-action: none; }
 .jm{display:flex;align-items:center;gap:8px;padding:5px 8px;background:#fff8e7;border:2px solid #d8b47a}
 .jm img{width:48px;height:48px;image-rendering:pixelated;filter:brightness(.25) opacity(.55)}
 .jm.ok{background:#eaf7d8;border-color:#7fae4a}.jm.ok img{filter:none}
+/* v559: daftar ikan panjang (A/B/C…) boleh dipotong di mana saja supaya tombol di kanan tidak terdorong keluar */
+#menu-body .row .grow { min-width: 0; } #menu-body .row .grow .sub { overflow-wrap: anywhere; } #menu-body .row .btn { flex: none; }

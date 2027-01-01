@@ -5892,31 +5892,44 @@ function menuSegar(title = '🐟 Lapak Ikan Segar', mult = null) {
     if (mult) body.append(el('div', { class: 'sub', html: `🛒 Harga khusus Kang Asep${hperk('asepRute') ? ' · +10%' : ''}${hperk('asepPremium') ? ' · ikan langka ×1,3' : ''}` }));
   });
 }
+// v559: tiga bagian (tombol di atas). Bahan untuk resep yang dimiliki paling dulu supaya tidak tertukar dengan camilan.
+let TOKO_TAB = 'bahan';
+const tokoPunya = d => !!(G.recipes[d] && RESEP[d]) && (dishVenue(d) === 'warung' || (dishVenue(d) === 'kafe' ? isUnlocked('pantai') : kwRmOpen()));
+function tokoResepRow(body, d) {
+  const r = RESEP[d], own = G.recipes[d];
+  const bahanTxt = Object.entries(needOf(d)).map(([b, n]) => `${n > 1 ? n + '× ' : ''}${BAHAN[b].name}`).join(' + ');
+  body.append(el('div', { class: 'row' }, el('img', { src: DISH_ICON[d].src }),
+    el('div', { class: 'grow', html: `<b>${DISH[d].name}</b> ${klsTag(d)} ${own ? `<span style="color:#d4ac0d">${rStars(d)}</span>` : '🔒'}<div class="sub">${own ? '' : DISH[d].fish.length ? 'Ikan: ' + DISH[d].fish.map(t => (G.dex[t] ? FISH[t].name.replace('Ikan ', '') : `<span style="opacity:.45" title="belum pernah ditangkap">${FISH[t].name.replace('Ikan ', '')}?</span>`)).join('/') + ' + ' : (DISH[d].kodok ? `🐸 ${DISH[d].kodok} kodok (punya ${(G.lebak || {}).kodok || 0}) · ` : (DISH[d].olah ? `Olahan: ${[...new Set(DISH[d].olah.map(p => OLAH[p].nm))].join('/')} · ` : 'Tanpa ikan · '))}${bahanTxt}</div>${own ? '' : `<div class="sub">Riset: 💡${risetIlham(d)} + ${rp(r.price)}${risetReq(d) ? ` · <b style="color:#c0392b">${risetReq(d)}</b>` : ''}</div>`}` }),
+    own ? (() => { const cost = Object.entries(needOf(d)).reduce((a, [b, k]) => a + Math.max(0, k * 5 - (G.bahan[b] || 0)) * BAHAN[b].price, 0);
+      return cost ? button(`🛒 Bahan 5 porsi (${rp(cost)})`, 'green', () => { G.money -= cost; for (const [b, k] of Object.entries(needOf(d))) G.bahan[b] = Math.max(G.bahan[b] || 0, k * 5); toast(`🧺 Bahan ${DISH[d].name} untuk 5 porsi siap`); }, G.money < cost) : el('b', {}, '✅ Bahan cukup 5 porsi'); })()
+    : button(`🧪 Riset (💡${risetIlham(d)} + ${rp(r.price)})`, 'orange', () => risetResep(d), !!risetReq(d))));
+}
 function menuToko() {
+  TOKO_TAB = 'bahan';
   openMenu('🌶️ Toko Bumbu & Resep', body => {
-    body.append(el('div', { class: 'sub', html: 'Bahan masakan khas Indonesia & resep warung. Tiap porsi butuh ikan (kecuali sayur) + bahan sesuai resep.' }));
-    snackShop(body);
-    body.append(el('div', { class: 'big-actions' }, button('🌱 Bibit kebun (cabai, tomat, kemangi…)', '', () => { closeMenu(); setTimeout(() => kebunShop('pasar'), 40); })));
-    let cat = null;
-    for (const b in BAHAN) {
-      const B = BAHAN[b];
-      if (B.cat !== cat) { cat = B.cat; body.append(el('h3', {}, (cat === 'Sayur & Buah' ? '🥬 ' : cat === 'Lainnya' ? '🥥 ' : '🌶️ ') + cat)); }
+    body.append(el('div', { class: 'big-actions' }, ...[['bahan', '🧺 Bahan'], ['resep', '📜 Resep baru'], ['camilan', '🍌 Camilan & lainnya']].map(([k, nm]) => button(nm, TOKO_TAB === k ? 'green' : '', () => { TOKO_TAB = k; $('menu-body').scrollTop = 0; }))));
+    if (TOKO_TAB === 'camilan') {
+      snackShop(body);
+      body.append(el('div', { class: 'big-actions' }, button('🌱 Bibit kebun (cabai, tomat, kemangi…)', '', () => { closeMenu(); setTimeout(() => kebunShop('pasar'), 40); })));
+      return;
+    }
+    if (TOKO_TAB === 'resep') {
+      body.append(el('h3', {}, `📜 Riset Resep · punya 💡 ${G.ilham || 0} Ilham Koki`));
+      body.append(el('div', { class: 'sub', html: 'Resep baru dibuka lewat <b>riset</b>: ikannya harus pernah ditangkap + 💡 Ilham + uang. Ilham didapat dari ikan jenis baru, misi selesai, & restoran naik peringkat. Upgrade level resep di <b>HP › Resep</b>.' }));
+      for (const d in RESEP) if (!G.recipes[d] && !DISH[d].olah && !DISH[d].kisah && !DISH[d].daerah) tokoResepRow(body, d); // olahan, kisah, dan daerah didapat dari tempat lain
+      return;
+    }
+    const punya = Object.keys(RESEP).filter(tokoPunya), pakai = new Set(punya.flatMap(d => RESEP[d].bahan));
+    body.append(el('h3', {}, '🍳 Belanja sesuai resepmu'), el('div', { class: 'sub', html: 'Sekali tekan, bahan untuk 5 porsi langsung lengkap.' }));
+    for (const d of punya) if (!DISH[d].olah) tokoResepRow(body, d);
+    const baris = b => { const B = BAHAN[b], dp = punya.filter(d => RESEP[d].bahan.includes(b));
       body.append(el('div', { class: 'row' }, el('img', { src: bahanImg(b) }),
-        el('div', { class: 'grow', html: `<b>${B.name}</b> — ${rp(B.price)}<div class="sub">Punya: <b>${G.bahan[b] || 0}</b> · dipakai di: ${Object.keys(RESEP).filter(d => RESEP[d].bahan.includes(b)).map(d => DISH[d].name).join(', ')}</div>` }),
+        el('div', { class: 'grow', html: `<b>${B.name}</b> — ${rp(B.price)}<div class="sub">Punya: <b>${G.bahan[b] || 0}</b> · dipakai di: ${(dp.length ? dp : Object.keys(RESEP).filter(d => RESEP[d].bahan.includes(b))).slice(0, 6).map(d => DISH[d].name).join(', ')}</div>` }),
         button('+1', '', () => { G.money -= B.price; G.bahan[b] = (G.bahan[b] || 0) + 1; }, G.money < B.price),
-        button(`+5 (${rp(B.price * 5)})`, 'green', () => { G.money -= B.price * 5; G.bahan[b] = (G.bahan[b] || 0) + 5; toast(`🧺 +5 ${B.name}`); }, G.money < B.price * 5)));
-    }
-    body.append(el('h3', {}, `📜 Riset Resep · punya 💡 ${G.ilham || 0} Ilham Koki`));
-    body.append(el('div', { class: 'sub', html: 'Resep baru dibuka lewat <b>riset</b>: ikannya harus pernah ditangkap + 💡 Ilham + uang. Ilham didapat dari ikan jenis baru, misi selesai, & restoran naik peringkat. Upgrade level resep di <b>HP › Resep</b>.' }));
-    for (const d in RESEP) { if (DISH[d].olah || (DISH[d].kisah || DISH[d].daerah) && !G.recipes[d]) continue; // v482: resep olahan dari buku/quest
-      const r = RESEP[d], own = G.recipes[d];
-      const bahanTxt = Object.entries(needOf(d)).map(([b, n]) => `${n > 1 ? n + '× ' : ''}${BAHAN[b].name}`).join(' + ');
-      body.append(el('div', { class: 'row' }, el('img', { src: DISH_ICON[d].src }),
-        el('div', { class: 'grow', html: `<b>${DISH[d].name}</b> ${klsTag(d)} ${own ? `<span style="color:#d4ac0d">${rStars(d)}</span>` : '🔒'}<div class="sub">${DISH[d].fish.length ? 'Ikan: ' + DISH[d].fish.map(t => (G.dex[t] ? FISH[t].name.replace('Ikan ', '') : `<span style="opacity:.45" title="belum pernah ditangkap">${FISH[t].name.replace('Ikan ', '')}?</span>`)).join('/') + ' + ' : (DISH[d].kodok ? `🐸 ${DISH[d].kodok} kodok (punya ${(G.lebak || {}).kodok || 0}) · ` : (DISH[d].olah ? `Olahan: ${[...new Set(DISH[d].olah.map(p => OLAH[p].nm))].join('/')} · ` : 'Tanpa ikan · '))}${bahanTxt}</div>${own ? '' : `<div class="sub">Riset: 💡${risetIlham(d)} + ${rp(r.price)}${risetReq(d) ? ` · <b style="color:#c0392b">${risetReq(d)}</b>` : ''}</div>`}` }),
-        own ? (() => { const cost = Object.entries(needOf(d)).reduce((a, [b, k]) => a + Math.max(0, k * 5 - (G.bahan[b] || 0)) * BAHAN[b].price, 0);
-          return cost ? button(`🛒 Bahan 5 porsi (${rp(cost)})`, 'green', () => { G.money -= cost; for (const [b, k] of Object.entries(needOf(d))) G.bahan[b] = Math.max(G.bahan[b] || 0, k * 5); toast(`🧺 Bahan ${DISH[d].name} untuk 5 porsi siap`); }, G.money < cost) : el('b', {}, '✅ Bahan cukup 5 porsi'); })()
-        : button(`🧪 Riset (💡${risetIlham(d)} + ${rp(r.price)})`, 'orange', () => risetResep(d), !!risetReq(d))));
-    }
+        button(`+5 (${rp(B.price * 5)})`, 'green', () => { G.money -= B.price * 5; G.bahan[b] = (G.bahan[b] || 0) + 5; toast(`🧺 +5 ${B.name}`); }, G.money < B.price * 5))); };
+    body.append(el('h3', {}, '🌶️ Bahan satuan')); for (const b in BAHAN) if (pakai.has(b)) baris(b);
+    const sisa = Object.keys(BAHAN).filter(b => !pakai.has(b));
+    if (sisa.length) { body.append(el('h3', {}, '🥥 Bahan lain'), el('div', { class: 'sub' }, 'Belum terpakai. Berguna kalau resepnya sudah kamu punya.')); sisa.forEach(baris); }
   });
 }
 const BUS_FARE = 5000;
@@ -11363,7 +11376,7 @@ function rqRows(body, where) { const O = olS(); O.rq = O.rq || {};
         toast(`💬 <b>${q.who}</b>: "${q.ok}"`, 6000); olRecGive(q.rec); save(); menuRefresh && menuRefresh(); }, !ok))); } }
 // kait ke menu: openMenu membaca window.RQ_WHO saat menu dibuka, lalu menambah baris resep/quest di bawah isi menu
 window.RQ_WHO = null;
-{ const _om = openMenu; openMenu = function (title, render) { const who = window.RQ_WHO; if (!who) return _om(title, render); window.RQ_WHO = null; return _om(title, body => { render(body); try { rqRows(body, who); } catch (e) { console.warn(e); } }); }; }
+{ const _om = openMenu; openMenu = function (title, render) { const who = window.RQ_WHO; if (!who) return _om(title, render); window.RQ_WHO = null; return _om(title, body => { render(body); if (who === 'toko' && TOKO_TAB !== 'camilan') return; try { rqRows(body, who); } catch (e) { console.warn(e); } }); }; }
 const rqWrap = (f, who) => function () { window.RQ_WHO = who; try { return f.apply(this, arguments); } finally { window.RQ_WHO = null; } };
 menuToko = rqWrap(menuToko, 'toko'); menuPapan = rqWrap(menuPapan, 'warung'); sbTini = rqWrap(sbTini, 'tini'); engkosTalk = rqWrap(engkosTalk, 'engkos'); rmCook = rqWrap(rmCook, 'rmcook'); titipMenu = rqWrap(titipMenu, 'sarni');
 // ---- toko: sabut & para-para asap kebun (Warung Kelontong Sigura)
