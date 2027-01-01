@@ -501,15 +501,19 @@ const pernahKe = sc => (statOf().visit || []).includes(sc);
 const wilJenis = (...L) => [...new Set(L.flatMap(l => locFish(l)))].filter(k => (G.dex || {})[k]).length, wilDapat = (...L) => new Set(L.flatMap(l => Object.keys((G.wilIkan || {})[l] || {}))).size; // jenis yang pernah ditangkap · yang ditangkap DI sana
 const wilCatat = (f, loc) => { if (!loc || !FISH[f.type]) return; const W = (G.wilIkan = G.wilIkan || {}); (W[loc] = W[loc] || {})[f.type] = 1; };
 const wilPk = n => [`Restoran peringkat ${PK_R[n].nm}`, () => +(pkN() >= n), 1];
+// v581 (permintaan pemilik): kekayaan alam daerah ikut jadi syarat. Dicatat dari semua barang yang dipungut (pickGot) di scene daerah itu → G.alam[daerah] = {gambar barang: 1}
+const WIL_ALAM = { lembur: 'saguling', lebak: 'saguling', dermaga: 'saguling', kavling: 'saguling', situ: 'situ', camp: 'situ', hutan: 'situ', puncak: 'situ', teh: 'situ', pantai: 'pantai', susur: 'pantai', selam: 'pantai', sendangbiru: 'sendangbiru', gatra: 'sendangbiru' };
+function alamCatat(src) { const w = WIL_ALAM[scene]; if (!G || !w || !src || !/assets\/(camp|extra|teh)\//.test(src) || /wood_|sampah/.test(src)) return; const A = (G.alam = G.alam || {}); (A[w] = A[w] || {})[src.split('/').pop().split('.')[0]] = 1; }
+const wilAlam = (id, t, n) => [t, () => Object.keys((G.alam || {})[id] || {}).length, n];
 const WIL = [
-  { id: 'saguling', nm: 'Waduk Saguling', buka: 'situ', uang: 20000, l: [['Tangkap 5 jenis ikan di Saguling', () => wilJenis('saguling'), 5], ['Layani 5 pelanggan di warung', () => statOf().serve || 0, 5], ['Tangkap 1 belut di Sawah Lebak (lewat Lembur)', () => statOf().belut || 0, 1]] },
-  { id: 'situ', nm: 'Situ & Hutan Pinus', buka: 'pantai', uang: 40000, l: [wilPk(1), ['Punya 10 jenis ikan dari Saguling, Situ, atau Leuwi', () => wilJenis('saguling', 'situ', 'leuwi'), 10], ['Masak 1 masakan di kemah', () => statOf().camp || 0, 1], ['Berkemah 1 malam di Situ atau Hutan Pinus', () => +((G.campLog || {}).list || []).some(l => /Situ|Hutan/.test(l.site)), 1], ['Naik ke Puncak Bukit lewat Hutan Pinus', () => +pernahKe('puncak'), 1]] },
-  { id: 'pantai', nm: 'Pantai Ciletuh', buka: 'sarangan', uang: 75000, l: [wilPk(2), ['Tangkap 6 jenis ikan laut', () => wilJenis('pantai'), 6], ['Buka Saung Seafood 1 kali', () => statOf().bukaSaung || (G.kafeDay ? 1 : 0), 1], ['Mampir ke Susur Pantai', () => +pernahKe('susur'), 1], ['Coba snorkeling', () => +pernahKe('selam'), 1]] },
+  { id: 'saguling', nm: 'Waduk Saguling', buka: 'situ', uang: 20000, l: [['Tangkap 5 jenis ikan di Saguling', () => wilJenis('saguling'), 5], ['Layani 5 pelanggan di warung', () => statOf().serve || 0, 5], ['Tangkap 1 belut di Sawah Lebak (lewat Lembur)', () => statOf().belut || 0, 1], wilAlam('saguling', 'Kumpulkan 3 jenis hasil alam di Lembur', 3)] },
+  { id: 'situ', nm: 'Situ & Hutan Pinus', buka: 'pantai', uang: 40000, l: [wilPk(1), ['Punya 10 jenis ikan dari Saguling, Situ, atau Leuwi', () => wilJenis('saguling', 'situ', 'leuwi'), 10], ['Masak 1 masakan di kemah', () => statOf().camp || 0, 1], ['Berkemah 1 malam di Situ atau Hutan Pinus', () => +((G.campLog || {}).list || []).some(l => /Situ|Hutan/.test(l.site)), 1], ['Naik ke Puncak Bukit lewat Hutan Pinus', () => +pernahKe('puncak'), 1], wilAlam('situ', 'Kumpulkan 3 jenis hasil hutan & kebun teh', 3)] },
+  { id: 'pantai', nm: 'Pantai Ciletuh', buka: 'sarangan', uang: 75000, l: [wilPk(2), ['Tangkap 6 jenis ikan laut', () => wilJenis('pantai'), 6], ['Buka Saung Seafood 1 kali', () => statOf().bukaSaung || (G.kafeDay ? 1 : 0), 1], ['Mampir ke Susur Pantai', () => +pernahKe('susur'), 1], ['Coba snorkeling', () => +pernahKe('selam'), 1], wilAlam('pantai', 'Kumpulkan 3 jenis hasil pantai di Ciletuh', 3)] },
   { id: 'sarangan', nm: 'Telaga Sarangan', buka: 'kawi', uang: 120000, l: [wilPk(3), ['Tangkap 4 jenis ikan di Telaga Sarangan', () => wilDapat('sarangan'), 4], ['Keliling telaga naik kuda', () => statOf().kuda || 0, 1], ['Makan sate kelinci Bu Sarmi', () => +(G.sateDay != null), 1], ['Akrab dengan Mang Dadang & Abah Odo (★4)', () => +(fHearts('dadang') >= 4 && fHearts('odo') >= 4), 1]] },
-  { id: 'kawi', nm: 'Jalan Kawi, Malang', buka: 'sendangbiru', uang: 200000, l: [['Jajan di Jalan Kawi 1 kali', () => statOf().jajanKawi || 0, 1], ['Mampir ke Jalan Sigura-gura', () => +pernahKe('sigura'), 1], ['Resmikan rumah makan sendiri', () => +((G.kawi || {}).st >= 5), 1]] },
-  { id: 'sendangbiru', nm: 'Sendang Biru', buka: 'bedul', uang: 250000, l: [['Ikut melaut dengan Pak Darsono 1 kali', () => statOf().melaut || 0, 1], ['Tangkap 3 jenis ikan di laut lepas', () => wilDapat('laut'), 3], ['Ikut lelang ikan di TPI 1 kali', () => statOf().lelang || 0, 1], ['Mampir ke Pantai Gatra', () => +pernahKe('gatra'), 1]] },
+  { id: 'kawi', nm: 'Jalan Kawi, Malang', buka: 'sendangbiru', uang: 200000, l: [['Cicipi 3 jajanan di Jalan Kawi', () => statOf().jajanKawi || 0, 3], ['Mampir ke Jalan Sigura-gura', () => +pernahKe('sigura'), 1], ['Resmikan rumah makan sendiri', () => +((G.kawi || {}).st >= 5), 1]] },
+  { id: 'sendangbiru', nm: 'Sendang Biru', buka: 'bedul', uang: 250000, l: [['Ikut melaut dengan Pak Darsono 1 kali', () => statOf().melaut || 0, 1], ['Tangkap 3 jenis ikan di laut lepas', () => wilDapat('laut'), 3], ['Ikut lelang ikan di TPI 1 kali', () => statOf().lelang || 0, 1], ['Mampir ke Pantai Gatra', () => +pernahKe('gatra'), 1], wilAlam('sendangbiru', 'Kumpulkan 2 jenis hasil pantai di Sendang Biru', 2)] },
 ];
-const wilOk = m => m[1]() >= m[2], wilBeres = id => { const w = WIL.find(q => q.id === id); return !w || w.l.every(wilOk); };
+const wilOk = m => m[1]() >= m[2], wilBeres = id => { const w = WIL.find(q => q.id === id); return !w || !!((G.wil || {})[id] || {}).beres || w.l.every(wilOk); }; // yang sudah pernah selesai tetap selesai walau syaratnya bertambah
 const wilKini = () => WIL.find(w => !isUnlocked(w.buka)) || null; // daerah yang misinya sedang dikerjakan
 const wilDaftar = w => w.l.map(m => `${wilOk(m) ? '✅' : '○'} ${m[0]}${m[2] > 1 ? ` (${Math.min(m[2], m[1]())}/${m[2]})` : ''}`).join('<br>');
 const wilTxt = id => { const w = WIL.find(q => q.id === id); return `<span>Misi Wilayah ${w.nm}:</span><br>${wilDaftar(w)}`; };
@@ -1044,7 +1048,7 @@ const jSrc = n => `assets/jajan/${n}.webp`, jH = (n, h = 24) => `<img src="${jSr
 const jIco = (n, txt) => { const sp = document.createElement('span'); sp.innerHTML = jH(n, 26) + txt; return sp; };
 const jImg = (n, h = 72) => el('img', { src: jSrc(n), style: `height:${h}px;display:block;margin:0 auto 4px` });
 const icoH = (src, emo) => src ? `<img src="${src}" alt="" style="height:24px;vertical-align:-6px;margin-right:2px">` : (emo || '');
-function pickGot(src, n, emo) { if (src) pickImg(src); PICKS.push({ src, n, emo, t0: now }); if (PICKS.length > 4) PICKS.shift(); }
+function pickGot(src, n, emo) { alamCatat(src); if (src) pickImg(src); PICKS.push({ src, n, emo, t0: now }); if (PICKS.length > 4) PICKS.shift(); }
 function drawPicks(scale) {
   for (let i = PICKS.length - 1; i >= 0; i--) { const p = PICKS[i], t = now - p.t0; if (t > 1.6 || t < 0) { PICKS.splice(i, 1); continue; }
     const a = t < 1.1 ? 1 : 1 - (t - 1.1) / 0.5, y = P.y - 150 * scale - t * 30 - i * 4, x = P.x, z = 34, im = p.src && PICK_IMG[p.src];
@@ -1803,17 +1807,26 @@ function tutCheck() {
     else toast(`🎓 Langkah ${G.tut}/${TUT.length} beres!`, 2000);
   }
 }
+// v581: tugas utama di layar = Misi Wilayah (syarat membuka daerah berikutnya: kegiatan + level + misi pembuka). Misi harian dilipat di bawahnya
+const misiHariHtml = () => G.missions.map(m => `<div class="${m.done ? 'g-done' : ''}">${m.done ? '✅' : '▫️'} ${missionText(m)} <b>${m.type === 'earn' ? Math.round(m.got / 1000) + 'rb/' + Math.round(m.n / 1000) + 'rb' : m.got + '/' + m.n}</b></div>`).join('') + (G.missions.every(m => m.done) ? '<div class="g-sub">🎁 Bonus harian sudah diambil ✅</div>' : `<div class="g-sub">🎁 Beres semua: bonus ${rp(missionBonus())}</div>`);
+function wilPanel() { const w = wilKini(), L = LOCKS.find(q => q.id === w.buka), q = L && (G.lq || {})[L.id], lv = wilLv(w.buka), beres = wilBeres(w.id), ok = w.l.filter(wilOk).length, lvOk = (G.lv || 1) >= lv, total = w.l.length + 1;
+  const br = (t, a, n) => `<div>○ <span>${enT(t).replace(/ \([^)]*\)/, '')}</span>${n > 1 ? ` <b>${Math.min(a, n)}/${n}</b>` : ''}</div>`, sisa = beres ? [] : w.l.filter(m => !wilOk(m)), lihat = sisa.slice(0, 3);
+  return `<div class="g-h"><span>🎯 <span>Membuka</span> <span>${(WIL.find(z => z.id === w.buka) || { nm: 'Hutan Bakau Bedul' }).nm}</span></span> <span id="g-skip" title="Sembunyikan">–</span></div><div class="g-bar"><i style="width:${Math.round(((beres ? w.l.length : ok) + (lvOk ? 1 : 0)) / total * 100)}%"></i></div>`
+    + lihat.map(m => br(m[0], m[1](), m[2])).join('') + (sisa.length > 3 ? `<div class="g-sub">+${sisa.length - 3} tugas lagi, lihat di HP</div>` : '')
+    + (lvOk ? '' : br('Capai Level Pemancing', G.lv || 1, lv)) + (q ? br(L.goalTxt, q.got, L.n) : beres && lvOk ? '<div class="g-sub">Semua syarat lengkap, tunggu kabar sebentar lagi.</div>' : ''); }
 function drawGuide() { // panel tutorial / misi di kiri layar
   const box = $('guide');
   if (!G || scene === 'title' || menuOpen) { box.classList.add('hidden'); return; }
   let html = '';
   if (G.tut >= 0 && G.tut < TUT.length) html = `<div class="g-h">🎓 Tutorial ${G.tut + 1}/${TUT.length} <span id="g-skip" title="Lewati">✕</span></div><div class="g-bar"><i style="width:${Math.round(G.tut / TUT.length * 100)}%"></i></div><div>${tutText(G.tut)}</div>`;
   else if (baruAda()) html = baruHtml();
-  else if (G.missions && !G.guideHide) html = `<div class="g-h">📋 Misi Hari ${G.day}${mStreakNow() > 1 ? ` <span title="hari beruntun">🔥${mStreakNow()}</span>` : ''} <span id="g-skip" title="Sembunyikan">–</span></div>` + G.missions.map(m => `<div class="${m.done ? 'g-done' : ''}">${m.done ? '✅' : '▫️'} ${missionText(m)} <b>${m.type === 'earn' ? Math.round(m.got / 1000) + 'rb/' + Math.round(m.n / 1000) + 'rb' : m.got + '/' + m.n}</b></div>`).join('') + (G.missions.every(m => m.done) ? '<div class="g-sub">🎁 Bonus harian sudah diambil ✅</div>' : `<div class="g-sub">🎁 Beres semua: bonus ${rp(missionBonus())}</div>`);
+  else if (!G.guideHide && !devOn() && wilKini()) html = wilPanel() + (G.missions ? `<div class="g-h g-hari" id="g-hari"><span>📋 Misi harian</span> <b>${G.missions.filter(m => m.done).length}/${G.missions.length} ${G.hariBuka ? '▾' : '▸'}</b></div>` + (G.hariBuka ? misiHariHtml() : '') : '');
+  else if (G.missions && !G.guideHide) html = `<div class="g-h">📋 Misi Hari ${G.day}${mStreakNow() > 1 ? ` <span title="hari beruntun">🔥${mStreakNow()}</span>` : ''} <span id="g-skip" title="Sembunyikan">–</span></div>` + misiHariHtml();
   else if (G.missions) html = `<div class="g-h" id="g-show" style="cursor:pointer">📋 Misi ▸</div>`;
   { const kb = bkmPandu(); if (kb) html = kb + (html && !bkmAda().length ? '<div style="height:8px"></div>' + html : ''); } // v573: kemah bareng
   if (box.dataset.h !== html) { box.innerHTML = html; box.dataset.h = html;
     const sk = $('g-skip'); if (sk) sk.onclick = () => { if (G.tut >= 0) { if (!confirm('Lewati tutorial? Hadiah tutorial (Rp 20.000) tidak akan didapat.')) return; G.tut = -1; toast('Tutorial dilewati'); } else if (baruAda()) { if (!confirm('Lewati tujuan ini? Hadiahnya tidak akan didapat.')) return; baruLanjut(false); } else G.guideHide = true; box.dataset.h = ''; };
+    const hr = $('g-hari'); if (hr) hr.onclick = () => { G.hariBuka = !G.hariBuka; box.dataset.h = ''; };
     const sh = $('g-show'); if (sh) sh.onclick = () => { G.guideHide = false; box.dataset.h = ''; }; }
   box.classList.toggle('hidden', !html);
 }

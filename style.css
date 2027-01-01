@@ -556,3 +556,5 @@ body.hp.tur #dlg { top: 62px; bottom: auto; }
 body.hp #beli-ok { font-size: 24px; }
 /* v579 stok dapur di Papan Menu */
 .stok-dapur { margin: 8px 0; padding: 6px 10px; background: rgba(122,74,32,.1); border: 2px solid #c79a5a; } .stok-dapur summary { cursor: pointer; padding: 3px 0; } .stok-dapur .dex { margin-top: 8px; }
+/* v581 misi wilayah sebagai tugas utama */
+#guide .g-hari { margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(255,215,106,.3); cursor: pointer; font-size: .95em; }
