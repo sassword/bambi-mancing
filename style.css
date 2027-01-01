@@ -508,3 +508,21 @@ html, body, #wrap, #game { touch-action: none; }
 #menu, #menu-card { user-select: none; -webkit-user-select: none; }
 #menu-body { overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; }
 #hud-lv.resto { color: #ffd27a; }
+
+/* v541: tombol aksi (= E) di kanan bawah; sentuh layar tetap berfungsi */
+#t-aksi { opacity: .6; } #t-aksi img { width: 46px; height: 46px; image-rendering: pixelated; pointer-events: none; } #t-aksi.siap { opacity: 1; border-color: #ffd76a; background: rgba(214,122,20,.55); }
+
+/* v542: kalender di HP Dambi */
+.kal-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; } .kal-nav .ph-btn { min-width: 48px; margin: 0; }
+.kal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 10px; } .kal .hd { text-align: center; font-size: 12px; font-weight: bold; color: #6b5a44; }
+.kal .ms { grid-column: 1 / -1; font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 6px; color: #fff; background: #4a7fa8; } .kal .ms.pancaroba { background: #7a8b3f; } .kal .ms.halodo { background: #c77f2b; }
+.kal .kd { position: relative; height: 46px; padding: 2px; border: 2px solid #d9c9a8; border-radius: 8px; background: #fffaf0; color: #3b2a1a; font: inherit; font-size: 13px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+.kal .kd i { font-style: normal; display: flex; gap: 1px; } .kal .kd i img.ti { width: 18px; height: 18px; margin: 0; } .kal .kd.fest { background: #ffe3b8; border-color: #e0a650; } .kal .kd.lewat { opacity: .45; }
+.kal .kd.kini { border-color: #b03a2e; } .kal .kd.kini span { background: #b03a2e; color: #fff; border-radius: 6px; padding: 0 6px; } .kal .kd.pilih { box-shadow: 0 0 0 2px #2e86c1; }
+.kal-ev { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0 2px; border-top: 1px solid #eee0c8; margin-top: 6px; } .kal-ev .ic img.ti { width: 26px; height: 26px; margin: 0; } .kal-ev .lg { float: right; font-size: 12px; font-weight: bold; color: #b03a2e; margin-left: 8px; } .kal-ev > div { flex: 1; }
+
+/* v543 Jamu Pusaka */
+.jm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px;margin-top:8px}
+.jm{display:flex;align-items:center;gap:8px;padding:5px 8px;background:#fff8e7;border:2px solid #d8b47a}
+.jm img{width:48px;height:48px;image-rendering:pixelated;filter:brightness(.25) opacity(.55)}
+.jm.ok{background:#eaf7d8;border-color:#7fae4a}.jm.ok img{filter:none}

@@ -9,13 +9,13 @@
 <link rel="preload" as="image" href="assets/cover.jpg?v=4" fetchpriority="high">
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=61">
+<link rel="stylesheet" href="style.css?v=65">
 <script>
 // bahasa: pilihan pemain; belum memilih = pemain lama / orang Indonesia → id, selain itu → en
 (function () { var b, s = window.localStorage; try { b = s.getItem('bambi_lang'); if (!b) { var ada = Object.keys(s).some(function (k) { return /^bambi/.test(k) && !/^bambi_(vol_|music|sound|dev)/.test(k); });
   var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
   b = ada || /^(id|in|su|jv)\b/i.test(navigator.language || '') || /^Asia\/(Jakarta|Pontianak|Makassar|Jayapura)$/.test(tz) ? 'id' : 'en'; } } catch (e) {}
-  window.BAHASA = b === 'en' ? 'en' : 'id'; if (b === 'en') document.write('<script src="lang_en.js?v=19"><\/script>'); })();
+  window.BAHASA = b === 'en' ? 'en' : 'id'; if (b === 'en') document.write('<script src="lang_en.js?v=31"><\/script>'); })();
 </script>
 </head>
 <body>
@@ -45,6 +45,7 @@
     <div id="t-pad"><div id="t-knob"></div></div>
     <div id="t-act">
       <button data-k=" " class="t-big">🎣<br><small>Lempar</small></button>
+      <button data-k="e" class="t-big" id="t-aksi"><img src="assets/ui/aksi.webp" alt=""><br><small>Aksi</small></button>
       <button data-k="e" class="t-mid" id="t-e"><img class="ti" src="assets/camp/tk_cacingmerah.webp" alt=""><small>Umpan</small></button>
       <button data-k="q" class="t-sm t-q"><b>↩</b><small>Kembali</small></button>
       <button data-k="i" class="t-sm t-i">🎒</button>
@@ -95,6 +96,6 @@
   </div>
 </div>
 <script src="title_fx.js?v=7"></script>
-<script src="game.js?v=540"></script>
+<script src="game.js?v=548"></script>
 </body>
 </html>
