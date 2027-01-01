@@ -531,3 +531,26 @@ html, body, #wrap, #game { touch-action: none; }
 
 /* v567: tur Mang Ujang: dialog di atas supaya tokoh & tempatnya kelihatan */
 body.tur #dlg { top: 78px; bottom: auto; }
+
+/* v576 tampilan besar di HP (body.hp, lihat fit() di game.js); --ex = lebar sisa layar di kiri/kanan #wrap */
+#game { transform-origin: 0 0; }
+body.hp #hud { left: calc(12px - var(--ex, 0px)); right: calc(12px - var(--ex, 0px)); }
+body.hp #touch { left: calc(0px - var(--ex, 0px)); right: calc(0px - var(--ex, 0px)); }
+body.hp #guide { zoom: 1.28; left: calc((12px - var(--ex, 0px)) / 1.28); top: 62px; }
+body.hp #hint { zoom: 1.2; white-space: normal; width: max-content; max-width: 600px; text-align: center; box-sizing: border-box; }
+body.hp #toast { top: 80px; width: 720px; max-width: 720px; } body.hp .toast-item { font-size: 18px; padding: 6px 16px; }
+body.hp #dlg { zoom: 1.2; left: calc((1280px / 1.2 - 860px - 40px) / 2); bottom: 14px; }
+body.hp #menu-card { zoom: 1.26; max-height: 556px; } body.hp #menu-card:has(canvas) { zoom: 1.1; max-height: 640px; } body.hp #menu-card:has(.tm-wrap) { zoom: 1.13; max-height: 620px; }
+body.hp #phone-body { width: 540px; height: 556px; zoom: 1.26; } body.hp #bm .bm-book { zoom: 1.2; } body.hp #bm .sub { font-size: 14px; }
+body.hp #menu, body.hp #bm, body.hp #phone, body.hp .meal-cg { box-shadow: 0 0 0 600px rgba(8, 8, 12, .5); }
+body.hp #story, body.hp #wrap > div[style*="inset: 0px"] { box-shadow: 0 0 0 600px #000; }
+body.hp.scene-mode #wrap::before, body.hp.scene-mode #wrap::after { left: -600px; right: -600px; }
+body.hp.tur #dlg { top: 62px; bottom: auto; }
+/* v576 tanda barang terbeli */
+.beli-fly { position: absolute; z-index: 5; display: flex; align-items: center; gap: 6px; transform: translate(-50%, -50%); pointer-events: none; animation: beliFly .95s ease-out forwards; }
+.beli-fly img { height: 40px; max-width: 56px; object-fit: contain; image-rendering: pixelated; } .beli-fly b { font-size: 32px; color: #7dff8e; text-shadow: 0 0 4px #000, 0 3px 0 #0b3a12, 2px 0 #0b3a12, -2px 0 #0b3a12; }
+@keyframes beliFly { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.5); } 18% { opacity: 1; transform: translate(-50%, -70%) scale(1.25); } 35% { transform: translate(-50%, -90%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -230%) scale(1); } }
+#beli-ok { position: absolute; z-index: 6; left: 50%; bottom: 16px; transform: translateX(-50%); white-space: nowrap; background: #1e7a3a; color: #fff; border: 3px solid #b9f5c4; border-radius: 6px; box-shadow: 0 4px 0 rgba(0,0,0,.45); padding: 7px 20px; font-size: 19px; font-weight: 600; pointer-events: none; }
+#beli-ok .n { color: #ffe27a; font-size: 1.15em; } #beli-ok.on { animation: beliOk .25s ease-out; } @keyframes beliOk { from { transform: translateX(-50%) scale(1.14); } }
+.row.beli-row { animation: beliRow .8s ease-out; } @keyframes beliRow { 0%, 40% { background: rgba(70, 190, 90, .5); } }
+body.hp #beli-ok { font-size: 24px; }
