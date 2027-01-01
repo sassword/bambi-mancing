@@ -372,7 +372,7 @@ body.title-wait #btn-new, body.title-wait #btn-continue { opacity: .6; cursor: p
   background: #e74c3c; color: #fff; border: 2px solid #2a1708; border-radius: 8px; font-size: 10px; line-height: 11px; text-align: center; font-weight: bold; }
 #hud-bell.unread::before { animation: bellRing 2.4s ease-in-out infinite; transform-origin: 50% 10%; }
 @keyframes bellRing { 0%, 80%, 100% { transform: rotate(0); } 84% { transform: rotate(14deg); } 88% { transform: rotate(-12deg); } 92% { transform: rotate(8deg); } 96% { transform: rotate(-5deg); } }
-.nf-list { display: flex; flex-direction: column; gap: 5px; max-height: 52vh; overflow-y: auto; padding-right: 4px; margin-bottom: 10px; text-align: left; }
+.nf-list { display: flex; flex-direction: column; gap: 5px; max-height: 430px; overflow-y: auto; padding-right: 4px; margin-bottom: 10px; text-align: left; }
 .nf-day { font-weight: bold; color: #8a4b12; margin-top: 6px; border-bottom: 2px dashed rgba(138,75,18,.35); padding-bottom: 2px; }
 .nf-row { display: flex; gap: 10px; align-items: flex-start; background: rgba(255,255,255,.45); border-radius: 6px; padding: 5px 8px; font-size: 15px; line-height: 1.35; }
 .nf-t { flex: none; font-weight: bold; color: #6b4a2a; font-size: 13px; padding-top: 1px; min-width: 40px; }

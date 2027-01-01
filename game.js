@@ -7115,13 +7115,11 @@ function tmRoute(a, b) { // Dijkstra menurut jam tiba
       if (!best[v] || arr < best[v].t) best[v] = { t: arr, legs: [...best[u].legs, { rk, dep, arr }] }; } }
   return best[b] && b !== a ? best[b] : null; }
 function tmCss() { if ($('tm-css')) return; document.head.append(el('style', { id: 'tm-css' }, `
-.tm-wrap{display:grid;grid-template-columns:1fr;gap:8px}.tm-map{position:relative;width:100%;max-width:min(760px,max(320px,calc((88vh - 250px)*1.5)));margin:0 auto;aspect-ratio:3/2;border-radius:10px;overflow:hidden;border:4px solid #7a4a22;background:#bfe0f0 url(assets/extra/peta_dunia.webp) center/100% 100% no-repeat}
-.tm-pin{position:absolute;transform:translate(-50%,-50%);background:rgba(59,42,26,.9);color:#ffe9b8;font:700 12px/1.2 inherit;padding:5px 8px;border-radius:8px;white-space:nowrap;cursor:pointer;border:2px solid #f3c76b;box-shadow:0 2px 0 #3b2a1a;min-height:22px}
+#menu-card:has(.tm-wrap){width:1080px;max-width:1080px}.tm-wrap{display:grid;grid-template-columns:690px 1fr;gap:10px;align-items:start}.tm-wrap .tm-card{max-height:440px;overflow:auto}.tm-map{position:relative;width:100%;box-sizing:border-box;aspect-ratio:3/2;border-radius:10px;overflow:hidden;border:4px solid #7a4a22;background:#bfe0f0 url(assets/extra/peta_dunia.webp) center/100% 100% no-repeat}
+.tm-pin{position:absolute;transform:translate(-50%,-50%);background:rgba(59,42,26,.9);color:#ffe9b8;font-weight:700;font-size:13.5px;line-height:1.2;padding:7px 9px;border-radius:8px;white-space:nowrap;cursor:pointer;border:2px solid #f3c76b;box-shadow:0 2px 0 #3b2a1a;min-height:22px}
 .tm-pin:hover,.tm-pin.sel{background:#2f7d3a;color:#fff}.tm-pin.here{background:#e67e22;color:#fff;cursor:default}.tm-pin.lock{background:rgba(70,70,70,.85);color:#ccc;border-color:#999}
 .tm-card{margin-top:0;padding:8px 10px;border-radius:10px;background:rgba(255,248,230,.95);color:#3b2a1a;border:2px solid #c9a46a}
-.tm-opt{display:flex;gap:8px;align-items:center;margin:6px 0;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid #e2cfa6}.tm-opt .grow{flex:1;font-size:13px}.tm-opt b{font-size:14px}
-@media (pointer:coarse){.tm-pin{font-size:12px;padding:7px 9px}}
-@media (max-height:560px){.tm-wrap{grid-template-columns:1.15fr 1fr;align-items:start}.tm-map{max-width:none}.tm-wrap .tm-card{margin-top:0;max-height:62vh;overflow:auto}.tm-pin{font-size:10.5px;padding:5px 6px}}`)); }
+.tm-opt{display:flex;gap:8px;align-items:center;margin:6px 0;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid #e2cfa6}.tm-opt .grow{flex:1;font-size:13px}.tm-opt b{font-size:14px}`)); }
 const tmClock = t => `${t >= 1440 && (G.minute < 1440 || t % 1440 >= 300) ? 'besok ' : ''}${clock(t % 1440)}`; // lewat tengah malam (belum tidur): jam dini hari masih 'malam ini'
 function menuTrip(from) {
   tmCss(); const here = from;
@@ -19788,13 +19786,14 @@ function bmCss() { if ($('bm-css')) return; document.head.append(el('style', { i
 #bm .bm-stat{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
 #bm .bm-stat div{background:#fff8e7;border:3px solid #d8b47a;border-radius:10px;padding:8px 10px;font-size:14px}
 #bm .bm-stat b{display:block;font-size:20px;color:#7a4a22}
-#bm .bm-map{position:relative;width:100%;max-width:min(960px,calc((92vh - 230px)*1.5));margin:0 auto;aspect-ratio:3/2;border-radius:10px;overflow:hidden;border:4px solid #7a4a22;background:#bfe0f0 center/100% 100% no-repeat}
+#bm .bm-peta{display:flex;gap:12px;height:100%} #bm .bm-side{flex:1;min-width:0;overflow:auto} #bm .bm-side .bm-info{margin-top:0;font-size:15px;line-height:1.35}
+#bm .bm-map{position:relative;height:100%;max-height:545px;flex:none;box-sizing:border-box;aspect-ratio:3/2;border-radius:10px;overflow:hidden;border:4px solid #7a4a22;background:#bfe0f0 center/100% 100% no-repeat}
 #bm .bm-pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:auto;cursor:pointer}
-#bm .bm-pin .nm{background:rgba(59,42,26,.86);color:#ffe9b8;font-size:11.5px;padding:2px 6px;border-radius:6px;white-space:nowrap;font-weight:700}
+#bm .bm-pin .nm{background:rgba(59,42,26,.86);color:#ffe9b8;font-size:13px;padding:2px 6px;border-radius:6px;white-space:nowrap;font-weight:700}
 #bm .bm-pin.lock .nm{background:rgba(70,70,70,.8);color:#ddd}
 #bm .bm-pin.here .nm{background:#e67e22;color:#fff}
 #bm .bm-faces{display:flex;gap:2px;margin-bottom:2px}
-#bm .bm-mini{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.35);background:#f3dfb4 0 0/300% auto no-repeat;display:flex;align-items:center;justify-content:center;font-size:17px}
+#bm .bm-mini{width:36px;height:36px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.35);background:#f3dfb4 0 0/300% auto no-repeat;display:flex;align-items:center;justify-content:center;font-size:17px}
 #bm .bm-mini.off{filter:grayscale(.8) brightness(.8)}
 #bm .bm-info{margin-top:8px;min-height:40px;background:#fff8e7;border:3px solid #d8b47a;border-radius:10px;padding:8px 12px;font-size:14px}
 #bm .bm-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
@@ -19879,8 +19878,8 @@ function bmPeta(B) {
     pin.append(fc, el('div', { class: 'nm' }, (lock ? '🔒 ' : '') + nm + (here === k ? ' · kamu di sini' : '')));
     pin.onclick = () => { const list = lock ? [] : at[k] || [], pi = PETA_INFO.find(q => q[0] === (k === 'camp' ? 'situ' : k)); info.innerHTML = lock ? `🔒 <b>${nm}</b> belum terbuka.${pi ? `<div class="sub">${pi[2]}</div>` : ''}` : `<b>${nm}</b>${here === k ? ' (kamu di sini)' : ''}${pi ? `<div class="sub">${pi[2]}</div>` : ''}${asalInfo(k)}${liarInfo(k)}${list.length ? list.map(([id, act]) => `• ${(FRIENDS[id] || { name: 'Ibu' }).name}: ${act}`).join('<br>') : 'Tidak ada teman di sini sekarang.'}`; };
     map.append(pin); }
-  B.append(map, info);
-  const away = Object.keys(FRIENDS).filter(id => !friendNow(id)[0]); if (away.length) B.append(el('div', { class: 'sub', style: 'margin-top:6px', html: '🚌 Tidak di peta: ' + away.map(id => `<b>${FRIENDS[id].name}</b> (${friendNow(id)[1]})`).join(' · ') }));
+  const side = el('div', { class: 'bm-side' }, info); B.append(el('div', { class: 'bm-peta' }, map, side)); // v574: peta besar di kiri, keterangan di kanan (jangan pakai vh: #wrap sudah diskalakan)
+  const away = Object.keys(FRIENDS).filter(id => !friendNow(id)[0]); if (away.length) side.append(el('div', { class: 'sub', style: 'margin-top:6px', html: '🚌 Tidak di peta: ' + away.map(id => `<b>${FRIENDS[id].name}</b> (${friendNow(id)[1]})`).join(' · ') }));
 }
 function bmBadge(B) {
   const got = G.badges || {}, n = BADGES.filter(b => got[b[0]]).length; B.append(el('div', { style: 'font-weight:700;margin-bottom:8px', html: `🏅 ${n} / ${BADGES.length} pencapaian · tiap pencapaian memberi hadiah uang` }));
