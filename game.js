@@ -2550,7 +2550,7 @@ function ujLines(u) {
   else if (G.weather && G.weather.rain) L.push([`Nanti jam ${clock(G.weather.start)} bakal hujan. Ikan langka suka naik.`, 0]);
   const caught = Object.keys(G.dex), t = caught[Math.floor(Math.random() * caught.length)];
   if (t) L.push([`${FISH[t].name} itu tipenya ${patOf(t).name.toLowerCase()}. ${patOf(t).desc}`, 0]);
-  if (G.upg.line < 2) L.push(['Ikan besar ada di tempat dalam, Nak. Ganti senar dulu di pasar, yang panjang.', 0]);
+  if (G.upg.line < 2) L.push(['Ikan besar ada di tempat dalam, Nak. Ganti senar dulu di lapak Kang Iwan, yang panjang.', 0]);
   L.push(['Dulu, sebelum ada bendungan, di bawah air itu kampung Mamang. Sekarang jadi rumah ikan 😄', 1]);
   L.push(['Ada kabar Betutu Emas cuma muncul kalau hujan. Mamang belum pernah dapat… belum!', 2]);
   L.push(['Mancing itu bukan cuma soal dapat ikan, tapi melatih sabar. Hehe.', 1]);
@@ -7311,12 +7311,15 @@ function menuPapan() {
     body.append(el('div', { class: 'sub', html: '🎣 Joran, senar, cooler, dan umpan sekarang dijual <b>Kang Iwan</b> di <b>Lapak Pancing</b>, sebelah tenda Dambi (kiri Dermaga).' }));
   });
 }
-function upgRows(body, L) { // baris upgrade (dipakai papan menu: dekor · Lapak Pancing: alat)
+// v571 (permintaan pemilik): joran & senar tingkat atas (ke-3 & ke-4) hanya di Toko Kail Juara, −10%; lapak Kang Iwan sampai tingkat 2.
+// Selama jalan ke Kebon Kawung belum terbuka, Kang Iwan tetap menjual semuanya supaya pemain tidak buntu.
+const UPG_ATAS = 2, upgAtas = k => k === 'rod' || k === 'line';
+function upgRows(body, L, toko = '') { // baris upgrade (dipakai papan menu: dekor · Lapak Pancing: alat)
   for (const k of L) {
-      const u = UPG[k], dc = k === 'decor' ? 1 : lvDisc(), lv = G.upg[k], c = Math.round((u.cost[lv] || 0) * dc / 500) * 500;
+      const u = UPG[k], lv = G.upg[k], jauh = toko === 'kang' && upgAtas(k) && lv >= UPG_ATAS && lv < u.max && stReady(), dc = k === 'decor' ? 1 : lvDisc() * (toko === 'juara' && upgAtas(k) && lv >= UPG_ATAS ? 0.9 : 1), c = Math.round((u.cost[lv] || 0) * dc / 500) * 500;
       body.append(el('div', { class: 'row' }, k === 'rod' ? el('div', { title: ROD_TIER[lv], style: `width:48px;height:48px;flex:none;background:url(assets/extra/joran.webp) ${-lv * 48}px 0/240px 48px no-repeat` }) : el('img', { src: `assets/extra/up_${k}.webp`, style: 'width:48px;height:48px' }),
         el('div', { class: 'grow', html: `<b>${u.name}</b> Lv ${lv}/${u.max}${k === 'rod' ? ` · <b>${ROD_TIER[lv]}</b> ${'★'.repeat(lv + 1)}${lv < u.max ? ` → ${ROD_TIER[lv + 1]}` : ''}` : ''}<div class="sub">${u.desc}</div>${k === 'rod' ? `<div class="sub">${ROD_PERK.slice(1, lv + 1).map(t => `✅ ${t}`).join('<br>')}${lv < u.max ? `${lv ? '<br>' : ''}🔒 ${ROD_PERK[lv + 1]}` : ''}</div>` : ''}` }),
-        lv >= u.max ? el('b', {}, 'MAX') : button(`Beli ${rp(c)}${dc < 1 ? ' 🏷️' : ''}`, 'green', () => { G.money -= c; G.upg[k]++; toast(k === 'rod' ? `🎣 Sekarang pakai <b>${ROD_TIER[G.upg[k]]}</b> ${'★'.repeat(G.upg[k] + 1)}! Ikan sampai ${'★'.repeat(G.upg[k] + 1)} jadi lebih mudah ditarik.<br>Kemampuan baru: <b>${ROD_PERK[G.upg[k]]}</b>` : `⬆️ ${u.name} Lv ${G.upg[k]}`, k === 'rod' ? 5000 : 2200); }, G.money < c)));
+        lv >= u.max ? el('b', {}, 'MAX') : jauh ? el('div', { class: 'sub', style: 'max-width:150px;text-align:right', html: '<b>Lanjut di Kail Juara</b><br>Toko Koh Ahong, Kebon Kawung' }) : button(`Beli ${rp(c)}${dc < 1 ? ' 🏷️' : ''}`, 'green', () => { G.money -= c; G.upg[k]++; toast(k === 'rod' ? `🎣 Sekarang pakai <b>${ROD_TIER[G.upg[k]]}</b> ${'★'.repeat(G.upg[k] + 1)}! Ikan sampai ${'★'.repeat(G.upg[k] + 1)} jadi lebih mudah ditarik.<br>Kemampuan baru: <b>${ROD_PERK[G.upg[k]]}</b>` : `⬆️ ${u.name} Lv ${G.upg[k]}`, k === 'rod' ? 5000 : 2200); }, G.money < c)));
     }
 }
 function addPortion(d, i) {
@@ -14017,7 +14020,9 @@ function lpCheck() { const dx = P.x - LP_PT[0] * SS, dy = P.y - LP_PT[1] * SS; i
   hint('<kbd>E</kbd> 🎣 <b>Lapak Pancing</b> Kang Iwan · joran, senar, cooler, umpan'); if (hit('e')) menuPancing(); return true; }
 function menuPancing() { openMenu('🎣 Lapak Pancing Kang Iwan', body => {
   body.append(el('div', { class: 'row', html: `${KL_FACE('iwan', 0)}<div class="grow"><b>Kang Iwan:</b> <i>"${LP_SAY[G.day % LP_SAY.length]}"</i>${lvDisc() < 1 ? `<div class="sub">🏷️ Diskon Level Pemancing: ${Math.round((1 - lvDisc()) * 100)}%</div>` : ''}</div>` }));
-  body.append(el('h3', {}, '🎣 Alat Pancing')); upgRows(body, ['rod', 'line', 'cooler', 'bait', 'kacamata']); baitShop(body); }); }
+  body.append(el('h3', {}, '🎣 Alat Pancing')); upgRows(body, ['rod', 'line', 'cooler', 'bait', 'kacamata'], 'kang');
+  if ((G.upg.rod >= UPG_ATAS || G.upg.line >= UPG_ATAS) && (G.upg.rod < 4 || G.upg.line < 4) && stReady()) body.append(el('div', { class: 'sub', html: '🚐 <b>Ke Kail Juara:</b> <span>halte Pasar → Travel ke Stasiun Bandung → jalan ke kanan sampai Kebon Kawung. Buka 08:00–20:00.</span>' }));
+  baitShop(body); }); }
 // v534: gambar di menu tidak bisa "terseret" jari/mouse
 document.addEventListener('dragstart', e => e.preventDefault());
 
@@ -14322,7 +14327,7 @@ SPK.kr.face = 'assets/npc/petani_potret.webp'; SPK.hn.face = 'assets/npc/kl_hend
 // --- tur hari pertama: [scene, titik masuk Mang Ujang, titik masuk Dambi, jalur Mang Ujang, kalimat, wajah, 1 = dialog di bawah]
 const TUR_L = () => { const s = (x, y) => [x * SS, y * SS], h = (x, y) => [x * HS, y * HS]; return [
   ['dermaga', null, null, [[780, 655], [850, 640]], 'Ini perahu buat mancing. Naik, lempar kail, sentak waktu umpannya disambar. Siang saja, ya. Kalau sudah gelap perahunya istirahat.', 1],
-  ['kavling', s(1540, 740), s(1606, 740), [s(1340, 712)], 'Di kiri dermaga ada lapak Kang Iwan. Joran, senar, umpan, cooler, semua alat pancing lengkapnya di sini.', 0],
+  ['kavling', s(1540, 740), s(1606, 740), [s(1340, 712)], 'Di kiri dermaga ada lapak Kang Iwan. Joran, senar, umpan, sama cooler ada di sini. Nanti joran yang paling bagus dijual di Bandung.', 0],
   ['kavling', null, null, [s(1000, 712), [TD_D.x + 78, TD_D.y + 34]], 'Nah, ini tenda Nak Dambi. Masuk buat tidur dan simpan permainan. Ada kotak buat menaruh barang kalau tas penuh.', 1],
   ['lebak', s(150, 665), s(84, 665), [s(440, 668)], 'Lewat Lembur di sebelah kiri tenda, ada Sawah Lebak. Di sini tempatnya cari belut. Tanya saja ke Mang Engkos, dia jagonya.', 2],
   ['hub', h(140, 372), h(76, 372), [h(560, 372)], 'Ini pasar, dan ini Warung Sambelan punya Mang Dadang. Ikan hasil mancing bisa dimasak di sini, lalu dijual ke pelanggan.', 1, 1],
@@ -14376,7 +14381,7 @@ const PANDU = {
   sarangan: [['dr', 1, 'Sugeng rawuh ing Sarangan, Mas! Saya Darmo, kusir kuda.'], ['dr', 0, 'Mancing di telaga bisa sewa perahu. Ikannya dihargai paling tinggi dibanding Saguling, Situ, dan pantai.'], ['dr', 2, 'Ada sate kelinci, speedboat, sama naik kuda. Toko oleh-oleh jual resep Jawa Timur, tidak ada di Jawa Barat.']],
   kawi: [['ibu', 1, 'Le, sudah sampai Kawi? Ibu lihat busnya lewat. Kampungmu tambah ramai sekarang.'], ['ibu', 0, 'Terminalnya bisa ke Sarangan dan Banyuwangi. Ada stasiun juga, dan angkot ke Jalan Sigura-gura.'], ['ibu', 2, 'Jalan saja menyusuri ruko, banyak warung enak. Habis itu cari Ibu, ada yang mau Ibu bicarakan.']],
   sigura: [['dt', 1, 'Selamat datang di Sigura-gura, Mas. Saya Darto, satpam sini.'], ['dt', 0, 'Rumah nomor 21 itu sedang dijual. Kalau berminat, temui Bu Endah di depannya.'], ['dt', 0, 'Lapar? Nasi uduk, sego contong, sama rujak ada di kiri jalan. Warung kelontong jual bibit dan perabot.']],
-  kawung: [['ah', 1, 'Selamat datang di Kebon Kawung! Saya Ahong, yang punya toko pancing Kail Juara.'], ['ah', 0, 'Alat khusus ada di toko saya: kail anti lepas, rompi, pelampung nyala. Di Saguling tidak ada.'], ['ah', 2, 'Di jalan ini ada klinik, toko buku resep, distro, dan kos Bu Haji. Ngekos lebih nyaman dari tenda, lho.']],
+  kawung: [['ah', 1, 'Selamat datang di Kebon Kawung! Saya Ahong, yang punya toko pancing Kail Juara.'], ['ah', 0, 'Alat khusus ada di toko saya: joran dan senar terbaik, kail anti lepas, rompi. Di Saguling tidak ada.'], ['ah', 2, 'Di jalan ini ada klinik, toko buku resep, distro, dan kos Bu Haji. Ngekos lebih nyaman dari tenda, lho.']],
   teh: [['iy', 1, 'Mangga, mangga! Ini Kebun Teh Datar Buana. Panggil saja Ceu Iyah.'], ['iy', 0, 'Pinjam keranjang ke Euceu, petik pucuk yang muda. Bisa disetor, bisa juga diolah di pabrik Abah Wira.'], ['iy', 2, 'Teh hijau sama teh merah beda khasiatnya. Di ujung ada gardu pandang, enak buat minum teh.']],
   bedul: [['s', 1, 'Selamat datang di Bedul, Mas. Saya Slamet, ranger Alas Purwo.'], ['s', 0, 'Sewa kayak untuk masuk hutan bakau. Udang dan kepiting di sini mahal, dan makin ke dalam makin besar.'], ['s', 1, 'Tapi ada buaya. Kalau burung terbang semua dan air berbuih, diam dulu. Hasil kayak baru aman setelah berlabuh.']],
   sendangbiru: [['dn', 1, 'Selamat datang di Sendang Biru, Le. Aku Darsono, nakhoda kapal sekoci.'], ['dn', 0, 'Mau melaut, ikut kapalku antara jam empat pagi sampai jam dua siang. Tuna ada di rumpon, makin jauh makin besar.'], ['dn', 2, 'Jual hasilnya ke Bu Tini di pelelangan, pagi bisa dilelang. Di ujung kanan ada homestay dan jalan ke Pantai Gatra.']],
@@ -18862,7 +18867,7 @@ function tkShop() { const A = tkAlat();
       body.append(el('div', { class: 'row' }, el('div', { style: `width:48px;height:48px;flex:none;background:url(assets/extra/joran.webp) ${-(lv + 1) * 48}px 0/240px 48px no-repeat` }),
         el('div', { class: 'grow', html: `<b>${ROD_TIER[lv + 1]}</b> ${'★'.repeat(lv + 2)}${disc < 1 ? ' <span class="tag" style="background:#c0392b">−10% Kail Juara</span>' : ''}<div class="sub">${ROD_PERK[lv + 1]}</div>` }),
         button(`Beli ${rp(c)}`, 'green', () => { G.money -= c; G.upg.rod++; sfx('coin'); updateHUD(); save(); closeMenu(); toast(`🎣 Sekarang pakai <b>${ROD_TIER[G.upg.rod]}</b> ${'★'.repeat(G.upg.rod + 1)}! ${ROD_PERK[G.upg.rod]}`, 4500); }, G.money < c))); }
-    upgRows(body, ['line', 'cooler', 'bait', 'kacamata']);
+    upgRows(body, ['line', 'cooler', 'bait', 'kacamata'], 'juara');
     // alat
     body.append(el('h3', {}, '🪝 Alat & Perlengkapan'));
     for (const [k, l, nm, pr, ic, ds] of TK_ITEM) { const have = (A[k] || 0) >= l, need = (A[k] || 0) < l - 1;
