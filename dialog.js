@@ -3881,3 +3881,1380 @@ tm0 Gratis? Mbok ini pedagang. Tahu rasanya dapat pembeli.
 b0 Kalau begitu, bayar pakai jamu?
 tm1 Nah! Itu baru dagang yang sopan.
 `;
+// ===== TAHAP 3 (v599): penjual & warga lain. h2-10 = setelah minimal 2 kali ngobrol =====
+OBR_TXT.karta = `
+# orangan
+kr0 Jang, lihat orang-orangan sawah Abah. Bagus, ya?
+b0 Kok burungnya malah hinggap di kepalanya, Bah?
+kr1 Nah, itu. Bajunya baju bekas Abah. Burung-burung sudah kenal. Dikira Abah lagi melamun.
+# kerbau
+kr0 Kerbau Abah kalau dipanggil namanya tidak menoleh. Kalau dipanggil "makan", dari ujung sawah juga datang.
+b1 Namanya siapa, Bah?
+kr1 Si Neng. Dulu dikira betina. Sekarang sudah telanjur, dia juga tidak keberatan.
+# padi
+kr0 Padi itu sopan, Jang. Makin berisi, makin menunduk.
+b0 Kalau yang masih tegak?
+kr0 Itu yang kosong. Atau masih muda.
+b1 Aku kayaknya masih tegak, Bah.
+kr1 Hahaha! Muda, Jang. Muda. Abah tidak bilang kosong.
+# capung
+kr0 Kalau capung terbang rendah, sore nanti biasanya hujan.
+b0 Selalu benar?
+kr0 Tujuh dari sepuluh. Yang tiga lagi, capungnya yang salah.
+# hujan | hujan | u1
+kr1 Nah, ini baru hujan! Orang kota lari, petani malah keluar.
+b0 Abah nggak takut masuk angin?
+kr0 Yang masuk angin itu yang berdiri di pinggir, Jang. Yang di tengah sawah, anginnya sungkan.
+# halodo | halodo | u1
+kr0 Airnya harus digilir kalau kemarau begini. Malam ini jatah petak Abah.
+b0 Ditunggu semalaman, Bah?
+kr0 Ditunggu. Sambil main catur dengan yang punya petak sebelah.
+b1 Siapa yang menang?
+kr1 Airnya. Kami ketiduran berdua.
+# anak | h2-10
+kr0 Anak Abah kerja di kota. Katanya, "Bah, jual saja sawahnya, ikut saya."
+b0 Abah mau?
+kr0 Abah coba seminggu. Bangun subuh, tidak ada yang dicangkul. Pot bunga tetangga Abah gemburkan semua.
+b1 Terus disuruh pulang?
+kr1 Diantar pulang, Jang. Sama bunganya.
+# warisan | h4-10
+kr0 Sawah ini dari bapaknya Abah. Dari bapaknya lagi. Abah ini cuma menjaga.
+b0 Nanti yang jaga siapa, Bah?
+kr0 Tidak tahu. Makanya Abah senang ada yang tanya-tanya begini.
+kr1 Duduk, Jang. Tanya yang banyak. Pertanyaan itu bibit juga.
+`;
+OBR_TXT.oyo = `
+# hijau
+oy0 Jang, dulu Mang Oyo mabuk laut tiga tahun. Tiap hari.
+b1 Abah Odo pernah cerita!
+oy0 Aduh. Abah cerita bagian yang hijau juga?
+b1 Itu bagian pertamanya, Mang.
+oy1 Ya sudah. Yang penting beliau tidak tahu Mang Oyo naik ayunan anak juga mabuk.
+# jaring
+oy0 Jaring itu bolong dari sananya. Tapi bolongnya harus rapi.
+b0 Kalau tidak rapi?
+oy0 Kemarin ada yang sobek besar. Ikannya lewat semua, sambil menoleh.
+# botol
+oy0 Mang Oyo pernah nemu botol isinya surat cinta. Dari tahun lama sekali.
+b1 Wah! Dibaca?
+oy0 Dibaca. Terus Mang Oyo balas.
+b2 Dibalas ke mana, Mang?
+oy1 Ke laut lagi. Dia kan kirimnya juga lewat situ.
+# kepiting
+oy0 Kepiting di sini jalannya miring, tapi sampai juga ke tujuan.
+b0 Filosofi, Mang?
+oy0 Bukan. Mang Oyo lagi kesal. Dia sampai duluan ke bekal Mang Oyo.
+# camar
+oy0 Ada camar yang hafal jam makan siang Mang Oyo.
+b0 Terus dikasih?
+oy0 Hari pertama dikasih. Hari kedua dia bawa istri. Hari ketiga bawa mertua.
+b1 Terus sekarang?
+oy1 Sekarang Mang Oyo makannya jam sepuluh. Jangan bilang-bilang, Jang, dia di belakangmu.
+# hujan | hujan | u1
+oy0 Hujan begini kolam karangnya berisik. Siput-siput pada naik.
+b0 Mang Oyo nggak berteduh?
+oy0 Topi ini cukup lebar buat satu orang dan satu rokok… eh, sudah berhenti merokok. Satu orang dan satu permen.
+# surut | surut | u1
+oy0 Airnya surut, Jang! Ini waktunya laut buka lemari.
+b1 Isi lemarinya apa saja?
+oy1 Bintang laut, siput, sama sandal turis yang tidak pernah ada pasangannya.
+# odo | h2-10
+oy0 Abah Odo itu dulu kalau marah diam. Diamnya sampai tiga hari.
+b0 Mang Oyo pernah bikin marah?
+oy0 Mang Oyo pernah menjatuhkan jangkar. Tanpa tali.
+b2 Aduh!
+oy1 Hari keempat beliau bilang, "Laut dalam, Yo. Jangkarnya dapat rumah baru." Terus kami tertawa sampai perahunya oleng.
+`;
+OBR_TXT.rahmat = `
+# peluit
+j0 Peluit ini hadiah dari guru saya, A. Katanya, makin jarang dipakai, makin hebat penjaganya.
+b0 Terakhir ditiup kapan?
+j0 Tadi pagi. Ada bapak-bapak tidur di atas ban, hanyut pelan-pelan.
+b1 Bangun?
+j1 Bangun. Terus bilang, "Sebentar lagi, Bu."
+# teropong
+j0 Dari menara kelihatan semua, A. Yang berenang, yang foto-foto, yang berantem rebutan kelapa.
+b0 Yang paling sering apa?
+j0 Yang kehilangan kacamata. Padahal di kepala. Saya teriak dari atas pakai pengeras suara.
+# renang
+j0 A, tahu yang paling sering harus ditolong siapa?
+b0 Anak kecil?
+j0 Bukan. Orang yang bilang, "Tenang, saya jago berenang."
+b1 …Aku nggak pernah bilang begitu, kan?
+j1 Belum. Saya catat kalau sudah.
+# kopi
+j0 Termos ini isinya teh manis. Kalau kopi, saya jadi terlalu waspada.
+b0 Memangnya kenapa?
+j0 Pernah saya tiup peluit ke arah lumba-lumba. Saya suruh minggir.
+b1 Dia minggir?
+j1 Minggir, A. Tertib sekali.
+# hujan | hujan | u1
+j0 Kalau hujan, bendera merah naik. Tetap saja ada yang tanya, "Kang, boleh sebentar?"
+b0 Dijawab apa?
+j0 Saya kasih lihat jawabannya: saya sendiri nggak masuk air.
+# pasang | pasang | u1
+j0 Lagi pasang, A. Tanda di tiang itu sudah kena air, lihat?
+b0 Berarti hati-hati di karang, ya.
+j1 Nah, itu baru murid saya. Sini, minum teh dulu. Karangnya nggak ke mana-mana.
+# takut | h2-10
+j0 Dulu saya takut air, A. Serius.
+b2 Penjaga pantai takut air?
+j0 Waktu kecil adik saya hampir tenggelam. Saya cuma bisa berdiri. Habis itu saya belajar berenang, tiap hari, sambil gemetar.
+b0 Sekarang masih takut?
+j1 Masih. Makanya saya perhatikan terus.
+# pensiun | h4-10
+j0 Ada anak datang, umur dua puluhan. Katanya, "Kang, dulu Akang yang angkat saya waktu umur enam."
+b0 Wah… terus?
+j0 Dia daftar jadi penjaga pantai. Hari pertamanya besok.
+j1 Peluit dari guru saya ini, kayaknya sudah ketemu leher barunya.
+`;
+OBR_TXT.engkos = `
+# licin
+eg0 Jang, belut itu jangan dilawan. Diajak ngobrol dulu sama tangan.
+b0 Ngobrol bagaimana, Mang?
+eg0 Pelan, lembut. Kalau dia curiga, dia pergi. Mirip mertua Mamang dulu.
+# tangan
+eg0 Tangan Mamang ini pernah salah pegang. Dikira belut, ternyata akar.
+b1 Masih mending.
+eg0 Ditarik setengah jam. Akarnya nyambung ke pohon kelapa Pak RT.
+b2 Roboh?
+eg1 Goyang, Jang. Pak RT keluar, disangka gempa.
+# sepatu
+eg0 Sepatu bot Mamang hilang sebelah di lumpur. Sudah dua tahun.
+b0 Nggak dicari?
+eg0 Kemarin ketemu. Isinya belut, sekeluarga.
+b1 Terus diambil?
+eg1 Nggak tega. Sudah ada yang besar, yang kecil, kayak rumah beneran.
+# ular
+eg0 Ular weling itu kalau ketemu orang aslinya malu, Jang. Dia cuma mau lewat.
+b0 Mamang nggak takut?
+eg0 Takut. Yang nggak takut itu biasanya ceritanya pendek.
+# kodok | malam | u1
+eg0 Dengar, Jang. Kodoknya lagi rapat.
+b1 Yang dibahas apa?
+eg0 Kayaknya kita. Dari tadi kalau kita maju, mereka diam.
+# hujan | hujan | u1
+eg1 Hujan rintik begini rezeki, Jang! Belut naik, cari napas!
+b0 Kita turun sekarang?
+eg0 Turun. Tapi lepas dulu kaus kakinya. Mamang pernah lupa, seminggu kakinya bau sawah.
+# halodo | halodo | u1
+eg0 Kemarau begini belut masuk dalam. Yang muncul cuma sedikit.
+b0 Terus Mamang ngapain?
+eg0 Betulkan bubu, tidur siang, betulkan bubu lagi. Kalau sawah istirahat, orangnya jangan sok rajin.
+# emas | h2-10
+eg0 Jang, belut emas itu betul ada. Mamang pernah lihat waktu umur sepuluh.
+b0 Ditangkap?
+eg0 Mamang melongo. Dia juga melongo. Terus sama-sama pergi.
+b1 Sejak itu dicari?
+eg1 Empat puluh tahun, Jang. Kalau suatu hari dapat, Mamang malah bingung mau ngapain besoknya.
+`;
+OBR_TXT.iyah = `
+# gosip
+iy0 Kang, di kebun teh itu kabar lebih cepat dari angin.
+b0 Masa, Ceu?
+iy0 Tadi pagi saya bersin di ujung sana. Sampai ujung sini kabarnya saya sudah dirawat.
+b1 Hahaha! Terus?
+iy1 Ada yang menjenguk, bawa pisang. Ya saya makan, sayang.
+# topi
+iy0 Topi caping ini bukan cuma buat panas, Kang.
+b0 Buat apa lagi?
+iy0 Buat ketiduran. Dari jauh kelihatannya masih metik.
+# jari
+iy0 Jari pemetik itu punya mata sendiri. Saya bisa metik sambil merem.
+b1 Serius?
+iy0 Kemarin dicoba. Yang kepetik kancing baju Bi Cucu.
+# dacin
+iy0 Dacin ini nggak pernah bohong. Yang bohong itu keranjangnya.
+b0 Maksudnya?
+iy0 Ada yang keranjangnya berat sekali. Dibuka, isinya bekal, payung, sama radio.
+b1 Siapa itu, Ceu?
+iy1 …Saya, Kang. Waktu masih baru.
+# hujan | hujan | u1
+iy0 Hujan begini kami berteduh sambil cerita hantu kebun.
+b0 Ceu Iyah takut?
+iy0 Saya yang cerita, Kang. Terus saya sendiri yang minta diantar pulang.
+# ngijih | ngijih | u1
+iy0 Musim hujan pucuknya cepat sekali tumbuh. Kemarin dipetik, hari ini sudah melambai lagi.
+b0 Capek, dong.
+iy1 Capek, tapi senang. Daripada nunggu pucuk, mending dikejar pucuk.
+# ibu | h2-10
+iy0 Saya metik dari umur dua belas, ikut Ema. Barisannya itu, yang dekat pohon besar.
+b0 Masih barisan yang sama?
+iy0 Masih. Kadang saya ngomong sendiri di situ. "Ma, tahun ini pucuknya bagus."
+iy1 Nggak dijawab. Tapi besoknya pucuknya lebih bagus. Mungkin itu jawabannya, Kang.
+# teh | h3-10
+iy0 Lucu, ya, Kang. Empat puluh tahun metik teh, saya jarang minum yang bagusnya.
+b0 Kenapa, Ceu?
+iy0 Yang bagus dijual. Yang di rumah remukannya.
+b0 Nanti kuolahkan satu bungkus. Yang paling bagus, buat Ceu Iyah.
+iy1 Aduh, Kang… nanti saya seduhnya pakai cangkir tamu, deh.
+`;
+OBR_TXT.wira = `
+# mesin
+wr0 Mesin gulung itu lebih tua dari Abah, Jang. Namanya Nyonya Mina.
+b1 Mesinnya punya nama?
+wr0 Kalau pagi harus disapa dulu. Kalau tidak, macet.
+b0 Abah pernah lupa?
+wr1 Sekali. Seharian mogok. Abah minta maaf, pakai minyak oli, langsung jalan.
+# cicip
+wr0 Abah mencicipi empat puluh cangkir sehari.
+b2 Semuanya diminum?
+wr0 Diseruput, dibuang. Kalau ditelan semua, malamnya Abah bisa menghitung bintang satu-satu.
+# jam
+wr0 Jam di pabrik itu telat sepuluh menit. Sejak dulu.
+b0 Nggak dibetulkan?
+wr0 Pernah. Semua orang jadi bingung, datangnya kecepatan. Ya sudah, dibuat telat lagi.
+# wangi
+wr0 Istri Abah bilang, baju Abah dicuci tiga kali juga tetap wangi teh.
+b1 Enak, dong.
+wr0 Yang repot lebah, Jang. Pulang kerja Abah diantar sampai rumah.
+# hujan | hujan | u1
+wr0 Hujan begini daun masuk pabrik basah semua. Layunya lama.
+b0 Jadi harus sabar, ya, Bah.
+wr0 Teh itu memang pekerjaan menunggu. Yang tidak sabar, kerja di pabrik petasan saja.
+# halodo | halodo | u1
+wr0 Kemarau pucuknya sedikit, tapi rasanya paling pekat.
+b0 Kok bisa?
+wr0 Dia susah payah hidupnya. Orang juga begitu. Yang pernah kering, obrolannya lebih berisi.
+# merah | h2-10
+wr0 Teh hijau sama teh merah itu dari pohon yang sama. Bedanya cuma cara ditunggu.
+b0 Yang merah lebih lama, ya.
+wr0 Dulu Abah kira teh merah itu teh hijau yang gagal. Ternyata dia cuma butuh waktu.
+wr1 Kamu dulu dari kota datang ke sini, hijau atau merah?
+b1 Kayaknya lagi proses, Bah.
+# murid | h3-10
+wr0 Anak muda sekarang jarang mau kerja di pabrik teh. Katanya sepi.
+b0 Abah sedih?
+wr0 Abah juga bilang begitu waktu umur dua puluh. Terus Abah coba kerja di kota. Tiga bulan.
+b0 Terus pulang?
+wr1 Karena kangen suara Nyonya Mina. Jangan bilang istri Abah, dia tahunya karena kangen dia.
+`;
+OBR_TXT.rahman = `
+# daeng
+rh1 Tahu kau, di kampungku perahu dibuat dulu lambungnya, baru rangkanya.
+b2 Terbalik, Daeng?
+rh0 Orang luar bilang begitu. Kami bilang, "Yang penting sampai." Dan sampai. Ratusan tahun.
+# logat
+rh0 Waktu baru datang ke sini, aku bilang "iye'" terus. Dikira setuju semua.
+b0 Memangnya ditanya apa?
+rh0 Ditanya, mau jadi bendahara arisan?
+b1 Terus jadi?
+rh1 Tujuh tahun, sampai sekarang.
+# kopi
+rh0 Nelayan Jawa bawa kopi. Aku bawa sarabba. Jahe, gula merah, santan.
+b1 Enak buat subuh.
+rh0 Pak Darsono sekali minum, langsung buka jaket. Di tengah laut. Jam tiga pagi.
+# tangan
+rh0 Lihat telapak tanganku. Ini bekas tuna pertama. Ini bekas tuna paling besar.
+b0 Yang di jempol?
+rh0 Itu bekas buka kaleng ikan. Yang itu paling sakit.
+# hujan | hujan | u1
+rh0 Kalau hujan di laut, dengar arahnya. Hujan yang benar suaranya merata.
+b0 Kalau tidak merata?
+rh0 Berarti ada angin di belakangnya. Kau pulang. Jangan pakai tapi.
+# bintang | pagi
+rh0 Subuh tadi bintangnya terang. Kakekku berlayar cuma pakai itu.
+b0 Tanpa kompas?
+rh0 Tanpa. Aku pernah coba. Dapat jalan pulang juga.
+b1 Hebat!
+rh1 Pulangnya ke pelabuhan orang lain, tapi orangnya baik-baik.
+# pulang | h2-10
+rh0 Anakku di Sinjai sudah kelas enam. Dia ukur tingginya di tiang rumah. Dikirim fotonya tiap bulan.
+b0 Daeng kapan pulang?
+rh0 Habis musim tuna. Selalu begitu jawabku.
+rh1 Tahun ini aku sudah beli tiketnya duluan. Biar musimnya yang menyesuaikan aku.
+# sama | h4-10
+rh0 Orang tanya, kau orang mana? Dulu kujawab Sinjai. Sekarang aku berpikir dulu.
+b0 Aku juga begitu. Malang, tapi hatiku banyak di Saguling.
+rh0 Kakekku bilang, pelaut punya satu kampung lahir, dan banyak kampung tempat orang menyisakan nasi.
+rh1 Di sini aku disisakan nasi terus, Dambi.
+`;
+OBR_TXT.darsono = `
+# kapal
+dn0 Kapalku iki tak cat dhewe, Le. Birunya pas, to?
+b1 Bagus, Pak. Yang hijau di pojok itu?
+dn0 Catnya habis. Minta sisa cat sekolahnya Yuni.
+dn1 Sekarang kalau melaut, kapalku ono ijo-ijone koyo kelas siji SD.
+# radio
+dn0 Radio kapal iku rusak, Le. Cuma dapat satu siaran.
+b0 Siaran cuaca?
+dn0 Siaran campursari. Ikan-ikan sampai hafal.
+b1 Malah mendekat, nggak?
+dn1 Nek lagune sedih, mendekat. Aku yakin.
+# solar
+dn0 Sebelum berangkat, yang dicek tiga: solar, pelampung, sama cangkem awak kapal.
+b0 Cangkem?
+dn0 Yang sukanya sesumbar, "Hari ini pasti dapat banyak." Itu tak suruh diam dulu.
+# ombak
+dn0 Ombak itu jangan dilawan dari depan persis, Le. Miring sedikit.
+b0 Biar nggak terbalik?
+dn0 Iyo. Sama kalau bojomu lagi nesu. Datang dari samping, bawa gorengan.
+# hujan | hujan | u1
+dn0 Langit ngene iki aku ora budhal. Wis pernah ngeyel sepisan, kapok.
+b0 Waktu itu kenapa, Pak?
+dn0 Ombaknya lewat di atas kepala. Aku janji, kalau pulang selamat, tak dengarkan omongane bojoku.
+b1 Ditepati?
+dn1 Sampai sekarang. Ternyata rezekinya malah tambah.
+# ngijih | ngijih | u1
+dn0 Musim angin begini banyak kapal parkir. Nelayane dadi tukang kabeh.
+b1 Bapak juga?
+dn0 Aku betulkan kandang ayam. Ayamnya sekarang malah pindah ke rumah tetangga.
+# yuni | h2-10
+dn0 Yuni pengin dadi ahli laut. Aku ini ahli laut juga, tapi nggak pakai sekolah.
+b0 Bapak senang?
+dn0 Senang. Kemarin dia njelaske arus ke aku. Pakai gambar panah-panah.
+dn1 Aku wis ngerti kabeh, Le. Tapi aku pura-pura takon. Ben dijelasno maneh.
+# hilang | h4-10
+dn0 Kancaku ono sing ora mulih, Le. Wis suwe. Namanya masih tak tulis di dinding kapal, di dalam.
+b0 …Yang ukiran kecil itu, Pak?
+dn0 Iyo. Nek berangkat, tak tepuk pisan.
+dn0 Makane aku cerewet soal pelampung. Aku wis ora gelem nulis jeneng maneh.
+`;
+OBR_TXT.tini = `
+# suara
+ti1 Suaraku iki modal, Mas. Nek aku mbengok, sak pelabuhan krungu.
+b0 Kalau di rumah juga begitu, Bu?
+ti0 Nang omah aku meneng. Anakku takon, "Ibu lara, ta?"
+# nawar
+ti0 Onok bakul anyar, nawar tuna karo nangis. Anaknya banyak, katanya.
+b0 Dikasih murah?
+ti0 Tak kasih. Besoke nangis maneh, anake tambah siji.
+b2 Lho, semalam tambah satu?
+ti1 Saiki tak takoni jenenge siji-siji. Langsung bayar penuh.
+# buku
+ti0 Catatanku iki rapi, Mas. Sing utang tak tulis abang.
+b1 Banyak merahnya, Bu.
+ti0 Iyo. Nek dideloki suwe-suwe koyo taman mawar.
+# kucing
+ti0 Kucing TPI iku wis ora doyan iwak cilik. Maunya tongkol.
+b1 Pilih-pilih!
+ti0 Kemarin tak kasih teri, dia ndelok aku. Suwe. Aku sing dadi isin.
+# hujan | hujan | u1
+ti0 Hujan begini kapalnya sedikit yang masuk. Lelangnya sepi.
+b0 Ibu istirahat, dong.
+ti0 Ora iso meneng aku, Mas. Mau isuk aku nglelang kursi plastik. Payu telu.
+# langka | langka | u3
+ti2 Lho, Mas! Kata orang-orang sampeyan entuk {ikan}? Kok ora digowo mrene?
+b1 Hahaha, lain kali, Bu.
+ti1 Aku wis latihan mbengok jenenge, lho. Ben gagah pas dilelang!
+# pertama | h2-10
+ti0 Aku dodol iwak ket umur pitulas, Mas. Bapakku lara, adikku telu.
+b0 Berat, ya, Bu.
+ti0 Dina pertama aku diapusi, rugi kabeh. Mulih, nangis, sesuke budhal maneh.
+ti1 Adikku telu-telune saiki sarjana. Nek kondangan, aku lungguh paling ngarep.
+# adil | h3-10
+ti0 Nelayan iku kadang ora ngerti rego, Mas. Gampang diakali.
+b0 Ibu nggak pernah tergoda?
+ti0 Tau. Sepisan. Duite tak nggo tuku gelang. Gelange tak deleng, ora seneng.
+ti0 Tak dol maneh, tak balekno. Ket iku timbanganku tak deh ngarep, ben kabeh weruh.
+`;
+OBR_TXT.darmi = `
+# sambal
+dm0 Mas, sambal saya kebanyakan cabai lagi?
+b2 Huah… nggak, Bu. Pas.
+dm1 Matanya sampai berair begitu. Bapaknya Yuni juga selalu bilang pas. Sambil minum sekendi.
+# sapu
+dm0 Sapu saya ini paling cepat rusak se-kampung.
+b0 Karena halamannya luas?
+dm0 Karena suami saya nelayan, Mas. Kalau dia telat, saya menyapu.
+# jagung
+dm0 Nasi jagung itu dulu makanan orang susah. Sekarang orang kota datang jauh-jauh mau bayar.
+b1 Memang enak, Bu.
+dm1 Saya jadi bingung. Dulu saya susah apa sudah kaya, ya?
+# tamu
+dm0 Kemarin ada tamu kota menginap. Tanya, "Bu, AC-nya mana?" Saya buka jendela.
+b1 Terus?
+dm0 Jam dua malam dia bangunkan saya, minta selimut tambahan. Katanya AC-nya kedinginan.
+# hujan | hujan | u1
+dm0 Kalau hujan begini saya masak banyak, Mas. Bapak nggak melaut, Yuni nggak ke mana-mana.
+b1 Jadi lengkap, ya.
+dm1 Iya. Gentengnya bocor satu. Saya taruh ember. Bunyinya malah enak, kayak ikut makan.
+# yuni
+dm0 Mas, kalau Yuni tanya macam-macam, jawab sebisanya saja, nggih.
+b0 Pertanyaannya kadang susah, Bu.
+dm0 Kemarin dia tanya, ikan tahu nggak kalau dia basah. Saya sampai gosong gorengannya.
+# kenal | h2-10
+dm0 Dulu Bapaknya Yuni melamar saya bawa cakalang dua ekor. Bapak saya tanya, "Kerjamu apa?"
+b1 Dijawab apa?
+dm0 "Nelayan, Pak. Tapi saya selalu pulang." Itu saja.
+dm1 Sudah lima belas tahun. Belum pernah bohong dia, Mas. Cuma sering telat.
+# lampu | h3-10
+dm0 Lampu teras itu nggak pernah saya matikan kalau Bapak di laut. Boros, kata tetangga.
+b0 Dari laut kelihatan, Bu?
+dm0 Kelihatan, katanya. Paling kecil, paling kiri.
+dm1 Sejak Mas Dambi sering ikut melaut, saya nyalakan dua. Yang satu lagi itu punya sampeyan.
+`;
+OBR_TXT.sarni = `
+# lalat
+sr0 Musuhku iku siji, Le: laler.
+b1 Banyak, Mbok?
+sr0 Wingi tak kipasi seharian. Sore tak itung, sing kalah lenganku.
+# asin
+sr0 Kabeh wong takon, "Mbok, rahasiane opo?" Tak jawab, uyah.
+b0 Cuma garam?
+sr0 Karo srengenge. Nanging srengenge ora iso didol, dadi ora tak critakno.
+# resep
+sr0 Iwak asin iku yen kesusu dadi mambu. Yen kesuwen dadi sandal.
+b1 Sandal?
+sr1 Pernah tak lali seminggu. Ditokok palu ora pecah. Saiki dadi ganjel lawang.
+# kucing
+sr0 Kucing oren kae wis ping telu nyolong. Tak uber, mlayu. Tak tinggal turu, teko maneh.
+b0 Diusir saja, Mbok.
+sr0 Ora tego. Tak kei jatah dhewe. Saiki dheweke sing njogo jemuran seko kucing liyane.
+# hujan | hujan | u1
+sr2 Udan, Le! Terpal! Endi terpale?
+b2 Sudah ditutup semua, Mbok!
+sr1 Oh, iyo. Awake dhewe wae sing kudanan. Yo wis, lungguh, ngrungokno udan.
+# halodo | halodo | u1
+sr1 Panas ngene iki, Le, srengenge lagi sregep. Iwak cepet garing.
+b0 Mbok nggak kepanasan?
+sr0 Wis garing ket biyen. Ora iso luwih garing maneh, hehe.
+# suami | h2-10
+sr0 Bojoku biyen nelayan. Sekarang wis tenang nang kono.
+b0 …Mbok kangen?
+sr0 Saben isuk. Nanging nek jemuran wis kebak, koyo krungu suarane: "Apik, Ni, ojo nganti kudanan."
+# sekolah | h3-10
+sr0 Ragilku lulus guru, Le. Gajine cilik, nanging bangga.
+b1 Mbok pasti bangga juga.
+sr0 Nang wisuda, kancane takon, "Ibumu kerjo opo?" Jawabe banter, "Ibuku ngasinke iwak!"
+sr1 Sak gedung nyawang aku. Ambuku mungkin yo isih ono. Aku ngadeg jejeg, Le.
+`;
+OBR_TXT.wati = `
+# cepet
+wt1 Mas, aku wis mari bagianku. Saiki tak balapan karo jam.
+b1 Siapa yang menang, Bu?
+wt0 Jamnya curang. Baterainya baru.
+# gorengan
+wt0 Ono rumuse, Mas. Siji gorengan podo karo sepuluh kaleng.
+b0 Kalau dua gorengan?
+wt1 Yo lima kaleng. Soale sing lima maneh tak enggo mangan.
+# saus
+wt0 Sausnya muncrat ke tembok kemarin. Bentuknya mirip Pak Lurah.
+b2 Sudah dibersihkan?
+wt0 Durung wani, Mas. Mosok Pak Lurah diusap-usap.
+# bojo
+wt0 Bojoku melaut, aku nang kene. Sing dicekel podo-podo iwak.
+b0 Kalau di rumah ngobrolin apa?
+wt1 Iwak. Wingi janji ora ngomong iwak sedino. Meneng-menengan sampek bengi.
+# hujan | hujan | u1
+wt0 Untung saiki nyambut gawene nang njero, Mas. Biyen nek udan, mlayu-mlayu nutup terpal.
+b1 Sudah nggak kangen, dong?
+wt0 Kangen sithik. Mlayune bareng-bareng karo ngguyu.
+# tabung | h2-10
+wt0 Gajiku tak celengi, Mas. Nang kaleng sarden bekas.
+b0 Buat apa, Bu?
+wt0 Anakku pengin sepatu bal-balan. Sing ono paku-pakune ngisore.
+wt1 Wis kebak rong kaleng. Sepatu siji, bola siji. Bojoku ora ngerti, arep tak gawe kejutan.
+`;
+OBR_TXT.imah = `
+# label
+im0 Kang, label yang ini miring sedikit. Setengah mili.
+b0 Nggak kelihatan, Teh.
+im0 Sekarang Akang tahu, kan? Nah, pasti kelihatan terus.
+b2 …Iya. Aduh. Sekarang kelihatan.
+# hitung
+im0 Saya kalau jalan suka menghitung langkah. Dari rumah ke sini dua ribu empat ratus dua belas.
+b1 Hafal, ya!
+im0 Kemarin dua ribu empat ratus tiga belas. Saya balik lagi, cari salahnya di mana.
+# ciletuh
+im0 Di Ciletuh, ikan asin dijemur sambil lihat laut. Di sini sambil lihat mesin.
+b0 Kangen kampung, Teh?
+im1 Sedikit. Makanya saya tempel gambar pantai di depan oven. Jadi serasa panas beneran.
+# wati
+im0 Bu Wati itu cepat, saya teliti. Kalau digabung jadi satu orang, bagus sekali.
+b1 Kalau dibalik?
+im0 Lambat dan berantakan. Itu kami berdua kalau belum sarapan, Kang.
+# hujan | hujan | u1
+im0 Kalau hujan, kardusnya jangan ditaruh di lantai, Kang. Lembap.
+b0 Sudah Teteh pindahkan semua?
+im1 Sudah. Sekalian saya urutkan menurut tinggi. Yang pendek di depan, biar kelihatan semua waktu difoto.
+# surat | h2-10
+im0 Ibu saya nggak bisa baca, Kang. Jadi kalau kirim kabar, saya kirim kaleng.
+b0 Kaleng sarden?
+im0 Di tutupnya saya tempel bintang. Satu bintang artinya sehat. Dua bintang artinya betah.
+im1 Bulan ini saya tempel tiga. Ibu pasti bingung, terus senyum-senyum sendiri.
+`;
+OBR_TXT.ibu = `
+# rantang
+ibu0 Le, rantang Ibu yang hijau di kamu, ya?
+b2 Ehm… yang mana, Bu?
+ibu0 Yang Ibu kasih waktu kamu berangkat ke Jakarta. Lima tahun lalu.
+b0 …Masih ada, Bu. Kupakai tempat kail.
+ibu1 Oalah. Ya sudah. Yang penting masih dipakai.
+# tetangga
+ibu0 Tadi tetangga tanya, "Dambi kerja apa sekarang?" Ibu jawab, "Mancing."
+b0 Terus mereka bilang apa?
+ibu0 "Kasihan." Ibu jawab lagi, "Iya, kasihan ikannya."
+b1 Hahaha! Ibu!
+# makan
+ibu0 Sudah makan?
+b0 Sudah, Bu.
+ibu0 Makan apa?
+b0 Mi cup.
+ibu0 Ibu tanya lagi, ya, Le. Sudah makan?
+# kecil
+ibu1 Kamu waktu kecil pernah mancing di bak mandi, Le. Dua jam.
+b1 Dapat apa?
+ibu0 Dapat sikat gigi Bapakmu. Kamu bangga sekali. Minta digoreng.
+# telepon
+ibu0 Ibu sudah bisa kirim gambar di HP, Le. Kemarin Ibu kirim ke kamu.
+b0 Yang gambarnya gelap semua itu, Bu?
+ibu0 Itu rawon.
+b1 Oh. Pantas.
+# hujan | hujan | u1
+ibu0 Payungnya mana, Le?
+b0 Nggak deras, kok, Bu.
+ibu0 Ibu nggak tanya derasnya. Ibu tanya payungnya.
+# pingsan | pingsan | u3
+ibu2 Le, Ibu dengar kamu pingsan. Kenapa Ibu tahunya dari orang lain?
+b0 Aku takut Ibu khawatir.
+ibu0 Khawatir itu pekerjaan Ibu, Le. Sudah dua puluh tahun lebih. Jangan diambil alih.
+b0 …Maaf, Bu. Lain kali aku kabari duluan.
+ibu1 Nah. Sekarang duduk. Ibu ambilkan nasi.
+# malam | h2-10
+ibu0 Waktu kamu di Jakarta, tiap malam Ibu lihat ramalan cuaca Jakarta.
+b0 Buat apa, Bu?
+ibu0 Kalau hujan, Ibu doakan kamu nggak lembur. Kalau panas, Ibu doakan AC-nya nyala.
+b0 …Aku nggak pernah tahu.
+ibu1 Sekarang Ibu lihat cuaca Saguling. Lebih enak, Le. Doanya tinggal satu: semoga ikannya banyak.
+# bangga | h4-10
+ibu0 Ibu dulu pengin kamu kerja kantoran, Le. Pakai kemeja, duduk, aman.
+b0 Ibu kecewa?
+ibu0 Ibu simpan foto hari pertamamu kerja. Kamu senyum, tapi matanya nggak ikut.
+ibu1 Kemarin Ibu ganti fotonya. Yang kamu pegang ikan. Matanya sampai hilang saking senyumnya.
+`;
+OBR_TXT.tejo = `
+# helm
+tj0 Helm kuning ini sudah menyelamatkan saya tiga kali, Mas.
+b2 Kejatuhan bata?
+tj0 Mangga. Tiga-tiganya mangga. Pohon tetangga proyek.
+# ukur
+tj0 Ukur dua kali, potong satu kali. Itu ilmu bapak saya.
+b0 Kalau ukurnya beda?
+tj1 Nah, itu baru ukur yang ketiga. Yang keempat biasanya minum kopi dulu.
+# tukang
+tj0 Tukang saya, si Gendon, bisa tidur di atas perancah sambil berdiri.
+b2 Bahaya, Mas!
+tj0 Makanya saya ikat. Pas bangun, dia kira lagi kerja. Langsung ngecat lagi.
+# retak
+tj0 Tembok retak itu kayak orang ngomel, Mas. Jangan langsung ditutup. Dicari dulu sebabnya.
+b0 Kalau sudah ketemu?
+tj1 Baru ditutup. Sama seperti di rumah. Biasanya sebabnya saya.
+# maket
+tj0 Maket rumah impian saya tambah satu kamar, Mas.
+b1 Anaknya mau nambah?
+tj0 Bukan. Anak saya bilang, "Pak, buat kamar Bapak. Bapak tidurnya di sofa terus."
+# hujan | hujan | u1
+tj0 Hujan begini cor-coran libur. Semen itu manja, Mas.
+b0 Jadi ngapain, Mas?
+tj0 Saya gambar. Dari tadi gambar atap. Lucu, ya. Kalau hujan, yang kepikiran atap.
+# warisan | h2-10
+tj0 Saya kalau lewat bangunan lama buatan saya, suka berhenti sebentar.
+b0 Mengecek retaknya?
+tj0 Mendengar. Ada yang suara anak-anak, ada yang suara orang masak.
+tj1 Orangnya nggak kenal saya, Mas. Nggak apa-apa. Temboknya kenal.
+# sekolah | h3-10
+tj0 Anak saya yang besar masuk teknik sipil, Mas. Kemarin dia mengoreksi hitungan saya.
+b1 Benar hitungannya?
+tj0 Benar. Saya kelebihan besi empat batang.
+tj1 Saya pura-pura cemberut. Padahal di kamar mandi saya joget, Mas.
+`;
+OBR_TXT.bayu = `
+# klakson
+by0 Mas, orang beli mobil itu yang dicoba pertama apa, coba?
+b0 Mesinnya?
+by0 Klaksonnya. Selalu. Saya sampai pakai penutup telinga.
+# tidur
+by0 Kemarin ada bapak-bapak mencoba kursi mobil. Direbahkan, merem.
+b1 Nyaman, ya.
+by0 Nyaman. Dua jam. Istrinya menunggu di depan, dikira lagi tawar-menawar.
+# parkir
+by0 Saya jualan mobil, Mas. Tapi jujur, saya nggak bisa parkir paralel.
+b2 Terus yang menguji SIM?
+by1 Makanya ujiannya parkir lurus. Hehe. Jangan bilang siapa-siapa.
+# wangi
+by0 Pengharum mobil paling laku itu rasa kopi, Mas.
+b0 Aku malah bau ikan terus.
+by1 Wah, itu langka! Saya sebut edisi pesisir. Nggak bisa dipalsukan.
+# hujan | hujan | u1
+by0 Hujan begini showroom ramai, Mas. Penuh.
+b1 Laris, dong.
+by0 Berteduh semua. Tapi saya kasih teh, saya kasih brosur. Tahun lalu satu orang jadi beli. Payungnya ketinggalan, mobilnya kebeli.
+# motor | h2-10
+by0 Saya dulu ngamen, Mas. Di lampu merah depan sana.
+b0 Di sini?
+by0 Iya. Saya hafal semua merek dari bawah. Ada satu bapak tiap hari buka kaca, tanya, "Sudah makan?"
+by1 Dia yang punya showroom ini. Jadi kalau ada pengamen lewat, Mas, saya yang buka pintu.
+`;
+OBR_TXT.darto = `
+# kentongan
+dt0 Kentongan ini ada bahasanya, Mas. Satu kali, aman. Dua kali, waspada. Tiga kali…
+b2 Bahaya?
+dt0 Tiga kali itu saya minta kopi. Bu Lumi sudah hafal.
+# maling
+dt0 Kemarin malam ada yang manjat pagar. Saya kejar!
+b2 Maling?
+dt0 Pak RW. Lupa bawa kunci.
+b1 Hahaha! Terus?
+dt1 Saya bantu dorong dari bawah. Nyangkut sarungnya.
+# kucing
+dt0 Kucing belang itu tiap malam ikut saya ronda, Mas. Jalannya di depan.
+b0 Jadi asisten, ya.
+dt0 Asisten apa. Dia yang pegang rute. Saya belok kiri, dia duduk sampai saya ikut kanan.
+# tamu
+dt0 Tamu wajib lapor, Mas. Kemarin ada yang lapor dengan sangat lengkap.
+b0 Siapa?
+dt1 Anak kecil kelas dua. Lapor mau main ke rumah temannya, pulang jam lima, bawa dua kelereng.
+# hujan | hujan | u1
+dt0 Hujan begini rondanya sambil nyanyi, Mas. Biar maling tahu saya nggak takut.
+b1 Lagunya apa?
+dt0 Keroncong. Kata warga, malingnya nggak takut, tapi nggak tega.
+# malamsekali | malam | u1
+dt0 Jam segini yang masih nyala cuma tiga rumah. Yang satu mahasiswa skripsi, yang satu bayi baru lahir.
+b0 Yang satu lagi?
+dt1 Pos saya. Kalau saya padam, yang dua itu jadi sendirian.
+# bangga | h2-10
+dt0 Saya dulu pengin jadi tentara, Mas. Tinggi saya kurang dua senti.
+b0 Kecewa, Pak?
+dt0 Lama. Terus suatu malam ada ibu-ibu bilang, "Saya bisa tidur karena dengar kentongan Bapak."
+dt1 Dua senti itu nggak ada apa-apanya, Mas.
+`;
+OBR_TXT.lumi = `
+# uduk
+lm0 Mas, nasi uduk itu santannya jangan pelit. Nanti nasinya tersinggung.
+b1 Nasi bisa tersinggung, Bu?
+lm1 Bisa. Jadi pera. Diajak ngomong juga diam.
+# subuh
+lm0 Saya bangun jam dua. Yang bangun duluan di gang ini cuma saya sama ayam Pak Slamet… bukan, ayam Pak RT.
+b0 Siapa yang lebih pagi?
+lm0 Saya. Sekarang ayamnya yang kaget.
+# langganan
+lm0 Ada mahasiswa tiap hari beli nasi saja. Tanpa lauk.
+b0 Lagi irit, ya, Bu.
+lm0 Saya taruh telur di bawah nasinya. Saya tutup rapat.
+lm1 Besoknya dia datang lagi. Nggak bilang apa-apa, tapi meja saya dilap sampai kinclong.
+# sambal
+lm0 Kemarin ada yang minta sambalnya dipisah. Terus minta tambah. Terus minta tambah.
+b1 Doyan, ya.
+lm1 Akhirnya nasinya yang saya pisah, Mas.
+# hujan | hujan | u1
+lm0 Hujan begini orang malas masak. Rezeki saya, Mas!
+b1 Ramai, Bu?
+lm0 Ramai yang WA. "Bu, sisakan, ya." Semua minta disisakan. Kalau semua disisakan, yang dijual apa?
+# lulus | h2-10
+lm0 Lihat foto-foto di dinding itu, Mas? Itu mahasiswa yang dulu langganan. Semua pakai toga.
+b0 Banyak sekali, Bu.
+lm0 Saya ini nggak tamat SD. Tapi tiap tahun saya punya yang wisuda.
+lm1 Yang paling pojok itu sekarang dokter. Kalau pulang, pesannya tetap: nasi uduk, tanpa lauk. Ngeledek dia.
+`;
+OBR_TXT.nisa = `
+# jarum
+ns0 Mas, yang paling takut jarum suntik itu siapa, coba?
+b0 Anak kecil?
+ns0 Bapak-bapak bertato. Kemarin ada yang pegangan tiang infus sambil baca doa keras-keras.
+b1 Terus disuntik?
+ns1 Belum, Mas. Baru saya buka kapasnya.
+# sayur
+ns0 Hari ini sudah makan sayur?
+b0 …Daun bawang dihitung?
+ns0 Di mana daun bawangnya?
+b2 Di mi.
+ns1 Saya catat, ya: pasien bandel, tapi jujur.
+# tulisan
+ns0 Tugas saya yang paling berat bukan jaga malam, Mas. Tapi membaca tulisan dr. Hendri.
+b1 Separah itu?
+ns0 Kemarin saya kira resep. Ternyata dia menggambar ikan.
+# novel
+ns0 Saya lagi baca novel. Tokohnya sakit parah di bab tiga.
+b0 Sedih, dong.
+ns0 Saya kesal, Mas. Dosis obatnya salah. Saya sampai kirim surat ke penulisnya.
+# malamjaga | malam | u1
+ns0 Jaga malam itu sepi, Mas. Yang bunyi cuma jam dinding sama dengkuran Pak satpam.
+b0 Nggak ngantuk?
+ns1 Ngantuk. Makanya saya susun kapas menurut ukuran. Sudah tiga kali malam ini.
+# hujan | hujan | u1
+ns0 Mas kehujanan? Sini, duduk. Handuknya di situ.
+b0 Nggak apa-apa, Sus. Cuma basah sedikit.
+ns0 "Nggak apa-apa" itu kalimat yang paling sering saya dengar sebelum orang bersin tujuh kali.
+# pingsan | pingsan | u3
+ns2 Mas Dambi. Duduk. Saya mau marah sebentar.
+b0 …Iya, Sus.
+ns0 Badan itu bukan perahu sewaan, Mas. Nggak bisa dikembalikan kalau rusak. Cuma punya satu.
+b0 Maaf. Aku janji makan teratur.
+ns1 Sudah. Marahnya selesai. Ini roti, dari saya, bukan dari klinik.
+# kenapa | h2-10
+ns0 Dulu Nenek saya sakit, Mas. Ada suster yang tiap malam membetulkan selimutnya. Padahal nggak diminta.
+b0 Jadi Suster ingin seperti itu?
+ns0 Saya lupa nama obatnya, lupa nama penyakitnya. Yang saya ingat cuma selimut itu.
+ns1 Makanya kalau jaga malam saya keliling terus. Selimut itu obat juga, Mas.
+`;
+OBR_TXT.hendri = `
+# resep
+hn0 Dambi, saya mau tulis resep buat kamu. Tidur delapan jam, tiga kali sehari.
+b1 Dok, itu nggak muat.
+hn0 …Benar. Saya memang kurang tidur.
+# pelampung
+hn0 Tadi ada pasien cerita panjang sekali. Saya mengangguk-angguk. Terus saya sadar.
+b0 Sadar apa, Dok?
+hn0 Saya mengangguk karena membayangkan pelampung.
+b1 Pasiennya tahu?
+hn1 Dia tanya, "Umpannya apa, Dok?" Ternyata pemancing juga.
+# tensi
+hn0 Tensi orang itu naik di tiga tempat: di jalan macet, di kantor, dan di ruang saya.
+b0 Turunnya di mana?
+hn1 Di pinggir danau. Sayang danau tidak bisa dimasukkan ke kapsul.
+# kopi
+hn0 Saya larang pasien minum kopi lebih dari dua gelas.
+b0 Dokter sendiri?
+hn0 Satu gelas. Gelasnya dari istri saya. Muat satu liter.
+# hujan | hujan | u1
+hn0 Hujan begini yang datang pasti batuk, pilek, dan orang yang mengaku tidak kehujanan.
+b1 Padahal rambutnya basah?
+hn0 Padahal ada daun di kepalanya, Dambi.
+# ikan | h2-10
+hn0 Sudah tiga bulan saya mancing tiap Sabtu. Dapat nol.
+b1 Dokter nggak bosan?
+hn0 Kemarin akhirnya ada yang menyambar. Besar. Saya panik, joran saya serahkan ke anak kecil di sebelah.
+b2 Terus?
+hn1 Dia dapat, saya yang difoto. Di klinik orang-orang masih memberi selamat. Saya belum sanggup jujur.
+# pasien | h3-10
+hn0 Dulu saya mengukur hari dari berapa pasien yang sembuh. Lama-lama berat.
+b0 Karena tidak semuanya sembuh?
+hn0 Iya. Lalu ada seorang kakek bilang, "Dok, saya ke sini bukan minta sembuh. Saya senang didengarkan."
+hn1 Sejak itu kursi pasien saya ganti yang lebih empuk.
+`;
+OBR_TXT.ahong = `
+# putus
+ah0 Dambi, senar Koh putus tiga kali sama ikan kumis itu. Kamu tahu apa yang Koh rasakan?
+b0 Kesal?
+ah0 Bangga. Yang mengalahkan Koh bukan sembarangan ikan.
+b1 Yang ketiga kalinya juga bangga?
+ah1 Yang ketiga Koh nangis, hahaha.
+# pembeli
+ah0 Ada anak muda masuk, tanya, "Koh, umpan yang pasti dapat apa?"
+b0 Dijawab apa?
+ah0 Koh tunjuk pasar ikan di seberang.
+# kail
+ah0 Kail kecil itu jangan diremehkan. Koh pernah dapat patin besar pakai kail nomor dua belas.
+b2 Kok kuat?
+ah0 Bukan kuat. Patinnya sopan.
+# istri
+ah0 Istri Koh bilang, toko ini isinya sama dengan rumah. Joran semua.
+b1 Terus disuruh pilih?
+ah0 Iya. "Joran atau aku." Koh jawab, "Lho, yang pegang ujung jorannya kan kamu."
+b1 Lolos?
+ah1 Lolos. Tapi joran di kamar mandi harus keluar.
+# hujan | hujan | u1
+ah0 Hujan begini pembeli cuma lihat-lihat. Koh juga cuma lihat-lihat mereka.
+b0 Jadi saling lihat, dong.
+ah1 Ada yang malu, akhirnya beli pelampung satu. Koh kasih diskon karena sudah menemani.
+# langka | langka | u3
+ah2 Kamu dapat {ikan}? Pegang dulu, pegang dulu. Ceritanya jangan di pintu. Duduk.
+b1 Cuma cerita, Koh. Ikannya nggak kubawa.
+ah0 Cerita lebih awet. Ikan di foto itu lama-lama pudar. Ikan di cerita lama-lama malah tambah besar.
+# ayah | h2-10
+ah0 Toko ini dulu toko kelontong Papa. Koh diam-diam taruh satu joran di pojok.
+b0 Papa Koh marah?
+ah0 Marah. Besoknya jorannya laku. Papa diam, terus bilang, "Taruh dua."
+ah1 Sekarang kelontongnya yang tinggal satu rak di pojok. Koh nggak pernah pindahkan. Itu rak Papa.
+# tua | h3-10
+ah0 Mata Koh sudah susah masukkan senar ke lubang kail.
+b0 Sini, kubantu.
+ah0 Dulu Koh yang masukkan buat orang-orang tua di sini. Koh pikir, kok lama sekali mereka bilang terima kasihnya.
+ah1 Sekarang Koh tahu. Terima kasih, Dambi.
+`;
+OBR_TXT.ooh = `
+# sandal
+oh0 Kasep, sandal di depan kos itu ada sebelas. Yang ngekos cuma empat.
+b0 Terus yang tujuh punya siapa, Bu Haji?
+oh0 Itu yang Ibu pikirkan dari Lebaran.
+# kereta
+oh0 Ibu mah hafal kereta dari suaranya. Itu yang tadi, telat empat menit.
+b1 Hebat!
+oh1 Kalau jemuran goyang ke kiri, dari Jakarta. Kalau ke kanan, dari Surabaya.
+# yogi
+oh0 Kang Yogi bilang mau bayar kos pakai ikan babon.
+b1 Diterima, Bu Haji?
+oh0 Ibu bilang, "Boleh, mana ikannya?" Katanya, "Belum dapat." Ya sama, Ibu juga belum kasih kuncinya.
+# galon
+oh0 Siapa yang habiskan galon tapi nggak diganti?
+b2 Bukan aku, Bu Haji!
+oh1 Ibu tahu. Ibu sendiri. Tapi Ibu tanya saja dulu, siapa tahu ada yang mengaku.
+# jumat | jumat | u1
+oh0 Hari ini Ibu goreng bala-bala. Minyaknya baru, hatinya lama.
+b1 Hatinya lama itu bagus atau jelek, Bu Haji?
+oh1 Bagus, Kasep. Sudah tahan panas.
+# hujan | hujan | u1
+oh0 Jemuran! Aduh, jemuran siapa itu belum diangkat?
+b0 Kaosku, Bu Haji…
+oh0 Sudah Ibu angkat. Ibu lipat juga. Tapi kaos kakinya cuma ada sebelah. Yang satunya ikut kereta, mungkin.
+# anak | h2-10
+oh0 Anak Ibu tiga, jauh-jauh semua. Kamar kosong. Makanya Ibu buka kos.
+b0 Biar ramai, ya.
+oh0 Orang kira Ibu cari uang. Padahal Ibu cari yang bilang, "Bu, saya pulang."
+oh1 Jadi kamu jangan lupa bilang itu, ya. Biar malam juga.
+# pak | h3-10
+oh0 Pak Haji dulu masinis, Kasep. Kalau lewat belakang rumah, dia bunyikan peluit dua kali.
+b0 Buat Bu Haji?
+oh0 Buat Ibu. Artinya, "Sebentar lagi pulang, siapkan teh."
+oh1 Sekarang kadang masih ada yang lewat, peluitnya dua kali. Ibu tetap seduh, satu cangkir.
+`;
+OBR_TXT.yogi = `
+# tugas
+yg0 Kang, tugasku dikumpul besok jam delapan. Sekarang baru jadi judulnya.
+b2 Terus kok di sini?
+yg1 Cari inspirasi. Judulnya juga baru jadi setengah.
+# mi
+yg0 Aku sudah hitung, Kang. Uangku cukup sampai akhir bulan, asal akhir bulannya hari Kamis.
+b1 Sekarang hari apa?
+yg0 Jangan ditanya, Kang.
+# umpan
+yg0 Aku bikin adonan umpan di kamar. Ternyata wanginya menyebar sampai kamar Teh Rini.
+b0 Dia marah?
+yg0 Dia kira aku bikin kue. Dia ketuk pintu, bawa piring.
+# kamar
+yg0 Kamarku itu rapi, Kang. Cuma lantainya yang nggak kelihatan.
+b1 Ketutup apa?
+yg1 Barang-barang yang sebenarnya sudah rapi, tapi lagi istirahat.
+# hujan | hujan | u1
+yg0 Hujan begini enaknya tidur, Kang. Panasnya juga enak buat tidur.
+b0 Kalau mendung?
+yg0 Mendung itu pemanasan. Sebelum tidur.
+# ibu | h2-10
+yg0 Semalam Ibu telepon. Tanya kuliah lancar nggak. Aku bilang lancar.
+b0 Padahal?
+yg0 Ada satu yang ngulang. Aku diam lama. Ibu bilang, "Ngulang juga nggak apa-apa, asal pulang Lebaran."
+yg1 Ibu sudah tahu, Kang. Nggak tahu dari mana. Hari ini aku buka bukunya lagi.
+`;
+OBR_TXT.rini = `
+# sif
+ri0 Kang, hari ini hari apa, ya?
+b0 Habis sif malam, Teh?
+ri0 Tadi saya ucapkan selamat pagi ke satpam. Dia jawab selamat sore.
+# kulkas
+ri0 Siapa yang menaruh ikan di rak telur?
+b2 …Itu aku.
+ri0 Tadi saya buka kulkas setengah sadar. Dia menatap saya, Kang. Saya minta maaf ke dia.
+# yogi
+ri0 Kang Yogi kemarin sakit perut. Saya tanya makan apa.
+b0 Makan apa?
+ri1 "Roti, Teh. Tanggalnya sih sudah lewat, tapi bulannya belum."
+# tanaman
+ri0 Saya pelihara kaktus. Katanya paling gampang dirawat.
+b0 Sehat kaktusnya?
+ri0 Terlalu sehat, Kang. Jemuran saya sudah tiga kali kesangkut.
+# hujan | hujan | u1
+ri0 Payung saya ketinggalan di klinik. Payung klinik ketinggalan di kos.
+b1 Jadi sekarang?
+ri1 Dua-duanya aman, kering. Yang basah cuma saya.
+# pasien | h2-10
+ri0 Kemarin ada nenek pulang dari klinik, sembuh. Dia pegang pipi saya, bilang, "Neng capek, ya?"
+b0 …Terus?
+ri0 Saya jawab nggak. Begitu beliau pergi, saya nangis di gudang obat lima menit.
+ri1 Habis itu lega, Kang. Kadang yang dirawat itu gantian.
+`;
+OBR_TXT.oman = `
+# kacang
+om1 A, rahasia kupat tahu itu di ulekannya. Harus pakai perasaan.
+b0 Perasaan apa, Mang?
+om1 Kemarin tim bola kesayangan Mang kalah, Mang kesal. Bumbunya halus sekali.
+# kerupuk
+om1 Ada pelanggan pesan kupat tahu, nggak pakai kupat, nggak pakai tahu.
+b2 Terus isinya apa?
+om1 Kerupuk, A. Sama bumbu. Dia bayar penuh, senang, besoknya bawa teman.
+# pagi | pagi | u1
+om1 Pagi, A! Uapnya masih naik. Ini jam terbaik makan kupat.
+b1 Kenapa, Mang?
+om1 Lima menit lagi orang kantor turun dari kereta. Mereka makannya sambil lari. Kasihan kupatnya.
+# roda
+om1 Gerobak Mang ini sudah ke mana-mana, A. Pernah sampai Lembang.
+b0 Jauh! Didorong?
+om1 Remnya lepas, A. Mang yang ikut dia.
+# hujan | hujan | u1
+om1 Hujan-hujan makan kupat tahu, kuah kacangnya nambah terus, ya.
+b1 Kok bisa?
+om1 Kecampur air hujan, A. Sini, geser sedikit ke bawah terpal.
+# bapak | h2-10
+om1 Dulu Bapak Mang jualan di titik ini juga. Gerobaknya kayu, belum ada rodanya.
+b0 Dipikul?
+om1 Dipikul, dari Cicadas. Kalau capek, istirahatnya pas di sini. Lama-lama jadi pangkalan.
+om1 Jadi pelanggan pertama Mang itu, sebenarnya, kaki Bapak yang pegal.
+`;
+OBR_TXT.odih = `
+# belang
+od0 Si Belang itu kalau tidur pilih-pilih buku, Jang.
+b1 Sukanya buku apa?
+od0 Ensiklopedia. Tebal. Kalau buku puisi, katanya kurang empuk.
+# telat
+od0 Ada yang mengembalikan buku kemarin. Pinjamnya tahun sembilan puluh.
+b2 Ini kan toko, Bah, bukan perpustakaan.
+od1 Abah juga heran. Tapi dendanya Abah terima.
+# ikan
+od0 Jang, Abah punya buku judulnya "Cara Menangkap Ikan dengan Sabar".
+b0 Isinya bagus?
+od0 Halaman terakhirnya belum datang. Katanya ditunggu saja.
+# hujan | hujan | u1
+od0 Hujan begini buku-buku senang. Ada yang datang berteduh, terus pura-pura baca.
+b0 Pura-pura?
+od1 Bukunya terbalik, Jang. Tapi lama-lama dia balik juga. Terus dia beli.
+# cahya
+od0 Kamu pernah ketemu kembaran Abah?
+b1 Aki Cahya? Pernah.
+od0 Waktu kecil kami rebutan lampu. Abah mau baca, dia mau gelap supaya lihat kunang-kunang.
+b0 Terus siapa yang menang?
+od1 Ibu. Kami berdua disuruh tidur.
+# kacamata
+od0 Jang, lihat kacamata Abah?
+b0 Di kepala, Bah.
+od0 Bukan yang itu. Yang itu buat mencari yang satunya.
+# tutup | h2-10
+od0 Anak-anak sekarang bacanya di HP. Ada yang bilang toko Abah sebentar lagi tutup.
+b0 Abah khawatir?
+od0 Lalu datang anak kecil, menabung recehan tiga bulan, beli satu buku dinosaurus. Dia peluk bukunya sampai ke pintu.
+od1 Selama masih ada yang memeluk buku, Abah buka.
+# istri | h3-10
+od0 Di buku-buku tua itu kadang Abah selipkan surat buat istri Abah.
+b0 Beliau suka baca?
+od0 Dulu beliau yang menata rak ini. Jadi Abah selipkan saja, siapa tahu sedang dirapikan.
+od1 Kalau kamu beli buku dan ada suratnya, baca saja, Jang. Isinya cuma cerita hari itu.
+`;
+OBR_TXT.nadia = `
+# cermin
+nd0 Kang, orang kalau ngaca di distro itu ada tiga gaya.
+b1 Apa saja, Teh?
+nd0 Yang pura-pura betulkan kerah. Yang miring kanan-kiri. Sama yang senyum, terus kaget sendiri.
+b2 …Aku yang mana?
+nd1 Yang ketiga, Kang. Tadi saya lihat.
+# ukuran
+nd0 Ada yang beli kaos, maunya ukuran pas. Saya tanya, pas buat kapan?
+b0 Maksudnya?
+nd1 Sebelum Lebaran atau sesudah. Itu beda dua nomor, Kang.
+# warna
+nd0 Saya seharian bikin warna hijau. Hijau daun sudah, hijau lumut sudah.
+b0 Yang dicari hijau apa?
+nd0 Hijau "tadi pagi di Situ Datar Buana". Pelanggannya cuma bilang begitu.
+# benang
+nd0 Kaos itu ada perasaannya, Kang. Kalau dicuci sambil marah-marah, melar.
+b0 Masa?
+nd1 Coba saja. Punya adik saya sekarang bisa dipakai berdua.
+# hujan | hujan | u1
+nd0 Hujan begini sablonannya lama kering. Saya tiup-tiup dari pagi.
+b1 Pusing, dong.
+nd1 Pusing. Tapi desainnya jadi dapat ide. Judulnya "Berkunang-kunang".
+# mesin | h2-10
+nd0 Mesin jahit pertama saya punya Nenek. Yang digoyang pakai kaki.
+b0 Masih dipakai?
+nd0 Masih, buat jahitan terakhir tiap desain baru. Harus lewat mesin itu dulu.
+nd1 Nenek dulu bilang, baju bagus itu yang bikin orang berdiri lebih tegak. Saya masih mengejar itu, Kang.
+`;
+OBR_TXT.cs = `
+# tanya
+cs0 Selamat datang di Stasiun. Ada yang bisa dibantu?
+b0 Pertanyaan paling aneh hari ini apa, Mbak?
+cs0 "Mbak, kereta yang jam tujuh berangkatnya jam berapa?"
+b1 Dijawab apa?
+cs1 Dengan senyum, Mas. Itu ada pelatihannya.
+# tertinggal
+cs0 Barang tertinggal minggu ini: payung sembilan, jaket tiga, gigi palsu satu.
+b2 Gigi palsu?
+cs0 Sudah diambil. Bapaknya telepon, tapi kami butuh waktu lama memahami laporannya.
+# lari
+cs0 Kalau ada yang lari ke peron, saya bisa tebak dia naik kereta apa dari gaya larinya.
+b0 Serius?
+cs1 Yang larinya santai, keretanya masih lama. Yang larinya kencang, keretanya sudah berangkat.
+# hujan | hujan | u1
+cs0 Hati-hati, lantainya licin, Mas. Sudah saya pasang tandanya.
+b1 Rapi sekali.
+cs0 Tadi pagi ada yang kesandung tandanya. Sekarang saya pikirkan tanda buat tandanya.
+# pelukan | h2-10
+cs0 Di stasiun itu, yang paling sering saya lihat bukan kereta, Mas.
+b0 Apa?
+cs0 Orang yang sudah dadah, tapi belum pergi juga. Berdiri, sampai keretanya nggak kelihatan.
+cs1 Kalau ada yang begitu, pengumuman berikutnya saya tunda sebentar. Jangan bilang atasan saya.
+`;
+OBR_TXT.darsa = `
+# buntet
+hd0 Jang, si Buntet hari ini tidak mau makan.
+b0 Sakit, Pak Haji?
+hd0 Tadi Bapak lihat, perutnya penuh. Semalam ada yang melempar sisa hajatan. Dia makan rengginang.
+# sarung
+hd0 Sarung Bapak ini sudah ikut tiga kali tercebur kolam.
+b2 Pak Haji nggak apa-apa?
+hd1 Bapak tidak. Sarungnya yang trauma. Kalau dekat air, dia naik sendiri.
+# pipa
+hd0 Semua orang rebutan lapak dekat pipa. Katanya ikannya banyak.
+b0 Memang benar, kan?
+hd0 Benar. Tapi dari dulu tidak ada yang tanya kenapa. Bapak kasih makan di situ tiap pagi, Jang. Kebiasaan, dekat dapur.
+# wasit
+hd0 Jadi juri itu susah. Kemarin dua orang rebutan satu ikan. Kailnya dua-duanya nyangkut.
+b0 Terus keputusannya?
+hd1 Bapak tanya ikannya. Dia berontak ke kiri. Ya sudah, yang kiri menang.
+# hujan | hujan | u1
+hd0 Kolam kalau hujan airnya naik. Bapak harus jaga, takut ikannya jalan-jalan ke sawah.
+b1 Pernah kejadian?
+hd0 Pernah. Pak RT panen padi, dapat bonus lele.
+# kejujuran | h2-10
+hd0 Warung di sini tidak dijaga, Jang. Cuma kotak. Orang bilang Bapak nekat.
+b0 Pernah kurang uangnya?
+hd0 Malah lebih. Tiap bulan. Ada yang diam-diam melebihkan.
+hd1 Bapak tidak pernah cari tahu siapa. Nanti kebaikannya jadi malu.
+# kolam | h3-10
+hd0 Dulu di sini rawa, tempat orang buang sampah. Almarhumah istri Bapak yang bilang, "Gali saja, isi ikan."
+b0 Makanya namanya Barokah?
+hd0 Itu nama beliau, Jang. Siti Barokah.
+hd1 Jadi kalau orang bilang, "Ayo ke Barokah," Bapak selalu senyum sendiri.
+`;
+OBR_TXT.gatot = `
+# toa
+gt1 Mas, toa iki mau isuk macet. Aku pengumuman nganggo tangan.
+b1 Peserta mengerti?
+gt0 Kabeh malah melu senam.
+# hakim
+gt0 Jadi panitia itu harus tegas. Tadi ada yang protes, katanya ikannya lawan kelihatan lebih bahagia.
+b2 Itu masuk peraturan?
+gt1 Belum. Saya catat buat musim depan.
+# piala
+gt0 Piala itu saya lap tiap hari, Mas. Sampai tulisannya hampir hilang.
+b0 Kenapa nggak disimpan saja?
+gt0 Kalau disimpan, nanti saya kangen.
+# doel
+gt0 Cak Doel iku lek menang pidatone mung siji: "Ayo mangan."
+b1 Pendek sekali.
+gt1 Itulah sebabe penonton seneng lek dekne menang.
+# hujan | hujan | u1
+gt0 Hujan, Mas. Tenda panitia bocornya tepat di buku skor.
+b0 Waduh, skornya?
+gt0 Luntur. Yang tadi dua kilo jadi dua puluh. Pesertanya diam-diam saja.
+# panitia | h2-10
+gt0 Saya ini nggak bisa mancing, Mas.
+b2 Serius, Pak?
+gt0 Nggak sabaran. Tapi saya suka lihat orang nunggu. Muka orang nunggu itu paling jujur.
+gt1 Dua puluh tahun saya di pinggir kolam. Nggak pernah dapat ikan, tapi pulang selalu bawa cerita.
+`;
+OBR_TXT.rina = `
+# struk
+rn0 Struknya mau dibawa, A?
+b0 Nggak usah, Mbak.
+rn0 Tuh, kan. Nggak ada yang mau. Padahal di belakangnya saya tulis pantun.
+b2 Eh, sini, kubaca!
+# bebek
+rn0 Tadi ada bebek masuk, A. Muter-muter, terus berhenti di rak telur.
+b1 Waduh.
+rn0 Dia diam lama. Saya jadi nggak enak. Akhirnya saya tutup pakai koran.
+# roti
+rn0 Roti diskon malam itu yang beli orangnya sama terus, A.
+b0 Siapa?
+rn1 Saya.
+# pintu
+rn0 Kalau sepi, saya latihan bilang selamat datang. Nadanya ada lima.
+b1 Yang mana yang paling bagus?
+rn0 Yang keempat. Tapi pas saya pakai, yang masuk cuma angin.
+# hujan | hujan | u1
+rn0 Hujan, ya, A? Payung ada, jas hujan ada, mi cup panas juga ada.
+b1 Lengkap banget.
+rn1 Matahari lagi kosong, A. Tapi ada minyak kayu putih, hangatnya mirip.
+# kuliah | h2-10
+rn0 Saya sambil kuliah, A. Kelas malam, lewat HP. Kalau ada pembeli, saya mute.
+b0 Capek, dong, Mbak.
+rn0 Minggu lalu lupa mute. Sekelas dengar saya bilang, "Pakai kantong, A?"
+rn1 Dosennya jawab, "Tidak, terima kasih." Dapat A saya, A.
+`;
+OBR_TXT.dodik = `
+# sepatu
+dk0 Mas, pintu otomatise iki kadang mbukak dewe.
+b2 Nggak ada orangnya?
+dk0 Nggak ada. Tak sapa wae, "Monggo." Daripada dianggap sombong.
+# cokelat
+dk0 Yang paling laris dekat kasir itu cokelat kecil. Nggak ada yang niat beli.
+b0 Terus kenapa dibeli?
+dk1 Karena antre. Makanya kalau sepi, saya lama-lamakan scan-nya.
+# mi
+dk0 Ono arek nyeduh mi cup, banyune adem.
+b1 Dia sadar?
+dk0 Sadar pas suapan pertama. Tapi gengsi, Mas. Dihabiskan. Kriuk-kriuk.
+# hujan | hujan | u1
+dk0 Udan ngene iki sing payu payung karo gorengan, Mas.
+b0 Di sini ada gorengan?
+dk1 Nggak ada. Makanya yang tanya gorengan akhirnya beli payung, buat cari gorengan.
+# saklar
+dk0 Toko ini nggak pernah tutup, Mas. Jadi nggak ada yang tahu saklar lampunya di mana.
+b1 Serius?
+dk0 Kemarin teknisi datang, tanya. Kami bertiga saling pandang.
+# band | h2-10
+dk0 Aku biyen anak band, Mas. Vokalis.
+b1 Wah! Lagunya apa?
+dk0 Cuma satu lagu. Bubar sebelum bikin yang kedua. Drummernya nikah, gitarisnya nikah.
+b0 Sama siapa?
+dk1 Sama satu sama lain, Mas. Saya yang nyanyi di resepsinya. Lagu yang satu itu.
+`;
+OBR_TXT.tiwi = `
+# malam1
+tw0 Selamat malam, Kak. Jam segini yang belanja cuma tiga jenis orang.
+b0 Apa saja?
+tw0 Yang lembur, yang lapar, sama yang habis nonton film horor nggak berani pulang.
+b1 Aku yang kedua.
+tw1 Syukurlah. Yang ketiga tadi baru pulang sesudah saya temani sampai parkiran.
+# freezer
+tw0 Kalau ngantuk, saya buka freezer es krim sebentar, Kak.
+b1 Biar segar?
+tw0 Iya. Tapi kemarin saya ketiduran di situ. Bangun-bangun poni saya berdiri.
+# musik
+tw0 Lagu tokonya diputar terus. Dua belas lagu, berulang.
+b0 Bosan?
+tw0 Sudah lewat bosan, Kak. Sekarang saya tahu di menit berapa penyanyinya ambil napas.
+# hujan | hujan | u1
+tw0 Hujan malam-malam begini enaknya dengar suaranya di atap.
+b0 Sepi, ya.
+tw1 Sepi, tapi terang. Katanya dari ujung jalan toko ini kelihatan kayak akuarium. Saya ikannya.
+# skripsi | h2-10
+tw0 Saya ambil sif malam biar siangnya bisa jaga Bapak, Kak. Lagi sakit.
+b0 …Semoga cepat pulih, Mbak.
+tw0 Kemarin beliau sudah bisa jalan sampai pagar. Katanya mau jemput saya pagi-pagi.
+tw1 Beneran dijemput, Kak. Jalannya pelan sekali. Itu jalan pulang paling bagus seumur hidup saya.
+`;
+OBR_TXT.iwan = `
+# pelampung
+iw0 Dambi, pelampung merah sama kuning itu bedanya apa, coba tebak.
+b0 Yang merah buat air keruh?
+iw0 Bukan. Yang kuning lebih mahal lima ratus.
+b1 Jujur banget, Kang.
+iw1 Kalau bohong, kamu tiap hari lewat sini. Saya yang capek menghindar.
+# lapak
+iw0 Enak jualan di sebelah tendamu. Aman, teduh, wangi masakan.
+b1 Mau ikut sarapan, Kang?
+iw0 Nah. Itu yang saya tunggu dari tadi. Saya sudah bawa piring.
+# senar
+iw0 Ada pembeli balikkan senar. Katanya kusut.
+b0 Diganti?
+iw0 Saya urai satu jam, sambil ngobrol. Selesai, dia kusutkan lagi sedikit. Katanya obrolannya belum habis.
+# cacing
+iw0 Cacing saya kabur semalam, Dambi. Sekotak.
+b2 Ke mana?
+iw0 Arahnya ke tendamu. Saya nggak mau menakuti, cuma memberi kabar.
+# hujan | hujan | u1
+iw0 Hujan begini saya masukkan joran satu-satu. Kayak menidurkan anak.
+b0 Banyak, ya.
+iw1 Yang paling susah tidur yang panjang. Kakinya selalu keluar dari terpal.
+# langka | langka | u3
+iw2 Kamu dapat {ikan}?! Pakai joran dari lapak saya?
+b1 Iya, Kang!
+iw1 WAH! Sebentar, saya ganti tulisan di papan. "Joran yang dipakai menangkap…" Aduh, kapurnya patah, tangan saya gemetar.
+# pemula | h2-10
+iw0 Saya dulu kerja di bank, Dambi. Pakai dasi.
+b2 Serius, Kang?
+iw0 Jam makan siang saya lihat video mancing. Jam pulang juga. Lama-lama nasabah saya ajak ngobrol umpan.
+iw1 Manajernya memanggil. Saya kira dipecat. Ternyata dia tanya, umpan patin yang bagus apa. Besoknya saya mengundurkan diri, baik-baik.
+`;
+OBR_TXT.cahya = `
+# sst
+ak0 Jang, jalannya pelan. Yang di semak itu baru saja menyala.
+b0 Yang mana, Ki?
+ak0 …Sudah padam. Dia pemalu. Nanti menyala lagi kalau kamu pura-pura tidak lihat.
+# uang
+ak0 Ada orang kaya datang, mau beli semua toples Aki. Uangnya sekoper.
+b0 Terus?
+ak0 Aki bilang, uangmu tidak menyala, Jang.
+ak1 Dia pulang. Besoknya kembali, duduk di sini sampai subuh. Kopernya ketinggalan.
+# tidur
+ak0 Aki tidurnya siang. Malam kerja.
+b1 Kayak burung hantu.
+ak0 Burung hantu itu tetangga Aki. Sering kasbon.
+# bulan
+ak0 Kalau bulan purnama dagangan Aki sepi.
+b0 Kenapa, Ki?
+ak0 Kalah terang. Aki biasanya istirahat, lihat bulan, pura-pura tidak bersaing.
+# kabut | ngijih | u1
+ak0 Habis hujan begini mereka paling ramai, Jang. Tanahnya basah, hatinya ikut basah.
+b0 Kunang-kunang punya hati?
+ak1 Kalau tidak, kenapa mereka repot-repot menyala?
+# odih
+ak0 Kembaran Aki itu, si Odih, hafal isi seribu buku. Tapi takut gelap.
+b2 Abah Odih takut gelap?
+ak0 Waktu kecil Aki tangkapkan kunang-kunang setoples, taruh di samping bantalnya.
+ak1 Dari situ dia jadi rajin baca malam-malam, dan Aki jadi tukang kunang-kunang. Salah siapa, coba?
+# toples | h3-10
+ak0 Jang, kunang-kunang di toples ini tiap subuh Aki lepas lagi.
+b2 Semuanya? Terus besok malam?
+ak0 Kalau mereka mau, mereka datang. Yang datang itu yang Aki bawa.
+ak1 Dari dulu begitu. Yang ditutup rapat cepat padam. Yang boleh pergi malah betah.
+`;
+OBR_TXT.ratna = `
+# rusa
+rt0 Kang, rusa di sini sudah tahu jam buka kios Teteh.
+b1 Datang belanja?
+rt0 Datang melihat. Berdiri di depan, diam. Persis ibu-ibu yang lupa mau beli apa.
+# kayu
+rt0 Ada pekemah beli kayu bakar, terus tanya, "Ini kayunya sudah matang belum, Teh?"
+b2 Terus Teteh jawab apa?
+rt1 "Mentah, Kang. Dibakar dulu, ya."
+# dingin
+rt0 Tadi subuh dingin sekali. Sabun cuci Teteh membatu.
+b0 Terus mandi pakai apa?
+rt1 Pakai niat, Kang.
+# pinus
+rt0 Pinus itu kalau malam berbisik. Teteh kadang jawab.
+b1 Ngobrolin apa?
+rt0 Biasanya dia cuma bilang, "Sssst." Ya sudah, Teteh diam.
+# hujan | hujan | u1
+rt0 Hujan di hutan pinus itu dua kali, Kang. Sekali dari langit, sekali lagi dari daun.
+b0 Yang kedua lebih lama, ya.
+rt1 Lebih lama, lebih pelan, dan selalu masuk ke kerah baju.
+# halodo | halodo | u1
+rt0 Kemarau begini Teteh keliling terus, cek bekas api. Daun pinus itu cepat sekali menyambar.
+b0 Kubantu cek yang sebelah sana, Teh.
+rt1 Nah, pekemah begini yang Teteh suka. Nanti singkongnya Teteh lebihkan satu.
+# kios | h2-10
+rt0 Dulu hutan ini mau dibuka jadi vila, Kang. Warga rapat sampai tengah malam.
+b0 Terus nggak jadi?
+rt0 Kami bilang, biar kami yang jaga, yang datang cukup bawa tenda. Kios ini dibangun dari patungan.
+rt1 Jadi kalau Akang beli kayu bakar di sini, sedikit banyak Akang ikut punya pinusnya.
+`;
+OBR_TXT.sum = `
+# monyet
+ms0 Le, monyet kae nyolong pisange Mbok. Mbok uber, dekne luwih cepet.
+b0 Terus gimana, Mbok?
+ms0 Mbok lungguh, kesel. Eh, dekne nyedak, nyelehne kulite nang ngarepku.
+ms1 Sopan. Ngerti buang sampah.
+# ranger
+ms0 Pak Slamet kalau ngopi di sini bayarnya pakai cerita.
+b1 Cukup buat bayar?
+ms0 Ceritane apik. Tapi beras ora iso dituku nganggo buaya, Le.
+# kelapa
+ms0 Kelapa muda ini Mbok buka sendiri. Sekali tebas.
+b2 Kuat, Mbok!
+ms1 Kuncinya marah sedikit. Mbok bayangno rego cabe.
+# nyamuk | sore | u1
+ms0 Sore begini nyamuknya keluar. Mbok bakar sabut kelapa.
+b0 Ampuh?
+ms0 Nyamuke lunga. Mbok melu lunga sisan, perih mripate.
+# hujan | hujan | u1
+ms0 Hujan, Le. Sini masuk. Atapnya bocor cuma di tempat yang Mbok tahu.
+b1 Aku berdiri di sebelah sini, ya.
+ms1 Lha, yang itu belum Mbok kasih tahu.
+# halodo | halodo | u1
+ms0 Panas-panas ngene, buaya wae metu, berjemur. Mbok malah mlebu.
+b0 Nggak takut buayanya ke sini?
+ms0 Ora. Warunge Mbok ora dodol wong.
+# muara | h2-10
+ms0 Bojoku biyen sing nggawe dermaga cilik kae, Le. Paku siji-siji.
+b0 Masih kokoh, Mbok.
+ms0 Saben isuk Mbok idak. Nek papane muni "kriet", Mbok jawab, "Iyo, Pak, wis tangi."
+ms1 Pak Slamet arep ndandani papan kuwi. Mbok bilang, ojo. Ben muni terus.
+`;
+OBR_TXT.darmo = `
+# coklat
+dr0 Si Coklat ini pintar, Mas. Kalau penumpangnya selfie, dia ikut berhenti.
+b1 Diajari?
+dr0 Tidak. Malah kalau belum bagus, dia tidak mau jalan.
+# krem
+dr0 Kuda yang krem itu pemalu. Kalau dipuji, ekornya dikibas-kibas.
+b0 Kalau dimarahi?
+dr0 Saya yang dikibas.
+# sayur
+dr0 Kemarin si Coklat masuk kebun wortel. Pemiliknya datang, bawa keranjang.
+b2 Marah?
+dr1 Minta tolong, Mas. Katanya, "Sekalian, Pak Mo, yang sebelah sana belum dicabut."
+# lawu | pagi
+dr0 Kalau pagi Lawu kelihatan utuh, Mas. Nanti siang dia pakai selimut.
+b1 Awannya turun, ya.
+dr0 Iya. Simbah saya bilang, gunung juga butuh tidur siang.
+# hujan | hujan | u1
+dr0 Hujan, kudanya saya selimuti. Saya sendiri pakai karung.
+b0 Kok Bapak yang karungan?
+dr1 Dia yang kerja, Mas. Saya kan cuma jalan di sebelahnya.
+# halodo | halodo | u1
+dr0 Kemarau dinginnya malah lebih tajam di sini, Mas. Pagi-pagi embunnya jadi es.
+b2 Kudanya kedinginan?
+dr0 Dia santai. Keluar uap dari hidungnya, kayak kereta. Anak-anak jadi tepuk tangan.
+# pensiun | h2-10
+dr0 Si Coklat sudah empat belas tahun ikut saya. Ada yang menawar mahal.
+b0 Dijual, Pak?
+dr0 Saya lihat matanya, dia lihat mata saya. Sama-sama sudah tua.
+dr1 Saya bilang ke orangnya, "Maaf, Pak. Yang ini bukan kuda saya. Saya yang orangnya dia."
+`;
+OBR_TXT.sarmi = `
+# asap
+sm0 Asap sate itu iklan paling murah, Le. Tidak usah toa.
+b1 Aku memang ke sini karena asapnya, Bu.
+sm1 Lha iya. Angine tak kipasi ke arah halte. Jangan bilang-bilang.
+# tusuk
+sm0 Sehari Ibu menusuk seribu, Le. Pernah ketusuk sendiri?
+b0 Pernah, Bu?
+sm0 Sering. Sampai tangannya hafal bilang "aduh" duluan sebelum kena.
+# kacang
+sm0 Bumbu kacange resep simbah. Yang tahu cuma Ibu sama simbah.
+b0 Nggak ditulis?
+sm0 Ditulis. Tapi tulisane simbah… Ibu juga nggak bisa baca. Jadi ya kira-kira.
+# kelinci
+sm0 Ada anak kecil nangis, Le. Katanya kasihan kelincinya.
+b0 Terus Ibu gimana?
+sm0 Tak bikinkan sate jamur. Dia makan sepuluh tusuk.
+sm1 Sekarang sate jamur masuk menu. Namanya Sate Nangis.
+# hujan | hujan | u1
+sm0 Hujan, dingin, makan sate panas. Sudah, Le, jangan mikir apa-apa dulu.
+b1 Siap, Bu.
+sm0 Mikirnya nanti pas bayar.
+# simbah | h2-10
+sm0 Simbah dulu jualan di pinggir telaga pakai pikulan. Lampunya teplok.
+b0 Ibu ikut?
+sm0 Ibu kecil tidur di bawah meja, kepalanya dekat bara. Hangat.
+sm1 Sekarang kalau cucu Ibu ketiduran di bawah meja itu, tidak Ibu bangunkan, Le.
+`;
+OBR_TXT.yanto = `
+# wingko
+yt0 Mas, oleh-oleh paling laris itu wingko. Yang paling sering ketinggalan di bus juga wingko.
+b1 Terus nggak sampai rumah?
+yt1 Makanya mereka balik lagi tahun depan. Penasaran rasanya.
+# sandal
+yt0 Sandal kulit Magetan ini awet, Mas. Bapak saya pakai dari saya SD.
+b0 Sampai sekarang?
+yt0 Sampai sekarang. Talinya ganti enam kali, alasnya ganti empat kali. Selebihnya masih asli.
+# foto
+yt0 Ada rombongan masuk, foto-foto di depan keripik setengah jam.
+b0 Terus beli?
+yt0 Nggak. Tapi mereka pamit sama keripiknya.
+# dingin
+yt0 Orang Surabaya kalau ke sini, jam tujuh malam sudah pakai jaket dua.
+b1 Mas Yanto pakai apa?
+yt1 Kaos. Padahal kedinginan, Mas. Gengsi sama pembeli.
+# hujan | hujan | u1
+yt0 Hujan-hujan turis beli jas plastik. Warnanya macam-macam.
+b1 Ramai, ya.
+yt0 Dari sini telaganya kelihatan kayak dikelilingi permen.
+# ibu | h2-10
+yt0 Saya pernah merantau dua tahun, Mas. Oleh-oleh yang Ibu kirim selalu wingko.
+b0 Dari toko sendiri?
+yt0 Iya. Di kos teman-teman rebutan. Saya sendiri nggak makan, cuma saya cium bungkusnya.
+yt1 Habis itu saya pulang, jaga toko. Jadi tiap bungkus wingko, saya tahu itu kira-kira obat apa.
+`;
+OBR_TXT.gino = `
+# ngebut
+gn0 Mas, penumpang tadi bilang, "Pelan-pelan saja, ya." Terus tangannya pegang helm saya.
+b0 Jadi pelan?
+gn0 Pelan. Sampai disalip bebek.
+b1 Hahaha!
+gn1 Habis itu dia sendiri yang teriak, "Kejar, Mas! Kejar bebeknya!"
+# bebek
+gn0 Bebek telaga itu hafal jadwal saya, Mas. Sebelum mesin nyala, mereka sudah minggir.
+b0 Takut?
+gn0 Bukan. Cari posisi. Mereka suka naik ombaknya.
+# cincin
+gn0 Kemarin ada orang mau melamar pacarnya di tengah telaga. Cincinnya jatuh.
+b2 Ke air?!
+gn0 Ke perahu. Nyelip di bawah kaki saya. Saya nggak berani gerak sampai pulang.
+b1 Terus diterima?
+gn1 Diterima. Saya dapat undangan. Duduknya di depan.
+# hujan | hujan | u1
+gn0 Hujan begini speedboat libur. Perahu dayung juga.
+b0 Mas Gino ngapain?
+gn0 Menimba air dari perahu. Masuk lagi, timba lagi. Olahraga gratis.
+# kabut | pagi
+gn0 Pagi tadi kabutnya tebal, Mas. Saya dayung lima belas menit, kira sudah di tengah.
+b0 Ternyata?
+gn1 Talinya belum dilepas.
+# mbah | h2-10
+gn0 Waktu kecil saya tenggelam di telaga ini, Mas. Ditarik Mbah Kakung pakai dayung.
+b0 Syukurlah…
+gn0 Besoknya saya diajak naik perahu lagi. Saya nangis. Mbah bilang, "Kenalan dulu, nanti dia nggak galak."
+gn1 Sekarang dayungnya saya yang pegang. Masih yang itu juga.
+`;
