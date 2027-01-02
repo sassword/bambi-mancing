@@ -557,19 +557,25 @@ function pkMigrasi() { // simpanan lama: dari bintang & Level Restoran v534; jat
   let rs = PK_R[r].rs; for (const d in G.dishPrices || {}) for (const pr of G.dishPrices[d] || []) rs = Math.max(rs, Math.round(pr / 500)); G.pk = { r, rasa: rs }; G.rep = Math.max(G.rep || 0, PK_R[r].f); G.stars = Math.min(5, r + 1);
   G.recipes = G.recipes || {}; G.recipeLv = G.recipeLv || {}; for (let i = 1; i <= r; i++) { const d = PK_R[i].rec; if (d && !G.recipes[d]) { G.recipes[d] = true; G.recipeLv[d] = 1; } }
   delete G.wlv; delete G.wxp; delete G.wPerk; }
+const xpBaru = () => Math.min(50, 10 + (G.lv || 1) * 5); // v585: bonus jenis baru lebih kecil di level awal (dulu 4 ikan pertama langsung Level 4)
+// v585: ikan yang cocok untuk satu resep, ringkas: yang ada di cooler dulu, lalu yang pernah ditangkap, sisanya jumlahnya saja
+function ikanCocok(d) { const nm = t => FISH[t].name.replace('Ikan ', ''), L = DISH[d].fish, n = t => (G.cooler || []).filter(f => f.type === t).length, ada = L.filter(n), kenal = L.filter(t => !n(t) && (G.dex || {})[t]), lain = L.length - ada.length - Math.min(5, kenal.length);
+  return [...ada.map(t => `<b style="color:#1e8449">${nm(t)} ×${n(t)}</b>`), ...kenal.slice(0, 5).map(nm)].join(', ') + (lain ? `${ada.length || kenal.length ? ' ' : ''}<span style="opacity:.7">${ada.length || kenal.length ? '+' : ''}${lain} jenis ${ada.length || kenal.length ? 'lain' : 'ikan yang belum pernah ditangkap'}</span>` : ''); }
 const XP_LAMBAT = 1; // pengali XP mancing mulai Lv 8 (v550, sesuai USULAN_KESEIMBANGAN.md)
 function gainXp(n, why) {
   if (!G || !n) return; if (WXP.has(why)) return; if (why !== 'dev') n *= (G.lv || 1) < 8 ? 1.35 : XP_LAMBAT; /* v549: cepat sampai Lv 8 (Pantai), setelah itu lebih lama */ const lvAwal = G.lv || 1; if (campBuff('segar')) n *= 1.15; if (why !== 'dev' && pulasOn() === 'rumah') n *= 1.1; G.lv = G.lv || 1; G.xp = (G.xp || 0) + Math.round(n); xpPop(n, why);
   while (G.lv < LV_MAX && G.xp >= lvTotal(G.lv + 1)) {
     G.lv++; const rw = lvReward(G.lv), lv = G.lv, P = LV_PERKS[lv], extra = lvPerkGive(lv); jingle('level');
     lvUpFx = { lv, rw, t: 0, perk: P ? P.t : '' };
-    setTimeout(() => toast(`⬆️ <b>Naik ke Level ${lv}!</b> Hadiah ${rw}${P ? `<br>🔓 <b>${P.t}</b>${extra}` : ''}`, 6000), 2600);
+    notifLog(`⬆️ <b>Naik ke Level ${lv}!</b> Hadiah ${rw}${P ? `<br>🔓 <b>${P.t}</b>${extra}` : ''}`);
   }
   bmCek(lvAwal); lockCheck(); updateHUD();
 }
-let lvUpFx = null;
+let lvUpFx = null, lvUpCls = false, lvUpAt = 0;
 function drawLvUp() { /* animasi naik level: sinar berputar + angka membesar + konfeti */
-  const f = lvUpFx; if (!f) return; f.t += 1 / 60; const T = f.t; if (T > 3) { lvUpFx = null; return; }
+  const f = lvUpFx, tunggu = !!f && (menuOpen || !!fadeTo || fade > 0 || (scene === 'perahu' && ['bite', 'fight', 'caught'].includes(fishing.state)) || document.body.classList.contains('scene-mode')); // v585: bergantian, menunggu kartu ikan / menu / adegan selesai
+  if (!!f && !tunggu !== lvUpCls) { lvUpCls = !!f && !tunggu; document.body.classList.toggle('lvup', lvUpCls); } else if (!f && lvUpCls) { lvUpCls = false; document.body.classList.remove('lvup'); }
+  if (!f || tunggu) { lvUpAt = now; return; } f.t += clamp(now - lvUpAt, 0, 0.1) * 0.8; lvUpAt = now; const T = f.t; if (T > 3) { lvUpFx = null; return; }
   const a = Math.min(1, T * 4, (3 - T) * 2.5), cx = HZ.x + (W / 2 + HZ.ex) / HZ.z, cy = HZ.y + H * 0.54 / HZ.z, pop = T < 0.35 ? 0.4 + T / 0.35 * 0.8 : 1.2 - Math.min(0.2, (T - 0.35) * 0.8);
   ctx.save(); ctx.globalAlpha = a * 0.45; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   ctx.globalAlpha = a * 0.55; ctx.translate(cx, cy); ctx.rotate(T * 0.6);
@@ -724,7 +730,8 @@ const EMO_CAT = {
   keranjang: '🧺', monyet: '🐒', ombak: '🌊', perahu: '🛶⛵🚤', tenda: '⛺🏕️', joran: '🎣🪝', kentongan: '🥁', // v461: kategori belakangan menimpa yang di atas,
   kunang: '🪲', tehhijau: '🍵', tehmerah: '🫖', // v508
 };
-EMO_CAT.kucing = '🐱😺'; EMO_CAT.peti = '📦'; EMO_CAT.makan += '🍆🧂'; // v528
+EMO_CAT.medali = '🏅🎖️🎗️'; EMO_CAT.ular = '🐍🐊🪼'; /* v585: ikon yang sesuai artinya (dulu ✨ = medali, 🎯 = piala, 🐊 & 😢 = ular) */ Object.assign(EMO_CAT, { kilau: '✨💫', bintang: '⭐🌟', sasaran: '🎯', ide: '💡', sedih: '😢😭😞😟😖😩🥺💔😮‍💨', senang: '🙂😊😄😆😂😌😎😅🤩🥲🥹😍🥰', buaya: '🐊', cacing: '🪱🟤', udang: '🦐🦞🍤', bunga: '🌼🌺💐🌸', burung: '🕊️🐦🦢🪶', orang: '👥👤👩👵🧓👴👷', lokasi: '📍📌', baju: '👕👔🥋🧢', ranjang: '🛏️', sayur: '🥬🌽🌶️🥒🍅🍆', kapal: '🚢', turun: '⬇️', pabrik: '🏭' });
+EMO_CAT.kucing = '🐱😺🐈'; EMO_CAT.peti = '📦'; EMO_CAT.makan += '🍆🧂'; // v528
 const EMO_FILE = { '🎒': 'assets/ui/hud_tas.webp', '🍶': 'assets/ui/ti/jamu.webp', '📱': 'assets/ui/hud_phone.webp', '📖': 'assets/ui/hud_book.webp', '📅': 'assets/ui/hud_day.webp', '⏰': 'assets/ui/hud_time.webp' }; // emoji yang sudah punya ikon HUD
 const EMO_MAP = {}; (() => { const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('id', { granularity: 'grapheme' }) : null;
   for (const k in EMO_CAT) for (const e of (seg ? [...seg.segment(EMO_CAT[k])].map(x => x.segment) : Array.from(EMO_CAT[k]))) EMO_MAP[e.replace(/️/g, '')] = k; })();
@@ -6379,7 +6386,7 @@ function kyGain(type, kg, dest = 'basket') {
   const f = { type, kg: +kg.toFixed(2), asal: 'bakau' }; (dest === 'cooler' ? G.cooler : KY.basket).push(f);
   missionProgress('catch', type, 1); missionProgress('any', null, 1); missionProgress('big', null, 1, kg); missionProgress('loc', 'bakau', 1);
   if (F.rar === 'Langka' || F.rar === 'Legenda') missionProgress('rare', null, 1);
-  gainXp((FISH_XP[F.rar] || 6) + (isNew ? 50 : 0), isNew ? 'jenis baru!' : F.name); questProgress('catch'); if (kg >= 2) questProgress('big');
+  gainXp((FISH_XP[F.rar] || 6) + (isNew ? xpBaru() : 0), isNew ? 'jenis baru!' : F.name); questProgress('catch'); if (kg >= 2) questProgress('big');
   if (isNew) gainIlham(1, `tangkapan baru: ${F.name}`);
   const rec = recordCheck(f, prevMax, 'bakau');
   return { f, isNew, rec, medal: medalOf(type, kg) };
@@ -6752,7 +6759,7 @@ function ctLobUpdate(dt) { SL.scoop = Math.max(0, (SL.scoop || 0) - dt); SL.lobH
   hint(best.front ? '🦞 Lobster mengawasimu… putar ke <b>belakang</b>/atasnya dulu, baru <kbd>E</kbd> serok' : '<kbd>E</kbd> 🦞 <b>Serok lobster</b> dari belakang!');
   if (hit('e')) { if (best.front) { SL.lobHide[best.i] = now + 18; sfx('splash', 0.3); toast('🦞 Terlalu dari depan, lobster mundur cepat ke celah! Coba dari belakang.', 2800); return true; }
     const kg = +(0.4 + Math.random() * 1.0).toFixed(2); SL.bag.push({ k: 'lobster', n: 1, f: { type: 'lobster', kg } }); const dx0 = G.dex.lobster = G.dex.lobster || { n: 0, max: 0 }; const isNew = !dx0.n; dx0.n++; dx0.max = Math.max(dx0.max, kg);
-    T.lobs.push(best.i); SL.scoop = 0.9; statAdd('lobster'); sfx('catch'); gainXp(FISH_XP.Langka + (isNew ? 50 : 0), 'lobster diserok'); missionProgress('rare', null, 1);
+    T.lobs.push(best.i); SL.scoop = 0.9; statAdd('lobster'); sfx('catch'); gainXp(FISH_XP.Langka + (isNew ? xpBaru() : 0), 'lobster diserok'); missionProgress('rare', null, 1);
     pickGot('assets/fish/lobster.webp', 1); toast(`${icoH('assets/fish/lobster.webp')} <b>Lobster Pasir ${kg} kg</b> diserok! Masuk tas selam.${isNew ? ' 🆕' : ''}`, 3200); }
   return true; }
 function ctLobDraw(v0, v1) { const im = IMG.ct_lobster; if (!im) return; const T = lobS();
@@ -7355,7 +7362,7 @@ function menuPapan() {
       const nCan = canMake(d);
       const why = istSisa(d) <= 0 ? `Sudah ${IST_MAX} porsi hari ini` : !slot ? 'Panci penuh (maks 5 menu)' : !okB ? 'Bahan kurang — beli di Toko Bumbu' : (!noFish && best === undefined) ? 'Tidak ada ikan yang cocok' : '';
       body.append(el('div', { class: 'row' }, el('img', { src: DISH_ICON[d].src }),
-        el('div', { class: 'grow', html: `<b>${DISH[d].name}</b> ${klsTag(d)}${klsInfo(d)} ${nCan && slot ? `<span class="tag" style="background:#27ae60">bisa ${nCan} porsi</span>` : ''} — di panci: <b>${G.dishes[d]}</b>${q ? ` · dimasak: <b>${q}</b>` : ''}<div class="sub">${DISH[d].olah ? `Olahan: ${[...new Set(DISH[d].olah.map(p => OLAH[p].nm))].join('/')} (punya ${olCount(DISH[d].olah)})` : noFish ? 'Tanpa ikan' : 'Ikan: ' + DISH[d].fish.map(t => FISH[t].name.replace('Ikan ', '')).join('/') + ` (punya ${fishIdx.length})`}${noFish || best !== undefined ? ` · Rasa <b>${rasaOf(noFish ? dishPrice(d) : dishPrice(d, G.cooler[best]))}</b>` : ''}</div><div class="sub">${bahanHtml}${why ? ` · <b style="color:#c0392b">${why}</b>` : ''}</div>` }),
+        el('div', { class: 'grow', html: `<b>${DISH[d].name}</b> ${klsTag(d)}${klsInfo(d)} ${nCan && slot ? `<span class="tag" style="background:#27ae60">bisa ${nCan} porsi</span>` : ''} — di panci: <b>${G.dishes[d]}</b>${q ? ` · dimasak: <b>${q}</b>` : ''}<div class="sub">${DISH[d].olah ? `Olahan: ${[...new Set(DISH[d].olah.map(p => OLAH[p].nm))].join('/')} (punya ${olCount(DISH[d].olah)})` : noFish ? 'Tanpa ikan' : 'Ikan: ' + ikanCocok(d) + ` (punya ${fishIdx.length})`}${noFish || best !== undefined ? ` · Rasa <b>${rasaOf(noFish ? dishPrice(d) : dishPrice(d, G.cooler[best]))}</b>` : ''}</div><div class="sub">${bahanHtml}${why ? ` · <b style="color:#c0392b">${why}</b>` : ''}</div>` }),
         button(noFish || best !== undefined ? `+1 (${rp(noFish ? dishPrice(d) : dishPrice(d, G.cooler[best]))})` : '+1 porsi', 'orange', () => addPortion(d, best), !can),
         button('Semua', '', () => { for (let k = 0; k < 40; k++) { const i = noFish ? -1 : G.cooler.map((f, j) => j).find(j => DISH[d].fish.includes(G.cooler[j].type)); if (!noFish && i === undefined) break; if (!addPortion(d, i)) break; } }, !can), ...(d === 'asin' && typeof olDishBtn === 'function' && olDishBtn(okB, slot) ? [olDishBtn(okB, slot)] : [])));
     }
@@ -8037,7 +8044,7 @@ function restoSpawnX(S, c, menu, uj) {
 }
 function tehTawar(c, S) { if (VENUE === 'kawi') return; const T = (G.teh || {}); // v508: teh hijau / teh merah dari kebun, kalau tidak punya = air putih
   if (S.tawarK === undefined) { const want = T.pakai || 'auto', o = want === 'air' || !(T.inv || []).length ? null : want === 'auto' ? ktTakeTeh() : ktTakeTeh(want); S.tawarK = o ? o.t : 'air'; S.tehK = o ? o.q : 0; const who = VENUE === 'kafe' ? 'Tamu Saung' : 'Tamu Ceu Euis';
-    toast(!o ? `💧 ${who} disuguhi <b>air putih</b> gratis. Punya teh sendiri dari Kebun Teh? Tamu bakal lebih senang.` : o.t === 'hijau' ? `🍵 ${who} disuguhi <b>Teh Hijau</b> buatanmu ${'⭐'.repeat(o.q)}. Mereka jadi jauh lebih sabar!` : `🫖 ${who} disuguhi <b>Teh Merah</b> buatanmu ${'⭐'.repeat(o.q)}. Hatinya hangat, tip lebih besar!`, 3600); }
+    toast(!o ? `💧 ${who} disuguhi <b>air putih</b> gratis.${pernahKe('teh') ? ' Punya teh sendiri dari Kebun Teh? Tamu bakal lebih senang.' : ''}` : o.t === 'hijau' ? `🍵 ${who} disuguhi <b>Teh Hijau</b> buatanmu ${'⭐'.repeat(o.q)}. Mereka jadi jauh lebih sabar!` : `🫖 ${who} disuguhi <b>Teh Merah</b> buatanmu ${'⭐'.repeat(o.q)}. Hatinya hangat, tip lebih besar!`, 3600); }
   c.tawar = S.tawarK; const k = S.tawarK === 'air' ? 3 : S.tawarK === 'hijau' ? 8 + S.tehK * 2 : 6; c.pat += k; c.patMax += k; }
 const tawarTipK = S => S && S.tawarK === 'hitam' ? 1.1 + S.tehK * 0.05 : 1;
 function tawarDraw(c, x, y) { const R0 = wimg('d_teh'), im = IMG['gtawar_' + c.tawar] || IMG.wh_d_teh; if (!R0 || !im) return; const w = R0.width * 0.36, h = w * im.height / im.width; ctx.drawImage(im, x - w / 2, y - h, w, h); }
@@ -9006,7 +9013,7 @@ const fishing = {
       { const e = this.loc === 'leuwi' ? lwEdge(h.y) - 14 : W - 30; if (h.x < 30 || h.x > e) { h.x = clamp(h.x, 30, e); h.vx *= -0.2; } }
       if (h.y >= md) { h.y = md; h.vy = Math.min(0, h.vy); }
       if (h.y < WATER_Y + 2) { h.y = WATER_Y + 2; h.vy = Math.max(0, h.vy); }
-      if (h.y >= md - 1 && !this.depthWarned) { this.depthWarned = true; toast('Senar mentok! Upgrade <b>Senar</b> untuk lebih dalam.'); }
+      if (h.y >= md - 1 && !this.depthWarned) { this.depthWarned = true; if (G.senarHari !== G.day) { G.senarHari = G.day; toast('Senar mentok! Upgrade <b>Senar</b> untuk lebih dalam.'); } }
       this.cam += (camTarget - this.cam) * Math.min(1, dt * 3);
     } else if (this.state === 'bite') {
       this.biteT -= dt; this.hook.vx = 0; this.hook.vy = 0;
@@ -9103,7 +9110,7 @@ const fishing = {
     this.thrash = 0; this.warn = 0; this.zig = 1; this.zigT = 0; this.thrashT = rand(0.8, 2); this.slack = 0; this.depthWarned = false; this.sakti = rodLv() >= 4 ? 1 : 0; this.saktiT = 0;
     { const F = FISH[f.type]; this.phase = 1; this.maxPhase = F.boss ? 4 : F.rar === 'Legenda' ? 3 : 1; this.jump = null; this.run = 0; this.jumps = 0;
       this.canJump = !NO_JUMP.includes(f.type) && (f.kg >= F.kg[0] + (F.kg[1] - F.kg[0]) * 0.5 || F.str >= 1.6 || isRareT(f.type)); }
-    sfx('strike'); { const g = rodGap(f.type); toast(g > 0 ? `🎣 Strike! ⚠ <b>${rodName()}</b> (${'★'.repeat(rodPow())}) kurang kuat untuk ikan ${difTxt(f.type)}: senar cepat tegang, sabar ya! Upgrade joran di toko.` : `🎣 Strike! Tahan <b>SPASI</b> untuk gulung, lepas kalau tegang!`, g > 0 ? 4000 : 2500); }
+    sfx('strike'); { const g = rodGap(f.type); const sk = G.strikeInfo && G.strikeInfo.d === G.day ? G.strikeInfo : (G.strikeInfo = { d: G.day, a: 0, b: 0 }), tampil = g > 0 ? ++sk.a <= 2 : ++sk.b <= 2; /* v585: cukup 2× sehari, bar TEGANG sudah menampilkan ★ joran */ if (tampil) toast(g > 0 ? `🎣 Strike! ⚠ <b>${rodName()}</b> (${'★'.repeat(rodPow())}) kurang kuat untuk ikan ${difTxt(f.type)}: senar cepat tegang, sabar ya! Joran baru ada di Kang Iwan.` : `🎣 Strike! Tahan <b>SPASI</b> untuk gulung, lepas kalau tegang!`, g > 0 ? 4000 : 2500); }
   },
   fightUpdate(dt) {
     const f = this.target, F = FISH[f.type], h = this.hook;
@@ -9176,7 +9183,7 @@ const fishing = {
     const kecil = !FISH[f.type].boss && hard() && f.kg < FISH[f.type].kg[1] * 0.25;
     if (FISH[f.type].boss) bossLand(f); else { (this.loc === 'bakau' ? KY.basket : G.cooler).push({ type: f.type, kg: +f.kg.toFixed(2), d: G.day, ...(ASAL_K[this.loc] ? { asal: this.loc } : {}), ...(kecil ? { kecil: 1 } : {}) }); if (this.loc === 'laut' && LT.trip) LT.trip.fish.push({ type: f.type, kg: f.kg, asal: 'laut' }); } ikanKembar(f, this.loc); catchCount(f, this.loc); missionProgress('catch', f.type, 1); missionProgress('any', null, 1); missionProgress('big', null, 1, f.kg); missionProgress('loc', this.loc, 1);
     if (FISH[f.type].rar === 'Langka' || FISH[f.type].rar === 'Legenda') missionProgress('rare', null, 1); tutCheck();
-    gainXp((FISH_XP[FISH[f.type].rar] || 6) + (isNew ? 50 : 0), isNew ? 'ikan jenis baru!' : FISH[f.type].name); questProgress('catch'); if (f.kg >= 2) questProgress('big');
+    gainXp((FISH_XP[FISH[f.type].rar] || 6) + (isNew ? xpBaru() : 0), isNew ? 'ikan jenis baru!' : FISH[f.type].name); questProgress('catch'); if (f.kg >= 2) questProgress('big');
     if (isNew) { const ide = Object.keys(DISH).filter(k => !G.recipes[k] && !DISH[k].kisah && !DISH[k].daerah && DISH[k].fish.includes(f.type)).map(k => DISH[k].name); gainIlham(1, ide.length ? `ikan baru! Dambi kepikiran bikin ${ide[0]}` : `ikan baru: ${FISH[f.type].name}`); }
     locRecord(f, this.loc); tourCatch(f, this.loc); glCatch(f, this.loc); akCatch(f, this.loc); festCatch(f, this.loc); const rec = recordCheck(f, prevMax, this.loc); baitLearn(f.type, this.castBait);
     this.state = 'caught'; this.catchT = 0.6; this.catchCard = { f, isNew, t: 0, rec, medal: medalOf(f.type, f.kg), kecil };
@@ -9449,7 +9456,7 @@ function sfx(kind, v = 1) {
   } catch (e) {}
 }
 // ---- JINGLE: naik level & ikan legenda. Kalau ada file assets/music/jingle_level|jingle_legenda (.ogg/.mp3) → file dipakai, kalau tidak → dibuat lewat kode
-function angklung(f, t, dur, vol) { // angklung: bambu digoyang → petikan cepat berulang (tremolo ±16x/detik)
+function angklungJ(f, t, dur, vol) { // angklung: bambu digoyang → petikan cepat berulang (tremolo ±16x/detik)
   const n = Math.max(2, Math.round(dur / 0.06));
   for (let i = 0; i < n; i++) { const tt = t + i * 0.06, vv = vol * (1 - i / n * 0.7) * (0.8 + Math.random() * 0.4);
     tone(f, tt, 0.09, 'triangle', vv); tone(f * 2.01, tt, 0.06, 'sine', vv * 0.45); tone(f * 3.98, tt, 0.03, 'sine', vv * 0.12); }
@@ -9468,14 +9475,14 @@ function jingle(kind) {
     if (jbuf[kind]) { const s = AC.createBufferSource(); s.buffer = jbuf[kind]; s.connect(SFXBUS); s.start(t); duckUntil = t + jbuf[kind].duration + 0.3; return; }
     if (kind === 'level') { // angklung naik pentatonis → akor terang + kilau lonceng
       duckUntil = t + 2.6;
-      [523.25, 587.33, 659.25, 783.99, 880, 1046.5].forEach((f, i) => angklung(f, t + i * 0.11, 0.22, 0.05));
-      [1046.5, 1318.5, 1568].forEach(f => angklung(f, t + 0.72, 0.9, 0.04));
+      [523.25, 587.33, 659.25, 783.99, 880, 1046.5].forEach((f, i) => angklungJ(f, t + i * 0.11, 0.22, 0.05));
+      [1046.5, 1318.5, 1568].forEach(f => angklungJ(f, t + 0.72, 0.9, 0.04));
       tone(130.81, t + 0.72, 1.2, 'triangle', 0.08); sfx('sparkle'); setTimeout(() => sfx('sparkle'), 750);
     } else if (kind === 'legend') { // gong agung → angklung megah → akor panjang
       duckUntil = t + 3.8;
       gong(98, t, 0.16);
-      [392, 440, 523.25, 587.33, 659.25, 783.99].forEach((f, i) => angklung(f, t + 0.45 + i * 0.13, 0.26, 0.05));
-      [783.99, 987.77, 1174.66, 1567.98].forEach(f => angklung(f, t + 1.3, 1.4, 0.035));
+      [392, 440, 523.25, 587.33, 659.25, 783.99].forEach((f, i) => angklungJ(f, t + 0.45 + i * 0.13, 0.26, 0.05));
+      [783.99, 987.77, 1174.66, 1567.98].forEach(f => angklungJ(f, t + 1.3, 1.4, 0.035));
       tone(196, t + 1.3, 2, 'triangle', 0.07); tone(98, t + 1.3, 2.2, 'sine', 0.08); gong(98, t + 1.3, 0.1);
       noise(t + 1.3, 1.8, 0.05, 'highpass', 6000, 9000); setTimeout(() => sfx('sparkle'), 1500);
     }
@@ -9948,6 +9955,7 @@ function start(g) {
   else if (G.scene === 'klinik') { scene = 'klinik'; P.x = 843 * SS; P.y = 720 * SS; }
   else if (G.scene === 'kos') { scene = 'kos'; P.x = 440 * SS; P.y = 540 * SS; }
   else if (G.scene === 'tokopancing') { scene = 'tokopancing'; P.x = 843 * SS; P.y = 720 * SS; }
+  else if (G.scene === 'distro') { scene = 'distro'; P.x = 840 * SS; P.y = 725 * SS; }
   else if (G.scene === 'tokobuku') { scene = 'tokobuku'; P.x = 840 * SS; P.y = 690 * SS; }
   else if (G.scene === 'showroom') { scene = 'showroom'; P.x = 843 * SS; P.y = 720 * SS; }
   else if (G.scene === 'pabrik') { scene = 'pabrik'; P.x = 857 * SS; P.y = 690 * SS; }
@@ -10678,7 +10686,7 @@ function mgLand() { const M = LT.mg, type = M.type, kg = M.kg, f = { type, kg },
   if (F.boss) bossLand(f); else { G.cooler.push({ type, kg: +kg.toFixed(2), d: G.day, asal: 'laut' }); if (LT.trip) LT.trip.fish.push({ type, kg, asal: 'laut' }); }
   catchCount(f, 'laut'); missionProgress('catch', type, 1); missionProgress('any', null, 1); missionProgress('big', null, 1, kg); missionProgress('loc', 'laut', 1);
   if (F.rar === 'Langka' || F.rar === 'Legenda') missionProgress('rare', null, 1);
-  gainXp((FISH_XP[F.rar] || 6) + (isNew ? 50 : 0) + (M.kind === 'ulur' ? 4 : 0), isNew ? 'ikan jenis baru!' : F.name); questProgress('catch'); if (kg >= 2) questProgress('big');
+  gainXp((FISH_XP[F.rar] || 6) + (isNew ? xpBaru() : 0) + (M.kind === 'ulur' ? 4 : 0), isNew ? 'ikan jenis baru!' : F.name); questProgress('catch'); if (kg >= 2) questProgress('big');
   if (isNew && !F.boss) gainIlham(1, `ikan baru: ${F.name}`);
   locRecord(f, 'laut'); const rec = F.boss ? [] : recordCheck(f, prevMax, 'laut'); statAdd('ulur', M.kind === 'ulur' ? 1 : 0); statAdd(M.kind, 1);
   if (F.rar === 'Legenda') jingle('legend'); else { sfx('catch'); if (isNew) setTimeout(() => sfx('sparkle'), 380); }
@@ -18312,7 +18320,7 @@ function ujKopi() { G.ujKopi = G.day; const L = UJ_KOPI[(G.day + (G.ujKopiN || 0
 // ---- papan rekor: ikan terberat per lokasi (G.locRec), foto rekor terbesar di dinding warung
 function locRecord(f, loc) { wilCatat(f, loc); if (FISH[f.type].boss || !loc) return; G.locRec = G.locRec || {}; const R = G.locRec[loc], kg = +f.kg.toFixed(2);
   if (R && kg <= R.kg) return; G.locRec[loc] = { type: f.type, kg, day: G.day, babon: kg > FISH[f.type].kg[1] ? 1 : 0 };
-  if (R) setTimeout(() => toast(`🏆 <b>Rekor baru ${FLOC_NAME[loc] || loc}!</b> ${FISH[f.type].name} ${kg.toFixed(2)} kg (sebelumnya ${FISH[R.type].name} ${R.kg.toFixed(2)} kg)`, 4200), 1800);
+  if (R && Object.values(G.dex || {}).reduce((a, d) => a + (d.n || 0), 0) > 8) setTimeout(() => toast(`🏆 <b>Rekor baru ${FLOC_NAME[loc] || loc}!</b> ${FISH[f.type].name} ${kg.toFixed(2)} kg (sebelumnya ${FISH[R.type].name} ${R.kg.toFixed(2)} kg)`, 4200), 1800);
   recBest(); }
 function recBest() { const R = G.locRec || {}; let b = null; for (const l in R) { const r = R[l], q = r.kg / FISH[r.type].kg[1]; if (!b || q > b.q) b = { ...r, loc: l, q }; } return b; }
 const REC_WALL = { x: 632, y: 236, w: 94 };            // dinding anyaman di bawah papan nama warung (koordinat layar)
@@ -19455,7 +19463,7 @@ function lkGain(type, kg) { // tangkapan darat (belut/gabus) langsung ke cooler,
   const f = { type, kg: +kg.toFixed(2), d: G.day }; G.cooler.push(f);
   missionProgress('catch', type, 1); missionProgress('any', null, 1); missionProgress('big', null, 1, kg); missionProgress('loc', 'lebak', 1);
   if (F.rar === 'Langka' || F.rar === 'Legenda') missionProgress('rare', null, 1);
-  gainXp((FISH_XP[F.rar] || 6) + (isNew ? 50 : 0), isNew ? 'jenis baru!' : F.name); questProgress('catch');
+  gainXp((FISH_XP[F.rar] || 6) + (isNew ? xpBaru() : 0), isNew ? 'jenis baru!' : F.name); questProgress('catch');
   if (isNew) gainIlham(1, `tangkapan baru: ${F.name}`);
   locRecord(f, 'lebak'); recordCheck(f, prevMax, 'lebak'); if (type === 'belut' || type === 'belut_emas') statAdd('belut', 1);
   if (scene === 'lebak') lkS().emb = (lkS().emb || 0) + 1; // ember di samping Dambi (v436)
@@ -19634,7 +19642,7 @@ function lkBubuOpen(i) { const L = lkS(), T = lkTrapAt(i); if (!T) return; const
       return openMenu('🐍 Ada ular di dalam bubu!', body => { body.append(el('div', { html: `Ada yang meringkuk di dalam bubu… belangnya ${ven ? '<b>hitam-putih</b>' : 'coklat polos'}. Tidak bawa japitan.` }),
         el('div', { class: 'big-actions' }, button('🖐️ Rogoh pakai tangan', 'orange', () => { closeMenu(); if (ven) return lkVenBite('Dambi merogoh bubu… ularnya <b>weling</b>, tangannya digigit!', 0.6); if (Math.random() < 0.25) return lkBite(false); toast('🐍 Ular sawah berhasil dikeluarkan dan dilepas. Fiuh!', 2600); setTimeout(() => next(k + 1), 900); }),
           button('🌊 Kibaskan bubu ke parit (aman)', 'green', () => { closeMenu(); toast('🌊 Bubu dikibaskan ke parit: ularnya keluar dan berenang pergi. Sebagian isi ikut tumpah.', 3000); santaiAdd(2); gainXp(10, 'waspada ular'); setTimeout(() => next(k + 2), 1000); }))); }); }
-    if (it === 'keong') { const C = campState(); C.items.keong = (C.items.keong || 0) + 2; pickGot('assets/camp/keong.webp', 2, '🐌'); toast('🐌 +2 keong sawah', 1800); }
+    if (it === 'keong') { const C = campState(); C.items.keong = (C.items.keong || 0) + 2; pickGot('assets/camp/lb_keong.webp', 2, '🐌'); toast('🐌 +2 keong sawah', 1800); }
     else { const f = lkGain(it, it === 'belut' ? lkKg(lkBabon()) : null); if (f) lkGotToast(f, 'bubu'); }
     setTimeout(() => next(k + 1), 900); };
   setTimeout(() => next(0), 700); }
