@@ -2510,7 +2510,7 @@ function ujAlong(p, d) { // titik & arah pada jarak d sepanjang jalur
 }
 const ujang = { pose: 0, t: 0, poseT: 8, next: null, fishT: 0, say: null, sayT: 0, greeted: '', rope: null };
 function ujangWhere() { // {scene, x, y, mode:'walk'|'fish'|'jual', dir} atau null
-  if (!G) return null;
+  if (!G || jwOut('ujang')) return null;
   const m = G.minute, perMin = UJ_SPEED / 1.2;           // px per menit game
   if (ujStorm()) for (const s of ujSchedule()) if (s.act === 'fish' && m >= s.from && m < s.to) return { scene: 'dermaga', x: SAUNG_D.seat[0], y: SAUNG_D.seat[1], mode: 'shelter', dir: 'r' };
   for (const s of ujSchedule()) {
@@ -4895,7 +4895,7 @@ toLoad.np_walk_keliling = 'assets/npc/walk_keliling.webp?s3'; toLoad.np_keliling
 const asep = { sellT: 0 };
 const ASEP = { station: [960, 628], inP: [[1640, 470], [1420, 470], [1330, 600], [960, 628]] };
 function asepWhere() {
-  if (!G) return null; const m = G.minute, P2 = ASEP.inP.map(([x, y]) => [x * SS, y * SS]), L = ujLen(P2), dur = L / (45 / 1.2);
+  if (!G || asepLibur()) return null; const m = G.minute, P2 = ASEP.inP.map(([x, y]) => [x * SS, y * SS]), L = ujLen(P2), dur = L / (45 / 1.2);
   const t0 = 7 * 60 + 30, t1 = 15 * 60 + 30;
   if (m < t0 || m >= t1 + dur) return null;
   if (m < t0 + dur) { const a = ujAlong(P2, (m - t0) * 45 / 1.2); return { x: a.x, y: a.y, mode: 'walk', dir: a.dir }; }
@@ -12196,7 +12196,7 @@ GIFT_PREF.yuni = it => ['eskrim', 'roti', 'pisgor', 'bala', 'madu', 'mangga', 's
 GIFT_PREF.ajik = it => ['kopi', 'kopisusu', 'wedang', 'kopisachet'].includes(it.key) ? 3 : it.k === 'dish' ? 2 : 1;
 setTimeout(() => { if (typeof CH_V === 'object') { CH_V.yuni = ['Mas Dambi', [' Hehe 😁', ' Mas, aku gambar ikan baru!', '']]; CH_V.ajik = ['Mas', [' Salam lestari!', ' Jaga sampahnya ya.', '']]; } }, 0);
 const yuniSchool = () => { const m = G.minute % 1440; return dow(G.day) !== 7 && m >= 7 * 60 && m < 12.5 * 60; };
-const yuniDock = () => { const m = G.minute % 1440; return !isRaining() && !yuniSchool() && m >= (dow(G.day) === 7 ? 8 : 13) * 60 && m < 17.5 * 60; };
+const yuniDock = () => { const m = G.minute % 1440; return !isRaining() && !yuniSchool() && !jwOut('yuni') && m >= (dow(G.day) === 7 ? 8 : 13) * 60 && m < 17.5 * 60; };
 const yuniHome = () => { const m = G.minute % 1440; return m >= 18 * 60 && m < 21.5 * 60; };
 const darmiHome = () => { const m = G.minute % 1440; return m >= 4 * 60 && m < 22 * 60; };
 const ajikHere = () => { const m = G.minute % 1440; return m >= 6 * 60 && m < 21 * 60; };
@@ -12445,7 +12445,7 @@ function gatraDraw() {
   signPost(1600 * SS, 455 * SS, 'tiga', 76); signPost(118 * SS, 345 * SS, 'gatra', 70);
   { const items = [], P0 = GT_LAY.pondok, [sx, sy, sw, sh] = P0.src, w = sw * P0.k, h = sh * P0.k;
     items.push({ y: P0.foot * SS, d: () => lyDraw('gt_pondok', 0, 0, sw, sh, P0.x, P0.foot - h, w, h) });
-    if (ajikHere()) { const p = CAMP_PT.stall, x = p[0] * SS, y = (p[1] - 6) * SS, I = IMG.sb_ajik, tall = 96 * campScale(y), nr = dist(P.x, P.y, x, y) < 110 * SS;
+    if (ajikHere() && !jwOut('ajik')) { const p = CAMP_PT.stall, x = p[0] * SS, y = (p[1] - 6) * SS, I = IMG.sb_ajik, tall = 96 * campScale(y), nr = dist(P.x, P.y, x, y) < 110 * SS;
       if (I) { const k = tall / 184, fr = nr ? 2 : now % 9 < 2 ? 3 : now % 4 < 0.15 ? 1 : 0, cf = charFilter(); items.push({ y, d: () => { shadow(x, y, tall * 0.16); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, fr * 150, 0, 150, 184, x - 75 * k, y - 184 * k, 150 * k, 184 * k); ctx.restore(); friendMark('ajik', x, y - tall - 6, 120, 'Mas Ajik'); } }); actMark(x, y - tall - 24, y, items); } }
     beachLifeDraw(items, 'gatra'); drawCamp(items); drawExtraCampers(items);
     if (camp.wakeT > 0 && !P.moving) { camp.wakeT -= 1 / 60; items.push({ y: P.y, d: () => drawBambiCamp(11, P.x, P.y) }); }
@@ -13874,8 +13874,8 @@ const JW = {
 };
 const jwV = v => typeof v === 'function' ? v() : v;
 const jwNm = id => JW[id].nm || FRIENDS[id].name;
-const jwDay = (id, day = G.day) => { const J = JW[id]; return dow(day) === J.d && (!J.ok || J.ok()); };
-function jwOut(id) { if (!G || !JW[id] || !jwDay(id)) return false; const J = JW[id], m = G.minute; return m >= J.from * 60 && m < J.to * 60 && !isRaining() && !(resto.active && (id === 'dadang' || id === 'euis' || id === 'odo')); }
+const jwDay = id => { const J = JW[id]; return dow(G.day) === J.d && (!J.ok || J.ok()); };
+function jwOut(id) { if (!G || !JW[id] || !jwDay(id)) return false; const J = JW[id], m = G.minute; return m >= J.from * 60 && m < J.to * 60 && !isRaining() && !(FRIENDS[id] && FRIENDS[id].cand && spouseSpot(id)) && !kisNeedJw(id) && !(resto.active && (id === 'dadang' || id === 'euis' || id === 'odo')); }
 const jwHere = sc => Object.keys(JW).filter(id => jwOut(id) && jwV(JW[id].sc) === sc);
 const JW_SC = { dermaga: y => dermagaScale(y), hub: () => HUB_K, susur: y => ssScale(y), kawi: y => kwScale(y), teh: y => ktScale(y), kawung: y => kkScale(y), bedul: y => campScale(y) };
 function jwPos(id) { const J = JW[id], [x, y] = jwV(J.at); if (!J.stroll) return { x, y, dir: 0, mv: false }; // mondar-mandir pelan; berhenti saat Dambi dekat
@@ -13884,19 +13884,19 @@ function jwPos(id) { const J = JW[id], [x, y] = jwV(J.at); if (!J.stroll) return
   if (S.w > 0) { S.w -= dt; return { x: x + S.o, y, dir: 0, mv: false }; }
   S.o += S.v * 34 * dt; if (Math.abs(S.o) > J.stroll) { S.o = Math.sign(S.o) * J.stroll; S.v = -S.v; S.w = 3; }
   return { x: x + S.o, y, dir: S.v > 0 ? 2 : 1, mv: true }; }
-function jwDrawOne(id, cf) { const J = JW[id], I = IMG[J.key]; if (!I || I.ph) return; const p = jwPos(id), fw = I.width / J.n, tall = 100 * JW_SC[scene](p.y), k = tall / I.height, near = dist(P.x, P.y, p.x, p.y) < 110;
-  const fr = J.n === 16 ? p.dir * 4 + (p.mv ? Math.floor(now * 6) % 4 : 0) : near ? (now % 4 < 1.6 ? J.wave : 0) : J.n === 4 && J.wave === 2 && now % 4.3 < 0.15 ? 1 : 0;
+function jwDrawOne(id, cf) { const J = JW[id], I = IMG[J.key]; if (!I || I.ph) return; const p = jwPos(id), fw = I.width / J.n, tall = (J.tl || 100) * JW_SC[scene](p.y), k = tall / I.height, near = dist(P.x, P.y, p.x, p.y) < 110;
+  const fr = J.hb ? jwHbFr(J) : J.item && !near && (now + id.length) % 8 < 3.4 ? 3 : J.n === 16 ? p.dir * 4 + (p.mv ? Math.floor(now * 6) % 4 : 0) : near ? (now % 4 < 1.6 ? J.wave : 0) : J.n === 4 && J.wave === 2 && now % 4.3 < 0.15 ? 1 : 0;
   shadow(p.x, p.y, tall * 0.17); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, fr * fw, 0, fw, I.height, p.x - fw * k / 2, p.y - tall, fw * k, tall); ctx.restore();
   if (FRIENDS[id]) friendMark(id, p.x, p.y - tall, 110, FRIENDS[id].name); else { actMark(p.x, p.y - tall - 8, p.y); if (near && !menuOpen) label(J.nm, p.x, p.y - tall - 20, 12, '#ffe9b8'); }
-  if (!menuOpen && !near && now % 13 < 2.6) { const T = { dadang: 'Ayo… sambar atuh…', odo: 'Hmm, wangi laut.', hendri: 'Tarik napas… buang…', euis: 'Bagus ya, kainnya.', slamet: 'Rame tenan, Malang.' }[id]; if (T) speech(p.x, p.y - tall - 30, T); } }
-const JW_ITEMS = new Set(['susur', 'kawi', 'bedul']); // scene berdaftar kedalaman (lewat pasDraw); lainnya digambar di sekitar Dambi
+  if (!menuOpen && !near && now % 13 < 2.6) { const T = { dadang: 'Ayo… sambar atuh…', odo: 'Hmm, wangi laut.', hendri: 'Tarik napas… buang…', euis: 'Bagus ya, kainnya.', slamet: 'Rame tenan, Malang.' }[id], U = J.oh || T; if (U) speech(p.x, p.y - tall - 30, U); } }
+const JW_ITEMS = new Set(['susur', 'kawi', 'bedul', 'sigura']); // scene berdaftar kedalaman (lewat pasDraw); lainnya digambar di sekitar Dambi
 { const _p = pasDraw; pasDraw = function (sc, items, cf) { _p(sc, items, cf); if (items && JW_ITEMS.has(sc)) for (const id of jwHere(sc)) items.push({ y: jwPos(id).y, d: () => jwDrawOne(id, cf) }); }; }
 { const _d = drawPlayer; drawPlayer = function (s) { if (!JW_SC[scene] || JW_ITEMS.has(scene)) return _d(s); const L = jwHere(scene).sort((a, b) => jwPos(a).y - jwPos(b).y), cf = L.length ? charFilter() : null;
     for (const id of L) if (jwPos(id).y <= P.y) jwDrawOne(id, cf); _d(s); for (const id of L) if (jwPos(id).y > P.y) jwDrawOne(id, cf); }; }
 function jwLine(id) { const L = JW[id].say, D = (G.jw = G.jw || {}); D[id] = (D[id] || 0) + 1; return L[(D[id] + G.day) % L.length]; }
 function jwTalk(id) { const J = JW[id], t = (G.jwDay = G.jwDay || {}), first = t[id] !== G.day; t[id] = G.day;
   if (id === 'hendri' && kisNeed('ujang', 'dok')) return klHendri();
-  if (FRIENDS[id]) { fTalk(id); if (first) fAdd(id, 1); return friendChat(id, jwLine(id) + (first ? `<div class="dlg-req">🌿 Ketemu di waktu santainya · ${fIcS(id)} +1</div>` : ''), 1); }
+  if (FRIENDS[id]) { fTalk(id); if (first) fAdd(id, 1); return friendChat(id, jwLine(id) + (first ? `<div class="dlg-req">🌿 Ketemu di waktu santainya · ${fIcS(id)} +1</div>` : ''), 1, jwHobiBtn(id)); }
   let g = ''; if (first) { if (J.gift) { const C = campState(); C.items[J.gift] = (C.items[J.gift] || 0) + 1; g = `<div class="dlg-perk">🎁 ${J.nm} memberi 1 ${SNACK[J.gift][0]}.</div>`; } else if (J.en) { energyAdd(J.en); g = `<div class="dlg-perk">💊 Dikasih vitamin C · ⚡ +${J.en}</div>`; } santaiAdd(6); }
   const b = el('button', { class: 'btn' }, 'Oke 👋 (E)'); b.onclick = ujDialogClose; sceneShow(J.spk, 1, jwLine(id) + g, [b]); ujang.next = ujDialogClose; save(); }
 function jwWrap(fn) { return function (dt) { let n = null; if (!menuOpen && !(typeof ANG !== 'undefined' && ANG) && !BOARD) for (const id of jwHere(scene)) { const p = jwPos(id); if (dist(P.x, P.y, p.x, p.y) < 58) n = id; }
@@ -13904,7 +13904,7 @@ function jwWrap(fn) { return function (dt) { let n = null; if (!menuOpen && !(ty
   fn(dt); if (n && !menuOpen && !fadeTo) hint(`<kbd>E</kbd> 💬 Sapa <b>${jwNm(n)}</b> yang lagi santai`); }; }
 dermagaUpdate = jwWrap(dermagaUpdate); hubUpdate = jwWrap(hubUpdate); susurUpdate = jwWrap(susurUpdate); kawiUpdate = jwWrap(kawiUpdate); tehUpdate = jwWrap(tehUpdate); kawungUpdate = jwWrap(kawungUpdate); bedulUpdate = jwWrap(bedulUpdate);
 { const _f = friendNow; friendNow = function (id) { return jwOut(id) ? [jwV(JW[id].sc), jwV(JW[id].act), true] : _f(id); }; }
-{ const _t = todayInfo; todayInfo = function () { const L = _t(); for (const id in JW) if (jwDay(id) && jwKenal(id)) L.push(`🌿 <b>${jwNm(id)}</b> ${clock(JW[id].from * 60)}–${clock(JW[id].to * 60)}: ${jwV(JW[id].act).replace(/^./, c => c.toLowerCase())}`); return L; }; }
+{ const _t = todayInfo; todayInfo = function () { const L = _t(); const K = Object.keys(JW).filter(id => FRIENDS[id] && jwDay(id) && jwKenal(id)); if (K.length) L.push(`🌿 Santai hari ini: ${K.map(id => `<b>${jwNm(id)}</b> ${clock(JW[id].from * 60)} di ${jwTmp(JW[id])}`).join(' · ')}`); return L; }; }
 // ---- pengganti di dapur warung & saung
 const JW_SUB = { warung: ['Kang Dede', 'wh_walk_blue', 'dadang', 'keponakan Mang Dadang'], kafe: ['Kang Ujo', 'wh_walk_topi', 'odo', 'anak buah Abah Odo'] };
 const jwSub = () => { const S = JW_SUB[VENUE]; return S && jwOut(S[2]) ? S : null; };
@@ -15149,6 +15149,84 @@ Object.assign(toLoad, { kontrak_dalam: 'assets/bg/kontrak_dalam.webp', kpr_ra: '
 for (const t of ['siang', 'sore', 'malam']) { toLoad['kpr_kantor_' + t] = `assets/kontrak/kantor_${t}.webp`; toLoad['kpr_jemur_' + t] = `assets/kontrak/jemur_${t}.webp`; } for (const k in BHN) if (BHN[k][2]) toLoad['kpr_bh_' + k] = bhnImg(k);
 SPR_LAZY.push([/^kpr_kantor_/, ['kawi']], [/^(kpr_jemur_\w+|kpr_ra|kpr_puing|b_angkut)$/, ['sendangbiru']], [/^kpr_bh_/, ['lembur', 'hutan', 'susur', 'sendangbiru']]);
 toLoad.np_ade_jalan = 'assets/npc/ade_jalan.webp'; SPR_LAZY.unshift([/^np_ade_jalan$/, ['kavling']]);
+// =====================================================================
+//  AGENDA MINGGUAN & HOBI WARGA (v590, permintaan pemilik): tiap tokoh punya kerja, hari santai, dan hobi sendiri.
+//  JWL[id] = daftar agenda (bentuknya sama dengan JW, boleh lebih dari satu); JW[id] = agenda hari ini (kalau tidak ada: agenda pertama).
+//  hb: 1 = memakai lembar hobi assets/hobi/<id>.webp (4 gerakan, hasil_ai/hobi/olah.py), urutan gerak HB_GERAK. item: 1 = frame 3 sesekali tampil (pegang barang).
+//  HOBI[id] = [nama hobi, balasan saat Dambi ikut]. Tokoh baru: isi JWL + HOBI, tempat baru: JW_TMP + JW_LOC + JW_SC + jwWrap.
+//  Penjaga toko memakai jam di luar jam buka, jadi toko tidak pernah kosong.
+// =====================================================================
+Object.assign(SPK, { od: { name: 'Abah Odih', face: 'assets/npc/kk_odih_potret.webp' }, yg: { name: 'Kang Yogi', face: 'assets/npc/kos_yogi_potret.webp' }, ri: { name: 'Teh Rini', face: 'assets/npc/kos_rini_potret.webp' }, wr: { name: 'Abah Wira', face: 'assets/npc/kt_wira_potret.webp' } });
+const JWL = {}; for (const id of Object.keys(JW)) JWL[id] = [JW[id]];
+const AGN = { hub: [640 * HS, 396 * HS], dermaga: [700, 656], situ: [1000 * SS, 850 * SS], kawung: [1395 * SS, 656 * SS], kawi: [1300 * SS, 692 * SS], sigura: [1305 * SS, 664 * SS], teh: [1290 * SS, 662 * SS], lembur: [2060 * SS, 616 * SS], gatra: [800 * SS, 440 * SS], susur: [820 * SS, 640 * SS] };
+const agn = (d, from, to, sc, act, say, x = {}) => ({ d, from, to, sc, at: AGN[sc], n: 4, wave: 2, act, say, ...x }), HB = { hb: 1 };
+JWL.ade = [{ d: 4, from: 8, to: 11, sc: 'kavling', at: [1455 * SS, 672 * SS], key: 'np_ade_jalan', n: 16, wave: 0, stroll: 30, ok: () => glBuka(), act: 'Belanja umpan di lapak Kang Iwan, dekat tenda Dambi', say: [
+  'Kamis itu hari belanja umpan. Minggu itu hari perang. Sisanya? Hari kangen kolam, hehe.', 'Istri saya tanya, pilih dia atau galatama. Saya bilang, kamu dong… asal Minggu boleh ke kolam.',
+  'Dam, coba cium ini. Essen pandan. Ikan mas saja klepek-klepek, apalagi bawal!', 'Saya catat semua lomba di buku: cuaca, umpan, lapak. Sudah tujuh buku. Yang hilang cuma buku nikah, hahaha.', 'Kalau tidur, saya mimpi pelampung tenggelam. Bangun-bangun tangan sudah nyentak bantal!' ] }];
+Object.assign(JWL.dadang[0], HB, { act: 'Mancing sore di Dermaga, warung dijaga keponakannya' }); Object.assign(JWL.slamet[0], HB, { at: AGN.kawi }); JWL.hendri[0].at = AGN.dermaga; JWL.ratna[0].item = JWL.nisa[0].item = JWL.sum[0].item = 1;
+JWL.dadang.push(agn(4, 15, 16.5, 'hub', 'Memilih bumbu segar di Pasar', ['Cabai yang bagus itu bukan yang paling merah, tapi yang paling berani nantang Mamang.', 'Mamang cium dulu kencurnya. Kalau wanginya bikin kangen Emak, baru dibeli.', 'Belanja sendiri itu penting. Kalau nyuruh orang, pulangnya bawa jahe dikira lengkuas.'], { key: 'wc_dadang', wave: 3, ok: () => !!G.warungOk, oh: 'Kencurnya wangi pisan…' }));
+JWL.euis.push(agn(3, 14.25, 16.25, 'situ', 'Merajut di tepi Situ Datar Buana', ['Ini syal buat Kang Dadang. Sudah tiga minggu, baru sejengkal. Soalnya Ceu Euis sambil melamun.', 'Merajut itu kayak menghitung uang kembalian. Salah satu, bongkar semua!', 'Di sini tenang. Nggak ada yang manggil, "Ceu, bonnya mana?"'], { ...HB, ok: () => !!G.warungOk, oh: 'Satu kait, dua kait…' }));
+JWL.odo.push(agn(5, 6, 9, 'susur', 'Mengukir perahu kecil di Susur Pantai', ['Perahu Abah yang dulu sudah hilang. Jadi Abah bikin lagi, yang kecil-kecil saja.', 'Kayunya jangan dipaksa, Nak. Ikuti seratnya, nanti dia jadi perahu sendiri.', 'Cucu Abah minta yang pakai mesin. Abah kasih yang pakai angin. Lebih irit, hehehe.'], { ...HB, ok: () => isUnlocked('pantai'), oh: 'Pelan-pelan… sip.' }));
+const asepLibur = () => !!G && dow(G.day) === 5 && G.day > 7 && !kisOn('asep');
+Object.assign(JWL, {
+  ujang: [agn(5, 13.25, 17.25, 'lembur', 'Main suling di tepi sawah Lembur', ['Dulu Mamang belajar suling dari Bapak. Katanya, ikan juga suka dengar lagu.', 'Kalau jari sudah kaku, nadanya ikut kaku. Makanya tiap Jumat Mamang latih.', 'Dengar? Kodoknya nyahut. Itu penonton paling setia Mamang.'], { ...HB, ok: () => G.day > 7, oh: '♪ tulilit… tulit… ♪' })],
+  asep: [agn(5, 14, 17, 'situ', 'Libur jualan, main harmonika di tepi Situ', ['Jumat mah gerobaknya istirahat, Kang. Saya juga!', 'Harmonika ini dikasih pelanggan, tukeran sama dua kilo nila. Untung saya atau dia, hayo?', 'Kalau jualan saya teriak "ikaaan". Kalau libur, saya tiup saja. Tenggorokan jadi awet.'], { ...HB, ok: () => asepLibur(), oh: '♪ fuu… fiii… ♪' })],
+  dimas: [agn(3, 15.5, 17.75, 'kawung', 'Berburu foto gedung tua di Kebon Kawung', ['Gedung tua itu model paling sabar, Bro. Nggak pernah merem.', 'Cahaya jam segini cuma dua puluh menit. Habis itu, tinggal kenangan dan kartu memori penuh.', 'Di studio aku motret KTP. Di sini aku motret cerita.'], { ...HB, oh: 'Cekrek! Dapat!' })],
+  sari: [agn(4, 15, 17, 'situ', 'Mengamati burung di Situ Datar Buana', ['Ssst, Kak. Ada raja udang di ranting sana. Birunya cantik banget!', 'Hari ini sudah sebelas jenis! Semuanya aku catat buat tugas pramuka.', 'Kuncinya diam, Kak. Burung itu lebih percaya sama orang yang sabar.'], { ...HB, oh: 'Ssst… ada kuntul!' })],
+  liong: [agn(7, 6.5, 9, 'situ', 'Tai chi pagi di tepi Situ', ['Tarik napas, dorong gunung. Buang napas, lepaskan utang. Hehehe.', 'Bisnis itu seperti tai chi. Yang buru-buru, jatuh duluan.', 'Dokter bilang kurangi kopi. Saya kurangi buru-buru saja dulu.'], { ...HB, ok: () => lgOpen(), oh: 'Tarik napas… dorong…' }),
+    agn(1, 16, 18, 'kawi', 'Mencicipi rumah makan di Jalan Kawi', ['Saya selalu makan di tempat orang dulu, baru berani jual ikan ke mereka.', 'Restoran bagus kelihatan dari dapurnya, bukan dari papan namanya.', 'Hari ini tiga warung. Besok saya puasa, hehehe.'], { key: 'np_liong', wave: 3, ok: () => lgOpen() && isUnlocked('kawi') })],
+  yuni: [agn(6, 14.5, 17, 'gatra', 'Mengumpulkan kerang kosong di Pantai Gatra', ['Aku cuma ambil yang kosong, Mas. Kalau masih ada yang tinggal, aku balikin ke rumahnya.', 'Dengar deh! Di dalam kerang ini ada suara lautnya.', 'Ini buat pajangan kelas. Bu Guru bilang, museum kecil boleh dimulai dari satu ember.'], { ...HB, tl: 94, ok: () => isUnlocked('sendangbiru'), oh: 'Wah, yang ini ada garisnya!' })],
+  ajik: [agn(1, 16, 18, 'gatra', 'Main ukulele di pasir Pantai Gatra', ['Kalau Senin sepi, Mas. Jadi pantainya saya nyanyikan saja.', 'Lagunya cuma tiga kunci. Ombaknya yang bikin jadi bagus.', 'Lapornya tetap di pos ya, Mas. Ada buku tamu, isi sendiri. Saya percaya.'], { ...HB, ok: () => isUnlocked('sendangbiru'), oh: '♪ jreng… jreng… ♪' })],
+  jaka: [agn(4, 10, 14, 'kawung', 'Mengedit vlog di trotoar Kebon Kawung', ['Rekaman dua belas jam, jadinya dua belas menit. Yang dibuang kebanyakan muka saya lagi ngos-ngosan.', 'Di gunung susah sinyal, di kota susah tenang. Jadi saya duduk di tengah-tengah.', 'Penonton paling suka bagian saya kepleset. Ya sudah, saya taruh di depan.'], { ...HB, ok: () => chMet('jaka'), oh: 'Potong di sini… pas!' })],
+  doel: [agn(3, 15.5, 18, 'kawi', 'Juggling bola di trotoar Jalan Kawi', ['Ojok salah, Dam. Mancing iku kaki kudu kuat pisan. Makane aku juggling.', 'Rekorku satus pitung puluh. Saksine cuma tukang parkir, tapi sah!', 'Lek bal iki nyemplung got, sopo sing njupuk? Yo awakmu, hahaha.'], { ...HB, ok: () => isUnlocked('kawi'), oh: 'Telung puluh… telung puluh siji…' })],
+  rani: [agn(7, 15, 17.5, 'teh', 'Menghias jurnal perjalanan di Kebun Teh', ['Di kantor aku bikin laporan. Di sini aku bikin kenangan. Beda banget rasanya, Dam.', 'Halaman ini buat Saguling. Yang sebelahnya masih kosong, siapa tahu kamu mau bantu isi ceritanya.', 'Aku tempel daun teh juga. Nanti kalau dibuka di Jakarta, masih ada wanginya.'], { ...HB, ok: () => raniCome(), oh: 'Foto ini taruh di mana, ya…' })],
+  nirmala: [agn(6, 9, 12, 'kawung', 'Membaca novel di depan Toko Buku Kebon Kawung', ['Teteh beli satu, bacanya langsung di sini. Nggak sabar nunggu sampai rumah, hehe.', 'Tokohnya keras kepala pisan, A. Mirip murid Teteh yang duduk di belakang.', 'Kalau ceritanya bagus, Teteh sengaja baca pelan-pelan. Biar nggak cepat pisah.'], { ...HB, oh: 'Hihi, lucu pisan.' })],
+  wulan: [agn(1, 9, 12.5, 'situ', 'Libur, mencari batu unik di tepi Situ', ['Libur dari pantai, tapi tetap saja Teteh nyari batu. Sudah penyakit, Kang!', 'Lihat garis ini? Satu garis bisa ribuan tahun. Sabar pisan ya batu teh.', 'Orang lain koleksi tas, Teteh koleksi batu. Ibu sampai bilang rumah jadi berat.'], { ...HB, ok: () => isUnlocked('pantai'), oh: 'Eh, ada kuarsanya!' })],
+  dewi: [agn(3, 9, 13, 'sigura', 'Libur, melukis Gunung Arjuno di Jalan Sigura-gura', ['Ngopi iku kerjaan, nglukis iku napasku, Mas.', 'Arjuno hari ini malu-malu, ketutup awan. Ya sudah, awannya yang tak lukis.', 'Kalau sudah jadi, tak pasang di Kopi Pojok. Biar pelanggan ngopi sambil lihat gunung.'], { ...HB, ok: () => isUnlocked('kawi'), oh: 'Birunya kurang sithik…' })],
+  // ---- warga lain: di luar jam jaga, gambar yang sudah ada
+  ahong: [agn(7, 6, 7.75, 'dermaga', 'Mencoba joran baru di Dermaga', ['Joran itu harus dicoba penjualnya dulu. Kalau saya saja nggak dapat ikan, bagaimana mau jualan?', 'Jam delapan toko buka. Sekarang saya masih pemancing, bukan pedagang.'], { nm: 'Koh Ahong', spk: 'ah', key: 'kl_ahong', item: 1, hobi: 'menguji joran' })],
+  odih: [agn(7, 9.5, 12, 'situ', 'Membaca di tepi Situ, toko bukunya libur', ['Tiap hari Abah dikelilingi buku, tapi sempat bacanya cuma hari Minggu.', 'Buku itu enaknya dibaca dekat air. Kalau bosan, tinggal lihat danau.'], { nm: 'Abah Odih', spk: 'od', key: 'kk_odih', item: 1, hobi: 'membaca cerita silat' })],
+  nadia: [agn(3, 7, 8.75, 'situ', 'Mencari ide gambar kaos di tepi Situ', ['Warna daun teh kena matahari pagi teh juara, Kang. Nanti Teteh jadikan kaos!', 'Distro buka jam sembilan. Sekarang waktunya cari ide dulu.'], { nm: 'Teh Nadia', spk: 'nd', key: 'kk_nadia', item: 1, hobi: 'menggambar desain kaos' })],
+  yogi: [agn(6, 10, 13, 'situ', 'Ngopi sambil cari inspirasi di Situ', ['Skripsi nggak bakal selesai kalau di kamar terus. Di sini juga nggak, sih. Tapi hati senang.', 'Kopi sachet, pemandangan bintang lima. Mahasiswa banget, kan?'], { nm: 'Kang Yogi', spk: 'yg', key: 'kos_yogi', item: 1, hobi: 'seduh kopi' })],
+  rini: [agn(3, 14, 16, 'hub', 'Jajan di Pasar sebelum sif malam', ['Perawat juga butuh cilok, Kang. Itu resep dari saya sendiri.', 'Habis ini tidur sebentar, malamnya jaga. Makanya isi perut dulu.'], { nm: 'Teh Rini', spk: 'ri', key: 'kos_rini', item: 1, en: 5, hobi: 'berburu jajanan' })],
+  engkos: [agn(2, 11.5, 13.75, 'hub', 'Jalan-jalan siang di Pasar', ['Belutna istirahat, Mang ge istirahat. Hayu ngopi heula.', 'Mang mah resep ningali jelema nawar. Seru, siga lalajo wayang!'], { nm: 'Mang Engkos', spk: 'eg', key: 'lb_engkos', hobi: 'nonton orang tawar-menawar' })],
+  iyah: [agn(2, 15.25, 17.5, 'hub', 'Belanja sepulang metik teh', ['Kaki capek turun naik kebun, tapi kalau lihat kain batik mah langsung segar lagi.', 'Ceu Iyah beli benang buat nyulam. Motifnya? Pucuk teh atuh!'], { nm: 'Ceu Iyah', spk: 'iy', key: 'kt_iyah', hobi: 'menyulam' })],
+  wira: [agn(6, 16.25, 17.75, 'situ', 'Jalan sore di tepi Situ', ['Seharian dengar mesin pabrik. Sorenya telinga Abah minta suara air.', 'Abah catat cuaca tiap hari di buku ini. Sudah tiga puluh tahun, hujannya masih suka bohong.'], { nm: 'Abah Wira', spk: 'wr', key: 'kt_wira', item: 1, hobi: 'mencatat cuaca' })],
+  lumi: [agn(2, 11, 14, 'kawi', 'Belanja beras & daun pisang di Jalan Kawi', ['Warungku tutup sampai sore, Mas. Saiki giliranku sing jajan!', 'Nasi uduk iku rahasiane santan seger. Makane aku milih dewe.'], { nm: 'Bu Lumi', spk: 'lm', key: 'sg_lumi', hobi: 'mencoba resep' })],
+  endah: [agn(2, 17.5, 19, 'kawi', 'Ngopi sore di Jalan Kawi', ['Sore-sore enake ngopi, Mas. Nunggu pembeli rumah ya butuh tenaga.', 'Aku seneng nandur anggrek. Lek rumah laku, anggreke tetep melu aku.'], { nm: 'Bu Endah', spk: 'en', key: 'sg_endah', hobi: 'merawat anggrek' })],
+  bayu: [agn(5, 17.25, 20, 'kawi', 'Cuci mata lihat mobil lewat di Jalan Kawi', ['Dari suara mesinnya saja saya tahu umurnya, Mas. Yang barusan lewat itu butuh servis.', 'Kerja jualan mobil, hobi lihat mobil, pulangnya jalan kaki. Biar sehat!'], { nm: 'Mas Bayu', spk: 'by', key: 'kw_bayu', item: 1, hobi: 'otomotif' })],
+  tejo: [agn(7, 7, 10, 'sigura', 'Jalan pagi sambil lihat bangunan lama', ['Libur, tapi mata mandor tidak bisa libur. Lihat, genteng itu miring dua jari.', 'Rumah tua begini kayunya jati semua, Mas. Sekarang susah carinya.'], { nm: 'Mas Tejo', spk: 'tj', key: 'kw_tejo', hobi: 'mengamati bangunan tua' })],
+  dodik: [agn(1, 18.25, 20, 'sigura', 'Jalan sore sepulang dari SerbaMart', ['Seharian bilang "ada tambahannya, Kak?". Sekarang giliran saya yang ditanya, hehe.', 'Aku lagi ngumpulin stiker motor. Sudah satu toples.'], { nm: 'Mas Dodik', spk: 'dk', key: 'sm_dodik', hobi: 'koleksi stiker' })],
+  tiwi: [agn(4, 15, 17.5, 'kawi', 'Jalan-jalan sebelum sif malam', ['Mumpung belum jaga, Mas. Lihat matahari dulu, nanti malam ketemunya lampu toko.', 'Aku lagi belajar nyanyi keroncong. Latihannya kalau toko sepi.'], { nm: 'Mbak Tiwi', spk: 'tw', key: 'sm_tiwi', hobi: 'nyanyi keroncong' })],
+});
+JWL.ade.push(agn(2, 15, 17, 'dermaga', 'Meracik adonan umpan di Dermaga', ['Essen tiga tetes, bukan empat. Empat itu rakus, ikannya malah curiga.', 'Resep ini cuma tiga orang yang tahu: saya, Pak Haji, sama kucing yang pernah nyolong.', 'Cium, Dam! Kalau kamu lapar, berarti ikannya juga lapar.'], { ...HB, ok: () => glBuka(), oh: 'Hmm… kurang setetes.' }));
+for (const id in JWL) { for (const J of JWL[id]) if (J.hb) { J.key = 'hb_' + id; toLoad[J.key] = `assets/hobi/${id}.webp`; }
+  Object.defineProperty(JW, id, { enumerable: true, configurable: true, get: () => { const L = JWL[id]; if (L.length < 2 || !G) return L[0]; const d = dow(G.day); return L.find(J => J.d === d) || L[0]; } }); }
+{ const sc = {}; for (const id in JWL) for (const J of JWL[id]) for (const t of typeof J.sc === 'function' ? ['hub', 'dermaga'] : [J.sc]) (sc[J.key] = sc[J.key] || new Set()).add(t); // gambar tokoh ikut dimuat di tempat santainya
+  for (const k in sc) { const o = SPR_LAZY.find(q => q[0].test(k)); if (o || k.startsWith('hb_')) SPR_LAZY.unshift([new RegExp(`^${k}$`), [...new Set([...(o ? o[1] : []), ...sc[k]])]]); } }
+const HB_GERAK = { ujang: [1.4, [0, 1, 2, 1, 0, 2, 1, 3, 3]], dadang: [0.9, [0, 0, 1, 0, 0, 2, 2, 3, 3, 3]], euis: [1.6, [0, 1, 0, 1, 2, 1, 2, 3, 3, 3]], odo: [1.3, [0, 1, 0, 1, 2, 0, 1, 2, 3, 3, 3]], asep: [2, [0, 1, 0, 2, 0, 1, 0, 2, 3, 3]], dimas: [0.9, [0, 1, 2, 1, 2, 3, 3]], sari: [0.6, [1, 1, 2, 3, 3]], slamet: [0.5, [0, 0, 1, 0, 2, 3]],
+  liong: [0.55, [0, 1, 2, 1, 2, 3]], yuni: [0.7, [0, 1, 2, 2, 3]], ajik: [2.4, [0, 1, 0, 1, 2, 1, 2, 1, 0, 3]], jaka: [0.9, [0, 0, 1, 0, 2, 0, 1, 3, 3]], ade: [1, [0, 0, 1, 1, 1, 2, 2, 3, 3]], doel: [3.4, [0, 1, 2, 3]], rani: [0.7, [0, 0, 1, 2, 0, 3, 3]], nirmala: [0.5, [0, 0, 1, 0, 2, 0, 3]], wulan: [0.7, [0, 1, 1, 0, 2, 2, 3]], dewi: [0.9, [0, 1, 0, 0, 2, 1, 3, 3]] };
+const jwHbFr = J => { const [v, L] = HB_GERAK[J.key.slice(3)]; return L[Math.floor(now * v) % L.length]; };
+const HOBI = { ujang: ['main suling', 'Sini, tiup pelan-pelan. Jangan dipaksa, nadanya nanti datang sendiri. Nah, bagus, Jang!'], dadang: ['mancing (walau jarang dapat)', 'Hayu duduk! Yang penting bukan ikannya, tapi ceritanya. …Eh, sandal lagi!'], euis: ['merajut & belanja kain', 'Pegang benangnya ya, Jang. Jangan kusut. Wah, telaten juga kamu!'],
+  odo: ['mengukir perahu kayu', 'Amplas yang halus, searah serat. Nah, begitu. Nanti namanya Abah tulis: Si Dambi.'], asep: ['main harmonika', 'Kang Dambi tepuk tangan saja, saya yang tiup. Satu, dua… asyik!'], dimas: ['fotografi', 'Berdiri di situ, Bro. Jangan lihat kamera. Cekrek! Ini masuk pameran.'], sari: ['mengamati burung', 'Pinjam teropongku, Kak. Kelihatan kan? Yang ekornya goyang-goyang!'],
+  slamet: ['ngopi sambil baca koran', 'Monggo duduk, Mas. Saya baca berita, sampeyan habiskan gorengannya. Adil, to?'], liong: ['tai chi', 'Ikuti saya. Lutut ditekuk, bahu turun. Bagus. Kamu lebih tenang dari sopir saya.'], yuni: ['mengumpulkan kerang kosong', 'Mas cari yang putih, aku yang bergaris. Siapa dapat lima duluan menang!'],
+  ajik: ['main ukulele', 'Mas Dambi nyanyi, saya iringi. Fals tidak apa-apa, ombaknya keras kok!'], jaka: ['membuat vlog', 'Coba lihat potongan ini. Kamu ketawa? Berarti masuk! Penonton pasti suka.'], ade: ['galatama & meracik umpan', 'Uleni terus sampai nggak lengket. Mantap! Tanganmu sudah tangan pemancing.'], doel: ['juggling bola', 'Ayo, gantian! Siji, loro… lho, mental! Gak opo-opo, sesuk maneh.'],
+  rani: ['menghias jurnal perjalanan', 'Kamu tulis satu kalimat di sini, ya. …Ih, tulisanmu kayak resep dokter! Tapi aku suka.'], nirmala: ['membaca novel', 'Teteh bacakan satu halaman, nya. Aa dengarkan sambil lihat jalan. …Kok senyum-senyum?'], wulan: ['mengoleksi batu', 'Yang ini buat Akang. Batunya biasa, tapi nemunya bareng. Jadi istimewa.'], dewi: ['melukis', 'Mas Dambi isi warna danaunya. Pelan-pelan… lho, apik! Tak kasih namamu di pojoknya.'],
+  tumi: ['nembang Jawa', ''], ratna: ['berkebun teh'], sum: ['ngadem di dermaga'], nisa: ['baca novel'], hendri: ['mancing'] };
+const hobiNm = id => HOBI[id] ? HOBI[id][0] : (JW[id] || {}).hobi || '';
+function jwHobiBtn(id) { const J = JW[id], D = (G.jwHobi = G.jwHobi || {}), L = FRIENDS[id].cand ? [['Ngobrol', 'blue', () => pasTalk(id)]] : []; if (!J.hb || D[id] === G.day || !HOBI[id][1]) return L;
+  return [['Ikutan sebentar (20 menit)', 'green', () => { D[id] = G.day; fAdd(id, 1); santaiAdd(12); advanceTime(20); sfx('pop'); friendChat(id, `${HOBI[id][1]}<div class="dlg-perk">Ikut ${hobiNm(id)} · Santai +12 · ${fIcS(id)} +1</div>`, 1, FRIENDS[id].cand ? [['Ngobrol', 'blue', () => pasTalk(id)]] : []); save(); }], ...L]; }
+const JW_TMP = { dermaga: 'Dermaga', hub: 'Pasar', situ: 'Situ', kawung: 'Kebon Kawung', kawi: 'Jalan Kawi', sigura: 'Jalan Sigura-gura', teh: 'Kebun Teh', lembur: 'Lembur', gatra: 'Pantai Gatra', susur: 'Susur Pantai', bedul: 'dermaga Bedul', kavling: 'Lahan Tenda' }, jwTmp = J => typeof J.sc === 'function' ? 'Pasar & Dermaga' : JW_TMP[J.sc];
+const JW_LOC = { situ: 'camp', teh: 'camp', kawung: 'hub', gatra: 'sendangbiru', kavling: 'dermaga' }; // tempat tanpa pin sendiri di Peta Tokoh
+{ const _f = friendNow; friendNow = function (id) { const a = _f(id); return a[0] && JW_LOC[a[0]] ? [JW_LOC[a[0]], a[1], a[2]] : a; }; }
+const jwJam = J => `<b>${HARI[J.d]}</b> ${clock(J.from * 60)}–${clock(J.to * 60)}: ${typeof J.sc === 'function' ? 'belanja & jalan sore' : jwV(J.act).replace(/^./, c => c.toLowerCase())}${typeof J.sc !== 'function' && String(jwV(J.act)).includes(jwTmp(J)) ? '' : ` (${jwTmp(J)})`}`;
+function jwAgendaTxt(id) { const L = (JWL[id] || []).filter(J => !J.ok || J.ok() || J.d !== dow(G.day) && id === 'asep' && G.day > 7), h = hobiNm(id);
+  return `<div class="sub">🔨 Kerja: ${FRIENDS[id].where}</div>${h ? `<div class="sub">⭐ Hobi: ${h}</div>` : ''}${L.length ? `<div class="sub">🌿 Santai: ${L.map(jwJam).join(' · ')}</div>` : id === 'tumi' ? '<div class="sub">🌿 Santai: tiap hari 10:00–11:30 & 13:30–15:00 jalan-jalan, lalu makan di warung terdekat</div>' : ''}`; }
+function jwWargaCard(B) { const L = Object.keys(JWL).filter(id => !FRIENDS[id] && jwKenal(id) && (!JWL[id][0].ok || JWL[id][0].ok())); if (!L.length) return;
+  B.append(el('div', { class: 'bm-card', style: 'margin-top:10px;display:block', html: '<b>🌿 Waktu santai warga lain</b>' + L.map(id => `<div class="sub"><b>${jwNm(id)}</b> · hobi ${hobiNm(id)} · ${jwJam(JWL[id][0])}</div>`).join('') })); }
+const kisNeedJw = id => (id === 'ujang' || id === 'asep') && kisOn(id); // sedang ada tugas kisah: tetap di tempat biasa supaya mudah ditemui
+Object.assign(JW_SC, { situ: y => situScale(y), lembur: y => lbScale(y), sigura: y => sgScale(y), gatra: y => campScale(y) });
+situUpdate = jwWrap(situUpdate); lemburUpdate = jwWrap(lemburUpdate); siguraUpdate = jwWrap(siguraUpdate); gatraUpdate = jwWrap(gatraUpdate);
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
@@ -15568,6 +15646,7 @@ const PAS_SPOT = {
 };
 const raniCome = () => (G.raniPhoto || 0) >= 3 || G.day >= ((G.cuti && G.cuti.start) || 1) + 12;
 function pasOn(id) { // sedang ada di tempatnya?
+  if (jwOut(id)) return false;
   const m = G.minute, w = dow(G.day), H = (a, b) => m >= a * 60 && m < b * 60;
   if (id === 'nirmala') return !isRaining() && (H(15.5, 18) || (w === 7 && H(8, 11)));
   if (id === 'wulan') return isUnlocked('pantai') && w !== 1 && H(8, 16) && !isRaining();
@@ -17218,6 +17297,7 @@ const JK_SEAT = { camp: [958, 1125], hutan: [751, 573], bedul: [1587, 534], pant
 const JK_DAY = { camp: [1085, 1010], hutan: [1000, 590], bedul: [1890, 600], pantai: [610, 640] };   // berdiri siang hari, di pinggir lingkaran api
 const jkState = () => (G.jaka = G.jaka || { met: 0, ch: -1, base: 0, done: 0, ask: 0 });
 function jakaSite() { // lokasi hari ini (null = libur / di luar jam / hujan)
+  if (jwOut('jaka')) return null;
   const m = G.minute; if (m < 7 * 60 || m >= 22 * 60 || isRaining()) return null;
   const J = jkState(); if (!J.met) return 'camp';                                  // pertama kali selalu di Situ
   if (hash01(G.day * 3.7 + 1.3) < 0.2) return null;                                // pulang ngedit vlog
@@ -20255,6 +20335,7 @@ function friendNow(id) { // [lokasi, kegiatan, aktif?] — mengikuti jam & hari
   if (id === 'dadang') return H(6, 21.5) ? ['hub', 'Memasak di dapur Warung Sambelan', true] : ['hub', 'Sudah pulang, istirahat', false];
   if (id === 'euis') return H(7, 21) ? ['hub', 'Di meja kasir Warung Sambelan', true] : ['hub', 'Sudah pulang ke rumah', false];
   if (id === 'odo') return H(6, 21) ? ['pantai', 'Membakar ikan di Saung Seafood', true] : ['pantai', 'Tidur, besok subuh melaut', false];
+  if (id === 'asep' && asepLibur()) return ['hub', 'Libur jualan hari Jumat', false];
   if (id === 'asep') return H(7.5, 15.5) ? ['camp', 'Jualan ikan keliling di Area Camping', true] : H(5, 7.5) ? ['hub', 'Kulakan ikan di Pasar', true] : ['hub', 'Istirahat di rumah', false];
   if (id === 'jaka') { const s = jakaSite(); return s ? [s, H(17.5, 22) ? 'Duduk di api unggun, cerita-cerita' : H(7, 9.5) ? 'Ngopi pagi sambil merekam vlog' : 'Ngaprak & merekam vlog kemah', true] : ['camp', G.minute >= 22 * 60 || G.minute < 7 * 60 ? 'Tidur di tendanya' : isRaining() ? 'Berteduh di tenda, ngedit vlog' : 'Libur, ngedit vlog di rumah', false]; }
   if (id === 'ade' && akAdeHere()) return ['kawi', 'Ikut Galatama Akbar Malang bareng Dambi (Kolam Sumber Rejeki)', true];
@@ -20359,10 +20440,11 @@ function bmTeman(B) {
     const cd = el('div', { class: 'bm-card', html: `<div class="bm-face" style="${faceStyle(F)}">${F.face ? '' : F.ic}</div><div style="flex:1;min-width:0"><b>${F.name}</b>${F.cand ? ` <span class="bm-cand">${loveIs(id) ? '💍 pasangan hidup' : lovePartner() === id ? '💕 pacar' : '💍 calon pasangan'}</span>` : ''} <span class="sub">${F.role}</span>
       <div>${heartStr(h, id)}</div><div class="sub">${D.lastTalk === G.day ? '✅ Sudah ngobrol hari ini' : '💬 Belum ngobrol hari ini'} · 🎉 hari spesial ${HARI[F.day]}${fSpecial(id) ? ' <b>(hari ini!)</b>' : ''}</div>
       <div class="sub">📍 Sekarang: ${loc ? MAP_LOC[loc][2] + ' · ' : ''}${act}</div>
+      ${jwAgendaTxt(id)}
       <div class="sub">💖 ${likes.length ? 'Suka: ' + likes.join(', ') : 'Kesukaan belum diketahui'}${no.length ? ` · 😖 ${no.join(', ')}` : ''}</div>${sTxt ? `<div class="sub">${sTxt}</div>` : ''}<div class="bm-acts"></div></div>` }); g.append(cd);
     const acts = cd.querySelector('.bm-acts'), ab = (t, fn, dis) => { const b = el('button', { class: 'btn green', style: 'font-size:12px;padding:4px 9px;margin:4px 4px 0 0' }, t); b.disabled = !!dis; b.onclick = () => { fn(); bmRender(); }; acts.append(b); };
     if (CAMP_FRIENDS.includes(id)) ab(bkmInv() && inviteNow(id) ? '🔥 Lihat janjian kemah' : '🔥 Kemah bareng', () => { bmClose(); setTimeout(bkmMenu, 60); }); }
-  B.append(g);
+  B.append(g); jwWargaCard(B);
   { const got = Object.keys(G.hperk || {}).filter(k => PK_TXT[k]); if (got.length) B.append(el('div', { class: 'bm-card', style: 'margin-top:10px;display:block', html: '<b>🎁 Hadiah dari adegan</b>' + got.map(k => `<div class="sub">${PK_TXT[k]}</div>`).join('') })); }
 }
 function bmPeta(B) {
@@ -21157,9 +21239,6 @@ function adcNilai(L, rank, beat) { const C = adcS(), w = adcW(L.day); if (C.w ==
 function adcPesan() { if (!G || scene === 'title' || !glBuka() || dow(G.day) !== 6 || G.minute % 1440 < 960 || G.minute % 1440 > 1320 || glS().psn === G.day || !chMet('ade')) return; const S = glS(), A = S.akhir; S.psn = G.day;
   chPushMsg('ade', `${!A ? 'Dam, besok Minggu. Jangan lupa galatama!' : A.beat ? 'Dam, minggu kemarin kamu menang dari saya. Saya sampai nggak bisa tidur! Besok saya balas.' : 'Dam, besok galatama lagi. Saya sudah siapin adonan baru, wanginya sampai satu rumah, hehe.'} Tantangan saya besok: ${adcIni(G.day + 1)[0]}. Ketemu di Kolam Barokah, jam 07.00 atau 15.00!`); save(); }
 setInterval(() => { try { adcPesan(); } catch (e) { console.warn(e); } }, 3000);
-JW.ade = { d: 4, from: 8, to: 11, sc: 'kavling', at: [1455 * SS, 672 * SS], key: 'np_ade_jalan', n: 16, wave: 0, stroll: 30, ok: () => glBuka(), act: 'Belanja umpan di lapak Kang Iwan, dekat tenda Dambi', say: [
-  'Kamis itu hari belanja umpan. Minggu itu hari perang. Sisanya? Hari kangen kolam, hehe.', 'Istri saya tanya, pilih dia atau galatama. Saya bilang, kamu dong… asal Minggu boleh ke kolam.',
-  'Dam, coba cium ini. Essen pandan. Ikan mas saja klepek-klepek, apalagi bawal!', 'Saya catat semua lomba di buku: cuaca, umpan, lapak. Sudah tujuh buku. Yang hilang cuma buku nikah, hahaha.', 'Kalau tidur, saya mimpi pelampung tenggelam. Bangun-bangun tangan sudah nyentak bantal!' ] };
 JW_SC.kavling = y => kvlScale(y); kvlUpdate = jwWrap(kvlUpdate);
 AD_TALK.push('Orang lain hafal lagu, saya hafal suara pelampung masuk air. Plung! Itu musik paling enak sedunia.', 'Kolam ini sudah kayak rumah kedua, Dam. Pak Haji sampai hafal pesanan kopi saya.', 'Minggu tanpa galatama itu kayak sayur tanpa garam. Hambar!');
 setTimeout(klsPasang, 0); // v550: paling akhir, setelah semua resep terdaftar
