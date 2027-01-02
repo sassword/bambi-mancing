@@ -982,6 +982,15 @@ cs2 Di kereta malam Kakak bisa tidur, jadi tiba besok pagi dengan segar. Selamat
 `;
 // ---- tamu pagi. Kunci = id di TMU. Baris pertama = sapaan, lalu pemain memilih mendengarkan atau tidak
 OBR_TXT.tamu = `
+# tokokue
+ow1 Punten, kasep! Oma Wiwi, dari <b>Toko Kue Kenanga</b>. Ini klepon, buat ganjal perut. Awas, gulanya muncrat.
+b2 Oma jauh-jauh ke sini cuma antar klepon?
+ow0 Oma antar pesanan hajatan, sekalian lewat. Tokonya di <b>Kebon Kawung</b>, sebelah toko buku, dekat Stasiun Bandung.
+ow0 Buka jam <b>08.00 sampai 20.00</b>. Tiap hari ada satu kue yang Oma murahkan. Yang mana, rahasia.
+b1 Dari mana Oma tahu namaku?
+ow1 Dari langganan Oma, si geulis Rani. Tiap <b>Minggu siang</b> duduk di pojok, pesan empat, ceritanya selalu tentang teman kantornya.
+b2 T-teman kantor yang mana?
+ow1 Nah, mukanya merah. Berarti Oma nggak salah orang.
 # f_situ
 rn1 Kak Dambi! Bangun! Eh, sudah bangun, ya. Aku kelewat semangat. Hari ini <b>Festival Situ</b>!
 b1 Pantas dari subuh sudah ada yang bunyi-bunyi.
@@ -1270,248 +1279,414 @@ u2 Satu saja kekurangannya. Kalau diajak ngobrol, Mamang terus yang bicara.
 // Aturan pemilik: romantis = perhatian, salah tingkah, bercanda. Tanpa sentuhan.
 // =====================================================================
 OBR_TXT.rani = `
-# printer | raniJkt
-ra0 Dam, printer kantor rusak lagi. Yang lantai tiga.
-b0 Yang harus ditepuk sebelah kiri?
-ra1 Iya! Nggak ada yang tahu caranya selain kamu. Kemarin lima orang berdiri mengelilinginya kayak lagi doa bersama.
-b1 Terus gimana?
-ra1 Aku tepuk. Nyala. Sekarang aku dipanggil "ahli printer". Terima kasih atas warisannya.
-# sepatu | h0-5
-ra0 Jangan lihat ke bawah. Kumohon.
-b2 Memang kenapa… Ran, itu sepatu kantor?
-ra2 Aku kira "jalan setapak" itu cuma istilah!
-b1 Di warung kemah ada sandal. Nanti kutemani pilih.
-ra1 Yang warnanya paling jelek saja. Biar kalau hanyut, aku nggak sedih.
-# alarm | pagi
-ra0 Tadi aku bangun jam lima. Tanpa alarm. Aku sendiri kaget.
-b0 Karena dingin?
-ra1 Karena ada ayam. Ayamnya nggak punya tombol tunda, Dam.
-b1 Hahaha. Terus kamu tidur lagi?
-ra0 Nggak. Aku keluar, lihat kabut. Terus lupa kalau tadinya mau marah sama ayam.
-# foto
-ra1 Aku sudah ambil dua ratus foto hari ini. Tebak yang bagus berapa?
-b0 Seratus?
-ra0 Empat. Sisanya jempolku.
-b1 Jempolnya bagus, kok. Pencahayaannya pas.
-ra1 Hahaha! Oke, satu kubingkai. Judulnya "Jempol di Tepi Danau".
-# rapat | h1-7, raniJkt
-ra0 Kemarin ada rapat tiga jam. Tahu hasilnya apa?
-b0 Keputusan besar?
-ra0 Jadwal rapat berikutnya.
-b1 Aduh. Aku jadi ingat kenapa aku di sini.
-ra1 Aku tulis di catatan rapat: "Peserta memandang jendela". Nggak ada yang protes. Berarti nggak ada yang baca.
-# nasiuduk
-ra1 Aku bawa sesuatu dari Jakarta. Tutup mata dulu.
-b0 …Wanginya kayak sambal kacang.
-ra1 NASI UDUK DEKAT KANTOR! Kubungkus tiga lapis, naik bus, kupangku kayak bayi.
-b2 Ran… ini masih hangat?
-ra0 Nggak. Sudah dingin dari Padalarang. Tapi niatnya masih panas.
-# tendasendiri | h0-4
-ra1 Aku pasang tenda sendiri, lho. Tanpa bantuan siapa pun!
-b0 Hebat! Yang mana?
-ra0 Yang itu.
-b2 Yang… bentuknya kayak kerupuk kena air?
-ra1 Jangan dihina. Dia sedang mencari jati diri.
-# diam | h2-10, t1
-ra0 Dam, kita diam lima menit, yuk. Nggak ngomong sama sekali.
-b0 Boleh. Mulai.
+# r_senyum | h0-6
+ra1 Dam, hari ini kamu senyumnya sampai ke mata.
+b2 H-hah? Memangnya biasanya nggak?
+ra0 Di kantor, senyummu berhenti di pipi. Sopan, tapi capek.
+b0 …Aku nggak pernah sadar.
+ra1 Yang ini jauh lebih bagus. Aku suka lihatnya.
+# r_enam
+ra0 Ini kue balok. Aku beli enam, tiga untukmu.
+b2 Kok di kotaknya tinggal dua, Ran?
+ra2 …Jalannya jauh, Dam.
+b1 Berarti kita satu-satu.
+ra1 Kamu baik sekali. Aku sudah siap dimarahi, lho.
+# r_printer | raniJkt
+ra0 Printer lantai tiga rusak lagi. Aku tepuk sebelah kirinya, seperti caramu dulu.
+b1 Nyala?
+ra1 Nyala. Lalu aku bilang ke semua orang, "Ini ilmu dari Dambi."
+b0 Nggak usah disebut namaku, Ran.
+ra0 Kenapa? Orang baik harus disebut namanya. Supaya nggak dikira kebetulan.
+# r_sepatu | h0-5
+ra2 Dam, aku salah. Aku kira "jalan setapak" itu ada paving-nya.
+b2 Itu sepatu kantor, ya? Sudah cokelat semua.
+ra0 Iya. Tapi pemandangannya bagus sekali, jadi aku terus jalan.
+b0 Di kios ada sandal. Kutemani pilih, yuk.
+ra1 Terima kasih. Kamu nggak menertawakan aku. Aku catat itu baik-baik.
+# r_pagi | pagi
+ra1 Selamat pagi! Aku bangun jam lima, lalu lihat kabut naik dari danau.
+b0 Nggak dingin?
+ra0 Dingin. Tapi rasanya seperti diajak ngobrol pelan-pelan.
+b1 Sudah sarapan?
+ra2 Sudah. …Dua kali. Nasi goreng, lalu surabi. Surabinya memanggil, Dam.
+# r_kecil
+b0 Ran, kamu sekecil ini, makannya ke mana semua?
+ra0 Mama juga sering tanya begitu. Kata dokter aku sehat.
+b1 Jadi jawabannya?
+ra1 Ke semangat, mungkin. Kalau aku lapar, aku jadi diam. Kamu belum pernah lihat, kan?
+b2 Belum… dan kayaknya jangan sampai.
+# r_hafal_kue
+ra1 Kue sus dimakan dari atas. Lapis legit dibuka satu-satu. Klepon sekali suap, jangan digigit.
+b0 Ada aturannya?
+ra0 Bukan aturan. Cara menghormati yang membuat.
+b1 Kalau ikan bakar?
+ra2 Ikan bakar buatanmu? …Dihabiskan. Sampai kepalanya. Itu yang paling hormat.
+# r_rapat | h1-7, raniJkt
+ra0 Kemarin di rapat ada yang bilang idemu dulu "biasa saja".
+b0 Ya sudah, Ran. Aku sudah nggak di sana.
+ra0 Aku angkat tangan. Aku bilang, "Ide itu yang dipakai sampai sekarang, Pak."
+b2 Kamu bilang begitu ke Pak Hendra?
+ra1 Pelan-pelan, kok. Sambil senyum. Beliau mengangguk.
+# r_uduk
+ra1 Dam, tutup mata. Aku bawa sesuatu dari dekat kantor.
+b2 …Sambal kacang. Ini nasi uduk Bu Yati!
+ra0 Ibunya masih ingat kamu. "Yang suka lupa kembalian itu, ya?" Ini kembalianmu. Empat ribu.
+b1 Hahaha, dari tahun kapan ini?
+ra1 Dari tahun lalu. Beliau simpan di kaleng. Bagus ya, orang yang masih ingat kita.
+# r_tenda | h0-4
+ra1 Aku pasang tenda sendiri! Lihat!
+b0 Wah, hebat. Yang mana?
+ra0 Yang itu. Yang agak… membungkuk.
+b1 Dia kelihatan sopan.
+ra1 Nah! Aku juga berpikir begitu. Dia sedang memberi salam.
+# r_diam | h2-10, t1
+ra0 Dam, boleh aku duduk di sini? Nggak harus ngobrol.
+b0 Boleh. Duduk saja.
 ra0 …
 b0 …
-ra1 Itu tadi lima menit paling nyaman sejak aku kerja. Biasanya kalau diam, berarti ada yang dimarahi.
-# ikanpertama | h1-8
-ra2 Aku tadi coba mancing. Ada yang narik! Aku teriak. Ikannya ikut kaget.
+ra1 Terima kasih. Nggak semua orang bisa diam tanpa bikin kita merasa sendirian.
+# r_mancing | h1-8
+ra2 Aku tadi coba mancing. Ada yang narik! Aku bilang, "Permisi!"
+b2 Ke ikannya?
+ra0 Dia duluan yang ada di situ.
 b1 Terus dapat?
-ra0 Dapat ranting.
-b1 Ranting juga disyukuri. Bisa buat api unggun.
-ra1 Nah! Jadi secara teknis, aku menyumbang makan malam.
-# hujan1 | hujan | u1
-ra1 Dengar, deh. Hujan di tenda bunyinya beda sama hujan di kaca kantor.
-b0 Bedanya apa?
-ra0 Kalau di kantor, aku mikir jalanan bakal macet. Kalau di sini, aku mikir… enaknya ini pakai mi rebus.
-b1 Pilihan pikiran yang jauh lebih baik.
-ra1 Airnya kamu yang rebus. Aku yang mikir.
-# hujan2 | hujan, t2 | u1
-ra0 Kalau hujan gini, biasanya orang cari tempat berteduh, ya.
-b0 Iya. Kamu mau pindah?
-ra2 Nggak. Aku cuma… lagi cari alasan biar nggak usah cepat-cepat pamit. Ketemu. Hujan.
-b1 Tapi kan sudah agak reda, Ran.
-ra1 Ssst. Jangan dikasih tahu hujannya.
-# malam1 | malam
-ra0 Kalau di Jakarta, jam segini aku masih balas pesan. "Baik, Pak." "Siap, Pak." "Noted, Pak."
-b1 Kalau di sini?
-ra1 Di sini pesan yang masuk cuma dari jangkrik. Dan aku nggak perlu balas.
-b0 Kalau kubilang "noted", boleh?
-ra0 Dam, aku lempar marshmallow, nih.
-# capekkota | h3-10, raniJkt, t1
-ra0 Boleh jujur? Kadang hari Minggu sore aku benci banget sama jam.
-b0 Karena besok Senin?
-ra0 Karena aku harus jadi Rani yang satunya lagi. Yang rapi, yang cepat, yang selalu bilang bisa.
-b0 Yang di sini Rani yang mana?
-ra1 Yang rambutnya ada daunnya. Aku lebih suka yang ini.
-# mama | h3-8, t1
-ra0 Mama tanya kenapa kulitku jadi gelap.
+ra1 Dia pamit. Nggak apa-apa. Pertemuan pertama memang jangan dipaksa.
+# r_hujan1 | hujan | u1
+ra1 Hujan di tenda bunyinya seperti orang menggoreng, ya.
+b1 Kamu lapar, Ran?
+ra2 …Kok tahu?
+b0 Ada bala-bala. Masih hangat.
+ra1 Dam, kalau ada lomba jadi orang yang tepat waktu, aku daftarkan kamu.
+# r_hujan2 | hujan, t2 | u1
+ra0 Hujannya belum reda. Aku jadi belum bisa pulang.
+b0 Kayaknya sudah tinggal gerimis, Ran.
+ra1 Iya. Aku tahu.
+b2 Terus…?
+ra0 Aku cuma masih ingin di sini. Aku kira lebih baik bilang yang sebenarnya.
+# r_malam | malam
+ra0 Kalau di kota, malam itu artinya lampu. Di sini malam itu artinya suara.
+b0 Yang itu jangkrik. Yang jauh itu tokek.
+ra1 Kalau yang "kruk" barusan?
+b2 Itu… kodok?
+ra2 Itu perutku, Dam. Maaf.
+# r_rapi | h3-10, raniJkt, t1
+ra0 Di kantor, aku selalu bilang "bisa, Pak". Padahal kadang aku ingin bilang "sebentar, aku capek".
+b0 Di sini boleh bilang, kok.
+ra0 Sebentar, Dam. Aku capek.
+b1 Oke. Duduk sini. Nggak ada yang buru-buru.
+ra1 …Wah. Ternyata gampang, kalau ke orang yang tepat.
+# r_mama | h3-8, t1
+ra0 Mama tanya, kenapa tiap pulang dari sini aku banyak cerita.
 b0 Kamu jawab apa?
-ra1 Kubilang, lembur di luar ruangan.
-b1 Itu bohong, Ran.
-ra1 Nggak. Aku lembur bahagia. Ada tunggakannya dari tahun lalu.
-# berani | h4-10, t1
-ra0 Waktu kamu ambil cuti besar, satu kantor ngomongin kamu, lho.
-b0 Bilang apa?
-ra0 Ada yang bilang nekat. Ada yang bilang kabur. Aku diam saja.
-b0 Kalau kamu sendiri?
-ra1 Aku mikir, "Oh. Ternyata pintunya nggak dikunci."
-# hafal | t2
-ra1 Kamu habis ini mau minum, terus gelasnya ditaruh di kanan, terus lupa.
-b2 Kok tahu?
-ra0 Empat tahun duduk di seberang mejamu, Dam. Aku hafal.
-b1 Aku juga hafal. Kalau kamu bohong, kamu pegang telinga.
-ra2 Hah? Nggak, kok! …Tunggu, tanganku kenapa di sini.
-# bajubiru | t2
-ra2 Dam, menurutmu aku cocok pakai warna apa?
-b0 Hmm. Biru.
-ra1 Oh. Kebetulan, ya. Hari ini aku pakai biru.
-b1 Makanya aku jawab biru.
-ra2 …Aku mau lihat ikan dulu. Jangan ikut. Mukaku lagi aneh.
-# daftar | t3
-ra0 Aku punya daftar hal yang bikin aku senang. Ada nomornya.
-b0 Nomor satunya apa?
-ra2 …Nasi uduk.
-b1 Kalau nomor dua?
-ra2 Itu rahasia. Dia lagi berdiri di depanku, tanya-tanya terus.
-# tunggu | t3
-ra0 Bus tadi telat empat puluh menit. Biasanya aku kesal.
-b0 Tadi nggak?
-ra1 Nggak. Aku malah latihan. "Hai, Dam." "Eh, Dam, kebetulan." "Dam, apa kabar?" Ada tujuh versi.
-b1 Yang dipakai tadi yang mana?
-ra2 Nggak ada. Begitu lihat kamu, yang keluar cuma "hehe".
-# pacar1 | pacar
-ra1 Dambi sayang. …Aneh nggak, sih? Aku masih geli sendiri tiap ngomongnya.
-b1 Nggak aneh. Coba sekali lagi.
-ra2 Nggak mau! Sehari satu. Nanti persediaannya habis.
-b1 Oke. Besok aku datang lebih pagi.
-ra1 Curang. …Jam berapa?
-# pacar2 | pacar
-ra0 Anak-anak kantor sudah tahu soal kita.
-b2 Dari siapa?
-ra1 Dari aku. Lewat status. Yang kuhapus tiga menit kemudian. Terlambat, sudah dilihat empat puluh orang.
-b1 Komentarnya apa?
-ra0 "AKHIRNYA." Semuanya, Dam. Semuanya cuma nulis "akhirnya".
-# pacar3 | pacar
-ra0 Aku nggak jago hal romantis. Jadi aku bikin jadwal.
-b1 Jadwal romantis?
-ra1 Sabtu pagi: ngobrol. Sabtu siang: ngobrol sambil makan. Sabtu malam: ngobrol sambil lihat bintang.
-b0 Minggu?
-ra1 Evaluasi. Sejauh ini nilainya bagus.
-# nikah1 | nikah
-ra1 Tadi pagi aku bangun, lihat topimu di gantungan, terus senyum sendiri.
-b0 Topi yang itu? Bau ikan, lho.
-ra0 Iya. Terus aku cuci.
-b2 Kamu cuci?!
-ra1 Pernikahan itu soal kejujuran, Dam. Topimu sudah lama butuh kejujuran.
-# nikah2 | nikah
-ra0 Aku masak telur dadar. Bentuknya… bukan bulat.
-b1 Ini bentuk Pulau Jawa, Ran.
-ra1 Tuh, kan! Aku juga lihatnya begitu! Yang gosong itu Malang.
-b2 Kok kampungku yang gosong?
-ra1 Yang paling kumasak lama. Tandanya sayang.
-# nikah3 | nikah, malam
-ra0 Ceritakan satu hal kecil hari ini. Yang nggak penting.
-b0 Hmm. Tadi ada semut bawa remah lebih besar dari badannya. Jatuh tiga kali.
-ra0 Terus?
-b0 Keempatnya berhasil.
-ra1 …Itu cerita terbaik minggu ini. Besok lagi, ya.
-# nikah4 | nikah, rumah
-ra1 Aku bikin papan jadwal di rumah. Ada kolommu, ada kolomku.
-b0 Kolomku kosong semua, Ran.
-ra0 Ada, kok. Lihat yang kecil di pojok. "Pulang."
-b1 Setiap hari?
-ra1 Setiap hari. Itu satu-satunya yang wajib.
-# nikah5 | nikah
-ra0 Dulu kita rebutan colokan di ruang rapat. Ingat?
-b1 Kamu yang menang terus.
-ra1 Sekarang rebutan selimut.
-b0 Kamu juga yang menang terus.
-ra1 Pengalaman kerja empat tahun, Dam. Nggak sia-sia.
-# nikah6 | nikah, rumah
-ra0 Kameraku penuh. Aku harus hapus foto. Dari tadi belum dapat satu pun.
-b0 Yang jempol?
-ra2 JANGAN yang jempol. Itu bersejarah.
-b1 Yang aku kepeleset di lumpur?
-ra1 Itu apalagi. Itu kupasang di ruang tamu.
-# langka | langka | u3
-ra2 Kamu dapat {ikan}?! Yang di grup kemarin itu beneran kamu?
-b1 Beneran. Tanganku masih pegal.
-ra1 Aku sudah bilang ke semua orang itu temanku. Nadaku sombong sekali, Dam.
-b1 Boleh. Kamu kan yang bantu sebarkan.
-ra1 Kalau dapat lagi, telepon aku dulu. Aku butuh waktu buat menyiapkan gaya sombong yang baru.
-# bos | bos | u3
-ra2 Tunggu. Ikan sebesar itu BENERAN ada di Indonesia? Itu bukan editan?
-b0 Bukan, Ran. {ikan}. Aku sendiri masih nggak percaya.
-ra0 Dulu kamu takut sama Pak Hendra, lho.
-b1 Masih, sedikit.
-ra1 Hahaha! Jadi urutannya: monster danau berani, Pak Hendra belum.
-# pingsan | pingsan | u3
-ra2 Kamu pingsan? Dan aku baru tahu dari ORANG LAIN?
-b0 Maaf, Ran. Aku nggak mau bikin khawatir.
-ra0 Dam. Dulu di kantor kamu juga begitu. "Nggak apa-apa." Terus demam di meja.
-b0 …Iya. Aku lupa pelajaran itu.
-ra0 Kalau capek, bilang capek. Aku lebih suka dengar itu daripada dengar kabar.
-# resto | pk1, t1 | u3 | x
-ra1 Katanya warung tempatmu kerja naik peringkat? Aku baca ulasannya sampai habis!
-b1 Ulasan favoritmu yang mana?
-ra1 "Pelayannya ramah, bau ikan sedikit." Itu pasti kamu!
-b2 Waduh. Ditulis juga, ya.
-ra1 Bintang lima, lho. Bau ikanmu bintang lima.
-# pindah | raniBdg, t1 | u1 | x
-ra1 Aku sekarang orang Bandung, Dam. Resmi. Sudah punya kartu perpustakaan.
-b1 Itu syaratnya?
-ra0 Menurutku itu. Kalau sudah berani pinjam buku, berarti sudah niat tinggal.
-b0 Masih kangen Jakarta?
-ra1 Nasi uduknya. Macetnya sudah kumaafkan, tapi dari jauh saja.
-# teh | L_teh | u1
-ra1 Dam, kebun teh di atas itu bagus sekali! Aku sampai lupa foto.
-b2 Kamu? Lupa foto?
-ra0 Iya. Aku cuma berdiri. Aneh, ya. Biasanya kalau nggak kufoto, rasanya kayak nggak terjadi.
-b0 Sekarang?
-ra1 Sekarang aku percaya sama ingatanku sendiri. Sedikit.
-# besokS | besokS | u2
-ra1 Besok festival di Situ! Aku sudah siapkan baju, topi, baterai cadangan, dan rencana darurat.
-b0 Rencana darurat buat apa?
-ra0 Kalau rakitmu tenggelam.
-b2 Kenapa rakitku yang tenggelam?
-ra1 Aku pernah lihat kamu merakit kursi kantor, Dam.
-# habisS | habisS | u2
-ra1 Semalam lampionnya banyak banget. Aku sampai lupa bikin permohonan.
-b0 Masih bisa, kok. Sekarang saja.
-ra0 Boleh telat begitu?
-b1 Danau nggak pakai tenggat, Ran.
-ra1 …Kalimat itu harus dipajang di kantor.
+ra1 Kubilang, "Di sana ada Dambi." Itu saja.
+b2 I-itu saja?
+ra0 Mama langsung ketawa. Aku nggak mengerti bagian mana yang lucu.
+# r_cuti | h4-10, t1
+ra0 Waktu kamu ambil cuti besar, aku ikut lega. Aneh, ya?
+b0 Lega?
+ra0 Kamu sudah lama kelihatan capek. Aku mau bilang, tapi takut mencampuri.
+b1 Seharusnya bilang saja, Ran.
+ra1 Sekarang aku sudah belajar. Jadi dengar, ya: kamu hebat. Sudah. Lega.
+# r_toko | di_tokokue
+ra1 Oma Wiwi bilang, orang kelihatan aslinya waktu pilih kue.
+b0 Kalau yang pilih klepon?
+ra0 Suka kejutan. Kalau lapis legit, orangnya sabar.
+b1 Kalau yang pesan empat sekaligus?
+ra2 …Oma bilang, "Itu namanya Rani."
+# r_toko2 | di_tokokue, h3-10
+ra0 Aku ke toko ini pertama kali sendirian. Habis rapat yang berat sekali.
+b0 Terus?
+ra0 Oma nggak tanya apa-apa. Cuma menaruh bolu susu, lalu bilang, "Pelan-pelan saja."
+ra1 Sejak itu, kalau aku senang atau sedih, aku ke sini. Hari ini yang senang.
+b1 Karena kuenya?
+ra1 Karena kursi depannya ada orangnya.
+# r_karena | t2
+ra0 Dam, boleh aku bilang sesuatu? Cara kamu mendengarkan orang itu baik sekali. Aku suka.
+b2 H-hah? Tiba-tiba banget, Ran.
+ra0 Habisnya baru terpikir sekarang.
+b2 …
+ra2 …Eh. Tadi aku bilang "suka", ya?
+# r_biru | t2
+ra0 Dam, menurutmu aku cocok pakai warna apa?
+b0 Biru. Hari ini juga cocok.
+ra1 Terima kasih. Aku pilih jaket ini karena kamu pernah bilang birunya seperti waduk.
+b2 Itu sudah lama sekali, Ran. Kamu masih ingat?
+ra2 Aku ingat semua yang kamu bilang. …Ah, panas ya, sore ini.
+# r_gelas | t2
+ra0 Habis minum, kamu selalu taruh gelas di kanan, lalu lupa.
+b2 Kok hafal?
+ra1 Empat tahun aku duduk di seberang mejamu. Yang kulihat bukan cuma komputer.
+b2 …
+ra0 Mukamu merah, Dam. Kamu demam? Sini, aku ambilkan air.
+# r_nomor | t3
+ra0 Aku punya daftar hal yang membuat hari jadi bagus. Ada sepuluh.
+b0 Nomor satunya pasti kue.
+ra1 Kue nomor dua.
+b2 Lho. Terus nomor satunya?
+ra2 …Aku baru sadar jawabannya sedang bertanya.
+# r_bus | t3
+ra0 Busnya tadi telat empat puluh menit.
+b0 Aduh. Kesal, dong?
+ra1 Nggak. Aku jadi punya empat puluh menit lagi buat menunggu sesuatu yang menyenangkan.
+b1 Menunggu apa?
+ra2 Ini. Yang sekarang. Masa harus kujelaskan, Dam.
+# r_pacar1 | pacar
+ra1 Dambi sayang. Selamat siang.
+b2 Kamu bilangnya lancar sekali, Ran.
+ra0 Kenapa harus tersendat? Memang sayang.
+b2 …
+ra1 Nah, sekarang kamu yang tersendat. Lucu.
+# r_pacar2 | pacar
+ra0 Anak-anak kantor bertanya, siapa yang duluan suka.
+b1 Kamu jawab siapa?
+ra0 Aku. Karena itu benar. Hari ketiga kamu masuk kerja, kamu membetulkan kursi orang lain diam-diam.
+b2 Ada yang lihat?!
+ra1 Ada. Aku.
+# r_pacar3 | pacar
+ra1 Aku mau kencan keliling toko kue. Delapan toko, satu hari.
+b2 Delapan?!
+ra0 Kalau kamu kenyang di toko ketiga, kamu boleh memegang tasku saja.
+b1 Terus sisanya siapa yang makan?
+ra1 Serahkan padaku.
+# r_nikah1 | nikah
+ra1 Tadi pagi aku bangun lebih dulu. Topimu tergantung di dekat pintu.
+b0 Bau ikan, ya?
+ra0 Sedikit. Tapi aku jadi tahu kamu masih di rumah. Aku senang sekali, sampai mengaduk teh dua kali lebih lama.
+b1 Pantas dingin.
+ra1 Diminum saja, ya. Itu teh yang bahagia.
+# r_nikah2 | nikah
+ra0 Aku coba buat bolu sendiri. Mengembang… lalu duduk lagi.
+b1 Rasanya enak, kok.
+ra2 Kamu sungguh-sungguh, atau karena suami?
+b0 Dua-duanya.
+ra1 Besok kucoba lagi. Kata Oma, bolu yang gagal itu sedang belajar berdiri.
+# r_nikah3 | nikah, malam
+ra0 Ceritakan satu hal kecil hari ini. Yang kecil sekali.
+b0 Tadi ada semut bawa remah lebih besar dari badannya. Jatuh tiga kali.
+ra0 Lalu?
+b1 Keempatnya berhasil.
+ra1 Syukurlah. Aku ikut bangga sama dia. Sama kamu juga, karena berhenti untuk melihat.
+# r_nikah4 | nikah, rumah
+ra0 Di kulkas ada kue. Yang kiri untukmu, yang kanan untukku.
+b2 Yang kanan kok lebih besar?
+ra2 …Kelihatan, ya.
+b1 Kelihatan banget.
+ra1 Baik. Tukar. Ini bukti cinta yang sangat serius, Dam.
+# r_nikah5 | nikah
+ra0 Dulu aku makan siang sambil lihat kursimu yang kosong.
+b0 Waktu aku cuti?
+ra0 Iya. Aku bilang ke diri sendiri, "Nanti kalau ketemu, jangan lupa bilang kangen."
+b1 Terus kamu bilang?
+ra1 Setiap hari, sekarang. Aku kejar yang tertinggal.
+# r_nikah6 | nikah, hujan
+ra1 Hujan. Hari ini boleh nggak ke mana-mana?
+b0 Boleh. Mau apa?
+ra0 Teh dua gelas. Kue satu piring. Kamu cerita, aku dengar.
+b1 Kalau ceritanya habis?
+ra1 Kita dengar hujannya. Dia juga nggak pernah kehabisan.
+# r_langka | langka | u3
+ra2 Kamu dapat {ikan}? Yang jarang sekali itu?
+b1 Iya. Tanganku masih pegal.
+ra1 Hebat sekali. Aku sungguh-sungguh, Dam. Kamu hebat.
+b2 Ah, cuma beruntung…
+ra0 Jangan begitu. Orang yang berangkat setiap subuh itu bukan beruntung namanya.
+# r_bos | bos | u3
+ra2 {ikan}? Sebesar itu? Kamu nggak luka, kan?
+b0 Nggak. Cuma lemas.
+ra0 Syukurlah. Itu dulu yang mau kudengar. Sekarang boleh yang kedua.
+b0 Yang kedua apa?
+ra1 KEREN SEKALI! Ceritakan dari awal! Jangan ada yang dilewat!
+# r_pingsan | pingsan | u3
+ra0 Aku dengar kamu pingsan.
+b0 Maaf, Ran. Aku kira masih kuat.
+ra0 Aku nggak marah. Tapi aku sedih, karena kamu sendirian waktu itu.
+b0 …
+ra1 Ini, bolu susu. Kalau capek, bilang. Aku datang bawa kue, bukan bawa omelan.
+# r_resto | pk1, t1 | u3 | x
+ra1 Rumah makan tempatmu kerja naik peringkat! Aku baca ulasannya sampai habis.
+b1 Yang mana favoritmu?
+ra0 "Pelayannya ramah, seperti disambut pulang." Itu kamu, kan?
+b2 Bisa jadi orang lain…
+ra1 Bukan. Aku kenal sambutan itu.
+# r_pindah | raniBdg, t1 | u1 | x
+ra1 Aku sekarang orang Bandung, Dam. Kamarku kecil, jendelanya besar.
+b0 Betah?
+ra0 Dari jendela kelihatan gunung. Dan dari pintu, lima menit ke toko kue.
+b1 Jadi kamu pilih kamarnya karena…
+ra2 Karena gunungnya! …Separuhnya.
+# r_teh | L_teh | u1
+ra1 Dam, kebun teh di atas itu harum sekali. Aku sampai memejamkan mata.
+b0 Nggak jadi foto?
+ra0 Lupa. Aku cuma berdiri, lalu lapar.
+b1 Lapar lagi?
+ra2 Itu salah tehnya. Teh kan pasangannya kue.
+# r_besokS | besokS | u2
+ra1 Besok festival di Situ! Kita datang pagi-pagi, ya. Sebelum jajanannya habis.
+b1 Kukira kamu mau lihat rakit hias.
+ra0 Mau. Aku juga sudah siapkan suara untuk menyemangati rakitmu.
+b2 Kalau rakitku jelek?
+ra1 Nggak ada rakit jelek yang dibuat sungguh-sungguh. Aku paling depan, nanti.
+# r_habisS | habisS | u2
+ra1 Semalam lampionnya banyak sekali. Aku membuat permohonan yang panjang.
+b0 Minta apa?
+ra0 Semoga semua orang yang kukenal makan enak dan tidur nyenyak.
+b1 Buat kamu sendiri?
+ra2 Itu… sudah terkabul duluan. Jadi nggak kuminta.
 `;
 OBR_TXT.nirmala = `
+# n_sapa | h0-4
+ni2 A-A Dambi… eh… anu… cuacanya… cuaca, nya?
+b1 Iya, Teh. Cuaca.
+ni2 …
+ni2 Maaf. Di rumah Teteh sudah latihan kalimatnya. Tadi panjang, padahal.
+b0 Nggak apa-apa. Kudengarkan, kok. Pelan-pelan saja.
+# n_pohon | di_dermaga, h0-7
+b0 Teh, kenapa berdirinya di belakang pohon?
+ni2 T-tidak! Teteh cuma… memeriksa pohonnya.
+b1 Pohonnya sehat?
+ni1 Sehat. Sudah Teteh periksa dari jam tiga.
+# n_bekal
+ni0 A… ini… ada nasi kelebihan sedikit di rumah.
+b2 Sedikit? Ini tiga susun, Teh. Ada hiasan wortelnya.
+ni2 W-wortelnya juga kelebihan.
+b1 Bentuknya bunga semua.
+ni2 …Wortelnya tumbuh begitu, A.
+# n_suara | h0-6
+ni0 …
+b0 Tadi Teteh ngomong sesuatu?
+ni0 …ik… nya…
+b0 Apa, Teh?
+ni2 Ikannya bagus! …Aduh, terlalu keras. Burungnya sampai terbang semua.
+# n_murid
+ni0 Di depan murid-murid, suara Teteh lancar, A. Aneh, nya.
+b0 Mungkin karena mereka menunggu Teteh bicara.
+ni1 Iya. Tiga puluh pasang mata, Teteh tidak takut.
+b1 Kalau sepasang mata?
+ni2 …Tergantung matanya punya siapa.
+# n_jempol | h1-7
+b0 Teteh kalau gugup, telunjuknya ketemu, ya.
+ni2 Eh? Oh! I-ini… sedang berhitung, A.
+b1 Hasilnya berapa?
+ni2 …Dua.
+# n_bunga
+ni0 Melati di kerudung Teteh ini dari halaman rumah. Ditanam waktu Teteh kelas dua.
+b0 Sudah lama sekali. Masih berbunga?
+ni1 Masih. Kata Nenek, kalau dirawat setiap hari, yang kecil pun bisa menunggu lama.
+b0 Yang menunggu bunganya?
+ni2 …Iya. Bunganya.
+# n_dulu | h2-7
+ni0 A Dambi… dulu waktu kecil, sering main di dermaga ini, nya?
+b1 Tiap liburan! Kok Teteh tahu?
+ni2 K-kata orang! Kata… Mang Ujang.
+b0 Mang Ujang cerita apa saja?
+ni2 Banyak. Kaos merah. Ember kuning. Topi kebesaran. …Mang Ujang ingatannya bagus pisan.
+# n_kucing | h1-10
+ni0 Ada kucing kecil di bawah bangku. Teteh sudah menunggu dari tadi, supaya dia tidak takut.
+b0 Nggak dipanggil?
+ni1 Tidak, A. Yang pemalu kalau dipanggil malah lari. Ditemani saja.
+b1 Teteh paham sekali soal itu.
+ni2 …Kelihatan, nya?
+# n_latihan | h1-8, t1
+ni0 Teteh membuat daftar bahan obrolan, A. Supaya tidak diam terus.
+b0 Nomor satunya apa?
+ni0 "Menanyakan kabar." Sudah. Nomor dua, "tersenyum".
+b1 Nomor tiga?
+ni2 Nomor tiga "jangan kabur". Yang itu… sedang Teteh kerjakan sekarang.
+# n_berani | h3-10
+ni0 Murid Teteh ada yang takut maju ke depan kelas.
+b0 Terus Teteh bilang apa?
+ni0 Teteh bilang, berani itu bukan tidak gemetar. Gemetar boleh, asal kakinya tetap melangkah.
+b1 Dia maju?
+ni1 Maju, A. Sambil menggandeng Teteh. Sebenarnya waktu itu Teteh juga gemetar.
+# n_rajut | h3-10, t1
+ni0 Teteh merajut syal. Dari musim hujan tahun lalu.
+b0 Wah, panjang sekali. Buat siapa?
+ni2 B-belum tahu orangnya mau atau tidak. Jadi Teteh teruskan saja merajutnya.
+b1 Kalau diteruskan, nanti sampai Bandung, Teh.
+ni1 Hihi. Berarti Teteh harus segera berani, nya.
+# n_hujan | hujan, h2-10 | u1
+ni0 A, payungnya… dipakai saja. Rumah Teteh dekat.
+b0 Nanti Teteh kehujanan.
+ni2 T-tidak apa-apa! Teteh suka hujan! Dari dulu!
+b1 Teteh menggigil, lho.
+ni1 …Kalau begitu, kita tunggu di sini sampai reda, nya? Lama juga… tidak apa-apa.
+# n_lihat | t2
+ni2 A-Aa dari tadi di situ?
+b0 Baru saja. Teteh lagi bicara sama siapa?
+ni2 Tidak ada! Teteh sedang… latihan drama. Untuk murid.
+b1 Dramanya ada nama Dambi-nya?
+ni2 …Itu nama tukang perahunya. Kebetulan. Kebetulan pisan.
+# n_pipi | t2
+b0 Teh, mukanya merah. Demam?
+ni2 T-tidak… ini… matahari.
+b1 Mendung, Teh.
+ni2 …Matahari kemarin. Baru terasa sekarang.
+# n_nama | t2
+ni0 Teteh pernah menulis satu nama di halaman belakang buku. Dulu sekali.
+b0 Nama siapa?
+ni0 Hurufnya masih miring, A. Teteh baru bisa menulis waktu itu. Tapi namanya Teteh eja benar.
+b0 Masih ada bukunya?
+ni2 Ada. Ada pisan. …T-tidak boleh lihat, A!
+# n_pingsan | t3
+ni2 Tadi waktu Aa bilang "sampai besok", Teteh senang. Lalu Teteh jalan pulang… menabrak tiang.
+b2 Teteh nggak apa-apa?!
+ni1 Tidak apa-apa. Teteh minta maaf ke tiangnya.
+b1 Besok hati-hati, ya. Sampai besok, Teh.
+ni2 …J-jangan diulang dulu, A. Tiangnya masih dekat.
+# n_tunggu | t3
+ni0 Menunggu itu tidak berat, A, kalau yang ditunggu orangnya baik.
+b0 Teteh pernah menunggu lama?
+ni0 Pernah. Delapan belas kali musim hujan.
+b2 Lama sekali! Terus orangnya datang?
+ni1 …Datang. Bawa joran. Topinya sekarang sudah pas.
+# n_pacar1 | pacar
+ni2 Aa… bo-boleh Teteh bilang sesuatu?
+b0 Boleh. Apa?
+ni2 Teteh… sayang Aa. Sudah. Itu saja. Selamat sore!
+b2 Teh! Teh, jangan lari! Aku belum jawab!
+ni1 …Besok saja jawabnya, A! Hari ini Teteh sudah penuh!
+# n_pacar2 | pacar
+ni0 Dulu Teteh cuma berani melihat punggung Aa dari balik pohon.
+b0 Sekarang?
+ni1 Sekarang duduk di sebelah. Teteh jadi tahu, ternyata dari samping Aa lebih bagus.
+b2 …Teh.
+ni2 T-Teteh bilang keras, nya? Aduh.
+# n_pacar3 | pacar, sore
+ni0 Aa, kalau Teteh diam, bukan berarti tidak ada yang mau dikatakan.
+b0 Aku tahu. Biasanya justru banyak.
+ni1 Iya. Terlalu banyak, jadi antre di pintunya.
+b1 Nggak apa-apa. Aku tunggu sampai antreannya habis.
+ni1 …Yang paling depan bilang: terima kasih.
+# n_nikah1 | nikah, pagi
+ni1 Aa… selamat pagi… suamiku.
+b2 …
+ni2 K-kenapa Aa yang merah?
+b1 Teteh bilangnya lancar.
+ni1 Teteh latihan dari jam empat. Di depan panci.
+# n_nikah2 | nikah
+ni0 Syal yang dulu itu akhirnya selesai, A. Ini.
+b0 Wah. Hangat. Kok panjang sekali?
+ni1 Karena Teteh merajutnya sambil menunggu berani. Ternyata lama.
+b1 Cukup buat kita berdua.
+ni2 …Teteh memang berharap Aa bilang begitu.
+# n_nikah3 | nikah, malam
+ni0 Aa sudah tidur?
+b0 Belum.
+ni0 …Kalau sudah tidur, Teteh mau bilang terima kasih karena Aa kembali ke Saguling.
+b1 Kalau belum tidur?
+ni2 K-kalau belum… tolong pura-pura, A.
+# n_nikah4 | nikah, hujan
+ni0 Dulu kalau hujan, Teteh berdiri di jendela, bertanya-tanya Aa di Malang kehujanan tidak.
+b0 Dari kecil?
+ni1 Dari kecil. Sekarang tinggal menengok ke samping.
+b1 Nggak kehujanan, kok.
+ni1 Alhamdulillah. Doa Teteh yang itu selesai juga.
 # pr | h0-6
 ni1 Tadi Teteh menanyakan murid, "Siapa yang tidak mengerjakan PR?" Semua diam.
 b0 Semua mengerjakan, dong?
 ni0 Lalu si Ujang Kecil mengangkat tangan. "Bu, saya sebenarnya mengerjakan. Tapi jawabannya belum datang."
 b1 Hahaha! Terus Teteh bilang apa?
 ni1 Teteh bilang, ditunggu sampai hari Rabu. Kalau belum datang juga, dijemput.
-# kapur
-ni0 Punten, A, ada kapur di pipi Teteh?
-b0 Sedikit. Di sebelah kiri.
-ni2 Aduh. Berarti dari jam istirahat. Pantas Pak Kepala Sekolah menunduk terus.
-b1 Mungkin beliau sungkan.
-ni1 Mungkin beliau tertawa. Pundaknya bergerak-gerak, A.
-# cerpen
-ni0 A Dambi, kalau ceritanya sedih di halaman awal, Aa biasanya lanjut atau berhenti?
-b0 Lanjut. Penasaran membaiknya kapan.
-ni1 Sami. Teteh percaya, pengarang yang baik tidak akan meninggalkan kita di tengah hujan.
-b0 Kalau ternyata ditinggal?
-ni1 Teteh tulis sendiri akhirnya di kertas kecil, diselipkan di belakang. Jangan bilang penjaga perpustakaan, nya.
-# burung | di_dermaga
-ni0 Ssst. Lihat burung putih itu, A. Dari tadi berdiri satu kaki.
-b0 Nggak pegal, ya?
-ni1 Murid Teteh bilang, kalau dua-duanya diangkat, nanti jatuh.
-b1 …Masuk akal.
-ni1 Teteh beri nilai seratus. Jawaban yang tidak bisa dibantah harus dihargai.
 # ikankelas
 ni0 Di kelas Teteh ada akuarium kecil. Isinya satu ikan, namanya Pak Lurah.
 b1 Kenapa Pak Lurah?
@@ -1524,12 +1699,6 @@ b0 Apa, Teh?
 ni0 "Bu guru lapar."
 b2 Lho, dia lapar atau dia bilang Teteh lapar?
 ni1 Teteh juga bingung. Akhirnya kami makan bekal bersama. Ternyata dua-duanya benar.
-# sepeda
-ni0 Rantai sepeda Teteh lepas lagi tadi. Di tanjakan.
-b0 Mau kubantu betulkan?
-ni1 Sudah, A. Dibantu lima murid. Yang dua pegang sepeda, yang tiga pegang semangat.
-b1 Tiga orang pegang semangat?
-ni1 Penting itu. Mereka bersorak waktu rodanya berputar. Teteh sampai malu turun dari sepedanya.
 # hujan1 | hujan | u1
 ni0 Kalau hujan, Teteh suka menghitung jarak kilat dan gunturnya.
 b0 Takut, Teh?
@@ -1548,42 +1717,6 @@ b0 Bekas kampung lama?
 ni0 Iya. Nenek Teteh dulu suka menunjuk, "Itu dapurnya Bi Encum. Kalau masak, wanginya sampai ke rumah."
 b0 Nenek masih ingat semuanya.
 ni1 Teteh catat semua. Kampungnya boleh terendam, wangi masakannya jangan.
-# minggu | minggu, pagi
-ni1 Minggu pagi begini, Teteh merasa jadi orang paling kaya.
-b0 Kenapa?
-ni0 Buku satu, pisang goreng dua, dan tidak ada bel masuk.
-b1 Pisang gorengnya kok dua?
-ni2 …Biar seimbang bawanya, A.
-# cita | h2-10
-ni0 Waktu kecil, A Dambi ingin jadi apa?
-b1 Sopir bus. Biar bisa pencet klakson sepuasnya.
-ni1 Hihi. Teteh ingin jadi penjaga mercusuar. Supaya bisa membaca sambil ditemani lampu besar.
-b0 Terus jadi guru?
-ni1 Ternyata mirip, A. Duduk di satu tempat, menyalakan lampu, menunggu perahu-perahu kecil sampai.
-# salahkata | h1-7
-ni0 Teteh menyuruh murid membuat kalimat dengan kata "sabar".
-b0 Contohnya gimana?
-ni1 "Ayah sabar menunggu Ibu belanja, tetapi kakinya tidak."
-b1 Itu anak jenius.
-ni1 Ayahnya datang waktu pembagian rapor. Teteh tidak sanggup menatap kakinya, A.
-# buku1 | h3-10, t1
-ni0 A Dambi pernah merasa ditolong oleh buku?
-b0 Hmm. Belum. Kalau ditolong ikan, pernah.
-ni1 Hihi. Dulu waktu Bapak Teteh pergi, Teteh tidak bisa bicara sama siapa-siapa. Tapi bisa membaca.
-b0 Sekarang Teteh yang membacakan buat anak-anak.
-ni1 …Iya, nya. Teteh baru sadar waktu Aa bilang.
-# tanya | h3-10, t1
-ni0 Kalau hari terasa berat, A Dambi biasanya bagaimana?
-b0 Duduk di perahu. Nggak usah mancing juga nggak apa-apa.
-ni0 Teteh biasanya menyapu. Halaman rumah jadi bersih pisan.
-b1 Berarti kalau halamannya sangat bersih…
-ni1 Iya, A. Ibu kalau lihat halaman mengilap langsung membuatkan Teteh teh manis.
-# pinjam | h4-10, t1
-ni1 Ini, A. Novel yang Teteh ceritakan kemarin. Sok, dibawa.
-b0 Beneran boleh? Kalau kena air gimana?
-ni0 Buku itu untuk dibaca, bukan untuk ditakuti. Lagi pula sudah ada bekas kuahnya.
-b1 Kuah apa, Teh?
-ni2 Bakso. Halaman tujuh puluh dua. Adegannya sedih, Teteh kurang hati-hati.
 # sebut | t2
 ni0 Kemarin murid Teteh bertanya, "Bu, tokoh utamanya kok mirip Aa yang di dermaga?"
 b0 Cerita apa, Teh?
@@ -1614,60 +1747,18 @@ b0 Mau ada acara?
 ni2 Tidak. Cuma mau ke dermaga.
 b1 …Rapi, kok. Cocok.
 ni2 Hatur nuhun. Sudah, A, lihat pelampungnya saja. Pelampungnya kasihan tidak ada yang lihat.
-# pacar1 | pacar
-ni1 Aa, tadi Teteh mengoreksi ulangan. Semua dapat nilai bagus.
-b0 Wah, pintar-pintar, ya.
-ni2 Bukan. Teteh sedang senang. Terpaksa Teteh koreksi ulang, biar adil.
-b1 Jadi salahku, dong?
-ni1 Sedikit. Nanti Aa Teteh beri tugas: datang lagi besok.
-# pacar2 | pacar
-ni0 Aa, Teteh boleh minta sesuatu?
-b0 Boleh. Apa?
-ni1 Ceritakan ikan yang paling kecil yang pernah Aa dapat. Semua orang menceritakan yang besar.
-b1 Sejari. Aku minta maaf, terus kulepas.
-ni1 Nah. Itu alasan Teteh, kalau ada yang bertanya kenapa harus Aa.
-# pacar3 | pacar, sore
-ni1 Cahaya seperti ini, Aa, di buku biasanya dipakai untuk adegan penting.
-b0 Adegan apa?
-ni0 Dua orang duduk. Tidak terjadi apa-apa.
-b1 Kok penting?
-ni1 Karena dua-duanya tidak ingin pergi. Itu bagian paling sulit ditulis.
-# nikah1 | nikah, rumah
-ni1 Aa, Teteh sudah membagi rak buku. Sebelah kiri novel, sebelah kanan punya Aa.
-b0 Punyaku kan cuma katalog joran.
-ni1 Tidak apa-apa. Teteh beri sampul plastik. Semua buku di rumah ini diperlakukan sama.
-b1 Katalog joranku belum pernah sebagus ini.
-ni1 Teteh juga sudah baca. Bab senar agak lambat, tapi akhirnya menarik.
-# nikah2 | nikah, pagi
-ni0 Aa, bekalnya jangan tertukar, nya. Yang biru punya Aa.
-b0 Kalau yang merah?
-ni1 Punya Teteh. Kemarin tertukar, Teteh buka di ruang guru. Isinya umpan.
-b2 …Cacingnya?
-ni2 Pak Kepala Sekolah sekarang selalu duduk agak jauh.
 # nikah3 | nikah
 ni0 Murid Teteh bertanya, "Bu, menikah itu seperti apa?"
 b0 Teteh jawab apa?
 ni1 Seperti punya teman sebangku yang tidak pindah waktu kenaikan kelas.
 b1 Aku suka itu.
 ni1 Lalu mereka bertanya apakah Aa suka menyontek. Teteh bilang, resep masakan iya.
-# nikah4 | nikah, malam
-ni1 Sini, Aa. Teteh bacakan satu halaman. Cuma satu.
-b0 Kemarin juga bilangnya satu.
-ni0 Kemarin ceritanya sedang seru. Empat puluh halaman itu kecelakaan.
-b1 Ya sudah. Satu halaman.
-ni1 …Aa sudah siapkan kopi. Aa tahu itu bohong, nya?
 # nikah5 | nikah
 ni0 Teteh menemukan kertas di saku jaket Aa. Tulisannya "beli bunga, jangan lupa".
 b2 Aduh. Kapan itu?
 ni1 Dari tanggalnya, tiga minggu lalu.
 b0 Maaf, aku lupa…
 ni1 Kertasnya Teteh simpan di dalam buku. Niatnya saja sudah harum, Aa.
-# nikah6 | nikah, hujan
-ni1 Hujannya deras, Aa. Langit sedang menggeser lemari.
-b1 Kita bantu, atau kita tonton saja?
-ni0 Kita tonton. Lemari kita sendiri belum selesai dirapikan.
-b0 Itu karena isinya buku semua.
-ni1 Dan satu kotak kail yang Aa kira Teteh tidak tahu.
 # langka | langka | u3
 ni2 A Dambi dapat {ikan}? Yang di buku ajar cuma ada gambarnya kecil itu?
 b1 Yang itu, Teh.
@@ -1712,6 +1803,244 @@ b1 Cukup. Yang susah, jendelanya lebih menarik dari bukunya.
 ni1 Oh… berarti Teteh harus bawa buku tipis.
 `;
 OBR_TXT.wulan = `
+# c_suka
+wu1 Kang! Teteh suka bikin kostum! Terus dipakai! Terus keliling!
+b1 Kostum apa?
+wu0 Penyu, ubur-ubur, Srikandi. Teteh jahit sendiri. Jari Teteh sampai hafal rasanya ditusuk.
+b0 Nggak malu dilihat orang?
+wu1 Malu kenapa? Teteh suka, kok. Kalau suka, ya bilang suka!
+# c_mancing | h1-10
+wu0 Akang kalau mancing bisa diam berapa lama?
+b0 Tiga jam. Kadang orang bilang itu buang waktu.
+wu2 Siapa yang bilang begitu?!
+wu1 Kang, mata Akang kalau cerita soal ikan itu menyala. Yang bikin mata menyala nggak mungkin buang waktu.
+# c_lem | h1-8
+wu2 Kang, tolong. Jari Teteh menempel.
+b2 Menempel di mana?
+wu0 Di jari yang satunya. Lem kostumnya kuat pisan.
+b1 Ditarik pelan-pelan pakai air hangat.
+wu1 Lepas! Hebat! Sekarang tinggal yang menempel di panci.
+# c_bahan
+wu0 Coba tebak, tempurung penyu Teteh dibuat dari apa?
+b0 Kayu? Plastik?
+wu1 Kardus mi instan! Empat belas kardus!
+b1 Berarti Teteh makan…
+wu1 Demi seni, Kang. Demi seni.
+# c_anak
+wu0 Tadi ada anak laki-laki berbisik ke Teteh. Katanya dia suka main boneka, tapi takut ditertawakan.
+b0 Teteh bilang apa?
+wu1 Teteh tanya nama bonekanya. Terus kami kenalan, bertiga.
+b1 Dia senang?
+wu1 Pulangnya bonekanya digandeng, nggak disembunyikan lagi. Kang, hari ini Teteh menang banyak!
+# c_aneh | h2-10
+b0 Teteh pernah diejek karena kostumnya?
+wu0 Pernah. "Sudah besar masih main begituan."
+b0 Terus?
+wu1 Teteh jawab, "Iya! Enak jadi besar, bisa beli kainnya sendiri!"
+b1 Hahaha! Mereka diam?
+wu1 Yang satu malah tanya harga kainnya, Kang.
+# c_jahit | h1-10
+wu0 Semalam Teteh menjahit sampai jam dua. Lengan bajunya akhirnya jadi!
+b1 Bagus, dong.
+wu2 Lengannya tiga, Kang.
+b2 Kok bisa?
+wu1 Nggak tahu! Tapi Teteh simpan. Siapa tahu nanti mau jadi gurita.
+# c_nadia | h1-10
+wu1 Teh Nadia di distro itu baik pisan. Kain sisa selalu disimpan buat Teteh.
+b0 Teteh sering ke sana?
+wu0 Selasa, Kamis, sama Sabtu. Kalau gajian, tambah sekali.
+b1 Hafal jadwalnya.
+wu1 Jadwal lari dari tebing ke Bandung, Kang! Bajunya nggak bisa menunggu!
+# c_pilih | di_distro | u1
+wu1 Nah, ini! Coba Akang pegang. Warna ini bikin muka Akang cerah!
+b0 Apa nggak terlalu ramai buatku?
+wu0 Yang menentukan terlalu ramai itu siapa? Akang suka nggak?
+b1 …Suka.
+wu1 Selesai! Itu satu-satunya aturan di dunia baju, Kang!
+# c_cermin | di_distro, h3-10 | u1
+wu0 Akang kalau di depan cermin kok buru-buru?
+b0 Nggak biasa lihat diri sendiri lama-lama.
+wu0 Coba sebentar. Lihat. Itu orang yang sabar, baik, dan jago masak.
+b2 …Teteh.
+wu1 Teteh cuma membacakan labelnya, Kang!
+# c_masuk | h2-10
+wu0 Kalau jadi Ksatria Penyu, Teteh bicaranya pelan. Bijaksana. "Anak muda… jangan buang sampah…"
+b1 Cocok.
+wu0 Kalau jadi Penyihir Ubur-ubur, Teteh melayang.
+b0 Kalau jadi Kirana?
+wu1 Kalau jadi Kirana, Teteh lapar!
+# c_suport | h3-10
+wu0 Kang, kalau lagi capek, cerita ke Teteh, ya.
+b0 Nanti Teteh ikut capek.
+wu1 Nggak. Teteh jadi penonton yang sorak dari pinggir. AYO KANG DAMBI! Begitu.
+b1 Di depan umum?
+wu1 Justru di depan umum!
+# c_bapakkostum | h4-10
+wu0 Bapak lihat kostum baru Teteh semalam.
+b0 Apa katanya?
+wu0 Diam. Lama. Terus tangannya menunjuk bahu Teteh. "Miring."
+b1 Cuma itu?
+wu1 Paginya sudah lurus, Kang. Dijahit pakai benang jala. Sekarang itu bagian paling kuat.
+# c_puji | t2
+b1 Kostumnya bagus. Teteh cantik pakai itu.
+wu1 Hehe, makasih! Kainnya memang… cantik? Siapa? Teteh?
+b0 Iya. Teteh.
+wu2 …Kang. Yang seperti itu harus ada aba-abanya! Satu, dua, tiga, baru puji!
+# c_dua2 | t2
+wu0 Teteh lagi bikin kostum baru. Pasangan. Nelayan dan putri laut.
+b0 Yang nelayan siapa yang pakai?
+wu2 Belum tahu! Ukurannya kebetulan… tinggi segini, bahu segini.
+b1 Itu ukuranku, Teh.
+wu2 Kebetulan pisan, ya?! Dunia memang sempit!
+# c_deg | t3
+wu0 Teteh ini gampang ngobrol sama siapa saja. Supir bus, pak camat, kambing.
+b1 Aku lihat sendiri yang kambing.
+wu2 Tapi tadi, waktu Akang senyum dari jauh, Teteh lupa kata "halo".
+b0 Jadi tadi Teteh teriak "HAPE" itu…
+wu2 Itu "halo", Kang! Sedang dalam perjalanan!
+# c_lihatmuka | t3
+wu0 Banyak orang foto sama kostum Teteh. Yang diingat kostumnya.
+b0 Kalau aku ingatnya yang di dalam.
+wu2 …
+wu1 Kang, tolong pegang perisai Teteh sebentar. Teteh mau jongkok dulu. Mukanya panas.
+# c_pacar1 | pacar
+wu1 Akang! Teteh boleh umumkan sesuatu?
+b2 Ke siapa?
+wu1 KE SEMUANYA! INI PACAR TETEH! YANG PAKAI TOPI IKAN! BAIK PISAN ORANGNYA!
+b2 Teh, itu orang-orang di angkot menengok semua.
+wu1 Biar! Teteh suka, ya bilang suka! Aturannya kan begitu, Kang!
+# c_pacar2 | pacar
+wu0 Kang, jujur, ya. Kostum pasangan kita… Akang nggak malu pakainya?
+b0 Awalnya iya.
+wu0 Terus?
+b1 Terus kulihat Teteh ketawa dari ujung jalan. Malunya kalah.
+wu2 …Teteh bawa jarum ke mana-mana, Kang, tapi yang tadi itu langsung tembus sendiri.
+# c_pacar3 | pacar, sore
+wu0 Hari ini Teteh nggak bawa kostum apa-apa. Cuma mau jalan sama Akang.
+b0 Jadi siapa hari ini?
+wu1 Jadi Kirana! Pemerannya masih baru, suka gugup, tolong dimaklumi.
+b1 Aktingnya bagus.
+wu2 Ini nggak akting, Kang…
+# c_nikah1 | nikah, rumah
+wu1 Kang, lemari kita sudah Teteh bagi! Baju Akang di sini, baju Teteh di sana!
+b0 Bagianku yang mana?
+wu0 Yang satu gantungan itu.
+b2 Sisanya?
+wu1 Penyu, ubur-ubur, Srikandi, gurita. Mereka kan keluarga juga, Kang!
+# c_nikah2 | nikah, pagi
+wu0 Selamat pagi, suamiku. Hari ini mau jadi apa?
+b1 Jadi tukang mancing saja.
+wu1 Pilihan bagus! Kostumnya sudah siap: topi, rompi, sama senyum yang itu.
+b0 Kalau Teteh?
+wu1 Jadi istri tukang mancing. Peran favorit Teteh, Kang. Nggak mau ganti.
+# c_nikah3 | nikah
+wu0 Kang, kalau kita tua, Teteh masih mau bikin kostum.
+b1 Kostum apa?
+wu1 Kakek Penyu sama Nenek Penyu. Nggak usah akting, jalannya sudah pelan!
+b1 Hahaha. Tempurungnya aku yang cat.
+wu2 …Janji, ya? Teteh catat. Halaman satu.
+# k_nama
+wu1 Kang, nama lengkap Teteh itu Kirana Wulandari. Bapak maunya Wulan, Ibu maunya Kirana.
+b0 Terus siapa yang menang?
+wu0 Di rumah dipanggil Wulan. Di tenda, Teteh pilih sendiri: Kirana!
+b1 Artinya apa?
+wu1 Cahaya! Cocok, kan? Soalnya Teteh yang selalu lupa matikan lentera.
+# k_senin
+wu1 Senin Teteh libur! Dan Akang tahu Teteh ke mana?
+b0 Tidur seharian?
+wu0 Betul! Tapi di tenda. Di Area Camping Situ. Tiap minggu, dari pagi sampai malam.
+b0 Sendirian?
+wu1 Berangkatnya sendirian. Pulangnya selalu nambah kenalan empat orang dan resep dua.
+# k_sepeda
+wu1 Teteh ke Situ naik sepeda, Kang!
+b2 Dari Ciletuh?! Itu jauh sekali, Teh!
+wu0 Tanjakannya dua puluh tujuh. Teteh hitung. Yang ke dua puluh delapan ternyata polisi tidur.
+b1 Nggak capek?
+wu1 Capek! Makanya pas sampai, nasi liwetnya jadi tiga kali lebih enak. Itu ilmu, Kang.
+# k_kenalan
+wu1 Tadi Teteh kenalan sama bapak-bapak di tenda sebelah. Namanya Pak Yayat, anaknya tiga, kucingnya dua.
+b0 Sejak kapan kenalnya?
+wu0 Sejak Teteh pinjam garam. Sepuluh menit.
+b1 Aku dua hari di sebelahnya, cuma tahu dia mendengkur.
+wu1 Oh, itu kucingnya, Kang!
+# k_bintang | malam | u1
+wu2 Kang, lihat ke atas. Jangan ngomong dulu.
+b0 …
+wu0 …
+b0 Bagus, ya.
+wu1 Iya. Teteh sudah ratusan kali lihat, tapi tiap kali rasanya kayak langitnya baru selesai dibuat.
+# k_hujan | hujan | u1
+wu1 Hujan, Kang! Bunyi di tenda itu kayak ditepuki orang banyak!
+b1 Teteh selalu senang, ya, cuaca apa saja.
+wu0 Kalau panas, jemur selimut. Kalau hujan, rebus mi. Kalau angin, pegang tenda.
+b0 Kalau badai?
+wu1 Pegang tendanya sambil makan mi!
+# k_dingin | ngijih | u1
+wu0 Dingin gini paling enak jadi kepompong. Lihat, selimut Teteh dililit tiga kali.
+b1 Jalannya gimana?
+wu1 Lompat. Begini. Hup, hup…
+b2 Teh, awas batunya!
+wu1 Aman! Kepompong kan empuk, Kang!
+# k_halodo | halodo | u1
+wu1 Musim panas, rumputnya kering, tendanya nggak basah. Merdeka!
+b0 Hati-hati apinya, Teh.
+wu0 Siap. Sebelum tidur Teteh siram, Teteh aduk, Teteh pegang abunya. Kalau sudah dingin, baru Teteh bilang selamat malam.
+b1 Ke apinya?
+wu1 Ke apinya. Dia sudah kerja keras, Kang.
+# k_murah | h2-10
+wu0 Ada yang bilang, kemah itu harus alatnya mahal.
+b0 Teteh setuju?
+wu1 Tenda pertama Teteh itu layar perahu bekas. Bau ikan. Yang datang kucing semua.
+b1 Hahaha! Jadi ramai, dong.
+wu0 Ramai dan hangat, Kang. Sampai sekarang belum ada tenda yang ngalahin itu.
+# k_gratis | h2-10
+wu1 Kalau ada anak kecil lewat tenda Teteh, pasti Teteh kasih makan.
+b0 Kenapa?
+wu0 Dulu waktu Teteh kecil dan kedinginan, ada yang begitu ke Teteh.
+b0 Teteh ingat orangnya?
+wu1 Mukanya lupa. Rasa supnya ingat. Jadi Teteh pikir, biar nanti ada yang ingat sup Teteh.
+# k_mimpi | h4-10
+wu1 Kang, Teteh punya mimpi. Mau bikin bumi perkemahan di atas tebing!
+b0 Yang bisa lihat laut?
+wu0 Laut di depan, curug di samping, batu purba jadi tempat duduk. Anak kampung gratis, tendanya Teteh pinjamkan.
+b1 Dapurnya pasti besar.
+wu1 Nah! Akang satu-satunya orang yang langsung tanya dapurnya!
+# k_dua | t2
+wu0 Kang, Teteh salah beli. Kursi lipatnya dua.
+b0 Dikembalikan saja, Teh.
+wu2 Nggak bisa! Maksudnya… sudah terlanjur dibuka. Sudah dipajang. Di sebelah kursi Teteh.
+b1 Jadi sekarang kosong satu?
+wu1 Sekarang sih nggak. Kan Akang lagi duduk di situ.
+# k_ngantuk | t3
+wu0 Kang, kalau Teteh sudah kenyang, Teteh ngantuk. Itu hukum alam.
+b1 Tidur saja. Aku jaga apinya.
+wu0 Biasanya Teteh nggak pernah tidur duluan kalau ada orang.
+b0 Kenapa sekarang mau?
+wu1 Soalnya orangnya Akang… zzz… Eh! Tadi Teteh ngomong apa?!
+# k_matahari | t3
+wu1 Kang, besok Teteh mau bangun jam empat buat lihat matahari terbit.
+b0 Teteh bisa bangun jam empat?
+wu0 Nggak bisa. Makanya Teteh kasih tahu Akang, biar dibangunkan.
+b1 Kalau aku juga ketiduran?
+wu2 Ya… berarti kita lihat matahari terbenam. Yang penting yang di sebelahnya sama.
+# k_pacar2 | pacar, malam
+wu0 Kang, tadi ada bintang jatuh. Teteh langsung minta sesuatu.
+b0 Minta apa?
+wu1 Kalau dibilang nggak kejadian. …Ayam bakar.
+b1 Teh. Sudah dibilang, itu.
+wu2 Aduh! Ya sudah, yang satunya nggak Teteh bilang. Tapi orangnya lagi ketawa di depan Teteh.
+# k_nikah1 | nikah, rumah
+wu1 Akang, barang Teteh sudah masuk rumah semua! Tiga kardus: baju satu, panci dua.
+b2 Dua kardus panci?
+wu0 Iya! Tendanya belum dihitung. Tendanya Teteh pasang di kebun, ya, Kang?
+b1 Kita kan sudah punya rumah.
+wu1 Justru! Sekarang kita bisa kemah dan kamar mandinya dekat!
+# k_nikah4 | nikah, malam
+wu0 Kang, lampunya dimatikan, terus lentera Teteh dinyalakan. Coba lihat langit-langitnya.
+b0 …Kayak di dalam tenda.
+wu1 Nah! Rumah paling enak itu yang rasanya kayak tenda.
+b1 Terus selimutnya ditarik semua ke Teteh.
+wu1 Itu juga kayak di tenda, Kang.
 # toilet | di_susur
 wu1 Kang, tebak pertanyaan turis paling sering selama Teteh jadi pemandu.
 b0 Umur batunya berapa?
@@ -1724,36 +2053,12 @@ b2 Dibawa? Sandal sebesar itu?
 wu0 Diseret, lebih tepatnya. Pelan-pelan, dua ekor. Kerja sama mereka bagus pisan.
 b0 Nggak Teteh ambil lagi?
 wu1 Teteh tonton dulu. Sayang, tim sekompak itu jarang ada. Turis saja nggak begitu.
-# batu1
-wu0 Pegang batu ini, Kang. Rasakan. Ada apanya?
-b0 Hmm… kasar. Ada sejarahnya?
-wu1 Ada teritipnya. Awas, tajam.
-b2 Aduh. Telat bilangnya, Teh.
-wu1 Hahaha! Pelajaran satu: bumi itu indah, tapi pakai sandal.
 # suara
 wu0 Ehem. Ehem. Suara Teteh serak, ya?
 b0 Sedikit. Habis teriak-teriak?
 wu1 Habis memandu rombongan nenek-nenek. Empat puluh orang. Yang dengar cuma tiga.
 b1 Terus sisanya?
 wu1 Karaokean di ujung tebing. Bagus-bagus pula. Turis lain malah ikut ke sana.
-# foto | h0-6
-wu0 Kang, kalau ada turis minta tolong difotokan, hati-hati.
-b0 Kenapa?
-wu0 Yang pertama satu kali. Yang kedua "sekali lagi, Teh". Yang kedelapan belas mereka ganti baju.
-b1 Pernah sampai berapa?
-wu1 Enam puluh tiga. Yang dipakai? Foto pertama.
-# monyong
-wu1 Lihat batu itu, Kang! Mirip apa?
-b0 Hmm… ayam?
-wu0 Kata buku panduan, mirip garuda. Kata Bapak, mirip Mang Oyo bangun tidur.
-b1 Sekarang aku cuma bisa lihat Mang Oyo.
-wu1 Teteh juga! Sudah lima tahun Teteh bilang "garuda" sambil menahan tawa!
-# pagi1 | pagi
-wu1 Pagi, Kang! Teteh sudah lari keliling pantai, sarapan, sama mengusir kambing dari papan informasi.
-b1 Jam segini?
-wu0 Kambingnya makan peta jalur, Kang. Yang kemakan jalur menuju toilet.
-b2 Waduh. Gawat.
-wu1 Nah, Akang sudah mengerti prioritas pekerjaan ini.
 # bapak1 | h1-10
 wu0 Bapak tadi membetulkan perahu. Teteh bantu pegang palu.
 b0 Terus?
@@ -1766,36 +2071,6 @@ b0 Marah?
 wu0 Teteh kira begitu. Hari keempat, Bapak menaruh sepatu di depan kamar. Sepatu gunung. Bekas, tapi solnya baru.
 b0 …Bapak yang mengesol?
 wu1 Jahitannya jahitan jaring, Kang. Siapa lagi.
-# jatuhcinta | h1-7, t1
-wu1 Kang, Teteh mau tanya serius. Serius sekali.
-b0 Iya, Teh?
-wu0 Kalau ikan haus, dia minum apa?
-b2 …Air laut?
-wu1 Nah, Teteh juga nggak tahu! Anak TK yang nanya tadi. Teteh jawab, "Nanti kita tanya ahlinya." Ahlinya Akang.
-# tebing | h2-10
-wu0 Kadang, kalau rombongan sudah pulang, Teteh berdiri di tebing sendirian.
-b0 Lihat apa?
-wu0 Nggak lihat apa-apa. Cuma ingin dengar tempat ini tanpa suara Teteh sendiri.
-b0 Seharian Teteh memang yang bicara terus.
-wu1 Iya. Batunya juga butuh giliran, Kang.
-# ngijih | ngijih | u1
-wu0 Musim hujan begini curugnya gagah, Kang. Tapi jalurnya licin kayak belut.
-b0 Turisnya tetap datang?
-wu1 Datang. Kemarin ada bapak-bapak bilang, "Saya sudah biasa." Terus dia meluncur. Duduk. Sampai bawah.
-b2 Nggak apa-apa orangnya?
-wu1 Sehat! Malah antre lagi. Katanya seru.
-# halodo | halodo | u1
-wu2 Panasnya, Kang! Telur ditaruh di batu itu bisa matang.
-b0 Sudah pernah dicoba?
-wu0 …
-b1 Teh?
-wu1 Setengah matang. Kepitingnya yang makan. Kepiting nggak pilih-pilih.
-# hujan1 | hujan | u1
-wu0 Wah, hujan. Sini, Kang, dengar. Bau batu kena hujan itu ada namanya, lho.
-b0 Apa namanya?
-wu1 Petrikor! Kata itu kalau disebut di depan turis, mereka langsung mengangguk pelan sambil merem.
-b1 Aku juga mau. Hmm… petrikor.
-wu1 Nah, pas! Merem-nya kurang lama sedikit.
 # surut | surut | u1
 wu1 Airnya surut, Kang! Kolam karangnya kelihatan semua. Ini jam kerja favorit Teteh.
 b0 Biasanya ada apa saja?
@@ -1808,96 +2083,30 @@ b0 Teteh pernah menyesal?
 wu0 Pernah. Sehari. Terus mereka semua minta diantar ke tebing, dan bilang, "Enak ya kamu, tiap hari di sini."
 b1 Terus Teteh jawab apa?
 wu1 "Bayar, ya. Tarif teman."
-# mimpi | h4-10
-wu1 Kang, Teteh punya mimpi. Mau bikin museum kecil di kampung.
-b0 Isinya batu?
-wu0 Batu, kerang, foto-foto perahu lama, sama kursi yang Bapak bikin. Anak-anak masuknya gratis.
-b0 Kalau orang dewasa?
-wu1 Bayar pakai satu cerita. Yang bohong, dua cerita.
 # lupanaskah | t2
 wu2 Kang, jangan berdiri di situ waktu Teteh memandu.
 b0 Mengganggu, ya?
 wu2 Teteh tadi mau bilang "batuan berumur enam puluh juta tahun". Yang keluar "batuan berumur enam puluh… halo, Kang".
 b1 Hahaha! Turisnya gimana?
 wu1 Ikut melambaikan tangan ke Akang. Semuanya. Empat puluh orang.
-# rambut | t2
-wu0 Angin pantai itu jahat, Kang. Rambut sudah rapi dari rumah, sampai sini jadi sarang burung.
-b1 Nggak apa-apa. Cocok sama Teteh.
-wu2 Cocok… maksudnya Teteh kayak burung?
-b0 Maksudnya kelihatan bebas.
-wu1 …Oh. Ya sudah. Besok nggak usah disisir sekalian.
-# ngelamun | t2
-wu0 Tadi Mang Oyo bilang Teteh melamun. Padahal nggak.
-b0 Lagi mikirin apa?
-wu2 Nggak mikir apa-apa! Cuma lihat jalan dari kampung. Kebetulan Akang lewat situ.
-b1 Kebetulan, ya.
-wu1 Kebetulan yang Teteh tunggu dari jam sembilan. Eh. Lupakan kalimat itu, Kang.
-# tebakan | t3
-wu1 Kang! Tebak-tebakan. Apa yang makin lama makin dekat, tapi nggak sampai-sampai?
-b0 Ombak?
-wu0 Salah.
-b0 Kapal di kejauhan?
-wu2 Akang. …Sudah, ya, Teteh ada rombongan. Rombongannya belum datang, tapi ada.
 # perahu | t3
 wu0 Bapak tanya lagi. "Si Dambi itu orangnya bagaimana?"
 b0 Teteh jawab apa?
 wu1 Teteh jawab, panjang. Dua puluh menit. Bapak mendengarkan sambil membetulkan jaring.
 b0 Terus Bapak bilang apa?
 wu2 "Oh." …Satu kata, Kang! Tapi jaringnya sampai salah ikat.
-# pacar1 | pacar
-wu1 Akang! Teteh sudah umumkan ke kampung. Semua orang tahu.
-b2 Diumumkan gimana?
-wu0 Nggak sengaja. Teteh cerita ke Mang Oyo. Itu sama saja pakai pengeras suara masjid.
-b1 Pantas tadi aku disalami nelayan.
-wu1 Itu bukan salaman, Kang. Itu pemeriksaan. Akang lulus.
 # pacar2 | pacar
 wu0 Kang, Teteh mau mengaku. Teteh sebenarnya takut kepiting.
 b2 Teteh? Yang tiap hari bercanda sama kepiting?
 wu1 Itu akting! Lima tahun! Kalau pemandunya lari, rombongannya ikut lari.
 b1 Jadi cuma aku yang tahu?
 wu1 Akang sama kepitingnya. Jaga baik-baik rahasia ini.
-# pacar3 | pacar, sore
-wu1 Kang, sore ini kita balapan. Dari batu ini sampai pohon kelapa.
-b0 Hadiahnya apa?
-wu0 Yang kalah harus memuji yang menang. Tiga kali. Yang tulus.
-b1 Siap. Satu, dua…
-wu1 Wah, Akang larinya pelan pisan! …Sengaja, ya? KANG! Sengaja, ya?!
-# nikah1 | nikah, rumah
-wu1 Akang, batu Teteh sudah Teteh pindahkan ke rumah semua. Cuma tiga kardus.
-b2 Tiga kardus… batu?
-wu0 Yang bagus-bagus saja. Sisanya masih di rumah Bapak. Lantainya jadi lega.
-b1 Yang dijadikan ganjal pintu itu juga koleksi?
-wu2 KANG, ITU UMURNYA DELAPAN BELAS JUTA TAHUN!
-# nikah2 | nikah, pagi
-wu1 Bangun, Kang! Rombongan sarapan berangkat dalam lima menit!
-b0 Rombongannya siapa saja?
-wu0 Akang.
-b1 Pemandunya galak, nggak?
-wu1 Galak, tapi masakannya enak. Di sebelah kiri, nasi. Di sebelah kanan, sambal purba.
 # nikah3 | nikah
 wu0 Bapak kirim ikan asin sekarung. Nggak ada suratnya.
 b0 Mungkin lupa.
 wu1 Bukan lupa. Lihat ikatan karungnya: simpul mati dua kali. Itu artinya "jaga kesehatan".
 b0 Bapak punya bahasa simpul?
 wu1 Ada kamusnya, Kang. Di kepala Ibu.
-# nikah4 | nikah, malam
-wu0 Kang, sepi, ya, kalau malam. Di Ciletuh masih kedengaran ombak.
-b0 Kangen rumah?
-wu0 Sedikit. …Akang ngapain?
-b1 Menirukan ombak. Sssshh… sssshh…
-wu1 Hahaha! Jelek pisan! …Jangan berhenti, Kang.
-# nikah5 | nikah, rumah
-wu1 Tadi Teteh memandu tetangga keliling rumah kita.
-b2 Keliling rumah kita?
-wu0 "Ini dapur, terbentuk kemarin. Ini ember Akang, jangan disentuh, habitat cacing."
-b0 Mereka suka?
-wu1 Ada yang tanya toiletnya di mana. Teteh langsung terharu.
-# nikah6 | nikah
-wu0 Kang, kalau nanti kita tua, Akang masih mau diajak lari-lari?
-b0 Lari ke mana?
-wu1 Ke mana saja. Ngejar kambing, misalnya.
-b1 Mau. Tapi kambingnya yang tua juga.
-wu1 Hahaha! Deal. Teteh carikan kambing seumuran.
 # langka | langka | u3
 wu2 {ikan}?! Kang, itu beneran? Yang sebesar apa? Segini? Segini?!
 b1 Kurang ke kanan sedikit. Nah, segitu.
@@ -5473,153 +5682,153 @@ ky0 Ini roti, telur, dan teh. Saya akan berdiri di sini sampai habis. Saya orang
 // v601, PASANGAN IKUT TAHAP 2: obrolan berdua per tempat (kunci = IKT_TEMPAT di game.js), sekali saja tiap tempat
 OBR_TXT.ikut_rani = `
 # kebun
-ra1 Dam, aku baru sadar. Dulu tanaman di meja kantorku plastik, dan tetap kelihatan layu.
-b1 Yang ini asli. Kalau lupa disiram, dia protes beneran.
-ra0 Justru itu enaknya. Ada yang nungguin kita, tapi nggak kirim email.
-b0 Mau tanam apa musim depan?
-ra1 Cabai. Terus tiap panen kufoto, kukirim ke grup kantor. Judulnya "laporan kuartal".
+ra1 Tomatnya sudah mulai bulat. Kemarin belum, lho. Kamu lihat?
+b1 Kamu ingat ukurannya?
+ra0 Setiap pagi aku sapa satu-satu. Yang paling kecil kusapa paling lama.
+b0 Biar semangat?
+ra1 Biar dia tahu, kecil itu bukan berarti tertinggal. Aku juga kecil, dan makanku paling banyak.
 # resto
-ra0 Sini nampannya. Dua tahun ngantar berkas antar-divisi, masa ngantar lele nggak bisa.
-b1 Lelenya lebih berharga dari berkas.
-ra1 Dan yang nerima lebih senang! Tadi bapak-bapak itu bilang "alhamdulillah". Berkasku nggak pernah digituin.
-b0 Kalau capek bilang, ya.
-ra2 Kalau capek aku duduk di kasir, pura-pura rapat. Aku ahlinya.
+ra0 Aku bantu antar, ya. Lihat orang tersenyum waktu piringnya datang itu menyenangkan sekali.
+b0 Kalau capek bilang, Ran.
+ra1 Tadi ada bapak yang makan sendirian. Aku taruh piringnya, lalu bilang, "Selamat makan, Pak."
+b0 Terus?
+ra0 Beliau diam sebentar, lalu bilang, "Terima kasih, Nak. Sudah lama nggak ada yang bilang begitu."
 # kemah
-ra1 Ingat nggak, api pertamaku di Situ? Lima belas menit, hasilnya asap.
-b1 Sekarang kamu yang ngajarin orang.
-ra0 Aku simpan korek yang waktu itu. Masih ada, di kotak yang sama dengan tiket bus pertamaku.
+ra0 Ingat api pertamaku di Situ? Lima belas menit, hasilnya asap.
+b1 Kamu sampai minta maaf ke kayunya.
+ra1 Korek yang waktu itu masih kusimpan. Bersama tiket bus pertamaku ke sini.
 b0 Kenapa disimpan?
-ra1 Soalnya dari situ hidupku mulai bau asap. Dan aku nggak mau yang lain.
+ra0 Karena dua benda kecil itu yang membawaku ke sebelahmu.
 # puncak
-ra2 Dam… awannya di bawah kita. Di BAWAH.
-b1 Lantai berapa dulu kantor kita?
-ra0 Dua puluh tiga. Tiap hari di atas, tapi nggak pernah merasa tinggi.
+ra2 Dam… awannya seperti krim di atas bolu.
+b1 Aku sudah menduga kamu bakal bilang itu.
+ra0 Dulu kantor kita di lantai dua puluh tiga. Tinggi sekali, tapi aku nggak pernah merasa di atas.
 b0 Kalau sekarang?
-ra1 Sekarang rasanya kayak naik pangkat. Gajinya angin, bonusnya kamu.
+ra1 Sekarang kakiku di tanah, dan rasanya justru sampai.
 # pantai
-ra1 Tebak aku lagi apa. Aku lagi nggak ngapa-ngapain!
-b1 Hebat. Biasanya kamu sudah bikin daftar.
-ra0 Ada, kok. Satu: lihat ombak. Dua: ulangi nomor satu.
-b0 Nomor tiga?
-ra2 Pinjam topimu. Anginnya jahat sama rambutku.
+ra1 Aku bawa klepon. Kita makan sambil lihat ombak, ya.
+b0 Berapa banyak?
+ra0 Dua puluh. Angin laut bikin lapar.
+b2 Kita baru sarapan, Ran.
+ra1 Itu tadi, di daratan. Ini pantai.
 # teh
-ra0 Dulu aku minum teh dari mesin. Tombol tiga. Rasanya kayak kardus yang punya cita-cita.
-b1 Yang ini kita petik sendiri.
-ra1 Makanya aku nggak rela minumnya cepat-cepat. Tadi jarinya sampai hijau, lho.
-b0 Nanti kuseduhkan. Nggak pakai tombol.
-ra1 Nah. Itu kalimat paling romantis yang pernah kudengar soal minuman.
+ra0 Kalau minum teh ini nanti, aku akan ingat baunya pagi ini.
+b0 Baunya seperti apa?
+ra0 Tanah basah. Daun. Dan sedikit topimu.
+b2 Topiku lagi…
+ra1 Jangan dicuci terlalu bersih, ya. Nanti paginya ikut hilang.
 # malang
-ra0 Ini jalan yang dulu kamu lewati tiap pulang sekolah?
-b0 Iya. Di tikungan itu aku pernah jatuh dari sepeda. Di situ juga. Di situ juga.
-ra1 Dam, ini bukan jalan kenangan. Ini peta kecelakaan.
-b1 Tapi yang nolong selalu beda orang. Jadi kenal satu jalan.
-ra0 Pantas semua orang di sini nyapa kamu. Kamu jatuhnya merata.
+ra1 Jadi ini jalan yang dulu kamu lewati waktu kecil.
+b0 Iya. Di tikungan itu aku pernah jatuh dari sepeda. Menangis lama.
+ra0 Yang mana? Yang ini?
+b2 Kamu ngapain, Ran?
+ra1 Berdiri sebentar di sini. Supaya anak kecil yang dulu jatuh itu ada temannya.
 # laut
-ra2 Kapalnya kecil banget dari dekat, ya. Lautnya nggak.
-b0 Kalau takut, tunggu di darat juga nggak apa-apa.
-ra0 Takut, sih. Tapi lebih takut dengar ceritanya dari kamu doang. Kamu suka melebih-lebihkan.
-b1 Ikannya memang sebesar itu!
-ra1 Nah, kan. Aku ikut. Aku saksi resmi, lengkap dengan kamera.
+ra2 Lautnya besar sekali, Dam. Aku takut sedikit.
+b0 Mau tunggu di darat? Nggak apa-apa, kok.
+ra0 Aku mau ikut. Takutnya biar ikut juga, asal duduk di belakang.
+b1 Kamu berani, Ran.
+ra1 Karena kamu yang di depan. Dan karena Pak Darsono bilang ada pisang goreng di kapal.
 `;
 OBR_TXT.ikut_nirmala = `
 # kebun
-ni0 Di sekolah, Teteh suruh murid menanam kacang dalam gelas. Tiap anak menamai kacangnya.
-b0 Yang tumbuh paling tinggi siapa?
-ni1 Namanya "Juragan". Yang punya paling pendiam di kelas. Sejak itu dia berani angkat tangan.
-b1 Gara-gara kacang?
-ni0 Gara-gara ada yang tumbuh karena dia, A. Orang dewasa juga begitu, nya.
+ni0 Teteh bicara pelan-pelan ke tanamannya, A. Katanya jadi cepat besar.
+b0 Teteh bilang apa ke tomatnya?
+ni2 …Rahasia.
+b1 Tomatnya merah semua, lho.
+ni2 M-mereka memang gampang malu, A!
 # resto
-ni0 Punten, mejanya Teteh lap dulu. Sok, Bapak, calik.
-b1 Teteh kalau ngomong sama tamu kayak lagi masuk kelas.
-ni1 Ih, tadi malah ada yang mengangkat tangan mau pesan, A! Teteh refleks bilang, "Ya, silakan, Dede."
-b1 Bapak-bapaknya marah?
-ni1 Malah senyum. Katanya sudah empat puluh tahun nggak dipanggil Dede.
+ni2 T-tadi Teteh berani menyapa tamu duluan, A. Empat meja!
+b1 Kulihat. Suaranya sampai dapur.
+ni1 Meja pertama Teteh gemetar. Meja keempat, nampannya saja yang gemetar.
+b0 Capek?
+ni1 Sedikit. Tapi kalau Aa menengok dari dapur, capeknya lupa.
 # kemah
-ni0 Kalau dengar api begini, Teteh ingat Abah almarhum. Beliau suka mendongeng sambil membetulkan kayu.
-b0 Dongeng apa?
-ni0 Selalu yang sama. Kancil dan buaya. Tapi akhirnya beda-beda, tergantung Abah lagi lapar atau tidak.
-b1 Coba, versi lapar.
-ni1 Kancilnya mengajak buaya botram. Tamat. Semuanya kenyang.
+ni0 Kalau gelap begini, sebenarnya Teteh agak takut, A.
+b0 Mau pindah lebih dekat ke api?
+ni1 Tidak usah. Dari sini Teteh bisa lihat Aa. Itu sudah cukup terang.
+b2 …
+ni2 K-kayunya! Kayunya ditambah, A!
 # puncak
-ni1 Masya Allah, A… awannya seperti kertas yang belum ditulisi.
-b0 Kalau ditulisi, Teteh mau tulis apa?
-ni0 Hmm. Tanggal hari ini. Sama siapa yang berdiri di sebelah Teteh.
-b1 Cuma itu?
-ni2 Kalau kepanjangan nanti keburu ditiup angin, A.
+ni1 Masya Allah… Teteh tidak pernah berani naik setinggi ini sendirian.
+b0 Takut melihat ke bawah?
+ni0 Takut. Jadi dari tadi Teteh lihat punggung Aa saja. Tahu-tahu sudah sampai.
+b1 Padahal aku juga cuma lihat kaki sendiri.
+ni1 Hihi. Berarti kita sampai karena saling percaya, A.
 # pantai
-ni0 A, coba injak pasirnya, terus lihat ke belakang. Jejak kita jalannya sejajar.
-b1 Punyaku miring.
-ni1 Soalnya Aa jalannya sambil lihat laut. Punya Teteh miring juga, tuh.
-b0 Teteh lihat apa?
-ni2 …Lihat Aa yang lihat laut. Sudah, jalan lagi.
+ni0 A, dulu waktu kecil Teteh kira laut itu waduk yang lupa diberi pinggir.
+b1 Sekarang?
+ni1 Sekarang Teteh tahu, pinggirnya ada. Cuma jauh, dan harus ditemani kalau mau melihatnya.
+b0 Kutemani.
+ni2 …I-iya. Teteh dengar. Teteh simpan kalimatnya.
 # teh
-ni0 Nini Teteh dulu pemetik di kebun seberang bukit. Tangannya kasar, tapi kalau mengelus kepala, halus pisan.
-b0 Pantas Teteh metiknya cepat.
-ni1 Diajari sambil nyanyi. Kalau lagunya habis, keranjangnya harus penuh.
-b1 Lagunya panjang?
-ni1 Panjang sekali kalau Teteh lagi malas, A. Diulang-ulang bagian tengahnya.
+ni0 Nini Teteh dulu pemetik di sini. Teteh suka ikut, sembunyi di dalam keranjang.
+b1 Dari kecil memang suka sembunyi, ya.
+ni1 Keranjangnya hangat, A. Dan dari celahnya, semua kelihatan indah.
+b0 Sekarang nggak perlu sembunyi lagi.
+ni1 Iya. Sekarang keranjangnya Teteh isi teh saja.
 # malang
-ni0 Di sini orang bicaranya cepat, nya, A. Teteh baru mau menjawab, mereka sudah sampai cerita berikutnya.
-b1 Lama-lama biasa. Kuncinya angguk dulu.
-ni1 Teteh sudah mengangguk. Hasilnya, kita punya tiga bungkus kerupuk yang tidak Teteh pesan.
-b1 Ya sudah, kita makan.
-ni1 Alhamdulillah, enak. Lain kali Teteh angguk lagi.
+ni2 A-Aa… orang-orang di sini semua kenal Aa. Mereka semua lihat Teteh.
+b0 Mau pulang saja?
+ni0 …Tidak. Teteh mau menyapa mereka. Ini kampung Aa.
+ni2 S-sugeng enjing! …Sudah sore, nya? Aduh.
+b1 Mereka senang sekali, Teh. Lihat, semuanya melambai.
 # laut
-ni2 Lautnya dalam pisan, nya, A? Teteh mah biasa waduk. Waduk ada pinggirnya.
-b0 Pegangan di tiang sini. Pak Darsono sudah empat puluh tahun di laut.
-ni0 Bismillah. Teteh ikut. Nanti murid-murid pasti bertanya, "Bu, lautnya asin betulan?"
-b1 Terus Teteh jawab apa?
-ni1 "Ibu sudah coba. Betul asin, anak-anak." Ilmu harus dibuktikan, A.
+ni2 O-ombaknya tinggi, A…
+b0 Pegang tiang ini. Nanti kalau takut, kita kembali.
+ni0 Tidak. Kalau Aa di laut, Teteh mau di laut juga. Gemetar boleh, nya?
+b1 Boleh.
+ni1 Bismillah. …Lihat, A. Teteh gemetar, tapi kapalnya tetap maju.
 `;
 OBR_TXT.ikut_wulan = `
 # kebun
-wu1 Kang, Teteh tadi nyiram, terus kaki Teteh ikut disiram. Kebiasaan pantai, harus basah.
-b1 Tanamannya kebagian nggak?
-wu0 Kebagian! Cuma Teteh heran, tanah di sini diam saja. Pasir mah kalau disiram langsung ngumpet.
-b0 Kangen pantai?
-wu1 Kangen dikit. Tapi cabai di pantai mah nggak ada yang mau tumbuh. Di sini Teteh bisa pamer ke Ibu.
+wu1 Kang, tomat, cabai, kemangi… Ini bukan kebun. Ini SUP yang belum dimasak!
+b1 Baru juga disiram, Teh.
+wu0 Cepat besar, ya, semuanya. Teteh sudah siapkan pancinya.
+b0 Tanamannya jadi takut.
+wu1 Nggak, mereka semangat! Lihat, yang itu langsung tegak!
 # resto
-wu1 Rombongan enam orang, arah jam dua! Silakan lewat sini, awas kepala, awas kucing!
+wu1 Silakan masuk, silakan! Di kiri nasi, di kanan sambal, di tengah kebahagiaan!
 b1 Teh, ini rumah makan, bukan tur tebing.
-wu0 Sama saja, Kang. Yang penting tamunya selamat sampai tujuan. Tujuannya nasi.
-b0 Tadi mereka tepuk tangan, lho.
-wu1 Iya! Teteh kasih tahu sejarah sambalnya. Dua menit. Dijamin tambah pedas.
+wu0 Tadi ada bapak yang makan sendirian. Teteh ajak pindah ke meja rombongan. Sekarang mereka arisan.
+b2 Secepat itu?
+wu1 Sambal, Kang. Sambal itu bikin orang cepat akrab.
 # kemah
-wu0 Kang, dengar. Kalau di pantai, malamnya ada ombak. Di sini yang bunyi kayu.
-b0 Lebih suka yang mana?
-wu1 Yang ada Akangnya. …Eh, maksudnya yang ada makanannya! Jagungnya mana?
-b1 Sudah terlambat, Teh. Sudah kedengaran.
-wu2 Ya sudah, dua-duanya. Tapi jagungnya tetap harus ada.
+wu1 Nah! Tenda sudah, api sudah, suami sudah. Lengkap!
+b0 Makanannya belum.
+wu2 …Astaga. Untung Akang ingat. Teteh terlalu bahagia sampai lupa lapar!
+b1 Baru kali ini, ya?
+wu0 Baru kali ini, Kang. Catat di jurnal.
 # puncak
-wu2 KANG! Ini dulu dasar laut, terus naik, terus jadi gunung! Dan sekarang ditutup awan kayak laut lagi!
-b1 Teteh semangat banget.
-wu0 Gimana nggak? Batunya kayak bilang, "Saya dari laut, lho. Nih, saya bawa oleh-oleh."
-b0 Batu bisa ngomong, ya.
-wu1 Bisa, kalau pendengarnya sabar. Akang kan sabar. Makanya Teteh pilih.
+wu2 Kang… dari sini kelihatan semua tempat Teteh pernah pasang tenda.
+b0 Yang mana saja?
+wu0 Yang itu hujan. Yang itu kambingnya masuk. Yang itu Teteh ketiduran sampai siang.
+b1 Yang paling bagus?
+wu1 Belum kelihatan dari sini. Soalnya Teteh lagi berdiri di atasnya.
 # pantai
-wu1 Selamat datang di kantor Teteh! Langit-langitnya tinggi, lantainya pasir, bosnya kepiting.
-b1 Hari ini kan libur, Teh.
-wu0 Libur mah justru bahaya. Lihat, itu ada plastik. Itu juga. Sebentar, Kang!
-b0 Sini, aku ambil yang sebelah sana.
-wu1 Nah, ini baru kencan. Yang lain bawa bunga, Akang bawa karung.
+wu1 Selamat datang di kantor Teteh! Hari ini kantornya libur, jadi kita boleh bakar jagung di dalamnya!
+b0 Dulu waktu kecil Teteh kemah di sini?
+wu0 Di balik karang itu. Pakai layar perahu Bapak. Sampai sekarang kalau lewat, Teteh masih cium bau supnya.
+b0 Nanti malam kita pasang tenda di situ?
+wu1 Teteh kira Akang nggak bakal nanya!
 # teh
-wu0 Kebun teh itu aneh, Kang. Rapi pisan. Kayak rambut orang yang mau difoto.
-b1 Kalau tebing?
-wu1 Tebing mah rambut bangun tidur. Tapi Teteh sayang dua-duanya.
-b0 Hati-hati, jalannya licin habis hujan.
-wu1 Akang lupa siapa pemandunya? …Aduh! Nggak, nggak jatuh. Itu demonstrasi.
+wu0 Kang, embunnya dingin, udaranya wangi. Tahu apa yang kurang?
+b1 Mi rebus.
+wu2 Kok tahu?!
+b0 Kita sudah menikah, Teh.
+wu1 Hahaha! Ayo metik dulu. Nanti airnya kita seduh teh, sisanya buat mi!
 # malang
-wu0 Kang, di kota ini nggak ada laut, tapi orangnya ramai kayak pasar ikan. Teteh betah!
-b1 Tadi Teteh ngobrol sama siapa, lama banget?
-wu1 Sama tukang parkir. Dia tahu nama semua batu di taman. Ternyata dia yang masang.
-b1 Jadi teman baru?
-wu1 Teman baru! Katanya kalau ke sini lagi, parkir gratis. Padahal kita jalan kaki.
+wu1 Kota Akang ramai! Teteh baru turun sudah kenal tukang parkir, ibu cilok, sama kucing namanya Broto.
+b1 Kita baru sepuluh menit di sini.
+wu0 Bu cilok bilang Akang dulu suka nangis kalau bumbunya habis.
+b2 Beliau masih ingat?!
+wu1 Masih! Ini, Teteh dikasih bumbu dobel. Katanya buat anak itu.
 # laut
-wu1 Nah! Ini baru laut beneran, Kang! Bapak pasti iri Teteh naik kapal sebesar ini.
-b0 Ombaknya lebih besar dari Ciletuh.
-wu0 Lutut ditekuk, jangan dilawan. Kalau kapalnya ke kiri, ikut saja. Kayak joget.
-b1 Aku nggak bisa joget, Teh.
-wu1 Justru ombaknya yang ngajarin! Ayo, satu, dua… tuh, bisa!
+wu1 Laut lepas! Kang, kalau kapalnya ada tendanya, ini jadi kemah terapung!
+b0 Jangan kasih ide ke Pak Darsono.
+wu0 Terlambat. Beliau sudah mengangguk.
+b2 Hah?
+wu1 Katanya boleh, asal Teteh yang masak. Kang, hidup kita kok enak pisan, ya?
 `;
 OBR_TXT.ikut_dewi = `
 # kebun
@@ -5720,4 +5929,45 @@ b0 Kakekmu mancing di atas es, ya?
 ky0 Dia melubangi esnya, duduk di ember, dan diam enam jam. Kalau ditanya dapat apa, jawabnya "dapat tenang".
 b1 Aku pasti cocok sama beliau.
 ky1 Ya. Kalian berdua akan duduk diam, dan saya serta Nenek yang mengobrol. Sempurna.
+`;
+OBR_TXT.oma = `
+# oven
+ow0 Oven itu umurnya sama dengan anak sulung Oma. Dua-duanya kalau pagi susah dibangunkan.
+b1 Yang mana yang lebih susah?
+ow1 Anak Oma. Oven mah nggak pernah bilang "lima menit lagi, Ma".
+# timbangan
+b0 Oma nggak pakai timbangan?
+ow0 Pakai. Ini, tangan Oma. Sudah dikalibrasi lima puluh tahun.
+b2 Pernah salah?
+ow1 Pernah. Jadinya bolu susu. Sekarang malah paling laku.
+# klepon
+ow0 Tadi ada bapak-bapak berjas, makan klepon digigit setengah.
+b2 Aduh. Muncrat?
+ow1 Ke dasinya. Terus dia ketawa, pesan dua puluh lagi buat orang kantornya. Katanya biar adil.
+# rani
+ow0 Si geulis Rani itu kalau makan kue, Oma yang kenyang lihatnya.
+b1 Dia memang sungguh-sungguh kalau makan.
+ow0 Dia satu-satunya langganan yang masuk ke dapur cuma buat bilang terima kasih ke oven.
+# bangku | h2-10
+ow0 Meja di pojok itu Oma beli dua kursi. Bertahun-tahun yang dipakai cuma satu.
+b0 Sekarang?
+ow1 Sekarang Oma sering lihat dua piring. Oma mah pura-pura nggak lihat. Tapi Oma lihat.
+# opa | h3-10
+ow0 Opa dulu melamar Oma pakai bunga kenanga. Padahal Oma bersin-bersin kalau cium bunga.
+b2 Terus Oma terima?
+ow0 Diterima, sambil bersin. Dia kira Oma menangis, jadi dia ikut menangis.
+ow1 Makanya toko ini namanya Kenanga. Bunganya nggak pernah ada di dalam, cuma di papan.
+# hujan | hujan | u1
+ow0 Kalau hujan, adonan naiknya lama. Manja, kedinginan.
+b0 Terus diapakan?
+ow1 Diselimuti, ditunggu. Nggak usah dimarahi. Orang juga begitu, kasep.
+# capek | sore | u1
+ow0 Kamu kelihatan capek. Sok, duduk dulu. Pilih kuenya nanti saja.
+b0 Nggak apa-apa, Oma?
+ow0 Yang datang ke sini ada yang lapar perutnya, ada yang lapar duduk. Oma layani dua-duanya.
+# gagal | h2-10
+b0 Kuenya ada yang pernah gagal, Oma?
+ow1 Tiap minggu! Yang gagal Oma makan sendiri, sambil bilang "Enak, kok."
+b1 Memang enak?
+ow0 Kadang. Tapi yang penting dia dengar.
 `;

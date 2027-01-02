@@ -732,7 +732,7 @@ const EMO_CAT = {
   kunang: '🪲', tehhijau: '🍵', tehmerah: '🫖', // v508
 };
 EMO_CAT.medali = '🏅🎖️🎗️'; EMO_CAT.ular = '🐍🐊🪼'; /* v585: ikon yang sesuai artinya (dulu ✨ = medali, 🎯 = piala, 🐊 & 😢 = ular) */ Object.assign(EMO_CAT, { kilau: '✨💫', bintang: '⭐🌟', sasaran: '🎯', ide: '💡', sedih: '😢😭😞😟😖😩🥺💔😮‍💨', senang: '🙂😊😄😆😂😌😎😅🤩🥲🥹😍🥰', buaya: '🐊', cacing: '🪱🟤', udang: '🦐🦞🍤', bunga: '🌼🌺💐🌸', burung: '🕊️🐦🦢🪶', orang: '👥👤👩👵🧓👴👷', lokasi: '📍📌', baju: '👕👔🥋🧢', ranjang: '🛏️', sayur: '🥬🌽🌶️🥒🍅🍆', kapal: '🚢', turun: '⬇️', pabrik: '🏭', palu: '🔨🛠️' });
-EMO_CAT.juara1 = '🥇'; EMO_CAT.juara2 = '🥈'; EMO_CAT.juara3 = '🥉'; EMO_CAT.kucing = '🐱😺🐈'; EMO_CAT.peti = '📦'; EMO_CAT.makan += '🍆🧂'; // v528
+EMO_CAT.juara1 = '🥇'; EMO_CAT.juara2 = '🥈'; EMO_CAT.juara3 = '🥉'; EMO_CAT.kucing = '🐱😺🐈'; EMO_CAT.peti = '📦'; EMO_CAT.kue = '🍰🧁🎂'; EMO_CAT.makan += '🍆🧂'; // v528
 const EMO_FILE = { '🎒': 'assets/ui/hud_tas.webp', '🍶': 'assets/ui/ti/jamu.webp', '📱': 'assets/ui/hud_phone.webp', '📖': 'assets/ui/hud_book.webp', '📅': 'assets/ui/hud_day.webp', '⏰': 'assets/ui/hud_time.webp' }; // emoji yang sudah punya ikon HUD
 const EMO_MAP = {}; (() => { const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('id', { granularity: 'grapheme' }) : null;
   for (const k in EMO_CAT) for (const e of (seg ? [...seg.segment(EMO_CAT[k])].map(x => x.segment) : Array.from(EMO_CAT[k]))) EMO_MAP[e.replace(/️/g, '')] = k; })();
@@ -3490,7 +3490,7 @@ function cookBareng() {
 // -- kirim foto ke teman (HP › Album › foto)
 function photoKind(at) { return at === 'langit' ? 'langit' : /Camping|Situ/.test(at) ? 'kemah' : /Pantai|Saung/.test(at) ? 'laut' : /Warung|Pasar/.test(at) ? 'warung' : 'alam'; }
 const PHOTO_REPLY = {
-  rani: { langit: 'Ya ampun langitnya… di sini cuma kelihatan lampu gedung 😭', kemah: 'KEMAH?? Dam, kamu cuti atau liburan di iklan sih 😭', laut: 'Pantaiii! Aku lagi rapat jam 7 malam btw. Iri level dewa.', warung: 'Kelihatannya enak banget. Bawain oleh-oleh ya!', alam: 'Hijau banget! Mataku yang tiap hari lihat Excel jadi seger.' },
+  rani: { langit: 'Langitnya indah sekali, Dam. Terima kasih sudah ingat mengirimnya ke aku.', kemah: 'Kamu kelihatan senang di situ. Aku jadi ikut senang, padahal lagi rapat. 😊', laut: 'Lautnya biru sekali! Aku lihat fotonya lama, sampai tehku dingin.', warung: 'Kelihatannya enak… Dam, aku jadi lapar jam sepuluh pagi.', alam: 'Hijaunya menenangkan. Fotonya kusimpan, ya. Untuk hari yang berat.' },
   ibu: { langit: 'Indah ya, Nak. Jangan lupa pakai jaket kalau malam.', kemah: 'Tidur di tenda? Hati-hati ya Nak, jangan lupa makan.', laut: 'Masya Allah lautnya biru. Ibu jadi ingat waktu kamu kecil main pasir.', warung: 'Kamu masak sendiri? Ibu bangga, Nak.', alam: 'Wajahmu kelihatan lebih segar sekarang. Ibu senang.' },
   dimas: { langit: 'Komposisinya oke! Coba lain kali pakai foreground pohon, biar ada kedalaman.', kemah: 'Mantap! Tenda di sepertiga kiri, api di tengah — fotografer kemah sejati!', laut: 'Cahaya sore di pantai itu emas, Dam. Kamu dapat momennya.', warung: 'Foto makanan harus dari samping 45 derajat. Tapi ini sudah bikin lapar.', alam: 'Warnanya natural. Jangan kebanyakan filter ya!' },
 };
@@ -3498,7 +3498,7 @@ function photoSend(p, idx, to) {
   p.sent = p.sent || []; if (p.sent.includes(to)) return; p.sent.push(to);
   const A = albumGet(); A[idx] = p; try { localStorage.setItem(ALBUM_KEY, JSON.stringify(A)); } catch (e) { }
   const R = (G.replyQ = G.replyQ || []); R.push({ from: to, text: PHOTO_REPLY[to][photoKind(p.at)], at: absMin() + 15 + Math.floor(Math.random() * 30) });
-  if (to === 'rani') { G.raniPhoto = (G.raniPhoto || 0) + 1; if (G.raniPhoto === 3) R.push({ from: 'rani', text: 'Oke aku sudah memutuskan. Aku ajukan cuti 3 hari bulan depan. KAMU HARUS AJAK AKU KEMAH. Janji ya! 🏕️', at: absMin() + 90 }); }
+  if (to === 'rani') { G.raniPhoto = (G.raniPhoto || 0) + 1; if (G.raniPhoto === 3) R.push({ from: 'rani', text: 'Dam, aku sudah putuskan. Akhir pekan aku mau ke sana. Aku ingin lihat sendiri tempat yang bikin kamu senyum begitu. Kubawakan kue, ya! 🍰', at: absMin() + 90 }); }
   if (to === 'dimas') fAdd('dimas', 1);
   sfx('pop'); toast(`📤 Foto terkirim ke ${CONTACTS[to].name}`, 2000);
 }
@@ -4279,7 +4279,7 @@ function giftMenu(id) {
     if (fData(id).giftDay === G.day) { body.append(el('div', { class: 'empty' }, `Hari ini sudah memberi hadiah ke ${F.name}. Besok lagi ya!`)); return; }
     body.append(el('div', { class: 'sub', html: `Pilih satu hadiah (1× sehari). Hadiah kesukaan bikin jauh lebih akrab ❤️${fSpecial(id) ? `<br>🎉 Hari ini <b>hari spesial ${F.name}</b>: hadiah yang disukai bernilai 2×!` : ''}` }));
     const L = giftItems();
-    if (!L.length) { body.append(el('div', { class: 'empty' }, 'Belum ada yang bisa diberikan. Bawa ikan di cooler atau masakan dari warung.')); return; }
+    if (!L.length) { body.append(el('div', { class: 'empty' }, 'Belum ada yang bisa diberikan. Bawa ikan di cooler, masakan dari warung, atau kue dari Toko Kenanga.')); return; }
     const K = ((G.giftKnow = G.giftKnow || {})[id]) || {};
     for (const it of L) {
       const kn = K[it.k + ':' + it.key];
@@ -4292,7 +4292,7 @@ function giftMenu(id) {
 function giveGift(id, it) {
   let f = null;
   if (it.k === 'fish') { const best = it.idx.reduce((a, i) => (G.cooler[i].kg > G.cooler[a].kg ? i : a), it.idx[0]); f = G.cooler[best]; removeFish([best]); }
-  else if (it.k === 'olah') olGiftTake(it); else G.dishes[it.key]--;
+  else if (it.k === 'olah') olGiftTake(it); else if (it.k === 'kue') G.snack[it.key]--; else G.dishes[it.key]--;
   const lv = GIFT_PREF[id](it, f), D = fData(id); D.giftDay = G.day;
   ((G.giftKnow = G.giftKnow || {})[id] = G.giftKnow[id] || {})[it.k + ':' + it.key] = lv;
   let pts = GIFT_PTS[lv]; if (pts > 1 && fSpecial(id)) pts *= 2;
@@ -9881,6 +9881,7 @@ function frame(ts) {
       else if (scene === 'kos') kosUpdate(dt);
       else if (scene === 'tokopancing') tokoUpdate(dt);
       else if (scene === 'tokobuku') tbUpdate(dt);
+      else if (scene === 'tokokue') kueUpdate(dt);
       else if (scene === 'distro') djUpdate(dt);
       else if (scene === 'teh') tehUpdate(dt);
       else if (scene === 'showroom') showroomUpdate(dt);
@@ -9927,6 +9928,7 @@ function frame(ts) {
     else if (scene === 'kos') kosDraw();
     else if (scene === 'tokopancing') tokoDraw();
     else if (scene === 'tokobuku') tbDraw();
+    else if (scene === 'tokokue') kueDraw();
     else if (scene === 'distro') djDraw();
     else if (scene === 'teh') tehDraw();
     else if (scene === 'showroom') showroomDraw();
@@ -10009,6 +10011,7 @@ function start(g) {
   else if (G.scene === 'kos') { scene = 'kos'; P.x = 440 * SS; P.y = 540 * SS; }
   else if (G.scene === 'tokopancing') { scene = 'tokopancing'; P.x = 843 * SS; P.y = 720 * SS; }
   else if (G.scene === 'distro') { scene = 'distro'; P.x = 840 * SS; P.y = 725 * SS; }
+  else if (G.scene === 'tokokue') { scene = 'tokokue'; P.x = 840 * SS; P.y = 690 * SS; }
   else if (G.scene === 'tokobuku') { scene = 'tokobuku'; P.x = 840 * SS; P.y = 690 * SS; }
   else if (G.scene === 'showroom') { scene = 'showroom'; P.x = 843 * SS; P.y = 720 * SS; }
   else if (G.scene === 'pabrik') { scene = 'pabrik'; P.x = 857 * SS; P.y = 690 * SS; }
@@ -10073,7 +10076,7 @@ function bgNeedRe(sc) { const R = {
     warung: /^warung_/, kafe: /^kafe_bg$/, penyetan: /^(kawi_rm|warung_fg)/, rooftop: /^rooftop_/, hutan: new RegExp(`^(hutan_|${PANO3})`), puncak: /^puncak_/,
     bedul: new RegExp(`^(bedul|${PANO3})`), kayak: /^(lorong_|bedul)/, lembur: /^lembur_/, lebak: /^lebak_/, susur: /^susur_/, selam: /^(selam_bg|tiga_uw)$/,
     kawi: /^kawi_(siang|sore|malam)$/, sigura: /^sigura_/, rumah: /^rumah_dalam$/, kawung: /^kawung_/, klinik: /^klinik_dalam$/, kos: /^kos_(kamar|lebar)$/,
-    tokopancing: /^toko_dalam$/, tokobuku: /^tokobuku_dalam$/, distro: /^distro_dalam$/, showroom: /^showroom_dalam$/, pabrik: /^pabrik_dalam$/, minimarket: /^minimarket_dalam$/, kontrak: /^kontrak_dalam$/, tenda: new RegExp(`^(tenda_(d_${tdType()}|d_tepi_${tdUk()}|teras_\\w+)$|${tdPano()}_(siang|sore|malam)$)`), kebun: /^kebun_belakang$/, gatra: /^(gatra_|pano_pantai_)/, tigawarna: /^tigawarna_/, homestay: /^homestay_dalam$/, sendangbiru: /^sendangbiru_/, laut: /^(laut_|pano_laut_)/, galatama: /^galatama_/, akbar: /^akbar_/ };
+    tokopancing: /^toko_dalam$/, tokobuku: /^tokobuku_dalam$/, tokokue: /^tokokue_dalam$/, distro: /^distro_dalam$/, showroom: /^showroom_dalam$/, pabrik: /^pabrik_dalam$/, minimarket: /^minimarket_dalam$/, kontrak: /^kontrak_dalam$/, tenda: new RegExp(`^(tenda_(d_${tdType()}|d_tepi_${tdUk()}|teras_\\w+)$|${tdPano()}_(siang|sore|malam)$)`), kebun: /^kebun_belakang$/, gatra: /^(gatra_|pano_pantai_)/, tigawarna: /^tigawarna_/, homestay: /^homestay_dalam$/, sendangbiru: /^sendangbiru_/, laut: /^(laut_|pano_laut_)/, galatama: /^galatama_/, akbar: /^akbar_/ };
   if (sc === 'perahu') return fishing.loc === 'galatama' ? /^pano_gala_/ : fishing.loc === 'akbar' ? /^pano_akbar_/ : fishing.loc === 'pantai' ? /^pano_pantai_/ : fishing.loc === 'laut' ? /^pano_laut_/ : fishing.loc === 'sarangan' ? /^pano_sar_/ : fishing.loc === 'leuwi' ? /^pano_leuwi_/ : fishing.loc === 'bakau' ? /^lorong_/ : fishing.loc === 'situ' ? new RegExp(`^${PANO3}`) : new RegExp(`^(perahu|${PANO3})`);
   return R[sc] || null; }
 const bgNeed = sc => { const re = bgNeedRe(sc), sk = sc === 'perahu' ? 'perahu:' + fishing.loc : sc; return Object.keys(BG_LAZY).filter(k => SPR_OF[k] ? SPR_OF[k].includes(sk) : re && re.test(k)); };
@@ -10092,7 +10095,7 @@ function pngFallback(im) { if (!im.src.includes('.webp') || im.dataset.png) retu
 const OPTIONAL_IMG = { lvup_badge: 'assets/ui/lvup_badge.webp', pantai2_siang: 'assets/bg/pantai2_siang.webp', pantai2_sore: 'assets/bg/pantai2_sore.webp', pantai2_malam: 'assets/bg/pantai2_malam.webp' };
 for (const k in FISH) if (FISH[k].opt) OPTIONAL_IMG['f_' + k] = `assets/fish/${k}.webp`; // sprite asli ikan Jatiluhur (kalau sudah ada)
 function loadOptional() { for (const k in OPTIONAL_IMG) { if (k.startsWith('f_')) { const im = new Image(), t = k.slice(2); im.onload = () => { im.hd = im.width / (FISH_LW[t] || 110); FISH_REAL[t] = true; IMG[k] = im; toLoad[k] = im.src; delete fishSilC[t]; }; im.onerror = () => { pngFallback(im); }; im.src = OPTIONAL_IMG[k]; continue; } const im = new Image(); im.onload = () => { IMG[k] = im; if (Object.keys(BG_ORIG).length) BG_ORIG[k] = im; }; im.onerror = () => { pngFallback(im); }; im.src = OPTIONAL_IMG[k]; } }
-for (const n of ['rani', 'nirmala', 'wulan', 'dewi', 'katya']) toLoad['pas_' + n] = `assets/npc/pas_${n}.webp?c3`; // calon pasangan (v3 semi-chibi gaya Mas Tejo) (blok CALON PASANGAN)
+for (const n of ['rani', 'nirmala', 'wulan', 'dewi', 'katya']) toLoad['pas_' + n] = `assets/npc/pas_${n}.webp?c${n === 'nirmala' ? 4 : 3}`; // calon pasangan (v3 semi-chibi gaya Mas Tejo) (blok CALON PASANGAN)
 for (const t of ['siang', 'sore', 'malam']) { toLoad['sigura_' + t] = `assets/bg/sigura_${t}.webp?g2`; for (const n of ['beli', 'renov']) toLoad[`rm_${n}_${t}`] = `assets/rumah/rumah_${n}_${t}.webp`; }
 Object.assign(toLoad, { rumah_dalam: 'assets/bg/rumah_dalam.webp?r2', sg_endah: 'assets/npc/sg_endah.webp', sg_darto: 'assets/npc/sg_darto.webp', sg_lumi: 'assets/npc/sg_lumi.webp', papan_sigura: 'assets/extra/papan_sigura.webp', papan_kawi: 'assets/extra/papan_kawi.webp' });
 for (const t of ['siang', 'sore', 'malam']) toLoad['kwsr_' + t] = `assets/kawi/showroom_${t}.webp?s2`; toLoad.kw_bayu = 'assets/npc/kawi_bayu.webp';
@@ -12188,7 +12191,7 @@ function pbBigMenu() { const B = pbS(), Bg = B.big; if (!Bg) return; const Q = P
     body.append(el('div', { class: 'big-actions' }, button(have >= Bg.n ? `🚚 Kirim (${rp(val)})` : 'Belum cukup', 'green', () => {
       const p = pick(); for (const [arr, o] of p) arr.splice(arr.indexOf(o), 1); G.money += val; missionProgress('earn', null, val); statAdd('pesananBesar'); gainXp(80, 'pesanan besar');
       if (Q.h) fAdd(Q.h[0], Q.h[1] * 3); B.big = null; B.bigNext = G.day + 4; sfx('coin'); updateHUD(); closeMenu();
-      toast(`🚚 Pesanan besar <b>${Q.who}</b> terkirim! +${rp(val)}`, 5000); G.replyQ = G.replyQ || []; G.replyQ.push({ from: Q.from, text: Bg.id === 'rani' ? 'Sardennya sampai! Anak-anak kantor rebutan, Pak Hendra sampai nambah 😂 Makasih Dam!' : 'Barang sudah sampai, rapi semua. Terima kasih, kerja sama yang bagus!', at: absMin() + 30 }); save(); }, have < Bg.n),
+      toast(`🚚 Pesanan besar <b>${Q.who}</b> terkirim! +${rp(val)}`, 5000); G.replyQ = G.replyQ || []; G.replyQ.push({ from: Q.from, text: Bg.id === 'rani' ? 'Sardennya sampai, Dam! Semua suka. Pak Hendra menambah dua kali, aku tiga. Terima kasih banyak!' : 'Barang sudah sampai, rapi semua. Terima kasih, kerja sama yang bagus!', at: absMin() + 30 }); save(); }, have < Bg.n),
       button('Tutup', '', closeMenu))); }); }
 // ---- kirim stok olahan ke rumah makan
 function pbRestoN(ps) { const B = G && G.pabrik; if (!B || !B.kirim || !B.gd || !inResto()) return 0; return B.gd.filter(o => !ps || ps.includes(o.p)).length; }
@@ -12760,6 +12763,78 @@ function tbDraw() {
   items.push({ y: P.y, d: () => drawPlayer(klScale(P.y)) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
 }
+// =====================================================================
+//  TOKO KUE KENANGA (v602, permintaan pemilik) — Kebon Kawung, sebelah Pustaka Kawung. Tempat hobi Rani.
+//  Tampak depan = tempelan latar assets/extra/tokokue_*.webp (KUE_FRONT piksel latar), pintu KUE_DOOR, buka 08:00–20:00 tiap hari. Oma Wiwi (SPK ow).
+//  8 kue KUE: dibungkus (camilan di Tas, juga bisa jadi hadiah) atau dimakan di tempat. Kue hari ini −25%. Catatan kue G.kue.cicip: lengkap 8 = 💡 2 + Rani ♥ +2.
+//  Rani makan kue di karpet kanan (JWL.rani: Minggu 13–16, setelah pindah Bandung juga Rabu 17–19:30); "Traktir Rani" 1×/hari.
+//  Bahan & skrip: hasil_ai/tokokue/ (gen.sh, olah.py), lembar hobi Rani dari hasil_ai/hobi/olah.py.
+// =====================================================================
+Object.assign(toLoad, { tokokue_dalam: 'assets/bg/tokokue_dalam.webp', ku_depan_siang: 'assets/extra/tokokue_siang.webp', ku_depan_sore: 'assets/extra/tokokue_sore.webp', ku_depan_malam: 'assets/extra/tokokue_malam.webp', kk_oma: 'assets/npc/kk_oma.webp' });
+SPR_LAZY.push([/^ku_depan_/, ['kawung']], [/^kk_oma$/, ['tokokue']]);
+Object.assign(BG_SETS, { tokokue: /^tokokue_dalam$/ });
+Object.assign(LOCNAME, { tokokue: 'Toko Kue Kenanga' }); Object.assign(PLACE_NAME, { tokokue: 'Toko Kue Kenanga' }); LOC_NEW.tokokue = 'kota';
+SPK.ow = { name: 'Oma Wiwi', face: 'assets/npc/kk_oma_potret.webp' };
+const KUE = { // [nama, harga, energi, kata Oma]
+  kuebalok: ['Kue Balok Lumer', 8000, 10, 'Dimakan selagi hangat, tengahnya masih lumer.'], bolususu: ['Bolu Susu', 9000, 11, 'Resep dari ibunya Oma. Telurnya delapan.'],
+  kuesus: ['Kue Sus Fla', 7000, 9, 'Gigit pelan-pelan, flanya suka kabur.'], brownies: ['Brownies Kukus', 9000, 11, 'Dikukus, jadi empuknya tahan lama.'],
+  lapislegit: ['Lapis Legit', 12000, 12, 'Delapan belas lapis, dipanggang satu-satu.'], klepon: ['Klepon', 4000, 6, 'Awas, gula arennya muncrat.'],
+  dadargulung: ['Dadar Gulung', 5000, 8, 'Hijaunya dari pandan asli.'], putuayu: ['Putu Ayu', 4000, 7, 'Kecil, cantik, cepat habis.'] };
+for (const k in KUE) SNACK[k] = [KUE[k][0], KUE[k][1], 'kue_' + k, KUE[k][2]];
+const KUE_FRONT = { x: 1373, y: 343, w: 188, h: 293 }, KUE_DOOR = [1508, 642];
+const kueOpen = () => { const m = G.minute % 1440; return m >= 8 * 60 && m < 20 * 60; };
+const kueS = () => { const S = G.kue = G.kue || {}; S.cicip = S.cicip || {}; return S; };
+const kueHari = () => Object.keys(KUE)[(G.day * 5 + 2) % 8], kueHarga = k => kueHari() === k ? Math.round(KUE[k][1] * 0.75 / 500) * 500 : KUE[k][1];
+const kueRani = () => jwHere('tokokue').includes('rani');
+let kueT = 0;
+function kueCicip(k) { const S = kueS(); if (S.cicip[k]) return; S.cicip[k] = G.day; const n = Object.keys(S.cicip).filter(q => KUE[q]).length, rani = chMet('rani');
+  if (n < 8) setTimeout(() => toast(`🍰 Kue baru dicicipi: <b>${KUE[k][0]}</b> (${n}/8 di catatan kue)`, 2600), 900);
+  else { gainIlham(2, 'mencicipi semua kue Toko Kenanga'); if (rani) fAdd('rani', 2); setTimeout(() => toast(`🍰 <b>Catatan kue lengkap, 8 dari 8!</b>${rani ? ' Rani minta fotokopinya. ♥ +2' : ''}`, 5000), 900); } save(); }
+{ const _e = eatUpdate; eatUpdate = function (dt) { const k = EAT && EAT.k; _e(dt); if (k && !EAT && KUE[k]) kueCicip(k); }; }
+function kueBeli(k) { const pr = kueHarga(k); if (G.money < pr) return toast('💸 Uangnya kurang.', 2000); G.money -= pr; G.snack = G.snack || {}; G.snack[k] = (G.snack[k] || 0) + 1; sfx('coin'); kueT = now + 2; updateHUD(); save(); menuRefresh && menuRefresh(); }
+function kueMakan(k, rani) { const pr = kueHarga(k) * (rani ? 2 : 1); if (G.money < pr) return toast('💸 Uangnya kurang.', 2000); G.money -= pr; sfx('coin'); closeMenu();
+  P.x = KUE_PT.seat[0] * SS; P.y = KUE_PT.seat[1] * SS; P.dir = 'down'; energyAdd(KUE[k][2]); santaiAdd(rani ? 12 : 5); kueCicip(k); const S = kueS();
+  if (rani) { S.traktir = G.day; S.tn = (S.tn || 0) + 1; fAdd('rani', 2); updateHUD(); save(); return obrMain([['ra', 1, KUE_RANI[S.tn % KUE_RANI.length]]], () => { dineStart(k, `🍰 ${KUE[k][0]} habis. Piring Rani juga. ⚡ +${KUE[k][2]}`); toast(`🍰 Makan berdua dengan Rani · Santai +12 · ${fIcS('rani')} +2`, 3000); }); }
+  updateHUD(); save(); dineStart(k, `😋 ${KUE[k][0]} habis, manisnya pas. ⚡ +${KUE[k][2]}`); }
+const KUE_RANI = ['Selamat makan! …Hm! Dam, coba yang pinggirnya dulu. Di situ rasanya paling jujur.', 'Kamu makannya pelan, ya. Aku suka. Jadi aku punya teman sampai suapan terakhir.', 'Boleh aku jujur? Kue ini enak. Tapi waktu aku makan sendirian, rasanya cuma "enak".', 'Lihat, lapisannya rapi sekali. Ada orang yang bangun subuh untuk membuat ini. Kita habiskan, ya.', 'Terima kasih traktirannya. Lain kali giliranku. Aku serius, sudah kutulis di catatan.', 'Ini… piring ketigaku. Kamu nggak kaget? Syukurlah. Kamu orang baik, Dam.'];
+const KUE_SAY = ['Sok, kasep, pilih yang mana? Semuanya dibuat subuh tadi.', 'Toko ini dari tahun enam puluh. Ovennya juga. Omanya lebih tua sedikit.', 'Kalau sedih, makan kue. Kalau senang, makan dua.', 'Ada geulis langganan Oma dari Jakarta. Badannya kecil, pesannya empat.', 'Kenanga itu bunga kesukaan almarhum Opa. Jadi tiap buka pintu, Oma kayak disapa.'];
+function kueShop() { kueT = now + 3; const rani = (kueRani() || iktBersama('rani')) && kueS().traktir !== G.day, S = kueS(), n = Object.keys(S.cicip).filter(q => KUE[q]).length;
+  openMenu('🍰 Toko Kue Kenanga', body => {
+    body.append(el('div', { class: 'row', style: 'align-items:center;gap:10px' }, el('div', { html: `<div style="width:80px;height:80px;flex:none;border-radius:10px;border:2px solid #8a5a2b;background:#f3e2c0 url(assets/npc/kk_oma_potret.webp) ${kueT > now ? -80 : 0}px 0/240px 80px no-repeat;image-rendering:pixelated"></div>` }), el('div', { class: 'grow', html: `<b>Oma Wiwi:</b> <i>"${KUE_SAY[(G.day + Math.floor(G.minute / 90)) % KUE_SAY.length]}"</i>` })));
+    body.append(el('div', { class: 'dlg-req', html: `🍰 <b>Kue hari ini:</b> ${KUE[kueHari()][0]} cuma ${rp(kueHarga(kueHari()))} (−25%) · 📖 Catatan kue ${n}/8` }));
+    if (rani) body.append(el('div', { class: 'dlg-perk', html: '♥ <b>Rani sedang di sini.</b> Pilih "Traktir Rani" untuk makan berdua.' }));
+    body.append(el('div', { class: 'sub', html: 'Dibungkus masuk Tas (camilan atau hadiah untuk teman). Makan di sini langsung menambah energi.' }));
+    for (const k in KUE) { const pr = kueHarga(k), D = KUE[k]; body.append(el('div', { class: 'row' }, el('img', { src: `assets/jajan/${k}.webp`, style: 'width:54px;height:54px;object-fit:contain;image-rendering:pixelated' }),
+      el('div', { class: 'grow', html: `<b>${D[0]}</b> ${pr < D[1] ? `<s style="opacity:.6">${rp(D[1])}</s> ` : ''}${rp(pr)}${S.cicip[k] ? ' ✓' : ''}<div class="sub">⚡ +${D[2]} · di Tas ${(G.snack || {})[k] || 0} · ${D[3]}</div>` }),
+      button('Bungkus', 'orange', () => kueBeli(k), G.money < pr), rani ? button('Traktir Rani', 'green', () => kueMakan(k, true), G.money < pr * 2) : button('Makan di sini', 'green', () => kueMakan(k), G.money < pr))); }
+  }); }
+// --- hadiah: kue dari Tas
+{ const _gi = giftItems; giftItems = function () { const L = _gi(); for (const k in KUE) if ((G.snack || {})[k] > 0) L.push({ k: 'kue', key: k, name: KUE[k][0], n: G.snack[k], img: `assets/jajan/${k}.webp` }); return L; }; }
+setTimeout(() => { for (const id in GIFT_PREF) { const o = GIFT_PREF[id]; GIFT_PREF[id] = (it, f) => it.k === 'kue' ? (id === 'rani' ? 3 : ['nirmala', 'wulan', 'dewi', 'katya', 'sari', 'euis', 'yuni', 'tumi'].includes(id) ? 2 : 1) : o(it, f); } }, 0);
+// --- tampak depan (digambar setelah toko buku) & pintu
+kosKawungDraw = (o => function (items, cf) { o(items, cf); const t = tod(), I0 = IMG.ku_depan_siang; if (!I0 || I0.ph) return; const R = KUE_FRONT, x = R.x * SS, y = R.y * SS, w = R.w * SS, h = R.h * SS;
+  ctx.drawImage(I0, x, y, w, h); for (const q of ['sore', 'malam']) { const I = IMG['ku_depan_' + q]; if (t[q] > 0 && I && !I.ph) { ctx.save(); ctx.globalAlpha = t[q]; ctx.drawImage(I, x, y, w, h); ctx.restore(); } }
+  if (t.malam > 0.25 && kueOpen()) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.42 * t.malam * (0.95 + Math.sin(now * 2.1) * 0.05); const lx = 1438 * SS, ly = 540 * SS, g = ctx.createRadialGradient(lx, ly, 3, lx, ly, 74); g.addColorStop(0, 'rgba(255,215,150,1)'); g.addColorStop(1, 'rgba(255,215,150,0)'); ctx.fillStyle = g; ctx.fillRect(lx - 74, ly - 74, 148, 148); ctx.restore(); }
+  if (kueOpen()) actMark(KUE_DOOR[0] * SS, (KUE_DOOR[1] - 130) * SS, KUE_DOOR[1] * SS, items); })(kosKawungDraw);
+kosKawungUpdate = (o => function () { if (dist(P.x, P.y, KUE_DOOR[0] * SS, KUE_DOOR[1] * SS) < 46 * SS) { hint(kueOpen() ? `<kbd>E</kbd> 🍰 Masuk <b>Toko Kue Kenanga</b>${kueRani() ? ' · Rani ada di dalam' : ''}` : '🍰 Toko Kue Kenanga tutup (buka 08:00–20:00)'); if (kueOpen() && hit('e')) kueEnter(); return true; } return o(); })(kosKawungUpdate);
+// --- dalam toko
+const KUE_BLK = [[535, 0, 1225, 385], [150, 400, 685, 575], [0, 280, 205, 535], [0, 0, 470, 362], [1385, 0, 1672, 362]], KUE_PT = { oma: [905, 306], kasir: [890, 420], meja: [420, 605], seat: [1290, 622], rani: [1472, 606] };
+const kueStand = (x, y) => { const ix = x / SS, iy = y / SS; if (iy > 715 && ix > 712 && ix < 965 && iy < 800) return true; if (ix < 30 || ix > 1640 || iy < 365 || iy > 715) return false; if (kueRani() && ix > 1385 && ix < 1560 && iy > 540 && iy < 618) return false; return !KUE_BLK.some(b => ix > b[0] && ix < b[2] && iy > b[1] && iy < b[3]); };
+function kueEnter() { goto('tokokue', () => { P.x = 840 * SS; P.y = 700 * SS; P.dir = 'up'; kueT = now + 3; sfx('bell', 0.4); const S = kueS();
+  toast(`🍰 <b>Oma Wiwi:</b> <i>"${S.seen ? 'Eh, kasep! Sini, sini. Masih hangat, tuh.' : 'Mangga, kasep, masuk! Cium dulu wanginya, baru lihat harganya.'}"</i>`, 3800); S.seen = 1; }); }
+function kueUpdate(dt) { if (menuOpen || DINE) return; walkUpdate(dt, 150, kueStand, klScale); advanceTime(dt * TIME_K);
+  if (P.y / SS > 725) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke Kebon Kawung'); if (hit('e') || P.y / SS > 790) goto('kawung', () => { P.x = KUE_DOOR[0] * SS; P.y = 662 * SS; P.dir = 'down'; kkCam = clamp(P.x - W / 2, 0, kkWW() - W); }); return; }
+  if (dist(P.x, P.y, KUE_PT.kasir[0] * SS, KUE_PT.kasir[1] * SS) < 200 * SS) { hint('<kbd>E</kbd> 🍰 Pilih kue di meja <b>Oma Wiwi</b>'); if (hit('e')) kueOpen() ? kueShop() : toast('🕗 <b>Oma Wiwi:</b> "Sudah tutup, kasep. Besok subuh Oma panggang lagi."', 3000); return; }
+  if (dist(P.x, P.y, KUE_PT.meja[0] * SS, KUE_PT.meja[1] * SS) < 150 * SS) { hint('<kbd>E</kbd> 🍰 Lihat kue di meja pajangan'); if (hit('e') && kueOpen()) kueShop(); return; }
+  hint(null); }
+function kueDraw() { const t = tod(), I = IMG.tokokue_dalam; if (I && !I.ph) ctx.drawImage(I, 0, 0, W, H);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [lx, ly, r, a] of [[325, 220, 120, 0.2 + 0.07 * Math.sin(now * 7) + 0.04 * Math.sin(now * 13)], [1535, 40, 90, 0.3 * t.malam], [245, 30, 90, 0.3 * t.malam]]) { if (a <= 0) continue; ctx.globalAlpha = a; const g = ctx.createRadialGradient(lx * SS, ly * SS, 2, lx * SS, ly * SS, r * SS); g.addColorStop(0, 'rgba(255,170,80,1)'); g.addColorStop(1, 'rgba(255,170,80,0)'); ctx.fillStyle = g; ctx.fillRect((lx - r) * SS, (ly - r) * SS, r * 2 * SS, r * 2 * SS); } ctx.restore(); // bara oven berkedip
+  if (t.malam > 0) { ctx.fillStyle = `rgba(30,20,40,${0.14 * t.malam})`; ctx.fillRect(0, 0, W, H); }
+  const nr = dist(P.x, P.y, KUE_PT.kasir[0] * SS, KUE_PT.kasir[1] * SS) < 230 * SS, O = IMG.kk_oma, fr = kueT > now ? 2 : nr ? 3 : (now % 10 < 4 ? 3 : (now + 1.3) % 4 < 0.15 ? 1 : 0);
+  if (O && !O.ph) { const a = KUE_PT.oma, k = 245 * SS / 184, x = a[0] * SS, y = a[1] * SS; ctx.drawImage(O, fr * 112, 0, 112, 184, x - 56 * k, y - 184 * k, 112 * k, 184 * k);
+    if (I && !I.ph) { const sx = I.width / 1672, sy = I.height / 941; ctx.drawImage(I, 548 * sx, 186 * sy, 670 * sx, 190 * sy, 548 * SS, 186 * SS, 670 * SS, 190 * SS); } }
+  for (let i = 0; i < 3; i++) { const u = (now * 0.28 + i / 3) % 1; ctx.save(); ctx.globalAlpha = 0.28 * Math.sin(u * Math.PI); ctx.fillStyle = '#fff6e6'; ctx.beginPath(); ctx.ellipse((400 + Math.sin(u * 5 + i * 2) * 10 + i * 30 - 30) * SS, (418 - u * 70) * SS, 5 + u * 5, 8 + u * 6, 0, 0, 7); ctx.fill(); ctx.restore(); } // uap kue hangat di meja pajangan
+  const items = []; actMark(KUE_PT.kasir[0] * SS, 178 * SS, KUE_PT.kasir[1] * SS, items); items.push({ y: P.y, d: () => drawPlayer(klScale(P.y)) }); items.sort((a, b) => a.y - b.y).forEach(i => i.d()); }
 // ---------- GAMEPLAY KEMAH JELAS (v493, USULAN_KEMAH_JELAS.md): kavling tertata, alat dipakai dengan E, barang bertingkat, checklist "Malam Ini di Kemah", Nilai & Pangkat Pekemah ----------
 for (const k of ['meja_dapur', 'tiang_lentera', 'flysheet2', 'flysheet3', 'lentera2', 'lentera3', 'kursi2', 'kursi3']) toLoad['kj_' + k] = `assets/kemah/${k}.webp`;
 const KJ = { hit: [], cc: null, tut: 0 };
@@ -12948,7 +13023,7 @@ function kcPetInteract(s, inHome) { const C = kbS().cat; if (dist(P.x, P.y, s.x 
 toLoad.rn_payung = 'assets/extra/payung.webp?p2';
 for (let i = 12; i <= 16; i++) { toLoad['nd_walk' + i] = `assets/npc/walk_daerah${i}.webp?t3`; WALKSHEET[45 + i] = ['nd_walk' + i, 10]; } // 57 jas hujan biru, 58 ponco pink, 59 nelayan jas kuning, 60 petani caping, 61 anak main hujan
 const RAIN_COAT = { 57: 1, 58: 1, 59: 1, 60: 1, 61: 1 };
-const RN_INDOOR = /^(rumah|kos|klinik|tokopancing|tokobuku|distro|showroom|minimarket|kontrak|pabrik|homestay|tenda|warung|kafe|penyetan|selam|title|laut)$/;
+const RN_INDOOR = /^(rumah|kos|klinik|tokopancing|tokobuku|tokokue|distro|showroom|minimarket|kontrak|pabrik|homestay|tenda|warung|kafe|penyetan|selam|title|laut)$/;
 const rnOut = () => !RN_INDOOR.test(scene);
 const rnHash = v => { const s = Math.sin(v * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
 const rnS = () => (G.rn = G.rn || { payung: 0, jas: 0, warn: 0 });
@@ -13178,7 +13253,7 @@ setInterval(() => { const t = performance.now(); if (!BJ_SIBUK && t < BJ_CEK) re
 { const _di = ctx.drawImage; ctx.drawImage = function (im) { _di.apply(this, arguments); const B = im && im.bjL; if (!B || arguments.length !== 9) return; const a = arguments, f = Math.round(a[1] / B.w), h = B.L[f]; if (!h || Math.abs(a[1] - f * B.w) > 1) return; const kx = a[7] / a[3], ky = a[8] / a[4]; bjLapis(ctx, 3, B.k, B.topi, a[5] + h.cx * kx, a[6] + (h.top - a[2]) * ky, h.u * kx, null, IMG.bj_lapis, h.d); }; }
 setInterval(bjSiapkan, 1500);
 // ---- suka-tidaknya tokoh: memakai barang kesukaan tokoh → ❤/★ +1 saat ngobrol pertama hari itu
-function bjLikes(id) { const B = bjS(), L = []; if (B.topi && BJ_TOPI[B.topi][4] === id) L.push(BJ_TOPI[B.topi][0]); if (B.kostum && BJ_KOSTUM[B.kostum][4] === id) L.push(BJ_KOSTUM[B.kostum][0]); return L; }
+function bjLikes(id) { const B = bjS(), L = []; if (B.topi && BJ_TOPI[B.topi][4] === id) L.push(BJ_TOPI[B.topi][0]); if (B.kostum && BJ_KOSTUM[B.kostum][4] === id) L.push(BJ_KOSTUM[B.kostum][0]); else if (B.kostum && id === 'wulan') L.push(BJ_KOSTUM[B.kostum][0]); return L; } // Teh Kirana suka semua kostum
 { const _ft = fTalk; fTalk = function (id) { const r = _ft.apply(this, arguments); if (r && G) { const L = bjLikes(id); if (L.length) { fAdd(id, 1); setTimeout(() => toast(`👕 ${(FRIENDS[id] && FRIENDS[id].name) || id} suka ${L.join(' & ')} yang Dambi pakai! ${fIc(id)} +1`, 3000), 900); } } return r; }; }
 // ---- menu ganti baju (lemari) & toko
 let BJ_COBA = null; // {t, id} dicoba di cermin toko, belum dibeli
@@ -13197,7 +13272,8 @@ function bjPreview(sz = 120) { const c = el('canvas', { width: sz * 2, height: M
     g.fillStyle = '#6a431c'; g.font = `bold ${Math.round(c.width * 0.085)}px "Trebuchet MS", sans-serif`; g.textAlign = 'center'; g.fillText(enT(nm), c.width / 2, c.height * 0.975); } catch (e) {} requestAnimationFrame(draw); };
   requestAnimationFrame(draw); return c; }
 function bjRows(body, shop) { const B = bjS();
-  const row = (t, id, nm, pr, ic, sub, onWear) => { const own = bjHas(t, id), worn = (t === 'topi' ? B.topi : t === 'warna' ? B.warna : B.kostum) === id;
+  const teman = shop && !!kirKos(); if (teman) body.append(el('div', { class: 'sub', html: '💛 <b>Teh Kirana</b> ikut memilihkan: semua harga −10% selama dia di sini.' }));
+  const row = (t, id, nm, pr, ic, sub, onWear) => { if (teman) pr = Math.round(pr * 0.9 / 500) * 500; const own = bjHas(t, id), worn = (t === 'topi' ? B.topi : t === 'warna' ? B.warna : B.kostum) === id;
     if (!shop && !own) return; body.append(el('div', { class: 'row' }, ic, el('div', { class: 'grow', html: `<b>${nm}</b>${worn ? ' 👕 <span style="color:#2e7d32">dipakai</span>' : ''}<div class="sub">${sub}</div>` }),
       own ? button(worn ? 'Lepas' : 'Pakai', worn ? '' : 'green', () => { B[t] = worn ? null : id; if (t === 'warna') BJ_HEAD.clear(); sfx('click'); save(); menuRefresh && menuRefresh(); })
         : el('div', { style: 'display:flex;flex-direction:column;gap:4px;flex:none' }, button(BJ_COBA && BJ_COBA.t === t && BJ_COBA.id === id ? 'Dicoba ✓' : 'Coba', 'blue', () => { BJ_COBA = BJ_COBA && BJ_COBA.t === t && BJ_COBA.id === id ? null : { t, id }; sfx('click'); menuRefresh && menuRefresh(); const m = $('menu-card'); const b = $('menu-body') || m; if (b) b.scrollTop = 0; }), button(`Beli ${rp(pr)}`, 'orange', () => { BJ_COBA = null; if (G.money < pr) return toast('💸 Uangnya kurang.', 1800); G.money -= pr; B.own[t + ':' + id] = G.day; B[t] = id; djTalkT = now + 3; sfx('coin'); updateHUD(); save();
@@ -13932,7 +14008,7 @@ const JW = {
 const jwV = v => typeof v === 'function' ? v() : v;
 const jwNm = id => JW[id].nm || FRIENDS[id].name;
 const jwDay = id => { const J = JW[id]; return dow(G.day) === J.d && (!J.ok || J.ok()); };
-function jwOut(id) { if (!G || !JW[id] || !jwDay(id)) return false; const J = JW[id], m = G.minute; return m >= J.from * 60 && m < J.to * 60 && !isRaining() && !(FRIENDS[id] && FRIENDS[id].cand && spouseSpot(id)) && !kisNeedJw(id) && !(resto.active && (id === 'dadang' || id === 'euis' || id === 'odo')); }
+function jwOut(id) { if (!G || !JW[id] || !jwDay(id)) return false; const J = JW[id], m = G.minute; return m >= J.from * 60 && m < J.to * 60 && (!isRaining() || J.sc === 'tokokue' || J.sc === 'distro') && !(FRIENDS[id] && FRIENDS[id].cand && spouseSpot(id)) && !kisNeedJw(id) && !(resto.active && (id === 'dadang' || id === 'euis' || id === 'odo')); }
 const jwHere = sc => Object.keys(JW).filter(id => jwOut(id) && jwV(JW[id].sc) === sc);
 const JW_SC = { dermaga: y => dermagaScale(y), hub: () => HUB_K, susur: y => ssScale(y), kawi: y => kwScale(y), teh: y => ktScale(y), kawung: y => kkScale(y), bedul: y => campScale(y) };
 function jwPos(id) { const J = JW[id], [x, y] = jwV(J.at); if (!J.stroll) return { x, y, dir: 0, mv: false }; // mondar-mandir pelan; berhenti saat Dambi dekat
@@ -13946,12 +14022,15 @@ function jwDrawOne(id, cf) { const J = JW[id], I = IMG[J.key]; if (!I || I.ph) r
   shadow(p.x, p.y, tall * 0.17); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, fr * fw, 0, fw, I.height, p.x - fw * k / 2, p.y - tall, fw * k, tall); ctx.restore();
   if (FRIENDS[id]) friendMark(id, p.x, p.y - tall, 110, FRIENDS[id].name); else { actMark(p.x, p.y - tall - 8, p.y); if (near && !menuOpen) label(J.nm, p.x, p.y - tall - 20, 12, '#ffe9b8'); }
   if (!menuOpen && !near && now % 13 < 2.6) { const T = { dadang: 'Ayo… sambar atuh…', odo: 'Hmm, wangi laut.', hendri: 'Tarik napas… buang…', euis: 'Bagus ya, kainnya.', slamet: 'Rame tenan, Malang.' }[id], U = J.oh || T; if (U) speech(p.x, p.y - tall - 30, U); } }
-const JW_ITEMS = new Set(['susur', 'kawi', 'bedul', 'sigura']); // scene berdaftar kedalaman (lewat pasDraw); lainnya digambar di sekitar Dambi
-{ const _p = pasDraw; pasDraw = function (sc, items, cf) { _p(sc, items, cf); if (items && JW_ITEMS.has(sc)) for (const id of jwHere(sc)) items.push({ y: jwPos(id).y, d: () => jwDrawOne(id, cf) }); }; }
+const JW_ITEMS = new Set(['susur', 'kawi', 'bedul', 'sigura', 'camp']); // scene berdaftar kedalaman (lewat pasDraw); lainnya digambar di sekitar Dambi
+{ const _p = pasDraw; pasDraw = function (sc, items, cf) { _p(sc, items, cf); if (items && JW_ITEMS.has(sc)) for (const id of jwHere(sc)) { items.push({ y: jwPos(id).y, d: () => jwDrawOne(id, cf) }); if (JW[id].tenda) jwTenda(id, items, cf); } }; }
+// tenda milik warga yang sedang berkemah (JW[id].tenda = model di assets/tenda), berdiri di kiri belakang orangnya
+function jwTenda(id, items, cf) { const I = IMG['tn_' + JW[id].tenda], p = jwPos(id); if (!I || I.ph) return; const w = 128 * campObjScale(p.y), h = w * I.height / I.width, x = p.x - 92, y = p.y - 8; CAMP_BLK.push([x - w * 0.36, y - h * 0.42, x + w * 0.36, y - 3], [p.x - 22, p.y - 12, p.x + 24, p.y + 2]);
+  items.push({ y, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, x - w / 2, y - h, w, h); ctx.restore(); const n = tod().malam; if (n > 0.05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4 * n; const g = ctx.createRadialGradient(x, y - h * 0.35, 2, x, y - h * 0.35, w * 0.55); g.addColorStop(0, 'rgba(255,190,100,1)'); g.addColorStop(1, 'rgba(255,190,100,0)'); ctx.fillStyle = g; ctx.fillRect(x - w, y - h * 0.35 - w, w * 2, w * 2); ctx.restore(); } } }); }
 { const _d = drawPlayer; drawPlayer = function (s) { if (!JW_SC[scene] || JW_ITEMS.has(scene)) return _d(s); const L = jwHere(scene).sort((a, b) => jwPos(a).y - jwPos(b).y), cf = L.length ? charFilter() : null;
     for (const id of L) if (jwPos(id).y <= P.y) jwDrawOne(id, cf); _d(s); for (const id of L) if (jwPos(id).y > P.y) jwDrawOne(id, cf); }; }
 function jwLine(id) { const L = JW[id].say, D = (G.jw = G.jw || {}); D[id] = (D[id] || 0) + 1; return L[(D[id] + G.day) % L.length]; }
-const JW_BEBAS = new Set(['as2', 'as5', 'yn2', 'yn5']);
+const JW_BEBAS = new Set(['as2', 'as5', 'yn2', 'yn5', 'ra3', 'wu3', 'wu5']);
 const jwCerita = id => { const s = sceneReadySoon(id) && sceneNext(id); return s ? `<div class="dlg-perk">💬 <b>Ada cerita baru dengan ${FRIENDS[id].name}</b><br><span>${s.hint || 'Temui lagi di tempat biasanya.'}</span></div>` : ''; };
 function jwTalk(id) { const J = JW[id], t = (G.jwDay = G.jwDay || {}), first = t[id] !== G.day; t[id] = G.day;
   if (id === 'hendri' && kisNeed('ujang', 'dok')) return klHendri();
@@ -13959,7 +14038,7 @@ function jwTalk(id) { const J = JW[id], t = (G.jwDay = G.jwDay || {}), first = t
     fTalk(id); if (first) fAdd(id, 1); return friendChat(id, jwLine(id) + jwCerita(id) + (first ? `<div class="dlg-req">🌿 Ketemu di waktu santainya · ${fIcS(id)} +1</div>` : ''), 1, jwHobiBtn(id)); }
   let g = ''; if (first) { if (J.gift) { const C = campState(); C.items[J.gift] = (C.items[J.gift] || 0) + 1; g = `<div class="dlg-perk">🎁 ${J.nm} memberi 1 ${SNACK[J.gift][0]}.</div>`; } else if (J.en) { energyAdd(J.en); g = `<div class="dlg-perk">💊 Dikasih vitamin C · ⚡ +${J.en}</div>`; } santaiAdd(6); }
   const b = el('button', { class: 'btn' }, 'Oke 👋 (E)'); b.onclick = ujDialogClose; sceneShow(J.spk, 1, jwLine(id) + g, [b]); ujang.next = ujDialogClose; save(); }
-function jwWrap(fn) { return function (dt) { let n = null; if (!menuOpen && !(typeof ANG !== 'undefined' && ANG) && !BOARD) for (const id of jwHere(scene)) { const p = jwPos(id); if (dist(P.x, P.y, p.x, p.y) < 58) n = id; }
+function jwWrap(fn) { return function (dt) { let n = null; if (!menuOpen && !(typeof ANG !== 'undefined' && ANG) && !BOARD) for (const id of jwHere(scene)) { const p = jwPos(id); if (dist(P.x, P.y, p.x, p.y) < (scene === 'tokokue' || scene === 'distro' ? 110 : 58)) n = id; }
   if (n && hit('e')) { pressed.e = false; jwTalk(n); }
   fn(dt); if (n && !menuOpen && !fadeTo) hint(`<kbd>E</kbd> 💬 Sapa <b>${jwNm(n)}</b> yang lagi santai`); }; }
 dermagaUpdate = jwWrap(dermagaUpdate); hubUpdate = jwWrap(hubUpdate); susurUpdate = jwWrap(susurUpdate); kawiUpdate = jwWrap(kawiUpdate); tehUpdate = jwWrap(tehUpdate); kawungUpdate = jwWrap(kawungUpdate); bedulUpdate = jwWrap(bedulUpdate);
@@ -15231,8 +15310,14 @@ toLoad.np_ade_jalan = 'assets/npc/ade_jalan.webp'; SPR_LAZY.unshift([/^np_ade_ja
 //  Penjaga toko memakai jam di luar jam buka, jadi toko tidak pernah kosong.
 // =====================================================================
 Object.assign(SPK, { od: { name: 'Abah Odih', face: 'assets/npc/kk_odih_potret.webp' }, yg: { name: 'Kang Yogi', face: 'assets/npc/kos_yogi_potret.webp' }, ri: { name: 'Teh Rini', face: 'assets/npc/kos_rini_potret.webp' }, wr: { name: 'Abah Wira', face: 'assets/npc/kt_wira_potret.webp' } });
+// v605: Teh Kirana sepulang kerja: memilih baju (Selasa, Kamis), cosplay (Sabtu di distro, Minggu di trotoar). Kostum berganti tiap minggu: [lembar hobi/wulan_<k>, nama, kalimat, seruan]
+const KIR_KOS = [['penyu', 'Ksatria Penyu', ['"Anak muda… pelan-pelan saja… yang penting sampai." …Gimana, Kang?! Bijaksana, kan?!', 'Tempurungnya dari kardus mi. Ringan, kuat, dan kalau hujan jadi bubur.', 'Tadi ada anak kecil memeluk perisai Teteh. Katanya, "Cepat sembuh, Penyu." Teteh hampir nangis di dalam tudung!'], 'Hidup Ksatria Penyu!'],
+  ['ubur', 'Penyihir Ubur-ubur', ['"Dengan kuasa arus hangat… hilanglah capekmu!" …Sudah hilang, Kang? Belum? Tunggu, tongkatnya kurang tinggi.', 'Topinya lebar, jadi Teteh masuk pintu harus miring. Begini. Seni itu butuh pengorbanan.', 'Pitanya tiga puluh dua helai. Yang nyangkut di pagar empat. Sisanya masih setia.'], 'Mantra arus hangat!'],
+  ['wayang', 'Srikandi', ['Ini Srikandi, Kang! Pahlawan pertama Teteh! Berdirinya harus tegak, hatinya juga!', 'Mahkotanya kardus, batiknya punya Ibu, beraninya punya Teteh sendiri.', 'Tadi ada nenek bilang, "Dulu Nenek juga mau jadi Srikandi." Teteh pinjamkan busurnya. Gagah pisan, Kang!'], 'Srikandi siap!']];
+const kirN = () => G ? Math.floor((G.day - 1) / 7) % 3 : 0, kirKos = () => { const J = G && JW.wulan; return !!(J && J.hbk && jwOut('wulan') && scene === J.sc) && J; };
+const KIR_BELANJA = ['belanja baju & cosplay', 'Nah, Akang putar badan! …COCOK! Tuh, kan, Teteh bilang juga apa! Teh Nadia, lihat! Ini penemuan terbesar hari ini!'], KIR_COSPLAY = ['cosplay', 'Akang jadi asisten pahlawan! Pegang ini, pasang muka serius, satu, dua… HAHAHA! Fotonya bagus pisan! Kirim ke Ibu Akang, ya!'];
 const JWL = {}; for (const id of Object.keys(JW)) JWL[id] = [JW[id]];
-const AGN = { hub: [640 * HS, 396 * HS], dermaga: [700, 656], situ: [1000 * SS, 850 * SS], kawung: [1395 * SS, 656 * SS], kawi: [1300 * SS, 692 * SS], sigura: [1305 * SS, 664 * SS], teh: [1290 * SS, 662 * SS], lembur: [2060 * SS, 616 * SS], gatra: [800 * SS, 440 * SS], susur: [820 * SS, 640 * SS] };
+const AGN = { hub: [640 * HS, 396 * HS], dermaga: [700, 656], situ: [1000 * SS, 850 * SS], kawung: [1395 * SS, 656 * SS], kawi: [1300 * SS, 692 * SS], sigura: [1305 * SS, 664 * SS], teh: [1290 * SS, 662 * SS], lembur: [2060 * SS, 616 * SS], gatra: [800 * SS, 440 * SS], susur: [820 * SS, 640 * SS], tokokue: [1472 * SS, 606 * SS], camp: [800 * SS, 575 * SS] };
 const agn = (d, from, to, sc, act, say, x = {}) => ({ d, from, to, sc, at: AGN[sc], n: 4, wave: 2, act, say, ...x }), HB = { hb: 1 };
 JWL.ade = [{ d: 4, from: 8, to: 11, sc: 'kavling', at: [1455 * SS, 672 * SS], key: 'np_ade_jalan', n: 16, wave: 0, stroll: 30, ok: () => glBuka(), act: 'Belanja umpan di lapak Kang Iwan, dekat tenda Dambi', say: [
   'Kamis itu hari belanja umpan. Minggu itu hari perang. Sisanya? Hari kangen kolam, hehe.', 'Istri saya tanya, pilih dia atau galatama. Saya bilang, kamu dong… asal Minggu boleh ke kolam.',
@@ -15253,9 +15338,13 @@ Object.assign(JWL, {
   ajik: [agn(1, 16, 18, 'gatra', 'Main ukulele di pasir Pantai Gatra', ['Kalau Senin sepi, Mas. Jadi pantainya saya nyanyikan saja.', 'Lagunya cuma tiga kunci. Ombaknya yang bikin jadi bagus.', 'Lapornya tetap di pos ya, Mas. Ada buku tamu, isi sendiri. Saya percaya.'], { ...HB, ok: () => isUnlocked('sendangbiru'), oh: '♪ jreng… jreng… ♪' })],
   jaka: [agn(4, 10, 14, 'kawung', 'Mengedit vlog di trotoar Kebon Kawung', ['Rekaman dua belas jam, jadinya dua belas menit. Yang dibuang kebanyakan muka saya lagi ngos-ngosan.', 'Di gunung susah sinyal, di kota susah tenang. Jadi saya duduk di tengah-tengah.', 'Penonton paling suka bagian saya kepleset. Ya sudah, saya taruh di depan.'], { ...HB, ok: () => chMet('jaka'), oh: 'Potong di sini… pas!' })],
   doel: [agn(3, 15.5, 18, 'kawi', 'Juggling bola di trotoar Jalan Kawi', ['Ojok salah, Dam. Mancing iku kaki kudu kuat pisan. Makane aku juggling.', 'Rekorku satus pitung puluh. Saksine cuma tukang parkir, tapi sah!', 'Lek bal iki nyemplung got, sopo sing njupuk? Yo awakmu, hahaha.'], { ...HB, ok: () => isUnlocked('kawi'), oh: 'Telung puluh… telung puluh siji…' })],
-  rani: [agn(7, 15, 17.5, 'teh', 'Menghias jurnal perjalanan di Kebun Teh', ['Di kantor aku bikin laporan. Di sini aku bikin kenangan. Beda banget rasanya, Dam.', 'Halaman ini buat Saguling. Yang sebelahnya masih kosong, siapa tahu kamu mau bantu isi ceritanya.', 'Aku tempel daun teh juga. Nanti kalau dibuka di Jakarta, masih ada wanginya.'], { ...HB, ok: () => raniCome(), oh: 'Foto ini taruh di mana, ya…' })],
-  nirmala: [agn(6, 9, 12, 'kawung', 'Membaca novel di depan Toko Buku Kebon Kawung', ['Teteh beli satu, bacanya langsung di sini. Nggak sabar nunggu sampai rumah, hehe.', 'Tokohnya keras kepala pisan, A. Mirip murid Teteh yang duduk di belakang.', 'Kalau ceritanya bagus, Teteh sengaja baca pelan-pelan. Biar nggak cepat pisah.'], { ...HB, oh: 'Hihi, lucu pisan.' })],
-  wulan: [agn(1, 9, 12.5, 'situ', 'Libur, mencari batu unik di tepi Situ', ['Libur dari pantai, tapi tetap saja Teteh nyari batu. Sudah penyakit, Kang!', 'Lihat garis ini? Satu garis bisa ribuan tahun. Sabar pisan ya batu teh.', 'Orang lain koleksi tas, Teteh koleksi batu. Ibu sampai bilang rumah jadi berat.'], { ...HB, ok: () => isUnlocked('pantai'), oh: 'Eh, ada kuarsanya!' })],
+  rani: [agn(7, 13, 16, 'tokokue', 'Mencicipi kue di Toko Kue Kenanga', ['Hari ini bolu susunya lebih lembut. Oma pasti tidur nyenyak semalam.', 'Aku selalu mulai dari yang paling sederhana. Kalau yang sederhana enak, semuanya pasti enak.', 'Satu untuk sekarang, satu untuk di jalan, satu untuk nanti kalau kangen. …Dan satu lagi, nggak ada alasannya.'], { ...HB, ok: () => raniCome(), oh: 'Hm! Enak sekali…' }),
+    agn(3, 17, 19.5, 'tokokue', 'Makan kue sepulang kerja di Toko Kue Kenanga', ['Hari ini capek. Tapi lihat, ada lapis legit. Jadi seimbang.', 'Aku tulis catatan kecil tiap kue. Yang ini: "Seperti dipuji guru".', 'Kalau kamu sedang berat harinya, duduk di sini saja. Nggak harus cerita.'], { ...HB, ok: () => raniCome() && !!(G.scenes || {}).ra8, oh: 'Hm! Enak sekali…' })],
+  nirmala: [agn(6, 9, 12, 'kawung', 'Membaca novel di depan Toko Buku Kebon Kawung', ['A-Aa! Kok ada di sini? …Teteh sedang baca. Bukunya… terbalik, nya. Aduh.', 'Tokohnya pemalu pisan, A. Sudah dua ratus halaman, belum bilang juga. T-Teteh kesal. Sedikit.', 'Kalau ceritanya bahagia, Teteh ulang bab terakhirnya. Supaya yakin.'], { ...HB, oh: 'Ah… akhirnya dia bilang…' })],
+  wulan: [agn(1, 10, 20, 'camp', 'Berkemah di tenda oranyenya', ['Selamat datang di rumah Senin Teteh! Atapnya kain, halamannya danau!', 'Kang, dengar. Airnya mendidih. Itu musik terbaik sedunia.', 'Teteh cuma bawa selimut satu, panci tiga. Prioritas, Kang!', 'Duduk saja, nggak usah ngapa-ngapain. Itu kegiatan utama kemah, lho!'], { ...HB, ok: () => isUnlocked('situ') && isUnlocked('pantai'), oh: 'Enak pisan! Hangaaat…', tl: 112, tenda: 'dome_oranye' }),
+    ...[2, 4].map(d => agn(d, 16.5, 19.5, 'distro', 'Memilih baju & kain di Distro Kawung Clothing', ['KANG! Pas pisan! Tolong pilihkan, yang ini atau yang ini? …Dua-duanya? Akang mengerti Teteh!', 'Tadi masih di tebing, sekarang sudah di rak diskon. Teteh lari, Kang!', 'Kain ini sisa, katanya. Sisa dari mana? Ini calon sayap!', 'Coba Akang pakai yang hijau. Serius! Akang itu sebenarnya keren, cuma belum diberi tahu.'], { ...HB, hbk: 'belanja', at: [1085 * SS, 585 * SS], tl: 108, oh: 'Ini lucu… ini juga lucu…', ikut: KIR_BELANJA })),
+    agn(6, 16.5, 19.5, 'distro', () => `Mencoba kostum ${KIR_KOS[kirN()][1]} di Distro Kawung Clothing`, null, { ...HB, hbk: 'kos', at: [1085 * SS, 585 * SS], tl: 121, ikut: KIR_COSPLAY }),
+    agn(7, 16.5, 19.5, 'kawung', () => `Cosplay jadi ${KIR_KOS[kirN()][1]}, menghibur anak-anak di Kebon Kawung`, null, { ...HB, hbk: 'kos', at: [655 * SS, 658 * SS], tl: 121, ikut: KIR_COSPLAY })],
   dewi: [agn(3, 9, 13, 'sigura', 'Libur, melukis Gunung Arjuno di Jalan Sigura-gura', ['Ngopi iku kerjaan, nglukis iku napasku, Mas.', 'Arjuno hari ini malu-malu, ketutup awan. Ya sudah, awannya yang tak lukis.', 'Kalau sudah jadi, tak pasang di Kopi Pojok. Biar pelanggan ngopi sambil lihat gunung.'], { ...HB, ok: () => isUnlocked('kawi'), oh: 'Birunya kurang sithik…' })],
   katya: [agn(2, 8, 11, 'situ', 'Menggambar tumbuhan air di tepi Situ', ['Teratai ini menutup sebelum siang. Jadi jangan ajak saya bicara. …Sebentar saja boleh.', 'Di Karelia ada enam puluh ribu danau, dan semuanya beku setengah tahun. Danau di sini tidak pernah libur.', 'Setiap daun di sini punya cara sendiri menadah hujan. Saya bisa menggambarnya seumur hidup.'], { ...HB, oh: 'Tulang daunnya… menyirip.' }),
     agn(6, 8, 11, 'lembur', 'Mencari pakis liar di Lembur Saguling', ['Abah Karta bilang pakis ini enak ditumis. Saya menelitinya tiga minggu, dan beliau memakannya tiga puluh tahun.', 'Di negara saya kira-kira ada sebelas ribu jenis tumbuhan. Di sini tiga puluh ribu lebih. Tiga puluh ribu, Dambi!', 'Saya digigit semut merah. Dua kali. Tetap hari yang indah.'], { ...HB, oh: 'Oh! Yang ini belum ada.' })],
@@ -15276,24 +15365,26 @@ Object.assign(JWL, {
   tiwi: [agn(4, 15, 17.5, 'kawi', 'Jalan-jalan sebelum sif malam', ['Mumpung belum jaga, Mas. Lihat matahari dulu, nanti malam ketemunya lampu toko.', 'Aku lagi belajar nyanyi keroncong. Latihannya kalau toko sepi.'], { nm: 'Mbak Tiwi', spk: 'tw', key: 'sm_tiwi', hobi: 'nyanyi keroncong' })],
 });
 JWL.ade.push(agn(2, 15, 17, 'dermaga', 'Meracik adonan umpan di Dermaga', ['Essen tiga tetes, bukan empat. Empat itu rakus, ikannya malah curiga.', 'Resep ini cuma tiga orang yang tahu: saya, Pak Haji, sama kucing yang pernah nyolong.', 'Cium, Dam! Kalau kamu lapar, berarti ikannya juga lapar.'], { ...HB, ok: () => glBuka(), oh: 'Hmm… kurang setetes.' }));
-for (const id in JWL) { for (const J of JWL[id]) if (J.hb) { J.key = 'hb_' + id; toLoad[J.key] = `assets/hobi/${id}.webp`; }
+for (const id in JWL) { for (const J of JWL[id]) if (J.hb) { if (J.hbk === 'kos') { for (const k of KIR_KOS) { toLoad['hb_wulan_' + k[0]] = `assets/hobi/wulan_${k[0]}.webp`; SPR_LAZY.unshift([new RegExp(`^hb_wulan_${k[0]}$`), ['distro', 'kawung']]); }
+    Object.defineProperties(J, { key: { get: () => 'hb_wulan_' + KIR_KOS[kirN()][0] }, say: { get: () => KIR_KOS[kirN()][2] }, oh: { get: () => KIR_KOS[kirN()][3] } }); continue; }
+  const k = id + (J.hbk ? '_' + J.hbk : ''); J.key = 'hb_' + k; toLoad[J.key] = `assets/hobi/${k}.webp`; }
   Object.defineProperty(JW, id, { enumerable: true, configurable: true, get: () => { const L = JWL[id]; if (L.length < 2 || !G) return L[0]; const d = dow(G.day); return L.find(J => J.d === d) || L[0]; } }); }
 { const sc = {}; for (const id in JWL) for (const J of JWL[id]) for (const t of typeof J.sc === 'function' ? ['hub', 'dermaga'] : [J.sc]) (sc[J.key] = sc[J.key] || new Set()).add(t); // gambar tokoh ikut dimuat di tempat santainya
-  for (const k in sc) { const o = SPR_LAZY.find(q => q[0].test(k)); if (o || k.startsWith('hb_')) SPR_LAZY.unshift([new RegExp(`^${k}$`), [...new Set([...(o ? o[1] : []), ...sc[k]])]]); } }
+  for (const k in sc) { const o = SPR_LAZY.find(q => q[0].test(k)); if (/^hb_wulan_(penyu|ubur|wayang)$/.test(k)) continue; if (o || k.startsWith('hb_')) SPR_LAZY.unshift([new RegExp(`^${k}$`), [...new Set([...(o ? o[1] : []), ...sc[k]])]]); } }
 const HB_GERAK = { ujang: [1.4, [0, 1, 2, 1, 0, 2, 1, 3, 3]], dadang: [0.9, [0, 0, 1, 0, 0, 2, 2, 3, 3, 3]], euis: [1.6, [0, 1, 0, 1, 2, 1, 2, 3, 3, 3]], odo: [1.3, [0, 1, 0, 1, 2, 0, 1, 2, 3, 3, 3]], asep: [2, [0, 1, 0, 2, 0, 1, 0, 2, 3, 3]], dimas: [0.9, [0, 1, 2, 1, 2, 3, 3]], sari: [0.6, [1, 1, 2, 3, 3]], slamet: [0.5, [0, 0, 1, 0, 2, 3]],
-  liong: [0.55, [0, 1, 2, 1, 2, 3]], yuni: [0.7, [0, 1, 2, 2, 3]], ajik: [2.4, [0, 1, 0, 1, 2, 1, 2, 1, 0, 3]], jaka: [0.9, [0, 0, 1, 0, 2, 0, 1, 3, 3]], ade: [1, [0, 0, 1, 1, 1, 2, 2, 3, 3]], doel: [3.4, [0, 1, 2, 3]], rani: [0.7, [0, 0, 1, 2, 0, 3, 3]], nirmala: [0.5, [0, 0, 1, 0, 2, 0, 3]], wulan: [0.7, [0, 1, 1, 0, 2, 2, 3]], dewi: [0.9, [0, 1, 0, 0, 2, 1, 3, 3]], katya: [0.8, [0, 1, 0, 1, 2, 2, 0, 1, 3, 3]] };
+  liong: [0.55, [0, 1, 2, 1, 2, 3]], yuni: [0.7, [0, 1, 2, 2, 3]], ajik: [2.4, [0, 1, 0, 1, 2, 1, 2, 1, 0, 3]], jaka: [0.9, [0, 0, 1, 0, 2, 0, 1, 3, 3]], ade: [1, [0, 0, 1, 1, 1, 2, 2, 3, 3]], doel: [3.4, [0, 1, 2, 3]], rani: [0.8, [0, 0, 1, 1, 2, 2, 0, 1, 2, 3, 3]], nirmala: [0.5, [0, 0, 1, 0, 2, 0, 3]], wulan: [0.9, [0, 0, 0, 1, 1, 2, 2, 0, 1, 2, 3, 3]], wulan_belanja: [0.7, [0, 0, 1, 1, 2, 2, 0, 1, 3, 3]], wulan_penyu: [0.8, [0, 0, 1, 1, 2, 0, 3, 3]], wulan_ubur: [0.8, [0, 0, 1, 1, 2, 0, 3, 3]], wulan_wayang: [0.8, [0, 0, 1, 1, 1, 2, 2, 3, 3]], dewi: [0.9, [0, 1, 0, 0, 2, 1, 3, 3]], katya: [0.8, [0, 1, 0, 1, 2, 2, 0, 1, 3, 3]] };
 const jwHbFr = J => { const [v, L] = HB_GERAK[J.key.slice(3)]; return L[Math.floor(now * v) % L.length]; };
 const HOBI = { ujang: ['main suling', 'Sini, tiup pelan-pelan. Jangan dipaksa, nadanya nanti datang sendiri. Nah, bagus, Jang!'], dadang: ['mancing (walau jarang dapat)', 'Hayu duduk! Yang penting bukan ikannya, tapi ceritanya. …Eh, sandal lagi!'], euis: ['merajut & belanja kain', 'Pegang benangnya ya, Jang. Jangan kusut. Wah, telaten juga kamu!'],
   odo: ['mengukir perahu kayu', 'Amplas yang halus, searah serat. Nah, begitu. Nanti namanya Abah tulis: Si Dambi.'], asep: ['main harmonika', 'Kang Dambi tepuk tangan saja, saya yang tiup. Satu, dua… asyik!'], dimas: ['fotografi', 'Berdiri di situ, Bro. Jangan lihat kamera. Cekrek! Ini masuk pameran.'], sari: ['mengamati burung', 'Pinjam teropongku, Kak. Kelihatan kan? Yang ekornya goyang-goyang!'],
   slamet: ['ngopi sambil baca koran', 'Monggo duduk, Mas. Saya baca berita, sampeyan habiskan gorengannya. Adil, to?'], liong: ['tai chi', 'Ikuti saya. Lutut ditekuk, bahu turun. Bagus. Kamu lebih tenang dari sopir saya.'], yuni: ['mengumpulkan kerang kosong', 'Mas cari yang putih, aku yang bergaris. Siapa dapat lima duluan menang!'],
   ajik: ['main ukulele', 'Mas Dambi nyanyi, saya iringi. Fals tidak apa-apa, ombaknya keras kok!'], jaka: ['membuat vlog', 'Coba lihat potongan ini. Kamu ketawa? Berarti masuk! Penonton pasti suka.'], ade: ['galatama & meracik umpan', 'Uleni terus sampai nggak lengket. Mantap! Tanganmu sudah tangan pemancing.'], doel: ['juggling bola', 'Ayo, gantian! Siji, loro… lho, mental! Gak opo-opo, sesuk maneh.'],
-  rani: ['menghias jurnal perjalanan', 'Kamu tulis satu kalimat di sini, ya. …Ih, tulisanmu kayak resep dokter! Tapi aku suka.'], nirmala: ['membaca novel', 'Teteh bacakan satu halaman, nya. Aa dengarkan sambil lihat jalan. …Kok senyum-senyum?'], wulan: ['mengoleksi batu', 'Yang ini buat Akang. Batunya biasa, tapi nemunya bareng. Jadi istimewa.'], dewi: ['melukis', 'Mas Dambi isi warna danaunya. Pelan-pelan… lho, apik! Tak kasih namamu di pojoknya.'], katya: ['menggambar tumbuhan', 'Pegang pensilnya lebih miring. Bukan begitu. …Hm. Daunmu gendut, tapi hidup. Saya simpan. Untuk arsip.'],
+  rani: ['mencicipi kue', 'Coba yang ini, lalu ceritakan rasanya. …"Enak"? Hm. Jujur, dan nggak bertele-tele. Aku suka jawabanmu.'], nirmala: ['membaca novel', 'T-Teteh bacakan satu halaman, nya. "Lalu ia berkata, aku su…" …Aa baca sendiri saja bagian ini.'], wulan: ['cosplay, belanja baju & berkemah', 'Nih, mangkuk Akang! Kuahnya banyak, mi-nya lebih banyak! …Gimana? Hangat sampai ke jempol kaki, kan?'], dewi: ['melukis', 'Mas Dambi isi warna danaunya. Pelan-pelan… lho, apik! Tak kasih namamu di pojoknya.'], katya: ['menggambar tumbuhan', 'Pegang pensilnya lebih miring. Bukan begitu. …Hm. Daunmu gendut, tapi hidup. Saya simpan. Untuk arsip.'],
   tumi: ['nembang Jawa', ''], ratna: ['berkebun teh'], sum: ['ngadem di dermaga'], nisa: ['baca novel'], hendri: ['mancing'] };
 const hobiNm = id => HOBI[id] ? HOBI[id][0] : (JW[id] || {}).hobi || '';
 function jwHobiBtn(id) { const J = JW[id], D = (G.jwHobi = G.jwHobi || {}), L = FRIENDS[id].cand ? [['Ngobrol', 'blue', () => pasTalk(id)]] : []; if (!J.hb || D[id] === G.day || !HOBI[id][1]) return L;
-  return [['Ikutan sebentar (20 menit)', 'green', () => { D[id] = G.day; fAdd(id, 1); santaiAdd(12); advanceTime(20); sfx('pop'); friendChat(id, `${HOBI[id][1]}<div class="dlg-perk">Ikut ${hobiNm(id)} · Santai +12 · ${fIcS(id)} +1</div>`, 1, FRIENDS[id].cand ? [['Ngobrol', 'blue', () => pasTalk(id)]] : []); save(); }], ...L]; }
-const JW_TMP = { dermaga: 'Dermaga', hub: 'Pasar', situ: 'Situ', kawung: 'Kebon Kawung', kawi: 'Jalan Kawi', sigura: 'Jalan Sigura-gura', teh: 'Kebun Teh', lembur: 'Lembur', gatra: 'Pantai Gatra', susur: 'Susur Pantai', bedul: 'dermaga Bedul', kavling: 'Lahan Tenda' }, jwTmp = J => typeof J.sc === 'function' ? 'Pasar & Dermaga' : JW_TMP[J.sc];
-const JW_LOC = { situ: 'camp', teh: 'camp', kawung: 'hub', gatra: 'sendangbiru', kavling: 'dermaga' }; // tempat tanpa pin sendiri di Peta Tokoh
+  return [['Ikutan sebentar (20 menit)', 'green', () => { const hk = J.ikut || [hobiNm(id), HOBI[id][1]], mk = id === 'wulan' && !J.ikut; D[id] = G.day; fAdd(id, 1); santaiAdd(12); if (mk) energyAdd(10); advanceTime(20); sfx('pop'); friendChat(id, `${hk[0] ? hk[1] : ''}<div class="dlg-perk">Ikut ${mk ? 'berkemah & masak' : hk[0]} · Santai +12${mk ? ' · ⚡ +10' : ''} · ${fIcS(id)} +1</div>`, 1, FRIENDS[id].cand ? [['Ngobrol', 'blue', () => pasTalk(id)]] : []); save(); }], ...L]; }
+const JW_TMP = { dermaga: 'Dermaga', hub: 'Pasar', situ: 'Situ', kawung: 'Kebon Kawung', kawi: 'Jalan Kawi', sigura: 'Jalan Sigura-gura', teh: 'Kebun Teh', lembur: 'Lembur', gatra: 'Pantai Gatra', susur: 'Susur Pantai', bedul: 'dermaga Bedul', kavling: 'Lahan Tenda', tokokue: 'Toko Kue Kenanga', distro: 'Distro Kawung Clothing', camp: 'Area Camping Situ' }, jwTmp = J => typeof J.sc === 'function' ? 'Pasar & Dermaga' : JW_TMP[J.sc];
+const JW_LOC = { situ: 'camp', teh: 'camp', kawung: 'hub', gatra: 'sendangbiru', kavling: 'dermaga', tokokue: 'hub', distro: 'hub' }; // tempat tanpa pin sendiri di Peta Tokoh
 { const _f = friendNow; friendNow = function (id) { const a = _f(id); return a[0] && JW_LOC[a[0]] ? [JW_LOC[a[0]], a[1], a[2]] : a; }; }
 const jwJam = J => `<b>${HARI[J.d]}</b> ${clock(J.from * 60)}–${clock(J.to * 60)}: ${typeof J.sc === 'function' ? 'belanja & jalan sore' : jwV(J.act).replace(/^./, c => c.toLowerCase())}${typeof J.sc !== 'function' && String(jwV(J.act)).includes(jwTmp(J)) ? '' : ` (${jwTmp(J)})`}`;
 function jwAgendaTxt(id) { const L = (JWL[id] || []).filter(J => !J.ok || J.ok() || J.d !== dow(G.day) && id === 'asep' && G.day > 7), h = hobiNm(id);
@@ -15301,8 +15392,14 @@ function jwAgendaTxt(id) { const L = (JWL[id] || []).filter(J => !J.ok || J.ok()
 function jwWargaCard(B) { const L = Object.keys(JWL).filter(id => !FRIENDS[id] && jwKenal(id) && (!JWL[id][0].ok || JWL[id][0].ok())); if (!L.length) return;
   B.append(el('div', { class: 'bm-card', style: 'margin-top:10px;display:block', html: '<b>🌿 Waktu santai warga lain</b>' + L.map(id => `<div class="sub"><b>${jwNm(id)}</b> · hobi ${hobiNm(id)} · ${jwJam(JWL[id][0])}</div>`).join('') })); }
 const kisNeedJw = id => (id === 'ujang' || id === 'asep') && kisOn(id); // sedang ada tugas kisah: tetap di tempat biasa supaya mudah ditemui
-Object.assign(JW_SC, { situ: y => situScale(y), lembur: y => lbScale(y), sigura: y => sgScale(y), gatra: y => campScale(y) });
-situUpdate = jwWrap(situUpdate); lemburUpdate = jwWrap(lemburUpdate); siguraUpdate = jwWrap(siguraUpdate); gatraUpdate = jwWrap(gatraUpdate);
+Object.assign(JW_SC, { situ: y => situScale(y), lembur: y => lbScale(y), sigura: y => sgScale(y), gatra: y => campScale(y), camp: y => campScale(y) });
+situUpdate = jwWrap(situUpdate); lemburUpdate = jwWrap(lemburUpdate); siguraUpdate = jwWrap(siguraUpdate); gatraUpdate = jwWrap(gatraUpdate); kueUpdate = jwWrap(kueUpdate); campSceneUpdate = jwWrap(campSceneUpdate); JW_SC.tokokue = JW_SC.distro = y => klScale(y) * 1.13; djUpdate = jwWrap(djUpdate);
+// penonton cilik di kiri-kanan Teh Kirana saat cosplay di trotoar: [lembar jalan, geser x, geser y, arah (baris), tinggi]
+const KIR_ANAK = [['wh_walk_anak_sd', -62, 6, 2, 78], ['nd_walk16', -104, 1, 2, 70], ['nd_walk9', 64, 5, 1, 86]];
+{ const _p = pasDraw; pasDraw = function (sc, items, cf) { _p(sc, items, cf); const J = sc === 'kawung' && items && kirKos(); if (!J || J.hbk !== 'kos') return; const p = jwPos('wulan');
+  KIR_ANAK.forEach(([k, dx, dy, row, tl], i) => { const I = IMG[k]; if (!I || I.ph) return; const x = p.x + dx, y = p.y + dy, h = tl * kkScale(y), fw = I.width / 16, w = h * fw / I.height, hop = Math.max(0, Math.sin(now * 5 + i * 2.1)) * (Math.sin(now * 0.7 + i * 1.9) > 0.2 ? 5 : 0); // melompat-lompat girang
+    items.push({ y, d: () => { shadow(x, y, h * 0.17); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, row * 4 * fw, 0, fw, I.height, x - w / 2, y - h - hop, w, h); ctx.restore(); if (!menuOpen && (now + i * 4.3) % 13 > 10.8) speech(x, y - h - 12, ['Waaah!', 'Lagi, Teh!', 'Keren!'][i]); } }); }); }; }
+{ const _f = dlgFace; dlgFace = function (src, face, ic, fs) { const J = src === FRIENDS.wulan.face && kirKos(); return J ? _f(`assets/npc/pas_wulan_${J.hbk === 'kos' ? 'kostum' : 'santai'}.webp`, J.hbk === 'kos' ? kirN() : face, ic, fs) : _f(src, face, ic, fs); }; } // foto Teh Kirana ikut bajunya
 // =====================================================================
 //  PERCAKAPAN WARGA (v597, USULAN_DIALOG.md, permintaan pemilik: dialog terlalu singkat, ingin seperti Story of Seasons).
 //  Naskah ada di dialog.js (OBR_TXT). Obrolan pertama tiap hari = percakapan beberapa kotak, Dambi ikut menjawab; topik dipilih menurut
@@ -15371,7 +15468,7 @@ ktIyahTalk = obrW(ktIyahTalk, () => ktS().basket && 'iyah'); ktWiraTalk = obrW(k
 lhMenu = obrW(lhMenu, () => sarniHere() && kprS().st >= 1 && (olS().lahan || {}).met && 'sarni'); pbStaffTalk = obrW(pbStaffTalk, id => pbSt()[id] && pbSt()[id].mood >= 30 && id);
 kwIbuTalk = obrW(kwIbuTalk, () => { const K = kawiState(), L = LOVE(); return K.met && !(K.st === 4 && kwDone()) && !(L.id && !L.restu && fHearts(L.id) >= 10) && 'ibu'; }, true); rmIbuTalk = obrW(rmIbuTalk, () => 'ibu'); kjtMenu = obrW(kjtMenu, () => 'tejo'); bayuTalk = obrW(bayuTalk, () => 'bayu');
 sgDartoTalk = obrW(sgDartoTalk, () => homeState().darto && 'darto', true); sgEat = obrW(sgEat, k => k === 'uduk' && 'lumi'); klNisa = obrW(klNisa, () => klRini() ? 'rini' : 'nisa'); klHendri = obrW(klHendri, () => !kisNeed('ujang', 'dok') && 'hendri', true);
-tkShop = obrW(tkShop, () => 'ahong'); kosOohMenu = obrW(kosOohMenu, () => kosS().own && 'ooh'); kosMateTalk = obrW(kosMateTalk, id => id); kkKupat = obrW(kkKupat, () => 'oman'); tbShop = obrW(tbShop, () => 'odih'); bajuMenu = obrW(bajuMenu, shop => shop && 'nadia'); stCS = obrW(stCS, () => 'cs');
+tkShop = obrW(tkShop, () => 'ahong'); kosOohMenu = obrW(kosOohMenu, () => kosS().own && 'ooh'); kosMateTalk = obrW(kosMateTalk, id => id); kkKupat = obrW(kkKupat, () => 'oman'); tbShop = obrW(tbShop, () => 'odih'); kueShop = obrW(kueShop, () => 'oma'); bajuMenu = obrW(bajuMenu, shop => shop && 'nadia'); stCS = obrW(stCS, () => 'cs');
 glDarsa = obrW(glDarsa, () => !glLive() && 'darsa'); akGatot = obrW(akGatot, () => !akLive() && 'gatot'); menuSerba = obrW(menuSerba, (pl, cat) => !cat && SM_PLACE[pl] && smOpen(pl) && !kisNeed('asep', 'es') && SM_PLACE[pl].who); menuPancing = obrW(menuPancing, () => 'iwan');
 menuCampShop = obrW(menuCampShop, () => KIOSK[scene] && kioskJaga() && { hutan: 'ratna', bedul: 'sum' }[scene]); kkBicara = obrW(kkBicara, () => kkS().met && 'cahya');
 menuSateSar = obrW(menuSateSar, () => 'sarmi'); menuTokoSar = obrW(menuTokoSar, () => 'yanto'); menuKudaSar = obrW(menuKudaSar, () => 'darmo'); menuSewaSar = obrW(menuSewaSar, () => 'gino');
@@ -15383,13 +15480,13 @@ menuSateSar = obrW(menuSateSar, () => 'sarmi'); menuTokoSar = obrW(menuTokoSar, 
 // =====================================================================
 function iktMuat(id) { for (const k of ['jalan', 'mancing', 'kebun']) if (!IMG[`ik_${id}_${k}`]) { const I = new Image(); I.src = `assets/pasangan/${id}_${k}.webp`; IMG[`ik_${id}_${k}`] = I; } } // dimuat hanya untuk pasangan yang dinikahi
 const IKT_KERJA = { rani: [[2, 4], 'kerja jarak jauh dari laptop'], nirmala: [[1, 3], 'mengajar di sekolah'], wulan: [[6, 7], 'memandu tur geopark yang ramai'], dewi: [[5, 6], 'jaga Kopi Pojok yang lagi ramai'], katya: [[1, 4], 'menyusun koleksi daun di herbarium'] }; // 2 hari kerja seminggu, 07:00–16:00
-const IKT_MAX = { ikan: 5, belut: 3 }, IKT_TIP = { rani: [[46, 139], [44, 124], [48, 146]], nirmala: [[47, 136], [44, 124], [51, 154]], wulan: [[53, 145], [48, 123], [53, 149]], dewi: [[45, 125], [46, 110], [53, 144]], katya: [[50, 114], [52, 97], [46, 113]] }; // ujung joran per gerakan (dari olah.py)
+const IKT_MAX = { ikan: 5, belut: 3 }, IKT_TIP = { rani: [[46, 139], [44, 124], [48, 146]], nirmala: [[45, 133], [40, 124], [51, 145]], wulan: [[53, 145], [48, 123], [53, 149]], dewi: [[45, 125], [46, 110], [53, 144]], katya: [[50, 114], [52, 97], [46, 113]] }; // ujung joran per gerakan (dari olah.py)
 const IKT_KATA = {
-  rani: { ajak: 'Ikut! Sebentar, aku ambil ransel dulu. Hari ini kita ke mana, Dam?', datang: 'Aku sudah di sini, Dam!', pulang: 'Aku pulang duluan ya, Dam. Jangan kemalaman.', capek: 'Dam, istirahat sebentar yuk. Kakiku protes.', habis: 'Aku benar-benar capek, Dam. Aku pulang duluan, ya.', ikan: ['Dapat! Lihat, Dam, aku dapat!', 'Ini lebih seru dari rapat mana pun!'], penuh: 'Coolernya penuh, yang ini aku lepas lagi ya.', lepas: 'Yah, lepas! Padahal sudah terasa.', belut: ['Geli! Tapi dapat! Hahaha!', 'Aku pegang belut, Dam! Cepat, embernya!'], usir: 'Hus! Ini belut kami, tahu!', teh: 'Aku juga dapat segenggam. Pucuknya harum sekali.', semangat: 'Ayo, Dam! Pelan-pelan!', lomba: 'Aku jadi suporter dulu. Semangat, Dam!', foto: 'Jangan gerak, Dam! Cekrek. Nah, ini bagus sekali.',
+  rani: { ajak: 'Boleh ikut? Senangnya! Sebentar, aku siapkan bekal dulu. Hari ini ke mana, Dam?', datang: 'Aku sudah sampai, Dam! Nggak telat, kan?', pulang: 'Aku pulang duluan, ya. Hari ini menyenangkan sekali. Jangan kemalaman.', capek: 'Dam, boleh duduk sebentar? Kakiku minta waktu.', habis: 'Aku sudah capek sekali, Dam. Aku pulang duluan, ya. Maaf.', ikan: ['Dapat! Halo, ikan. Terima kasih sudah datang.', 'Lihat, Dam! Aku bisa! Kamu yang mengajari!'], penuh: 'Coolernya penuh, jadi yang ini boleh pulang, ya.', lepas: 'Ah, dia pergi. Mungkin ada yang menunggunya.', belut: ['Permisi… ah, geli! Dapat!', 'Dam, embernya! Dia licin sekali!'], usir: 'Maaf ya, tapi ini belut kami!', teh: 'Aku juga dapat segenggam. Harumnya bikin ingin kue.', semangat: 'Kamu bisa, Dam! Aku yakin!', lomba: 'Aku menonton dari sini. Semangatku paling keras!', foto: 'Dam, lihat sini. Cekrek. Nah, wajah yang aku suka.',
     L: ['Dulu aku cuma lihat tempat ini dari foto kirimanmu. Sekarang aku ada di dalam fotonya.', 'Sinyalnya hilang. Anehnya, aku malah senang.', 'Dam, kamu tahu? Jam segini dulu aku lagi mengejar lift.', 'Kalau kamu capek bilang ya. Kalau aku capek, aku pasti bilang duluan.'] },
-  nirmala: { ajak: 'Hayu, A. Teteh pakai sandal dulu, nya. Bekal minumnya sudah siap.', datang: 'Punten, A. Teteh sudah sampai.', pulang: 'Teteh pulang duluan, nya, A. Hati-hati di jalan.', capek: 'A, istirahat dulu sebentar, nya. Teteh cape.', habis: 'Aduh, Teteh sudah cape pisan, A. Teteh pulang duluan, nya.', ikan: ['Alhamdulillah, dapat, A!', 'Lucu pisan ikannya. Murid Teteh pasti nanya namanya.'], penuh: 'Coolernya penuh, A. Yang ini Teteh lepas lagi, nya.', lepas: 'Aduh, lepas, A!', belut: ['Ih, licin pisan! Tapi dapat, A!', 'Waktu kecil Teteh jago ngobok, lho, A.'], usir: 'Hus, hus! Jangan nakal, nya!', teh: 'Dua daun satu pucuk, A. Ieu bagian Teteh.', semangat: 'Sabar, A. Pelan-pelan!', lomba: 'Teteh mah mendoakan saja dari sini, A.',
+  nirmala: { ajak: 'T-Teteh boleh ikut? Sungguh? …Sebentar, A! Teteh ambil bekal!', datang: 'P-punten, A. Teteh sudah sampai. Teteh lari sedikit.', pulang: 'Teteh pulang duluan, nya, A. Hati-hati. Hari ini… menyenangkan pisan.', capek: 'A, maaf… boleh istirahat sebentar?', habis: 'Maaf, A, Teteh sudah capek. Teteh tunggu Aa di rumah, nya.', ikan: ['D-dapat, A! Teteh dapat! Alhamdulillah!', 'Maaf, ya, Ikan… tapi Teteh senang.'], penuh: 'Coolernya penuh, A. Yang ini pulang ke ibunya, nya.', lepas: 'Ah… lepas. Maaf, A.', belut: ['L-licin! Tapi Teteh pegang erat, A!', 'Teteh takut… tapi dapat!'], usir: 'J-jangan! Ini punya A Dambi! Hus!', teh: 'Dua daun satu pucuk, A. Yang ini bagian Teteh.', semangat: 'A-Aa pasti bisa!', lomba: 'Teteh berdoa dari sini, A. Semangat… SEMANGAT! Aduh, keras pisan.',
     L: ['Jalan sama Aa teh jadi pelan. Teteh suka, jadi sempat lihat bunga.', 'Kalau ada murid Teteh lewat, Aa jangan kaget kalau dipanggil Pak Guru, nya.', 'Aa jangan lupa minum. Dari tadi Teteh hitung baru dua teguk.', 'Hari libur teh paling enak begini, A. Teu buru-buru.'] },
-  wulan: { ajak: 'Siap, Kang! Topi sudah, sandal sudah. Berangkat!', datang: 'Teteh datang, Kang! Mana ikannya?', pulang: 'Teteh pulang duluan, Kang! Nanti cerita, nya!', capek: 'Kang, duduk dulu lah. Pemandu juga manusia, hehe.', habis: 'Baterai Teteh habis, Kang. Teteh pulang duluan, nya!', ikan: ['Naik! Anak nelayan mah nggak bisa dibohongi ikan!', 'Hahaha, Teteh dapat duluan, Kang!'], penuh: 'Coolernya penuh, Kang. Teteh lepas lagi, biar besar dulu.', lepas: 'Wah, lepas! Pintar juga ikannya.', belut: ['Dapat! Ini mah lebih licin dari karang, Kang!', 'Hahaha, muka Teteh kena lumpur, nya?'], usir: 'Heh, berang-berang! Cari sendiri sana!', teh: 'Teteh dapat juga, Kang. Tangan pantai bisa metik teh, tuh!', semangat: 'Tahan, Kang! Jangan dipaksa!', lomba: 'Teteh sorak dari sini, Kang! Ayooo!',
+  wulan: { ajak: 'IKUT! Teteh sudah siap dari tadi, Kang! Baju sudah, panci sudah! Ke mana?', datang: 'Teteh datang, Kang! Teteh lari! Ada makanan?', pulang: 'Teteh pulang duluan, ya, Kang! Hari ini seru pisan!', capek: 'Kang, duduk dulu, yuk. Kaki Teteh protes, perut Teteh juga.', habis: 'Teteh ngantuk pisan, Kang… Pulang duluan, ya… hoaam.', ikan: ['DAPAT! Kang, lihat! Ini makan malam kita!', 'Wah, ikannya senyum! …Atau itu Teteh, ya?'], penuh: 'Coolernya penuh, Kang! Yang ini Teteh antar pulang, ya. Dadah!', lepas: 'Yah, lepas! Nggak apa-apa, dia pasti mau mandi dulu.', belut: ['Dapat! Hahaha, geli! Geli, Kang!', 'Muka Teteh kena lumpur, ya? Biarin, kostum monster rawa!'], usir: 'Heh, berang-berang! Kalau lapar bilang, jangan nyolong!', teh: 'Teteh dapat segenggam, Kang! Wanginya kayak pagi!', semangat: 'AYO, KANG! Tahan! Sedikit lagi!', lomba: 'Teteh sorak dari sini! AYO AKANG! Semuanya ikut sorak, ya!',
     L: ['Kang, lihat lapisan batunya. Itu dulu dasar laut, lho.', 'Biasanya Teteh yang bawa rombongan. Sekarang rombongannya cuma satu, tapi paling susah diatur, hehe.', 'Angin begini biasanya ikan lagi naik. Percaya sama Teteh.', 'Ada sampah sedikit, Teteh kantongi dulu, nya. Kebiasaan.'] },
   dewi: { ajak: 'Ayo, Mas! Tak bawa termos sekalian. Siapa tahu butuh kopi.', datang: 'Aku wis tekan, Mas!', pulang: 'Aku pulang duluan ya, Mas. Ojok kemalaman.', capek: 'Mas, leren sek yo. Kakiku pegel.', habis: 'Aku wis capek banget, Mas. Aku pulang duluan, ya.', ikan: ['Oleh, Mas! Aku oleh iwak!', 'Sabar menunggu kopi, sabar menunggu ikan. Podo ae ternyata.'], penuh: 'Cooler-nya penuh, Mas. Tak lepas lagi, yo.', lepas: 'Walah, lepas, Mas!', belut: ['Waduh, lunyu! Tapi dapat, Mas!', 'Iki enak dibuat belut penyet, Mas.'], usir: 'Hus! Belut iki wis ono sing duwe!', teh: 'Aku barista kopi, tapi metik teh yo iso, Mas.', semangat: 'Alon-alon, Mas! Ojok dipaksa!', lomba: 'Aku dadi suporter ae, Mas. Semangat, rek!', bekal: 'Mas, iki tak gawakno cemilan. Simpan di tas, yo.',
     L: ['Enak yo, Mas, jalan tanpa dengar mesin kopi.', 'Nanti malam kamu yang masak, aku yang bikin minum. Adil, kan?', 'Ambune tanah habis hujan iku mirip kopi baru digiling, Mas.', 'Kalau ada warung lucu, mampir ya. Aku mau lihat cara mereka bikin kopi.'] },
@@ -15420,9 +15517,9 @@ const iktBmTxt = id => { const I = iktS(), h = IKT_KERJA[id][0].map(d => HARI[d]
 // selama ikut, dia tidak ada di tempat biasanya
 { const _s = spouseSpot; spouseSpot = function (id) { if (iktBersama(id)) return null; const s = _s(id); if (s || !loveIs(id) || !homeOwn() || iktKerjaHari(id) || jwOut0(id) || (campState().tent && scene === (campState().tent.site || 'camp'))) return s;
     const [hx, hy] = spouseHomeSpot(); return { scene: 'rumah', x: hx * SS, y: hy * SS, sc: y => rmScale(y) * 1.12 }; }; } // hari libur: siang juga di rumah
-function jwOut0(id) { const J = JW[id], m = G.minute; return !!(J && jwDay(id) && m >= J.from * 60 && m < J.to * 60 && !isRaining()); }
+function jwOut0(id) { const J = JW[id], m = G.minute; return !!(J && jwDay(id) && m >= J.from * 60 && m < J.to * 60 && (!isRaining() || J.sc === 'tokokue' || J.sc === 'distro')); }
 { const _o = jwOut; jwOut = function (id) { return iktBersama(id) ? false : _o(id); }; const _p = pasOn; pasOn = function (id) { return iktBersama(id) ? false : _p(id); }; }
-const IKT_LOK = { situ: 'camp', teh: 'camp', puncak: 'hutan', kavling: 'dermaga', warung: 'hub', kafe: 'pantai', rumah: 'sigura', kebun: 'sigura', lebak: 'lembur', galatama: 'lembur', selam: 'susur', kayak: 'bedul', patroli: 'bedul', laut: 'sendangbiru', gatra: 'sendangbiru', tigawarna: 'sendangbiru', homestay: 'sendangbiru', pabrik: 'sendangbiru', penyetan: 'kawi', rooftop: 'kawi', showroom: 'kawi', minimarket: 'kawi', kontrak: 'kawi', akbar: 'kawi', kawung: 'hub', klinik: 'hub', kos: 'hub', tokopancing: 'hub', tokobuku: 'hub', distro: 'hub', stasiun: 'hub' };
+const IKT_LOK = { situ: 'camp', teh: 'camp', puncak: 'hutan', kavling: 'dermaga', warung: 'hub', kafe: 'pantai', rumah: 'sigura', kebun: 'sigura', lebak: 'lembur', galatama: 'lembur', selam: 'susur', kayak: 'bedul', patroli: 'bedul', laut: 'sendangbiru', gatra: 'sendangbiru', tigawarna: 'sendangbiru', homestay: 'sendangbiru', pabrik: 'sendangbiru', penyetan: 'kawi', rooftop: 'kawi', showroom: 'kawi', minimarket: 'kawi', kontrak: 'kawi', akbar: 'kawi', kawung: 'hub', tokokue: 'hub', klinik: 'hub', kos: 'hub', tokopancing: 'hub', tokobuku: 'hub', distro: 'hub', stasiun: 'hub' };
 { const _f = friendNow; friendNow = function (id) { if (!iktBersama(id)) return _f(id); const s = scene === 'perahu' ? { situ: 'camp', pantai: 'pantai', sarangan: 'sarangan', leuwi: 'hutan', bakau: 'bedul', laut: 'sendangbiru', galatama: 'lembur', akbar: 'kawi' }[fishing.loc] || 'dermaga' : IKT_LOK[scene] || scene; return [MAP_LOC[s] ? s : 'dermaga', 'Jalan bareng Dambi', true]; }; }
 // ---- keadaan tiap 0,4 detik: datang, pulang, tenaga
 function iktTick() { if (!G || scene === 'title' || !loadDone) return; const id = iktId(); if (!id) { IK.on = false; return; } iktMuat(id); const I = iktS(), t = absMin();
@@ -15525,9 +15622,9 @@ function iktJendela(c, bx, by, bw, bh, car, t) { if (!IK.on) return; const I = I
 // =====================================================================
 const IK2_MAX = { kayu: 3, alam: 2 }, ik2Alam = () => iktId() === 'katya' ? 4 : IK2_MAX.alam;
 const IK2_KATA = {
-  rani: { kapal: 'Pegangan dulu, baru foto-foto!', resto: 'Aku ambil alih meja, kamu fokus masak!', restoCapek: 'Aku duduk sebentar ya, Dam. Nanti lanjut.', kebun: ['Semua sudah minum!', 'Aku siram yang ini, ya.'], kayu: ['Dapat kayu! Kering, lho.', 'Ini cukup buat semalaman.'], masak: 'Aku yang kipas, kamu yang balik.', alam: ['Ini bisa dimakan, kan? Kan?', 'Dam, aku nemu ini!'], laut: ['Aku dapat juga! Dari laut lepas!', 'Lihat ukurannya, Dam!'], darat: 'Malam-malam di laut aku nggak berani, Dam. Aku tunggu di darat, ya.' },
-  nirmala: { kapal: 'Bismillah. Pelan-pelan nya, A.', resto: 'Teteh yang antar, nya, A. Aa di dapur saja.', restoCapek: 'Teteh istirahat sakedap, nya, A.', kebun: ['Sok, diminum pelan-pelan.', 'Yang ini haus pisan, A.'], kayu: ['Kayunya kering, A. Alhamdulillah.', 'Teteh bawa yang kecil-kecil, nya.'], masak: 'Teteh jaga apinya, A.', alam: ['A, ini daun kesukaan Ibu!', 'Lihat, A, Teteh nemu ini.'], laut: ['Alhamdulillah, dari laut, A!', 'Berat pisan narikna, A!'], darat: 'Kalau sampai malam Teteh tunggu di darat saja, nya, A. Hati-hati.' },
-  wulan: { kapal: 'Gas, Kang! Angin laut, aku pulang!', resto: 'Siap, Kang! Meja biar Teteh yang pandu!', restoCapek: 'Teteh ngaso dulu, Kang. Lima menit!', kebun: ['Basah semua! Mantap!', 'Giliran kamu, cabai kecil!'], kayu: ['Kayu dapat, Kang! Enteng ini mah.', 'Nih, buat api unggun!'], masak: 'Kipas terus, Kang, jangan padam!', alam: ['Kang! Teteh nemu harta karun!', 'Ini enak ditumis, Kang.'], laut: ['Hahaha! Laut mah rumah Teteh!', 'Naik, Kang! Gede!'], darat: 'Malam mah Teteh jaga darat, Kang. Pulangnya utuh, nya!' },
+  rani: { kapal: 'Anginnya enak! Aku pegangan kuat-kuat, kok.', resto: 'Aku antar pesanannya, ya. Kamu masak dengan tenang.', restoCapek: 'Aku duduk sebentar ya, Dam. Nanti kubantu lagi.', kebun: ['Selamat minum, semuanya.', 'Kamu juga haus, ya? Ini.'], kayu: ['Kayunya kering. Terima kasih, pohon.', 'Ini cukup untuk semalaman, Dam.'], masak: 'Aku kipas apinya. Wanginya sudah enak sekali.', alam: ['Dam, ini bisa dimakan? Boleh kucoba?', 'Lihat, aku menemukan ini!'], laut: ['Aku dapat! Dari laut sebesar ini!', 'Berat sekali. Tapi aku kuat, aku sudah makan.'], darat: 'Malam di laut aku belum berani, Dam. Aku tunggu di darat, dengan makanan hangat.' },
+  nirmala: { kapal: 'B-bismillah. Teteh pegangan, A.', resto: 'Teteh yang antar, nya, A. Teteh… sudah latihan tersenyum.', restoCapek: 'Maaf, A, Teteh duduk sebentar.', kebun: ['Sok, diminum pelan-pelan, nya.', 'Yang ini pemalu. Teteh siram pelan-pelan.'], kayu: ['Kayunya kering, A. Ini, buat Aa.', 'Teteh bawa yang kecil-kecil, nya.'], masak: 'Teteh jaga apinya, A. Jangan khawatir.', alam: ['A… ini boleh dimakan, kan?', 'Lihat, A. Teteh menemukan ini.'], laut: ['D-dari laut, A! Teteh dapat!', 'Berat… tapi Teteh tidak lepaskan!'], darat: 'Teteh tunggu di darat, nya, A. Lampunya Teteh nyalakan terus sampai Aa pulang.' },
+  wulan: { kapal: 'Wuhuuu! Anginnya bikin lapar, Kang!', resto: 'Siap, Kang! Meja biar Teteh yang urus. Semua harus kenyang!', restoCapek: 'Teteh duduk lima menit, Kang. Wanginya bikin lemas.', kebun: ['Minum yang banyak, calon sup!', 'Cepat besar, ya, cabai kecil!'], kayu: ['Dapat kayu, Kang! Kering, bagus pisan!', 'Nih, buat api unggun!'], masak: 'Teteh kipas! Aduh, wanginya… sudah matang belum? Sekarang?', alam: ['Kang! Teteh nemu bahan sup!', 'Ini bisa dimakan! Teteh yakin! Hampir yakin!'], laut: ['HAHAHA! Besar pisan! Muat di panci nggak, ya?', 'Naik, Kang! Kita pesta!'], darat: 'Malam ini Teteh jaga darat, Kang. Pulangnya Teteh tunggu pakai sup panas!' },
   dewi: { kapal: 'Budhal, Mas! Ojok banter-banter.', resto: 'Tak bantu nganter, Mas. Kamu di kompor ae.', restoCapek: 'Leren sek, Mas. Kakiku protes.', kebun: ['Wis, kabeh wis ngombe.', 'Iki tak siram, yo.'], kayu: ['Kayune garing, Mas. Pas!', 'Nih, buat nyeduh kopi nanti.'], masak: 'Genine tak jogo, Mas.', alam: ['Mas, aku nemu iki!', 'Ambune seger, Mas.'], laut: ['Oleh, Mas! Iwak laut!', 'Abot, Mas! Tapi oleh!'], darat: 'Nek bengi aku ngenteni nang darat ae, Mas. Ati-ati.' },
   katya: { kapal: 'Anginnya enak. Saya tidak takut. Hanya memegang tiang.', resto: 'Meja satu sampai tiga, saya. Kamu masak. Efisien.', restoCapek: 'Saya duduk lima menit. Ini strategi, bukan capek.', kebun: ['Minum. Kamu juga. Dan kamu.', 'Nomor tiga haus. Saya tahu.'], kayu: ['Kayu kering. Kualitas baik.', 'Di Karelia ini hanya cukup sepuluh menit.'], masak: 'Apinya saya yang atur. Saya lahir di musim dingin.', alam: ['Rybka! Lihat! …Ekhm. Ada temuan.', 'Yang ini bisa dimakan. Sudah saya teliti.'], laut: ['DAPAT! Kakek, lihat!', 'Dia berat. Saya lebih keras kepala.'], darat: 'Malam di laut untuk kalian saja. Saya menunggu di darat. Jangan lama.' } };
 for (const id in IK2_KATA) Object.assign(IKT_KATA[id], IK2_KATA[id]);
@@ -15812,16 +15909,16 @@ function endingPanels(kind) {
 const CONTACTS = { juri: { name: 'Rasa-Rasa (penilaian)', ic: '⭐' }, ooh: { name: 'Bu Haji Ooh (ibu kos)', ic: '🧕' }, ibu: { name: 'Ibu', ic: '👩' }, rani: { name: 'Rani (rekan kantor)', ic: '👩‍💼' }, hendra: { name: 'Pak Hendra (Atasan)', ic: '👔' }, dadang: { name: 'Mang Dadang (Warung)', ic: '👨‍🍳' }, odo: { name: 'Abah Odo (Saung)', ic: '🧑‍🌾' }, dimas: { name: 'Kang Dimas', ic: '📷' } };
 const MSGS = [
   { id: 'ibu1', from: 'ibu', when: () => true, text: 'Le, wis tekan Saguling? Ojo lali maem yo. Salam buat Mang Ujang, sama Budhe juga.' },
-  { id: 'rani1', from: 'rani', when: () => G.day >= G.cuti.start + 1, text: 'Dam! Kantor sepi tanpa kamu wkwk. Kirim foto ikan dong 🐟' },
-  { id: 'rani2', from: 'rani', when: () => Object.keys(G.dex || {}).length >= 3, text: 'Serius itu kamu yang mancing?? Aku jadi pengen cuti juga 😭' },
+  { id: 'rani1', from: 'rani', when: () => G.day >= G.cuti.start + 1, text: 'Dam, kursimu kosong, jadi aku titip tanaman kecil di situ supaya nggak sepi. Selamat istirahat, ya. Kalau sempat, kirim foto ikan 🐟' },
+  { id: 'rani2', from: 'rani', when: () => Object.keys(G.dex || {}).length >= 3, text: 'Itu sungguh kamu yang menangkap? Hebat sekali, Dam! Di foto itu kamu senyum. Aku jarang lihat yang seperti itu di kantor.' },
   { id: 'ibu2', from: 'ibu', when: () => (G.stars || 1) >= 2, text: 'Ibu dengar warung tempat kamu bantu makin laris. Ibu bangga, Le.' },
   { id: 'dadang0', from: 'dadang', when: () => G.day >= G.cuti.start + 5, text: `Nak Dambi, kalau mau hidup dari mancing, usahamu harus kuat dulu. Kumpulkan 🎯 ${USAHA_TARGET} Poin Usaha sebelum cuti habis (cek di HP).` },
   { id: 'hendra1', from: 'hendra', when: () => G.day >= G.cuti.start + 20, text: 'Dambi, semoga cutinya menyenangkan. Istirahat yang cukup ya, proyek Q1 menunggu.' },
-  { id: 'rani3', from: 'rani', when: () => isUnlocked('pantai') && !devOn(), text: 'Ciletuh?! Itu kan geopark! Kamu sekarang influencer mancing ya 😂' },
+  { id: 'rani3', from: 'rani', when: () => isUnlocked('pantai') && !devOn(), text: 'Ciletuh! Katanya indah sekali. Hati-hati di laut, ya. Jangan lupa makan, jangan cuma ingat umpan.' },
   { id: 'ibu3', from: 'ibu', when: () => G.money >= 1000000, text: 'Kamu kirim uang ke Ibu? Walah… simpan juga buat dirimu ya, Le.' },
-  { id: 'rani4', from: 'rani', when: () => (G.staff || []).length >= 1, text: 'Hah, kamu udah punya pegawai?? Bos Dambi 🫡' },
+  { id: 'rani4', from: 'rani', when: () => (G.staff || []).length >= 1, text: 'Kamu sudah punya pegawai! Aku yakin mereka betah. Dulu anak magang saja pada mencari kamu kalau bingung.' },
   { id: 'hendra2', from: 'hendra', when: () => cutiLeft() <= 10, text: 'Sisa cutimu tinggal 10 hari. Saya harap kamu siap kembali.' },
-  { id: 'rani5', from: 'rani', when: () => cutiLeft() <= 5, text: 'Dam, jujur… kamu kelihatan jauh lebih bahagia di foto-foto itu. Pikirin baik-baik ya.' },
+  { id: 'rani5', from: 'rani', when: () => cutiLeft() <= 5, text: 'Dam, aku mau jujur. Di foto-foto itu kamu kelihatan bahagia. Apa pun yang kamu pilih nanti, aku di pihakmu.' },
   { id: 'ibu4', from: 'ibu', when: () => cutiLeft() <= 3, text: 'Apa pun keputusanmu nanti, Ibu dukung. Sing penting kowe sehat lan seneng, Le.' },
 ];
 const unreadMsgs = () => (G.msgs || []).filter(m => !m.read).length;
@@ -15980,26 +16077,26 @@ function badgeCheck() {
 setInterval(() => { try { if (!menuOpen) badgeCheck(); } catch (e) {} }, 3000);
 // =====================================================================
 //  CALON PASANGAN (Tahap 2, 27 Des 2026; Katya ditambah v601): 5 perempuan dewasa seumuran Dambi (±27 th) — Rani (rekan kantor Jakarta),
-//  Teh Nirmala (guru SD Saguling), Teh Wulan (pemandu Geopark Ciletuh), Mbak Dewi (barista Kopi Pojok, Malang).
+//  Teh Nirmala (guru SD Saguling), Teh Kirana (pemandu Geopark Ciletuh), Mbak Dewi (barista Kopi Pojok, Malang).
 //  Keakraban ♥ 0–10 seperti teman lain, adegan ♥2/4/6/8. Kencan & lamaran = Tahap 3.
 // =====================================================================
 const PASANGAN = ['rani', 'nirmala', 'wulan', 'dewi', 'katya'];
 for (const n of PASANGAN) FEM_F.add(n);
 Object.assign(FRIENDS, {
-  rani:    { name: 'Rani',        ic: '👩‍💼', face: 'assets/npc/pas_rani_potret.webp', role: 'Rekan kantor dari Jakarta', where: 'Area Camping Situ, akhir pekan (setelah sering dikirimi foto)', day: 6, cand: 1, from: 'Jakarta' },
-  nirmala: { name: 'Teh Nirmala', ic: '📚', face: 'assets/npc/pas_nirmala_potret.webp', role: 'Guru SD di Saguling', where: 'Dermaga Saguling, sore 15:30–18:00 (Minggu juga pagi)', day: 2, cand: 1, from: 'Saguling' },
-  wulan:   { name: 'Teh Wulan',   ic: '🗺️', face: 'assets/npc/pas_wulan_potret.webp', role: 'Pemandu Geopark Ciletuh', where: 'Susur Pantai Ciletuh, dekat tebing (08:00–16:00, Senin libur)', day: 4, cand: 1, from: 'Ciletuh' },
+  rani:    { name: 'Rani',        ic: '👩‍💼', face: 'assets/npc/pas_rani_potret.webp', role: 'Rekan kantor dari Jakarta', where: 'Area Camping Situ, akhir pekan (setelah sering dikirimi foto); hobinya di Toko Kue Kenanga', day: 6, cand: 1, from: 'Jakarta' },
+  nirmala: { name: 'Teh Nirmala', ic: '📚', face: 'assets/npc/pas_nirmala_potret.webp?n2', role: 'Guru SD di Saguling yang pemalu', where: 'Dermaga Saguling, sore 15:30–18:00 (Minggu juga pagi)', day: 2, cand: 1, from: 'Saguling' },
+  wulan:   { name: 'Teh Kirana',  ic: '🎭', face: 'assets/npc/pas_wulan_potret.webp', role: 'Pemandu Geopark Ciletuh, pecinta kostum & kemah', where: 'Susur Pantai Ciletuh, dekat tebing (08:00–16:00); Senin berkemah di Area Camping Situ; sepulang kerja sering ke Distro Kawung Clothing', day: 4, cand: 1, from: 'Ciletuh' },
   dewi:    { name: 'Mbak Dewi',   ic: '☕', face: 'assets/npc/pas_dewi_potret.webp', role: 'Barista Kopi Pojok, Malang', where: 'Jalan Kawi, depan Kopi Pojok (07:00–20:00, Rabu libur)', day: 3, cand: 1, from: 'Malang' },
   katya:   { name: 'Katya',       ic: '🌿', face: 'assets/npc/pas_katya_potret.webp', role: 'Peneliti tumbuhan dari Rusia', where: 'Kebon Kawung, dekat Kos Pondok Kawung (06:30–09:30 & 15:00–18:30, Senin & Kamis di herbarium)', day: 6, cand: 1, from: 'Karelia, Rusia' },
 });
-Object.assign(SPK, { ra: { name: 'Rani', face: FRIENDS.rani.face }, ni: { name: 'Teh Nirmala', face: FRIENDS.nirmala.face }, wu: { name: 'Teh Wulan', face: FRIENDS.wulan.face }, de: { name: 'Mbak Dewi', face: FRIENDS.dewi.face }, ky: { name: 'Katya', face: FRIENDS.katya.face } });
+Object.assign(SPK, { ra: { name: 'Rani', face: FRIENDS.rani.face }, ni: { name: 'Teh Nirmala', face: FRIENDS.nirmala.face }, wu: { name: 'Teh Kirana', face: FRIENDS.wulan.face }, de: { name: 'Mbak Dewi', face: FRIENDS.dewi.face }, ky: { name: 'Katya', face: FRIENDS.katya.face } });
 // tempat berdiri (koordinat P scene itu) + fungsi skala orang
 const PAS_SPOT = {
   nirmala: { scene: 'dermaga', x: 520, y: 640, sc: y => dermagaScale(y) },
   rani:    { scene: 'camp', x: 990 * SS, y: 1085 * SS, sc: y => campScale(y) },
   wulan:   { scene: 'susur', x: 2700 * SS, y: 640 * SS, sc: y => ssScale(y) },
   dewi:    { scene: 'kawi', x: 965 * SS, y: 700 * SS, sc: y => kwScale(y) },
-  katya:   { scene: 'kawung', x: 1490 * SS, y: 648 * SS, sc: y => kkScale(y) },
+  katya:   { scene: 'kawung', x: 1700 * SS, y: 648 * SS, sc: y => kkScale(y) },
 };
 const raniCome = () => (G.raniPhoto || 0) >= 3 || G.day >= ((G.cuti && G.cuti.start) || 1) + 12;
 function pasOn(id) { // sedang ada di tempatnya?
@@ -16019,7 +16116,7 @@ function pasNow(id) { // untuk Peta Tokoh: [lokasi, kegiatan, aktif]
   const on = pasOn(id), w = dow(G.day);
   { const sp = spouseSpot(id); if (sp) return sp.scene === 'rumah' ? ['sigura', 'Di rumah, Jl. Sigura-gura 21', true] : [sp.scene, 'Menemani Dambi di tenda (kavling Dambi)', true]; }
   if (id === 'nirmala') return ['dermaga', on ? 'Membaca buku di tepi dermaga' : w <= 6 && G.minute >= 7 * 60 && G.minute < 13 * 60 ? 'Mengajar di SD (sore biasanya ke dermaga)' : 'Di rumah, memeriksa tugas murid', on];
-  if (id === 'wulan') return ['susur', on ? 'Memandu wisatawan di tebing geopark' : w === 1 ? 'Libur, membantu ibunya menjemur ikan' : 'Pulang ke kampung nelayan', on];
+  if (id === 'wulan') return ['susur', on ? 'Memandu wisatawan di tebing geopark' : w === 1 ? 'Libur, beres-beres tenda dan panci' : 'Pulang ke kampung nelayan', on];
   if (id === 'dewi') return ['kawi', on ? 'Meracik kopi di Kopi Pojok' : w === 3 ? 'Libur, belanja biji kopi ke Dampit' : 'Kopi Pojok sudah tutup', on];
   if (id === 'katya') return ['kawung', on ? 'Mencatat tumbuhan liar di trotoar Kebon Kawung' : (w === 1 || w === 4) && G.minute >= 9 * 60 && G.minute < 15 * 60 ? 'Menyusun koleksi daun di herbarium' : 'Di kamar kos, merapikan catatan', on];
   if (!raniCome()) return [null, 'Kerja di kantor Jakarta · kirimi foto dari HP › Album, siapa tahu dia ingin datang', false];
@@ -16039,12 +16136,12 @@ function pasCheck(sc) { // dipanggil di update scene; true kalau Dambi sedang de
   return false;
 }
 const PAS_LINES = {
-  rani: [['Dam! Akhirnya aku lihat sendiri tempat di foto-fotomu. Ternyata lebih bagus aslinya!', 2], ['Di Jakarta jam segini aku pasti masih rapat. Di sini? Aku lagi lihat capung. Bahagia sesederhana itu ternyata.', 1],
-    ['Kamu kelihatan beda, Dam. Lebih hidup. Dulu tiap lembur mukamu kayak printer macet.', 1], ['Aku belajar bikin api unggun dari video. Hasilnya… asap doang. Ajarin dong!', 0]],
-  nirmala: [['Oh, A Dambi. Punten, Teteh lagi baca. Tapi ngobrol mah boleh, sok calik di dieu.', 0], ['Murid Teteh tadi nanya, kenapa ikan teu tilelep. Teteh jawab: karena ikan pinter berenang. Hehe, padahal mah ada gelembung renangnya.', 1],
-    ['Sore di Saguling teh paling geulis. Cahayanya kayak kertas buku lama.', 0], ['A Dambi teh suka baca? Teteh lagi baca novel tentang nelayan. Cocok sama Aa, nya.', 1]],
-  wulan: [['Kang Dambi! Mau ikut tur? Gratis buat yang rajin mungut sampah, hehe.', 1], ['Batuan di sini umurnya puluhan juta tahun, Kang. Kita mah cuma numpang lewat sebentar.', 0],
-    ['Tadi ada turis nanya, curug ini airnya dari mana. Teteh jawab: dari hati yang tulus. Mereka percaya! Hahaha.', 1], ['Kulit Teteh jadi hideung kieu gara-gara tiap hari di pantai. Tapi Teteh bangga, ini tanda kerja.', 0]],
+  rani: [['Dam! Ternyata tempatnya lebih indah dari fotonya. Kamu nggak melebih-lebihkan sama sekali.', 1], ['Tadi ada capung hinggap di kotak kueku. Aku nggak berani bergerak. Rasanya terpilih.', 1],
+    ['Kamu kelihatan sehat, Dam. Syukurlah. Aku lega bisa melihatnya langsung.', 1], ['Aku bawa bolu susu. Ini untukmu. …Yang satu lagi juga untukmu. Yang empat untukku.', 2]],
+  nirmala: [['A-A Dambi… sok, calik. T-Teteh geser sedikit. Sedikit lagi. …Ini sudah ujung bangkunya.', 2], ['Murid Teteh bertanya kenapa ikan tidak tenggelam. Teteh jawab, karena dia tidak panik. Teteh ingin jadi seperti ikan, A.', 0],
+    ['Kalau A Dambi mancing, Teteh baca. Tidak perlu mengobrol juga… tidak apa-apa. Begini saja Teteh sudah senang.', 1], ['Teteh bawa teh hangat. C-cangkirnya dua. Kebetulan.', 2]],
+  wulan: [['Kang Dambi! Mau ikut tur? Hari ini pemandunya Kirana biasa. Yang penyu datang akhir pekan!', 1], ['Kang, garis tebing itu warnanya bagus pisan! Teteh mau cari kain yang persis begitu!', 1],
+    ['Ada turis malu-malu bilang suka batu. Teteh tanya semuanya, sampai dia cerita satu jam! Orang kalau cerita kesukaannya jadi ganteng dan cantik semua, Kang.', 1], ['Jari Teteh diplester tiga. Ini bekas jarum, bukan bekas kepiting. Kostumnya hampir jadi!', 0]],
   dewi: [['Mas Dambi! Arek Malang balik kampung, rek. Kopi tubruk Dampit, kayak biasa?', 1], ['Ojok lali, kopi sing enak iku sabar ngenteni. Kayak mancing, kan?', 0],
     ['Kemarin ada tamu minta kopi pakai susu oat, gula aren, es dikit, panas. Aku sampai bingung, iki kopi apa ramuan, hahaha.', 1], ['Ruko grafiti sebelah itu… beneran mau dijadikan rumah makan? Wah, nanti aku yang pasok kopinya ya.', 2]],
   katya: [['Selamat sore, Dambi. Saya sedang menghitung lumut. Jangan berdiri di atas nomor empat puluh dua.', 0], ['Di tembok ini ada sembilan jenis pakis. Sembilan! Orang-orang lewat begitu saja. Saya tidak mengerti.', 2],
@@ -16054,8 +16151,8 @@ function pasTalk(id) {
   { const s = sceneReady(id); if (s) return scenePlay(id, s); }
   if (talkAskMaybe(id)) return;
   const first = fTalk(id), L = PAS_LINES[id], [t, f] = L[(G.day + fHearts(id)) % L.length];
-  const more = fHearts(id) >= 6 ? `<div class="dlg-req">${id === 'dewi' ? '"Mampir terus ya, Mas. Kopi pojok rasanya beda kalau kamu ada."' : id === 'rani' ? '"Aku senang kamu memilih jalan ini, Dam."' : '"Hatur nuhun sudah sering nemenin, nya."'}</div>` : '';
-  const wed = loveIs(id), line = wed ? { rani: 'Dam, nanti malam kita masak bareng di tenda ya. Aku yang jaga apinya, kamu yang bakar ikannya.', nirmala: 'A, jangan lupa makan siang, nya. Teteh tunggu di tenda nanti malam.', wulan: 'Kang! Hari ini angin bagus, ikan pasti banyak. Semangat, suamiku!', dewi: 'Mas, nanti malam aku bawa kopi ke tenda. Jangan pulang kemaleman, ya.', katya: 'Jangan pulang terlalu malam. Supnya nanti dingin. Supnya, bukan saya.' }[id] : t;
+  const more = fHearts(id) >= 6 ? `<div class="dlg-req">${id === 'dewi' ? '"Mampir terus ya, Mas. Kopi pojok rasanya beda kalau kamu ada."' : id === 'rani' ? '"Terima kasih sudah datang. Aku senang sekali. Sungguh."' : '"Hatur nuhun sudah sering nemenin, nya."'}</div>` : '';
+  const wed = loveIs(id), line = wed ? { rani: 'Dam, nanti malam kita makan berdua, ya. Aku jaga apinya, kamu bakar ikannya. Penutupnya sudah kusiapkan.', nirmala: 'Aa… hati-hati, nya. Kalau ada apa-apa, panggil Teteh. Teteh pasti datang.', wulan: 'Akang! Hari ini pulangnya jangan telat, Teteh masak sup. Kalau telat, supnya… Teteh nggak janji masih ada!', dewi: 'Mas, nanti malam aku bawa kopi ke tenda. Jangan pulang kemaleman, ya.', katya: 'Jangan pulang terlalu malam. Supnya nanti dingin. Supnya, bukan saya.' }[id] : t;
   friendChat(id, (first ? '' : '<i>(sudah ngobrol hari ini)</i> ') + line + (wed ? '' : more) + loveBekal(id), wed ? 1 : f, [...loveActs(id), ...(id === 'dewi' && pasOn('dewi') && scene === 'kawi' ? [['☕ Pesan kopi', 'green', () => kwEat('kopi')]] : [])]);
 }
 // hadiah kesukaan
@@ -16065,27 +16162,27 @@ GIFT_PREF.wulan = it => it.k === 'fish' ? (FISH[it.key].laut ? (isRare(it.key) ?
 GIFT_PREF.dewi = it => it.k === 'dish' ? (['pecak', 'sambal', 'goreng', 'tongkolbalado'].includes(it.key) ? 3 : ['asin', 'pindang'].includes(it.key) ? 2 : 1) : (FISH[it.key].sar ? 2 : it.key === 'red_devil' ? -1 : 1);
 GIFT_PREF.katya = it => it.k === 'dish' ? (['lalapan', 'pepes', 'sayurasem', 'sayurlodeh', 'tumiskangkung'].includes(it.key) ? 3 : 2) : it.key === 'red_devil' ? -1 : isRare(it.key) ? 2 : 1;
 Object.assign(GIFT_SAY, {
-  rani: { 3: 'Hah, ini kamu yang masak?! Enak banget, Dam! Aku foto dulu buat story, eh, buat kenangan aja deh.', 2: 'Wah, makasih, Dam! Seriusan perhatian banget.', 1: 'Hehe, makasih ya. Aku bawa pulang ke Jakarta deh.', '-1': 'Eh… makasih, Dam. Tapi aku nggak tahu cara masaknya, hehe.' },
-  nirmala: { 3: 'Aduh, A Dambi… ini kesukaan Teteh pisan. Kok tahu? Hatur nuhun, nya.', 2: 'Hatur nuhun, A. Nanti Teteh bagi sama ibu di rumah.', 1: 'Hatur nuhun, A Dambi.', '-1': 'Ikan ini mah hama, A… kasihan ikan lain. Tapi niatnya Teteh terima, nya.' },
-  wulan: { 3: 'Wah, juara! Ini mah rezeki laut kelas satu, Kang! Teteh senang pisan!', 2: 'Seger! Nanti dibakar bareng bapak, ah.', 1: 'Makasih, Kang. Ikan darat mah jarang Teteh makan, hehe.', '-1': 'Hmm, makasih, Kang.' },
+  rani: { 3: 'Wah! Ini untukku? …Enak sekali, Dam. Aku sampai lupa mau bilang apa. Terima kasih banyak!', 2: 'Terima kasih, Dam! Kamu perhatian sekali.', 1: 'Terima kasih, ya. Kubawa pulang baik-baik.', '-1': 'Terima kasih, Dam. Aku belum tahu cara memasaknya, tapi akan kucari tahu.' },
+  nirmala: { 3: 'I-ini… untuk Teteh? Kesukaan Teteh… Aa ingat? T-Teteh harus duduk dulu.', 2: 'Hatur nuhun, A… Teteh jaga baik-baik, nya.', 1: 'T-terima kasih, A Dambi.', '-1': 'Ikan ini… sebenarnya hama, A. T-tapi dari Aa. Teteh terima, nya.' },
+  wulan: { 3: 'WAAAH! Buat Teteh?! Beneran?! Kang, kita makan sekarang, ya! Sekarang!', 2: 'Asyik! Ini Teteh bawa kemah Senin nanti. Makasih, Kang!', 1: 'Makasih, Kang! Semua makanan itu teman Teteh!', '-1': 'Makasih, Kang! Hmm… nanti Teteh cari tahu cara masaknya!' },
   dewi: { 3: 'Wuenak polll! Iki sambel-e pas, Mas. Kamu pancen arek Malang tulen!', 2: 'Suwun, Mas Dambi. Tak makan pas istirahat ya.', 1: 'Wah, suwun lho, Mas.', '-1': 'Waduh… Red Devil, Mas? Iku ikan nakal, hehe. Tapi suwun.' },
   katya: { 3: 'Ini… daunnya segar, sambalnya jujur. Saya hanya lapar, jangan salah paham! …Ochen vkusno. (Rusia: "enak sekali")', 2: 'Terima kasih. Kebetulan saya belum makan. Kebetulan saja.', 1: 'Terima kasih. Saya… akan menggambarnya dulu.', '-1': 'Spesies pendatang yang merusak. Saya terima sebagai barang bukti.' },
 });
 Object.assign(TALK_Q, {
   rani: [
-    ['Dam, kamu nyesel nggak sih ambil cuti besar?', 0, [['Nggak sama sekali. Ini keputusan terbaikku.', 2, 'Kelihatan kok. Matamu nggak capek lagi. Aku ikut senang.', 1], ['Kadang takut juga, sih.', 2, 'Wajar, Dam. Berani takut itu juga berani, tahu.', 0], ['Ya… lumayan lah.', 0, 'Lumayan? Fotomu tiap hari senyum terus, lho.', 1]], 'rani1'],
-    ['Kalau aku pindah kerja ke tempat kayak gini, aneh nggak?', 0, [['Nggak aneh. Kamu cocok kok di alam.', 2, 'Serius? Duh, jangan bikin aku kepikiran beneran ya.', 1], ['Coba dulu pas libur, Ran.', 1, 'Iya juga. Pelan-pelan, kayak kamu dulu.', 0], ['Di sini nggak ada mal, lho.', 0, 'Hahaha, justru itu bagusnya!', 1]]],
-    ['Makanan apa yang paling kamu kangenin dari Jakarta?', 0, [['Nasi uduk dekat kantor.', 2, 'YA AMPUN sama! Yang sambal kacangnya banyak itu kan!', 1], ['Nggak ada, di sini lebih enak.', 1, 'Dasar pengkhianat kuliner, hahaha.', 1], ['Kopi sachet pantry.', 0, 'Itu mah bukan kangen, itu trauma, Dam.', 1]]],
+    ['Dam, kamu pernah menyesal ambil cuti besar?', 0, [['Nggak sama sekali. Ini keputusan terbaikku.', 2, 'Aku senang mendengarnya. Sungguh. Matamu juga bilang begitu.', 1], ['Kadang takut juga, sih.', 2, 'Takut tapi tetap berjalan, itu yang namanya berani. Aku kagum, Dam.', 1], ['Ya… lumayan lah.', 0, 'Lumayan? Tapi di semua fotomu, kamu tersenyum.', 0]], 'rani1'],
+    ['Kalau aku pindah kerja ke kota dekat sini, menurutmu bagaimana?', 0, [['Bagus. Kamu cocok di sini.', 2, 'Terima kasih. Aku akan ingat kalimat itu waktu aku ragu.', 1], ['Coba dulu pas libur, Ran.', 1, 'Benar juga. Pelan-pelan, sambil kenalan dengan toko kuenya.', 0], ['Di sini nggak ada mal, lho.', 0, 'Nggak apa-apa. Ada surabi?', 1]]],
+    ['Kalau cuma boleh makan satu kue seumur hidup, kamu pilih apa?', 0, [['Kue apa saja, asal dimakan berdua.', 2, '…Curang. Itu jawaban yang bagus sekali.', 2], ['Kue balok, yang lumer.', 2, 'Kita sehati! Tengahnya itu, ya? Tengahnya!', 1], ['Aku nggak terlalu suka kue.', 0, 'Oh. …Nggak apa-apa. Berarti bagianmu boleh untukku?', 1]]],
   ],
   nirmala: [
-    ['A Dambi teh lebih suka buku atau film?', 0, [['Buku, Teh. Imajinasinya lebih luas.', 2, 'Sami! Teteh juga. Nanti Teteh pinjamkan novel kesukaan Teteh, nya.', 1], ['Film, biar nggak ngantuk.', 0, 'Hihi, jujur pisan. Teu nanaon, A.', 1], ['Dua-duanya, tergantung suasana.', 1, 'Bijak, A. Kayak Pak Kepala Sekolah.', 0]], 'nir1'],
-    ['Murid Teteh pengin jadi nelayan kayak A Dambi. Teteh harus jawab apa?', 0, [['Bilang semua kerja itu mulia kalau dijalani jujur.', 2, 'Masya Allah… itu jawaban yang Teteh cari. Hatur nuhun, A.', 1], ['Bilang sekolah dulu yang rajin.', 1, 'Leres. Ilmu dulu, baru ikan, hehe.', 0], ['Bilang jangan, capek.', 0, 'Ih, A Dambi mah… padahal Aa kelihatan bahagia.', 0]]],
-    ['Kalau hujan sore-sore, A Dambi ngapain?', 0, [['Ngopi sambil dengar suara hujan.', 2, 'Romantis, nya… eh, maksud Teteh, menenangkan.', 2], ['Tetap mancing, ikan banyak!', 1, 'Hihi, dasar nelayan.', 1], ['Tidur.', 0, 'Jujur pisan, A.', 1]]],
+    ['A-Aa lebih suka orang yang ramai… atau yang pendiam?', 0, [['Yang pendiam. Rasanya tenang.', 2, '…! B-begitu, nya. Teteh mau ambil minum dulu. Sebentar.', 2], ['Yang mana saja, asal tulus.', 2, 'Aa memang dari dulu begitu. Eh. T-tidak ada apa-apa.', 1], ['Yang ramai, biar seru.', 0, 'Oh… nanti Teteh coba latihan bersuara, A.', 2]], 'nir1'],
+    ['Murid Teteh takut maju ke depan kelas. Teteh harus bilang apa, nya?', 0, [['Takut boleh, asal tetap melangkah.', 2, 'Masya Allah… kalimat itu mau Teteh simpan. Untuk murid. Untuk Teteh juga.', 1], ['Temani saja sampai dia siap.', 2, 'Iya… ditemani itu rasanya hangat. Teteh tahu.', 2], ['Suruh saja maju.', 0, 'K-kasihan, A. Lututnya pasti gemetar.', 0]]],
+    ['Kalau ada yang menunggu A Dambi lama sekali, tapi tidak pernah bilang… Aa marah tidak?', 0, [['Nggak. Aku malah ingin minta maaf.', 2, 'T-tidak usah! Yang menunggu itu senang, kok. …Kata orangnya.', 2], ['Kenapa nggak bilang saja?', 1, 'Mungkin… suaranya terlalu kecil, A.', 2], ['Siapa yang mau menunggu aku?', 1, '…Ada, A. Pasti ada.', 1]]],
   ],
   wulan: [
-    ['Kang, berani nggak loncat dari batu karang itu ke laut?', 0, [['Berani, asal Teteh yang pandu.', 2, 'Hahaha, gombal! Tapi oke, Teteh pegang janji itu.', 2], ['Nggak, aku sayang nyawa.', 1, 'Pinter. Laut harus dihormati, Kang.', 1], ['Sekarang juga!', 0, 'Eh eh, jangan! Itu lagi pasang, bahaya!', 0]], 'wul1'],
-    ['Menurut Kang Dambi, apa yang paling indah di Ciletuh?', 0, [['Matahari terbenam di balik tebing.', 2, 'Bener! Teteh nggak pernah bosan lihat itu.', 1], ['Ikannya, hehe.', 1, 'Dasar pemancing, hahaha.', 1], ['Pemandunya.', 1, '…Kang Dambi teh suka bercanda, nya. Ih.', 2]]],
-    ['Kalau Teteh bikin tur khusus mancing, Kang Dambi mau bantu?', 0, [['Mau banget, bareng kita bikin.', 2, 'Deal! Kita jadi tim, nya.', 1], ['Boleh, asal dibayar ikan.', 1, 'Hahaha, gampang!', 1], ['Aku sibuk, Teh.', 0, 'Oh… nya teu nanaon.', 0]]],
+    ['Kalau Akang boleh jadi siapa saja sehari, mau jadi siapa?', 0, [['Jadi diri sendiri saja.', 2, 'Kang… itu jawaban paling keren! Teteh nggak perlu jahit apa-apa!', 2], ['Jadi raja laut!', 2, 'SIAP! Teteh ukur bahunya sekarang! Jubahnya biru, ya!', 1], ['Ah, itu kan mainan anak-anak.', 0, 'Hehe, justru itu. Anak-anak tahu caranya senang, Kang.', 0]], 'wul1'],
+    ['Kang, menurut Akang, hobi yang dianggap aneh sama orang itu harus disembunyikan?', 0, [['Nggak. Selama nggak merugikan orang.', 2, 'BETUL! Kang, Teteh mau tepuk tangan! Sebentar! …Nah, sudah!', 1], ['Ceritakan ke orang yang tepat dulu.', 2, 'Hmm… itu juga bagus. Teteh senang Akang mau dengar cerita Teteh.', 2], ['Sembunyikan saja, biar aman.', 0, 'Kalau begitu Teteh jadi tempat amannya, ya. Akang boleh cerita apa saja.', 0]]],
+    ['Kostum Teteh berikutnya enaknya apa, ya?', 0, [['Putri laut dari Ciletuh.', 2, 'WAAA! Roknya ombak! Mahkotanya karang! Teteh sudah kebayang!', 1], ['Ikan kakap.', 1, 'Hahaha! Siripnya gimana duduknya, Kang?!', 1], ['Apa saja. Teteh selalu cocok.', 2, '…Kang! Aba-aba! Sudah Teteh bilang, pakai aba-aba!', 2]]],
   ],
   dewi: [
     ['Mas, kopi favoritmu apa? Aku mau ingat-ingat.', 0, [['Kopi tubruk Dampit, tanpa gula.', 2, 'Wah, selera arek Malang tulen! Tak catet, Mas.', 1], ['Kopi susu gula aren.', 1, 'Manis kayak orangnya. Eh, kayak minumannya maksudku.', 2], ['Apa aja, yang penting gratis.', 0, 'Hahaha, iki arek medit!', 1]], 'dew1'],
@@ -16108,86 +16205,169 @@ Object.assign(TALK_MEM, {
 const PAS_W = id => () => pasHere(id);
 SCENES.rani = [
   { id: 'ra2', h: 2, title: 'Akhirnya Datang', hint: 'Rani penasaran dengan api unggun di Situ…', when: PAS_W('rani'), lines: [
-    ['n', 0, 'Rani berdiri di dekat api unggun, memegang korek yang dari tadi gagal menyala.'],
-    ['ra', 2, 'Dam! Tolong. Aku sudah lima belas menit di sini dan apinya cuma pamer asap.'],
-    ['b', 0, 'Kayunya terlalu besar, Ran. Mulai dari ranting kecil dulu, baru tiup pelan-pelan.'],
-    ['ra', 1, 'Nyala! Ya ampun, nyala! Aku merasa kayak penemu api.'],
-    ['ra', 0, 'Dulu di kantor kamu yang paling sering lembur. Aku pikir kamu bakal tumbang. Ternyata kamu malah tumbuh.'],
-    { ask: 'Dambi menjawab…', opts: [{ t: 'Aku cuma butuh jeda, Ran.', gain: 2, then: [['ra', 1, 'Jeda yang berani. Aku iri, tapi iri yang baik.']] }, { t: 'Kamu juga harus coba.', gain: 1, then: [['ra', 2, 'Makanya aku di sini sekarang, kan? Hehe.']] }] },
+    ['n', 0, 'Rani jongkok di dekat api unggun yang belum menyala. Di sebelahnya ada korek, ranting, dan sekotak kue.'],
+    ['ra', 0, 'Dam, aku sudah minta baik-baik ke kayunya. Tapi dia belum mau menyala.'],
+    ['b', 1, 'Kayunya terlalu besar, Ran. Mulai dari ranting kecil dulu, baru tiup pelan-pelan.'],
+    ['ra', 1, 'Ah… nyala! Hangat sekali! Terima kasih, Dam. Kamu mengajarinya sabar sekali.'],
+    ['ra', 0, 'Dulu di kantor kamu juga begitu. Kamu selalu membantu orang, lalu pulang paling akhir. Nggak ada yang bilang apa-apa.'],
+    ['ra', 1, 'Jadi aku mau bilang sekarang. Terima kasih, ya. Aku melihatnya, kok.'],
+    { ask: 'Dambi menjawab…', opts: [{ t: 'Nggak ada yang pernah bilang begitu, Ran.', gain: 2, then: [['ra', 1, 'Kalau begitu akan kubilang lagi besok. Supaya terbiasa.']] }, { t: 'Kamu juga sering membantuku, kok.', gain: 2, then: [['ra', 2, 'Oh ya? Aku kira kamu nggak sadar siapa yang menaruh roti di mejamu.']] }] },
+    ['n', 0, 'Rani membuka kotak kue. Isinya enam. Waktu api mengecil, kotaknya sudah kosong, dan Dambi yakin dia hanya makan satu.'],
+  ] },
+  { id: 'ra3', h: 3, title: 'Kursi di Depanku', hint: 'Rani punya toko kue kesukaan di Kebon Kawung, Bandung. Dia ke sana tiap Minggu 13:00–16:00.', when: () => scene === 'tokokue', lines: [
+    ['n', 0, 'Di sudut Toko Kue Kenanga, Rani duduk dengan empat piring kecil. Matanya berbinar seperti etalase.'],
+    ['ra', 2, 'Dambi! Kamu ke sini? Ini toko kesukaanku! …Empat piring ini, um, sedang kubandingkan.'],
+    ['ow', 1, 'Membandingkan, katanya. Tiap Minggu juga begitu, kasep. Yang menang selalu empat-empatnya.'],
+    ['b', 1, 'Kamu kelihatan senang sekali, Ran.'],
+    ['ra', 0, 'Waktu pertama kerja, aku sering pulang sambil menahan nangis. Suatu hari aku turun di stasiun sini, lalu mencium bau kue.'],
+    ['ra', 0, 'Oma menaruh bolu susu di depanku, dan bilang, "Pelan-pelan saja, geulis." Rasanya seperti dimaafkan.'],
+    ['ra', 1, 'Sejak itu aku berjanji, kalau ada orang yang kelihatan capek, aku mau jadi orang yang menaruh kue.'],
+    ['b', 0, '…Roti di mejaku, tiap aku lembur. Itu kamu.'],
+    { ask: 'Rani menggeser satu piring ke depan Dambi…', opts: [{ t: 'Waktu itu rotinya menolongku, Ran.', gain: 3, then: [['ra', 2, 'Syukurlah… Aku senang sekali. Tunggu, aku… aku mau minum dulu.']] }, { t: 'Boleh aku duduk di sini tiap Minggu?', gain: 3, then: [['ra', 1, 'Boleh! Kursi itu kosong dari dulu. Sepertinya memang menunggu.']] }] },
+    ['ow', 2, 'Oma ambilkan piring kelima. Yang ini gratis. Oma senang lihat kursinya terisi.'],
   ] },
   { id: 'ra4', h: 4, title: 'Langit Tanpa Gedung', hint: 'Rani ingin melihat bintang malam ini…', when: () => PAS_W('rani')() && G.minute >= 19 * 60, lines: [
-    ['n', 0, 'Malam di Situ. Rani rebahan di atas matras, menatap langit penuh bintang.'],
-    ['ra', 2, 'Dam… aku nggak pernah lihat bintang sebanyak ini. Di Jakarta yang kelihatan cuma lampu gedung.'],
-    ['b', 0, 'Itu Lintang Waluku. Kata Mang Ujang, tandanya musim tanam.'],
-    ['ra', 0, 'Kamu sekarang tahu nama bintang. Dulu kamu cuma tahu nama file presentasi, hahaha.'],
-    ['ra', 1, 'Makasih ya, sudah sering kirim foto. Tiap fotomu masuk, rasanya kayak buka jendela.'],
+    ['n', 0, 'Malam di Situ. Rani duduk di atas matras, menengadah. Untuk sekali ini, kotak kuenya belum dibuka.'],
+    ['ra', 0, 'Dam… banyak sekali. Aku nggak tahu langit sebenarnya seramai ini.'],
+    ['b', 0, 'Yang itu Lintang Waluku. Kata Mang Ujang, tandanya musim tanam.'],
+    ['ra', 1, 'Kamu sekarang hafal nama bintang. Dulu kamu hafal nomor telepon semua klien. Yang ini lebih cocok untukmu.'],
+    ['ra', 0, 'Tiap fotomu masuk, aku berhenti kerja sebentar. Cuma semenit. Tapi semenit itu membuat sisanya jadi ringan.'],
+    ['b', 2, 'Aku kira fotonya cuma menuh-menuhin HP kamu.'],
+    ['ra', 1, 'Jangan bilang begitu. Kamu nggak tahu seberapa sering kamu menolong orang, ya? Aku salah satunya.'],
+    ['n', 0, 'Dambi tidak menemukan jawaban. Rani membuka kotak kuenya, dan memberikan potongan yang paling besar.'],
   ] },
   { id: 'ra6', h: 6, title: 'Surat Pengunduran Diri', hint: 'Rani kelihatan memegang sebuah amplop…', when: PAS_W('rani'), lines: [
-    ['n', 0, 'Rani memegang amplop putih. Tangannya sedikit gemetar.'],
-    ['ra', 0, 'Dam, aku mau minta pendapatmu. Ada lowongan di dinas pariwisata Bandung. Gajinya lebih kecil, tapi dekat alam.'],
-    ['ra', 2, 'Aku takut. Tapi tiap lihat kamu, aku jadi ingat orang boleh memilih hidup yang bikin bahagia.'],
-    { ask: 'Dambi menjawab…', opts: [{ t: 'Ambil, Ran. Aku dukung.', gain: 2, then: [['ra', 1, 'Oke. Aku kirim lamarannya besok. Kalau keterima, kita jadi tetanggaan, hehe.']] }, { t: 'Pikirkan matang-matang dulu.', gain: 1, then: [['ra', 0, 'Iya. Kamu dulu juga begitu, kan? Aku pikirkan baik-baik.']] }] },
+    ['n', 0, 'Rani memegang amplop putih dengan kedua tangan. Kotak kue di sebelahnya masih utuh. Itu pertanda serius.'],
+    ['ra', 0, 'Dam, aku mau minta pendapatmu. Ada lowongan di dinas pariwisata Bandung. Gajinya lebih kecil.'],
+    ['ra', 0, 'Semua orang bilang sayang, kariermu sudah bagus. Mereka baik. Mereka khawatir. Aku mengerti.'],
+    ['ra', 2, 'Tapi aku ingin kerja yang membuat orang pulang dengan perasaan enak. Seperti bau kue di depan stasiun itu. Aneh, ya?'],
+    { ask: 'Dambi menjawab…', opts: [{ t: 'Nggak aneh. Ambil, Ran. Aku dukung.', gain: 2, then: [['ra', 1, '…Terima kasih. Ternyata aku cuma butuh satu orang yang nggak bilang sayang.']] }, { t: 'Menurutmu sendiri, mana yang bikin lega?', gain: 2, then: [['ra', 0, 'Yang Bandung. …Oh. Aku menjawabnya cepat sekali, ya.']] }] },
+    ['ra', 1, 'Nah. Sekarang aku lapar. Ayo, kuenya jangan dibiarkan menunggu.'],
   ] },
   { id: 'ra8', h: 8, title: 'Rumah', hint: 'Rani ingin bicara berdua di tepi Situ…', when: () => PAS_W('rani')() && G.minute >= 16 * 60, reward: () => { G.hperk = G.hperk || {}; G.hperk.raniCam = 1; return '📷 Rani memberi foto kalian berdua di tepi Situ (Album).'; }, lines: [
     ['n', 0, 'Senja di tepi Situ. Air memantulkan langit jingga.'],
-    ['ra', 0, 'Lamaranku diterima, Dam. Mulai bulan depan aku kerja di Bandung.'],
-    ['ra', 2, 'Jujur… aku memilih Bandung bukan cuma karena alam. Tapi karena dekat dengan… tempat ini. Dengan kamu.'],
-    ['b', 0, 'Ran…'],
-    ['ra', 1, 'Nggak usah dijawab sekarang. Aku cuma mau kamu tahu. Rasanya lega banget, hehe.'],
+    ['ra', 1, 'Lamaranku diterima, Dam. Mulai bulan depan aku kerja di Bandung.'],
+    ['b', 1, 'Selamat, Ran! Kamu pantas mendapatkannya.'],
+    ['ra', 0, 'Ada satu hal lagi. Mau kubilang sekarang, karena besok-besok nanti aku mengarang alasan.'],
+    ['ra', 0, 'Aku memilih Bandung karena pekerjaannya. Karena kuenya. Dan karena dekat dengan kamu. Yang ketiga itu yang paling besar.'],
+    ['b', 2, 'R-Ran…'],
+    ['ra', 1, 'Nggak usah dijawab sekarang. Perasaan itu seperti bolu. Kalau ovennya dibuka buru-buru, nanti kempis.'],
+    ['n', 0, 'Dia tersenyum tenang sekali. Baru sepuluh langkah kemudian Rani berhenti, menutup muka dengan kotak kue, dan telinganya merah sampai ke ujung.'],
   ] },
 ];
 SCENES.nirmala = [
-  { id: 'ni2', h: 2, title: 'Buku yang Basah', hint: 'Angin sore bertiup kencang di dermaga…', when: PAS_W('nirmala'), lines: [
-    ['n', 0, 'Angin kencang menerbangkan selembar kertas dari buku Teh Nirmala ke arah air.'],
-    ['ni', 2, 'Aduh! Itu catatan nilai murid-murid!'],
-    ['n', 0, 'Dambi sigap menangkap kertas itu dengan gagang jorannya sebelum jatuh ke waduk.'],
-    ['ni', 1, 'Hatur nuhun pisan, A Dambi! Kalau sampai hilang, Teteh harus menilai ulang tiga puluh murid.'],
-    { ask: 'Dambi menjawab…', opts: [{ t: 'Joran ini memang serbaguna, Teh.', gain: 1, then: [['ni', 1, 'Hihi, bisa buat nangkap ikan, bisa buat nangkap rapor.']] }, { t: 'Untung anginnya ke arahku.', gain: 2, then: [['ni', 0, 'Mungkin bukan untung, A. Mungkin memang sudah jalannya.']] }] },
+  { id: 'ni2', h: 2, title: 'Kertas yang Terbang', hint: 'Angin sore bertiup kencang di dermaga…', when: PAS_W('nirmala'), lines: [
+    ['n', 0, 'Angin kencang menerbangkan selembar kertas dari buku Teh Nirmala ke arah air. Dambi menyambarnya dengan gagang joran.'],
+    ['ni', 2, 'A-A Dambi! J-jangan dibaca!'],
+    ['b', 0, 'Nggak kubaca, kok. Ini, Teh.'],
+    ['ni', 1, 'Hatur nuhun… Dari dulu A Dambi memang selalu cepat kalau ada yang jatuh ke air.'],
+    ['b', 2, 'Dari dulu?'],
+    ['ni', 2, 'M-maksud Teteh… dari tadi! Dari tadi siang!'],
+    { ask: 'Teh Nirmala memeluk bukunya erat-erat…', opts: [{ t: 'Kertasnya penting, ya?', gain: 2, then: [['ni', 0, 'Penting pisan, A. Umurnya sudah lebih tua dari murid-murid Teteh.']] }, { t: 'Teteh nggak apa-apa? Mukanya merah.', gain: 2, then: [['ni', 2, 'Tidak apa-apa! Ini… memang warnanya begini kalau sore!']] }] },
+    ['n', 0, 'Teh Nirmala membungkuk tiga kali, berjalan pulang, lalu kembali lagi karena sandalnya tertinggal satu.'],
   ] },
   { id: 'ni4', h: 4, title: 'Kelas di Tepi Waduk', hint: 'Teh Nirmala sedang memikirkan pelajaran…', when: PAS_W('nirmala'), lines: [
-    ['ni', 0, 'A, Teteh punya ide. Bagaimana kalau murid-murid belajar tentang ikan langsung di dermaga? Aa jadi guru tamunya.'],
-    ['b', 0, 'Aku? Ngajar? Nanti malah muridnya ketiduran, Teh.'],
-    ['ni', 1, 'Moal! Mereka pasti senang. Aa cerita saja soal ikan dan sabar menunggu.'],
-    ['n', 0, 'Beberapa hari kemudian, sepuluh anak berseragam merah putih duduk di dermaga, mendengarkan Dambi dengan mata berbinar.'],
-    ['ni', 1, 'Lihat, A? Mereka nggak ngantuk. Aa teh guru yang baik.'],
+    ['ni', 0, 'A… kalau Aa tidak sibuk… kalau sibuk tidak apa-apa… m-murid Teteh ingin belajar tentang ikan. Di sini. Dari Aa.'],
+    ['b', 0, 'Aku? Ngajar? Nanti muridnya ketiduran, Teh.'],
+    ['ni', 1, 'Tidak akan. Aa kalau cerita soal ikan, matanya bercahaya. Anak-anak suka yang begitu.'],
+    ['n', 0, 'Beberapa hari kemudian, sepuluh anak berseragam merah putih duduk di dermaga, mendengarkan Dambi tanpa berkedip.'],
+    ['n', 0, 'Lalu seorang anak mengangkat tangan. "Aa Dambi, kenapa Bu Guru dari tadi sembunyi di belakang tiang?"'],
+    ['ni', 2, 'I-Ibu sedang mengabsen, Nak! Dari belakang!'],
+    ['n', 0, 'Anak itu mengangguk. "Bu Guru tiap sore juga mengabsen Aa Dambi, ya?" Seluruh kelas ikut mengangguk.'],
+    ['ni', 2, '…Anak-anak. Kita pulang. Sekarang.'],
   ] },
-  { id: 'ni6', h: 6, title: 'Kampung di Bawah Air', hint: 'Teh Nirmala menatap tengah waduk lama sekali…', when: PAS_W('nirmala'), lines: [
-    ['ni', 0, 'Nenek Teteh dulu tinggal di kampung yang sekarang ada di bawah waduk. Mang Ujang juga, nya?'],
-    ['ni', 0, 'Makanya Teteh suka baca di sini. Rasanya kayak menemani kampung yang tidur.'],
-    ['b', 0, 'Mang Ujang pernah cerita. Katanya tiap pagi mancing di sini rasanya kayak pulang.'],
-    ['ni', 2, 'Sami… Teteh juga merasa begitu. Apalagi sekarang ada yang menemani.'],
+  { id: 'ni6', h: 6, title: 'Suara Paling Keras', hint: 'Ada perahu asing mendekat ke dermaga…', when: PAS_W('nirmala'), lines: [
+    ['n', 0, 'Tiga orang asing merapat, membawa aki dan kabel. Mereka mau menyetrum ikan di tepi waduk.'],
+    ['b', 0, 'Maaf, Pak. Di sini nggak boleh nyetrum. Ikan kecilnya ikut mati semua.'],
+    ['n', 0, 'Seorang dari mereka melangkah maju dengan wajah garang. "Kamu siapa? Minggir!" Dambi terdorong mundur ke tepi dermaga.'],
+    ['ni', 2, 'J-JANGAN!'],
+    ['n', 0, 'Teh Nirmala berdiri di depan Dambi, kedua tangannya terbentang. Lututnya gemetar hebat. Tapi ia tidak mundur selangkah pun.'],
+    ['ni', 2, 'I-ini waduk kami! Di sini nenek Teteh pernah punya rumah, di sini murid-murid Teteh belajar! Dan j-jangan… JANGAN SENTUH A DAMBI!'],
+    ['n', 0, 'Suaranya menggema sampai seberang. Mang Ujang datang berlari, lalu warga sekampung. Perahu asing itu pergi terburu-buru.'],
+    ['b', 2, 'Teh… tadi itu berani sekali.'],
+    ['ni', 2, 'T-Teteh juga kaget, A. Kaki Teteh… sepertinya tidak bisa digerakkan.'],
+    { ask: 'Dambi…', opts: [{ t: 'Duduk menemani sampai gemetarnya hilang.', gain: 3, then: [['ni', 1, 'Terima kasih, A. Dulu Aa juga begini. …Eh. T-tidak, bukan apa-apa.']] }, { t: 'Terima kasih sudah melindungiku, Teh.', gain: 3, then: [['ni', 1, 'Dari dulu Teteh ingin sekali jadi orang yang melindungi Aa. Sekali saja. Ternyata bisa, nya.']] }] },
   ] },
-  { id: 'ni8', h: 8, title: 'Halaman Terakhir', hint: 'Teh Nirmala selesai membaca sebuah novel…', when: PAS_W('nirmala'), reward: () => { G.hperk = G.hperk || {}; G.hperk.nirBuku = 1; return '📖 Teh Nirmala memberimu novel kesayangannya.'; }, lines: [
-    ['n', 0, 'Teh Nirmala menutup bukunya pelan, matanya sedikit berkaca-kaca.'],
-    ['ni', 0, 'Ceritanya selesai, A. Nelayannya akhirnya pulang dan menetap di desa yang dia cintai.'],
-    ['ni', 2, 'Teteh mau tanya… A Dambi teh nanti pulang ke Malang? Atau…'],
-    { ask: 'Dambi menjawab…', opts: [{ t: 'Aku belum tahu, Teh. Tapi aku senang di sini.', gain: 2, then: [['ni', 1, 'Teu nanaon. Yang penting sekarang Aa di sini. Novel ini buat Aa, nya.']] }, { t: 'Malang itu rumah, Saguling juga.', gain: 1, then: [['ni', 0, 'Dua rumah… Teteh ikut senang, A.']] }] },
+  { id: 'ni8', h: 8, title: 'Pelampung Merah', hint: 'Teh Nirmala menggenggam sesuatu yang kecil…', when: PAS_W('nirmala'), reward: () => { G.hperk = G.hperk || {}; G.hperk.nirBuku = 1; return '📖 Teh Nirmala memberimu novel kesayangannya.'; }, lines: [
+    ['n', 0, 'Di telapak tangan Teh Nirmala ada pelampung pancing kecil. Cat merahnya sudah pudar, tapi talinya masih terikat rapi.'],
+    ['b', 2, 'Itu… pelampung buatanku. Waktu kecil aku bikin dari sandal Budhe. Kok ada di Teteh?'],
+    ['ni', 0, 'Dulu ada anak perempuan yang bukunya jatuh ke waduk. Dia menangis, tapi tidak berani minta tolong siapa-siapa.'],
+    ['ni', 0, 'Lalu ada anak laki-laki bertopi kebesaran, menceburkan diri begitu saja. Bukunya basah semua. Dia juga.'],
+    ['b', 2, '…Anak yang sembunyi di balik pohon jambu itu. Yang nggak pernah mau bilang namanya.'],
+    ['ni', 2, 'D-dia sudah bilang, A. Tapi suaranya terlalu kecil.'],
+    ['ni', 1, 'Aa menaruh pelampung ini di tangannya, katanya, "Biar nggak tenggelam lagi." Besoknya liburan habis, dan Aa pulang ke Malang.'],
+    ['ni', 0, 'Tiap liburan anak itu menunggu di pohon yang sama. Lama-lama pohonnya ditebang, tapi dia… tidak berhenti.'],
+    { ask: 'Teh Nirmala menarik napas panjang…', opts: [{ t: 'Sekarang aku dengar. Siapa namanya?', gain: 3, then: [['ni', 2, 'N-Nirmala. …Nirmala, A! Namanya Nirmala!'], ['b', 1, 'Nama yang bagus. Salam kenal, Nirmala.']] }, { t: 'Maaf, Teh. Aku lama sekali pulangnya.', gain: 3, then: [['ni', 1, 'Tidak apa-apa. Teteh tidak tenggelam, A. Kan ada pelampungnya.']] }] },
+    ['n', 0, 'Ia menyerahkan novel kesayangannya dengan dua tangan. Di halaman belakang, ada nama "Dambi" yang ditulis dengan huruf anak kecil, miring, tapi dieja benar.'],
   ] },
 ];
+/* v603: Teh Wulan kini dipanggil Teh Kirana (Kirana Wulandari), id simpanan tetap wulan */
 SCENES.wulan = [
-  { id: 'wu2', h: 2, title: 'Pemandu Baru', hint: 'Teh Wulan sedang kerepotan dengan rombongan turis…', when: PAS_W('wulan'), lines: [
-    ['n', 0, 'Rombongan turis berpencar ke mana-mana. Teh Wulan meniup peluit berkali-kali.'],
-    ['wu', 2, 'Kang! Tolong, bantu Teteh kumpulkan bapak-bapak yang lagi foto di ujung karang itu!'],
-    ['n', 0, 'Dambi membantu menggiring rombongan kembali ke jalur aman.'],
-    ['wu', 1, 'Fiuh, makasih, Kang! Kang Dambi teh cocok jadi asisten pemandu. Gajinya… kelapa muda gratis, hahaha.'],
+  { id: 'wu2', h: 2, title: 'Boneka di Dalam Tas', hint: 'Ada rombongan anak sekolah di dekat Teh Kirana…', when: PAS_W('wulan'), lines: [
+    ['n', 0, 'Rombongan anak SD duduk di pasir. Sebuah boneka penyu jatuh dari tas seorang anak laki-laki, dan teman-temannya mulai menertawakannya.'],
+    ['wu', 1, 'WAAAH! Siapa yang punya?! Ini penyu hijau, kan?! Jahitan siripnya rapi pisan!'],
+    ['n', 0, 'Tawa itu berhenti. Anak itu mengangkat tangan pelan-pelan. "Saya… yang jahit, Teh."'],
+    ['wu', 2, 'Kamu jahit SENDIRI?! Teteh umur segitu cuma bisa menjahit jari! Ajari Teteh, ya?'],
+    ['n', 0, 'Lima menit kemudian, teman-temannya antre minta dijahitkan kepiting, hiu, dan seekor ayam.'],
+    ['b', 1, 'Teteh pintar sekali membelanya.'],
+    ['wu', 0, 'Teteh nggak membela, Kang. Teteh beneran kagum! Orang yang suka sesuatu sampai bisa itu keren. Mau boneka, mau ikan, mau batu.'],
+    { ask: 'Teh Kirana menatap joran Dambi…', opts: [{ t: 'Aku juga suka sekali mancing.', gain: 2, then: [['wu', 1, 'TETEH TAHU! Kelihatan, Kang! Ceritakan semuanya! Mulai dari kailnya!']] }, { t: 'Kalau Teteh, suka apa?', gain: 2, then: [['wu', 1, 'Hehe. Teteh suka bikin kostum! Nanti Akang lihat sendiri. Siap-siap kaget!']] }] },
   ] },
-  { id: 'wu4', h: 4, title: 'Batu yang Bercerita', hint: 'Teh Wulan ingin menunjukkan sesuatu di tebing…', when: PAS_W('wulan'), lines: [
-    ['wu', 0, 'Kang, lihat garis-garis di tebing ini. Tiap lapisan itu jutaan tahun. Dulu ini dasar laut.'],
-    ['b', 0, 'Jadi kita berdiri di atas bekas lautan?'],
-    ['wu', 1, 'Betul! Makanya Teteh cinta kerjaan ini. Bumi teh punya cerita, tinggal kita mau dengar atau nggak.'],
-    ['wu', 0, 'Bapak Teteh nelayan. Dulu Teteh pengin kerja di kota. Tapi ternyata cerita paling bagus ada di kampung sendiri.'],
+  { id: 'wu3', h: 3, title: 'Tenda dari Layar Perahu', hint: 'Teh Kirana berkemah di Area Camping Situ tiap Senin 10:00–20:00. Cari tenda oranyenya.', when: () => scene === 'camp', lines: [
+    ['n', 0, 'Di samping tenda oranye, Teh Kirana duduk berselimut. Pancinya mengepul, dan dia melambai seolah sudah menunggu dari kemarin.'],
+    ['wu', 1, 'KANG DAMBI! Sini, sini! Mi-nya pas matang! Ini tempat paling enak sedunia, tahu!'],
+    ['b', 1, 'Teteh tiap hari di alam, liburnya malah ke alam lagi?'],
+    ['wu', 0, 'Beda, Kang! Kalau kerja, Teteh yang mengantar orang. Kalau kemah, Teteh yang diantar… sama perut.'],
+    ['wu', 0, 'Umur delapan tahun, perahu Bapak bocor. Kami terdampar semalam di balik karang. Teteh nangis, dingin, lapar.'],
+    ['wu', 0, 'Bapak diam saja. Lalu layarnya diturunkan, dijadikan tenda. Dan ada nenek pencari kerang datang, menaruh sepanci sup di depan Teteh.'],
+    ['wu', 1, 'Nggak kenal, nggak tanya apa-apa. Cuma bilang, "Dimakan, Neng." Itu makanan paling enak seumur hidup Teteh.'],
+    ['wu', 1, 'Besoknya Ibu panik setengah mati. Teteh malah tanya, "Kapan kita terdampar lagi, Pak?"'],
+    { ask: 'Teh Kirana menuang mi ke mangkuk kedua…', opts: [{ t: 'Jadi sekarang Teteh yang jadi neneknya.', gain: 3, then: [['wu', 2, '…Kang. Teteh nggak pernah kepikiran begitu. Aduh, uap mi-nya masuk mata.']] }, { t: 'Boleh aku ikut terdampar?', gain: 3, then: [['wu', 1, 'BOLEH! Syaratnya satu: dihabiskan!']] }] },
+    ['n', 0, 'Mereka makan sampai pancinya kosong. Lima menit kemudian Teh Kirana tertidur sambil duduk, mangkuknya masih dipegang, dan senyumnya belum hilang.'],
+  ] },
+  { id: 'wu4', h: 4, title: 'Penyu yang Bisa Bicara', hint: 'Ada penyu besar berdiri di tebing. Penyu itu melambai…', when: PAS_W('wulan'), lines: [
+    ['n', 0, 'Seekor penyu setinggi orang dewasa berdiri di atas batu. Puluhan anak mengerumuninya dengan mulut terbuka.'],
+    ['wu', 0, '"Anak muda… aku berumur dua ratus tahun… dan tadi pagi aku hampir makan kantong plastik. Rasanya tidak enak."'],
+    ['n', 0, 'Dalam sekejap, anak-anak berlarian memungut sampah. Pantai bersih sebelum pemandunya sempat meminta.'],
+    ['b', 2, 'Teh Kirana?!'],
+    ['wu', 1, 'KANG! Kenal, ya?! Padahal Teteh sudah pakai suara penyu!'],
+    ['n', 0, 'Seorang turis lewat dan tertawa. "Sudah dewasa kok main kostum-kostuman."'],
+    ['wu', 1, 'Iya, Om! Seru pisan! Mau coba perisainya? Nih!'],
+    ['n', 0, 'Turis itu bingung, menerima perisainya, lalu diam-diam berpose. Lama. Temannya sampai harus memanggil tiga kali.'],
+    { ask: 'Teh Kirana membetulkan tempurungnya yang miring…', opts: [{ t: 'Teteh nggak sakit hati dibilang begitu?', gain: 2, then: [['wu', 0, 'Sedikit. Tapi kalau Teteh balas galak, dia nggak akan pernah coba perisainya. Sayang, kan?']] }, { t: 'Kostumnya hebat, Teh. Aku sungguhan.', gain: 2, then: [['wu', 2, '…Makasih, Kang. Kok kalau Akang yang bilang, tempurungnya jadi panas, ya?']] }] },
+  ] },
+  { id: 'wu5', h: 5, title: 'Mahkota Kardus', hint: 'Sepulang kerja Teh Kirana ke Distro Kawung Clothing di Kebon Kawung: Selasa, Kamis & Sabtu 16:30–19:30. Temui dia di sana.', when: () => scene === 'distro', lines: [
+    ['n', 0, 'Di antara rak baju, Teh Kirana memegang mahkota kardus yang sudah penyok. Cat emasnya tinggal separuh.'],
+    ['b', 0, 'Itu kostum baru, Teh?'],
+    ['wu', 0, 'Yang paling tua, Kang. Umur sembilan, Teteh nonton wayang di balai desa. Ada Srikandi. Perempuan, memanah, gagah pisan.'],
+    ['wu', 0, 'Teteh bilang mau jadi dia. Orang-orang ketawa. "Anak nelayan mah jadi tukang jemur ikan." Teteh pulang, diam, nggak cerita ke siapa-siapa.'],
+    ['wu', 1, 'Besok paginya, mahkota ini ada di atas ember ikan. Kardusnya bekas es. Masih bau tongkol.'],
+    ['b', 2, 'Bapak…'],
+    ['wu', 1, 'Nggak bilang apa-apa. Cuma menaruh mahkota, terus melaut. Hari itu Teteh jemur ikan sambil jadi Srikandi.'],
+    ['wu', 0, 'Makanya Teteh nggak bisa menertawakan kesukaan orang, Kang. Siapa tahu belum ada yang membuatkan mahkotanya.'],
+    { ask: 'Teh Kirana mengusap mahkota itu…', opts: [{ t: 'Boleh kubantu mengecat ulang?', gain: 3, then: [['wu', 2, 'Kang… Yang boleh menyentuh ini cuma Teteh sama Bapak. …Ini kuasnya.']] }, { t: 'Srikandi-nya sudah jadi, Teh. Berdiri di depanku.', gain: 3, then: [['wu', 2, '…! Aba-abanya mana, Kang?! Teteh belum siap dipuji!']] }] },
+    ['n', 0, 'Teh Nadia di balik kasir pura-pura melipat kaos. Kaos yang sama, sudah tujuh kali.'],
   ] },
   { id: 'wu6', h: 6, title: 'Badai Sore', hint: 'Langit di atas laut mulai gelap…', when: PAS_W('wulan'), lines: [
-    ['n', 0, 'Awan hitam datang tiba-tiba. Perahu bapak Teh Wulan belum kembali.'],
-    ['wu', 2, 'Kang… bapak masih di laut. Biasanya jam segini sudah pulang.'],
-    { ask: 'Dambi…', opts: [{ t: 'Menemani Teh Wulan menunggu di bibir pantai.', gain: 2, then: [['n', 0, 'Mereka menunggu dalam diam. Setengah jam kemudian, lampu perahu terlihat di balik ombak.'], ['wu', 1, 'Itu bapak! Alhamdulillah… Makasih sudah menemani, Kang. Teteh nggak sendirian.']] },
-      { t: 'Lari minta tolong ke Mang Oyo.', gain: 1, then: [['n', 0, 'Mang Oyo menyalakan senter besar ke arah laut. Tak lama perahu itu kembali.'], ['wu', 1, 'Makasih, Kang. Cepat tanggap pisan.']] }] },
+    ['n', 0, 'Awan hitam datang tiba-tiba. Perahu bapak Teh Kirana belum kembali.'],
+    ['wu', 2, 'Kang… Bapak masih di laut. Biasanya jam segini sudah pulang.'],
+    ['n', 0, 'Untuk pertama kalinya, Dambi melihat Teh Kirana tidak berlari, tidak tertawa, dan tidak lapar.'],
+    { ask: 'Dambi…', opts: [{ t: 'Menemani Teh Kirana menunggu di bibir pantai.', gain: 2, then: [['n', 0, 'Mereka menunggu dalam diam. Setengah jam kemudian, lampu perahu terlihat di balik ombak.'], ['wu', 1, 'Itu Bapak! Alhamdulillah… Makasih sudah diam di sebelah Teteh, Kang. Diamnya Akang hangat.']] },
+      { t: 'Menyalakan lentera kemah Teh Kirana di atas karang.', gain: 2, then: [['n', 0, 'Cahaya lentera berayun di ujung karang. Tak lama, sebuah lampu kecil di laut membalas berkedip.'], ['wu', 1, 'Itu Bapak! Bapak lihat lentera Teteh! Kang, Akang pintar pisan!']] }] },
+    ['n', 0, 'Bapaknya turun dari perahu, basah kuyup, lalu mengangkat tiga jari. "Lapar," katanya. Teh Kirana tertawa sampai menangis, dan langsung mencari panci.'],
   ] },
-  { id: 'wu8', h: 8, title: 'Mercusuar', hint: 'Teh Wulan mengajak naik ke dekat mercusuar sore ini…', when: () => PAS_W('wulan')() && G.minute >= 14 * 60, reward: () => { G.hperk = G.hperk || {}; G.hperk.wulTur = 1; return '🗺️ Teh Wulan memberimu peta jalur rahasia geopark.'; }, lines: [
-    ['n', 0, 'Dari dekat mercusuar, seluruh Teluk Ciletuh terlihat berkilau.'],
-    ['wu', 0, 'Kang, Teteh mau jujur. Tur paling seru tahun ini bukan yang bareng turis.'],
-    ['wu', 2, 'Tapi yang bareng Kang Dambi. Mungut sampah, kabur dari kepiting, nunggu bapak pulang…'],
-    ['wu', 1, 'Ih, Teteh jadi malu. Pokoknya… ini peta jalur rahasia. Cuma buat orang yang spesial.'],
+  { id: 'wu8', h: 8, title: 'Tanpa Kostum', hint: 'Teh Kirana mengajak naik ke dekat mercusuar sore ini…', when: () => PAS_W('wulan')() && G.minute >= 14 * 60, reward: () => { G.hperk = G.hperk || {}; G.hperk.wulTur = 1; return '🗺️ Teh Kirana memberimu peta tempat kemah rahasia di geopark.'; }, lines: [
+    ['n', 0, 'Dekat mercusuar, seluruh Teluk Ciletuh berkilau. Teh Kirana berdiri di pagar. Tanpa panci, tanpa perisai, tanpa suara keras.'],
+    ['b', 1, 'Hari ini nggak pakai kostum, Teh?'],
+    ['wu', 0, 'Nggak. Sengaja. Kalau jadi penyu, Teteh berani. Jadi Srikandi, Teteh berani pisan. Tapi yang ini harus Kirana yang bilang.'],
+    ['wu', 2, 'Aduh. Kirana ternyata gemetaran.'],
+    ['b', 0, 'Pelan-pelan saja. Aku dengarkan.'],
+    ['wu', 0, 'Teteh bilang "suka" ke semua hal, Kang. Suka langit, suka mi, suka kancing. Gampang. Setiap hari.'],
+    ['wu', 2, 'Terus kemarin Teteh mau bilang suka… ke satu orang. Dan kata yang itu nggak mau keluar. Padahal hurufnya sama!'],
+    ['wu', 1, 'Jadi Teteh tahu. Oh. Yang ini beda.'],
+    ['wu', 1, 'Ini, peta semua tempat kemah rahasia Teteh. Belum pernah Teteh kasih siapa-siapa. Nanti kita datangi satu-satu, ya?'],
+    ['n', 0, 'Dambi mengangguk. Teh Kirana menarik napas panjang, menghadap laut, lalu berteriak sekeras-kerasnya.'],
+    ['wu', 1, 'TETEH BERHASIIIL! …Hah. Kang, perut Teteh bunyi. Makan, yuk!'],
   ] },
 ];
 SCENES.dewi = [
@@ -16293,11 +16473,11 @@ const LOVE = () => (G.love = G.love || {});
 const loveIs = id => !!(G && G.love && G.love.wed && G.love.id === id);
 const lovePartner = () => (G && G.love && G.love.id) || null;
 const MELATI_PR = 25000, KALUNG_PR = 500000;
-const LOVE_PERK = { rani: '📣 Rani mempromosikan warung: pengikut naik lebih cepat', nirmala: '📒 Nirmala merapikan pembukuan: gaji pegawai 15% lebih hemat', wulan: '🐟 Bapak Wulan mengirim 2 ikan laut segar tiap Senin', dewi: '☕ Pojok kopi Dewi: penghasilan warung +5%', katya: '🌿 Katya merawat kebun: tanaman di kebun rumah & pot kos selalu tersiram' };
+const LOVE_PERK = { rani: '📣 Rani mempromosikan warung: pengikut naik lebih cepat', nirmala: '📒 Nirmala merapikan pembukuan: gaji pegawai 15% lebih hemat', wulan: '🐟 Bapak Kirana mengirim 2 ikan laut segar tiap Senin', dewi: '☕ Pojok kopi Dewi: penghasilan warung +5%', katya: '🌿 Katya merawat kebun: tanaman di kebun rumah & pot kos selalu tersiram' };
 const CONFESS = {
-  rani: [['n', 0, 'Dambi menyodorkan seikat melati. Rani terdiam, lalu tertawa kecil sambil menutup mulutnya.'], ['ra', 2, 'Dam… ini maksudnya…?'], ['b', 0, 'Ran, aku suka kamu. Dari dulu di kantor, cuma aku nggak berani bilang.'], ['ra', 1, 'Kamu lambat banget, tahu nggak? Aku sampai pindah kerja ke Bandung biar dekat… Iya, Dam. Aku juga.']],
-  nirmala: [['n', 0, 'Matahari sore memantul di waduk. Dambi menyerahkan melati dengan tangan sedikit gemetar.'], ['ni', 2, 'A Dambi… melati teh…'], ['b', 0, 'Teh Nirmala, aku ingin mengenal Teteh lebih serius. Boleh?'], ['ni', 1, 'Teteh… Teteh juga sudah lama berharap Aa bilang begitu. Insya Allah, nya, A.']],
-  wulan: [['n', 0, 'Ombak berdebur pelan. Dambi menyodorkan melati yang sedikit layu kena angin laut.'], ['wu', 2, 'Kang?! Ini buat Teteh? Ih, kok tiba-tiba…'], ['b', 0, 'Teh Wulan, aku suka sama Teteh. Mau nggak jalan bareng, bukan sebagai pemandu dan turis?'], ['wu', 1, 'Hahaha, akhirnya! Teteh kira Kang Dambi teh nggak bakal berani. Mau, Kang. Mau pisan.']],
+  rani: [['n', 0, 'Dambi menyodorkan seikat melati. Rani menerimanya dengan dua tangan, hati-hati, seperti menerima kue yang baru matang.'], ['b', 2, 'Ran, aku… anu. Dari dulu di kantor. Roti itu. Maksudku, aku suka kamu.'], ['ra', 0, 'Terima kasih sudah mengatakannya. Pasti berat, ya. Tanganmu gemetar.'], ['ra', 1, 'Aku juga suka kamu, Dam. Sudah lama. Waktu kamu membetulkan kursi orang lain dan nggak bilang siapa-siapa.'], ['n', 0, 'Suaranya tenang. Hanya melatinya yang ikut bergetar sedikit.']],
+  nirmala: [['n', 0, 'Matahari sore memantul di waduk. Dambi menyerahkan melati dengan tangan sedikit gemetar.'], ['ni', 2, 'A… melati ini… artinya…'], ['b', 0, 'Nirmala, kali ini aku yang mau menunggu jawaban Teteh. Aku suka Teteh.'], ['n', 0, 'Teh Nirmala membuka mulut. Tidak ada suara. Ia menggenggam pelampung merah di sakunya, lalu mencoba sekali lagi.'], ['ni', 2, 'T-Teteh juga. Dari dulu. Dari Aa masih pakai topi kebesaran. Teteh… suka Aa.'], ['n', 0, 'Kata-kata yang disimpan delapan belas musim hujan itu akhirnya keluar. Sesudahnya, Teh Nirmala menutup muka dengan kedua tangan sampai matahari terbenam.']],
+  wulan: [['n', 0, 'Ombak berdebur pelan. Dambi menyodorkan melati yang sedikit layu kena angin laut.'], ['wu', 1, 'Wah, melati! Wangi pisan! Ini buat campuran teh, ya, Kang?'], ['b', 2, 'Bukan, Teh. Ini… aku suka sama Teh Kirana. Mau nggak kemah berdua terus sama aku? Maksudku, seterusnya.'], ['wu', 2, '…Ini bukan buat diseduh?'], ['n', 0, 'Teh Kirana menatap melatinya, menatap Dambi, lalu berlari mengelilingi karang satu putaran penuh.'], ['wu', 1, 'MAU! Mau pisan, Kang! …Hah… hah… Teteh jadi lapar. Kita rayakan pakai apa?']],
   dewi: [['n', 0, 'Kopi Pojok sudah sepi. Dambi meletakkan seikat melati di samping cangkir.'], ['de', 2, 'Mas… iki opo? Melati?'], ['b', 0, 'Dew, aku suka kamu. Bukan cuma kopimu, tapi kamu.'], ['de', 1, 'Duh… arek iki. Aku nunggu kamu ngomong itu dari pas kamu pulang ke Malang, Mas. Iya, aku mau.']],
   katya: [['n', 0, 'Lampu jalan Kebon Kawung baru menyala. Dambi menyodorkan seikat melati. Katya menatapnya seperti menatap tumbuhan langka.'], ['ky', 0, 'Jasminum sambac. Mekar malam hari. Di sini biasanya untuk… untuk…'], ['b', 0, 'Katya. Ty mne nravishsya.'], ['n', 0, '(Rusia: "Aku suka kamu.")'], ['ky', 2, 'Pengucapanmu salah di dua tempat! Kamu tidak boleh bilang begitu dengan pengucapan yang salah, nanti… nanti saya harus memperbaikinya setiap hari.'], ['b', 1, 'Setiap hari juga boleh.'], ['ky', 1, '…Ya tozhe. Itu artinya "aku juga". Sekali ini saya terjemahkan sendiri.']],
 };
@@ -16310,16 +16490,16 @@ const DATES = {
 };
 const DATE_FAV = { rani: 'bintang', nirmala: 'piknik', wulan: 'sarangan', dewi: 'kopi', katya: 'embun' };
 const DATE_SAY = {
-  rani: ['Seru juga ya, Dam. Tapi aku paling suka kalau kita lihat bintang.', 'Ini… persis yang aku impikan tiap lembur di kantor. Makasih, Dam.'],
-  nirmala: ['Hatur nuhun, A. Seneng pisan. Tapi Teteh paling suka piknik yang tenang.', 'Teh hangat, buku, dan Aa di sebelah. Teteh teu butuh nanaon deui.'],
-  wulan: ['Asyik, Kang! Tapi Teteh lebih suka yang bikin deg-degan, hehe.', 'WUHUUU! Lagi, Kang! Kencan paling seru sedunia!'],
+  rani: ['Hari ini menyenangkan sekali. Aku akan mengingatnya sambil sikat gigi nanti.', 'Langitnya sama seperti malam itu. Bedanya, sekarang aku boleh bilang keras-keras: aku bahagia, Dam.'],
+  nirmala: ['Terima kasih, A… Teteh senang. Cuma jantungnya yang belum tenang.', 'Teh hangat, buku, dan Aa di sebelah. Dulu Teteh cuma bisa membayangkannya dari balik pohon.'],
+  wulan: ['Seru, Kang! Teteh pakai baju terbaik hari ini! Akang sadar, nggak? …SADAR! Dia sadar!', 'WUHUUU! Lagi, Kang! Lagi! Terus habis ini makan sate, ya!'],
   dewi: ['Suwun, Mas. Aku seneng. Tapi lebih seneng lagi kalau sambil ngopi, hehe.', 'Hujan, kopi, kamu. Wis, lengkap uripku, Mas.'],
   katya: ['Ini menyenangkan. Secara objektif. Tapi lain kali cari tempat yang lebih banyak daunnya.', 'Kabut, pakis, teh hangat, dan kamu yang tidak berisik. Hari ini saya tidak mencatat apa-apa. Saya hanya ingin mengingatnya.'],
 };
 const FAMILY = { // adegan ♥10 (bertemu keluarga), hanya untuk pacar
-  rani: { title: 'Video Call dari Bekasi', hint: 'Rani bilang orang tuanya ingin berkenalan…', lines: [['ra', 2, 'Dam, Mama Papaku mau video call. Jangan panik ya. Senyum aja.'], ['n', 0, 'Layar HP menampilkan dua wajah ramah yang menyipitkan mata ke kamera.'], ['ra', 0, '"Oh ini toh yang suka kirim foto ikan," kata Mama Rani. "Kapan-kapan bawakan ikannya ke Bekasi ya, Nak."'], ['b', 1, 'Siap, Tante! Nanti saya bakarkan sekalian.'], ['ra', 1, 'Mereka suka kamu, Dam. Papa jarang senyum selebar itu, lho.']] },
-  nirmala: { title: 'Teh Manis Ibu Nirmala', hint: 'Teh Nirmala mengajak mampir ke rumahnya…', lines: [['n', 0, 'Rumah panggung kecil di bukit dekat Saguling. Ibu Nirmala menyuguhkan teh manis dan ulen bakar.'], ['ni', 0, 'Ibu, ieu A Dambi. Nu sok nemenin Nirmala di dermaga.'], ['n', 0, 'Ibu Nirmala menatap Dambi lama, lalu tersenyum. "Nenek Nirmala dulu juga ketemu kakeknya di tepi air. Jodoh mah sok aneh, Jang."'], ['ni', 1, 'Ibu mah… Tapi Teteh lega, A. Ibu kelihatan suka sama Aa.']] },
-  wulan: { title: 'Perahu Bapak', hint: 'Bapak Teh Wulan ingin mengajak Dambi melaut…', lines: [['n', 0, 'Subuh di Ciletuh. Bapak Wulan, nelayan berkulit legam, menyerahkan dayung tanpa banyak bicara.'], ['wu', 2, 'Kang, Bapak teh kalau mau kenal orang, diajak melaut dulu. Hati-hati, nya.'], ['n', 0, 'Mereka pulang membawa tongkol sekeranjang. Bapak Wulan menepuk bahu Dambi.'], ['wu', 1, '"Lumayan, bisa narik jaring," kata Bapak. Dari Bapak, itu pujian paling tinggi, Kang!']] },
+  rani: { title: 'Video Call dari Bekasi', hint: 'Rani bilang orang tuanya ingin berkenalan…', lines: [['ra', 1, 'Dam, Mama dan Papa mau video call. Jadi dirimu yang biasa saja. Aku sudah cerita yang bagus-bagus. Semuanya benar, kok.'], ['n', 0, 'Layar HP menampilkan dua wajah ramah yang menyipitkan mata ke kamera.'], ['ra', 0, '"Oh ini toh yang suka kirim foto ikan," kata Mama Rani. "Kapan-kapan bawakan ikannya ke Bekasi ya, Nak."'], ['b', 1, 'Siap, Tante! Nanti saya bakarkan sekalian.'], ['ra', 1, 'Papa tersenyum, Dam! Beliau cuma begitu kalau bolunya mengembang sempurna.']] },
+  nirmala: { title: 'Teh Manis Ibu Nirmala', hint: 'Teh Nirmala mengajak mampir ke rumahnya…', lines: [['n', 0, 'Rumah panggung kecil di bukit dekat Saguling. Ibu Nirmala menyuguhkan teh manis dan ulen bakar.'], ['ni', 2, 'Bu… i-ini A Dambi.'], ['n', 0, 'Ibu Nirmala menatap Dambi lama, lalu tertawa pelan. "Oh, ini yang bajunya basah kuyup dulu itu? Ibu yang menjemur topinya, Jang."'], ['b', 2, 'Ibu masih ingat?'], ['n', 0, '"Bagaimana mau lupa? Tiap liburan anak ini minta dibangunkan subuh, katanya mau periksa pohon jambu."'], ['ni', 2, 'IBU!'], ['ni', 1, '…Sudah terlanjur, nya. Ya sudah. Semuanya benar, A.']] },
+  wulan: { title: 'Perahu Bapak', hint: 'Bapak Teh Kirana ingin mengajak Dambi melaut…', lines: [['n', 0, 'Subuh di Ciletuh. Bapak Teh Kirana, nelayan berkulit legam, menyerahkan dayung tanpa banyak bicara.'], ['wu', 2, 'Kang, Bapak kalau mau kenal orang, diajak melaut dulu. Ini bekalnya, empat bungkus. Yang dua buat kalau gugup!'], ['n', 0, 'Mereka pulang membawa tongkol sekeranjang. Bapaknya menepuk bahu Dambi.'], ['wu', 1, '"Lumayan, bisa narik jaring," kata Bapak. Dari Bapak, itu pidato, Kang! Teteh sampai lupa mengaduk sup!']] },
   dewi: { title: 'Kebun Kopi Dampit', hint: 'Mbak Dewi mengajak ke kebun kopi Pakdhe-nya…', lines: [['n', 0, 'Lereng hijau di Dampit. Pakdhe Dewi memetik ceri kopi merah sambil bersiul.'], ['de', 0, 'Pakdhe, iki Mas Dambi. Arek Kawi Atas, anaké Bu ... sing rumah makan itu lho.'], ['n', 0, 'Pakdhe tertawa keras. "Oalah, iki to! Ibumu sering pamer soal kamu di pasar, Le!"'], ['de', 1, 'Wis, sah. Kalau Pakdhe sudah ketawa begitu, artinya kamu diterima, Mas.']] },
   katya: { title: 'Nenek di Tepi Danau', hint: 'Katya mondar-mandir sambil memegang HP…', lines: [['ky', 2, 'Dambi. Nenek saya ingin bicara. Lewat video. Sekarang. Saya sudah bilang kamu sibuk, tapi beliau bilang "orang yang memancing tidak pernah sibuk".'], ['n', 0, 'Di layar tampak dapur kayu, jendela penuh salju, dan seorang nenek bersyal bunga.'], ['b', 1, 'Zdravstvuyte, Babushka. (Rusia: "Salam, Nenek.")'], ['n', 0, 'Nenek Katya tertawa sampai kacamatanya miring, lalu bicara panjang sekali.'], ['ky', 2, 'Beliau bilang… kakek saya juga pemancing. Di danau, duduk di atas es, diam berjam-jam. Kata beliau, orang yang bisa diam selama itu biasanya setia.'], ['b', 0, 'Terus yang terakhir, yang kamu nggak terjemahkan?'], ['ky', 1, '"Bawa dia pulang musim panas nanti. Danaunya masih ada." …Sudah. Itu terjemahan lengkapnya.']] },
 };
@@ -16366,7 +16546,7 @@ function loveProposeCheck(id) {
   if (need.length) { friendChat(id, `<i>Dambi merasa belum siap melamar. Masih perlu:</i><ul style="margin:4px 0 0 16px">${need.map(n => `<li>${n}</li>`).join('')}</ul>`, 0); return; }
   const s = SPK_OF[id];
   narrate('💍 Lamaran', [['n', 0, `Dambi membuka kotak kayu kecil. Mutiara Ciletuh berkilau di dalamnya.`], ['b', 0, `${FRIENDS[id].name.replace(/^(Teh|Mbak) /, '')}, maukah kamu menikah denganku? Hidup sederhana, mancing, kemah, masak bareng… tumbuh bersama.`],
-    [s, 2, { rani: 'Dam… YA. Ya ampun, iya! Aku mau!', nirmala: 'A… Bismillah. Teteh mau, A.', wulan: 'Kang… Teteh mau! Ih, Teteh nangis, jangan lihat!', dewi: 'Mas… iyo. Aku gelem. Aku gelem banget.', katya: 'Da. Ya. Iya. Da! …Saya menjawab dalam tiga bahasa, jadi kamu tidak bisa membatalkannya.' }[id]]], once(() => {
+    [s, 2, { rani: 'Iya. Aku mau, Dam. …Boleh kuulang? Iya. Aku mau sekali.', nirmala: 'M-mau… Mau, A! …Terdengar, kan? Kali ini suara Teteh tidak kekecilan, kan?', wulan: 'MAU! Mau, Kang! Teteh nangis, ketawa, sama lapar sekaligus! Ini gimana berhentinya?!', dewi: 'Mas… iyo. Aku gelem. Aku gelem banget.', katya: 'Da. Ya. Iya. Da! …Saya menjawab dalam tiga bahasa, jadi kamu tidak bisa membatalkannya.' }[id]]], once(() => {
     L.engaged = G.day; L.wedDay = G.day + 2; fAdd(id, 5); jingle('legenda');
     toast(`💍 <b>Lamaran diterima!</b> Pernikahan digelar <b>2 hari lagi</b> (hari ke-${L.wedDay}). Keluarga & teman-teman sedang bersiap.`, 7000); save(); }));
 }
@@ -16380,7 +16560,7 @@ function loveWedding() {
     ['ibu', 2, 'Le… Ibu bahagia sekali. Jaga dia baik-baik, ya. Seperti kamu menjaga api unggun: sabar dan telaten.'],
     ...(guests.length ? [['n', 0, `Yang datang memberi selamat: ${guests.join(', ')}.`]] : []),
     ...(fHearts('ujang') >= 5 ? [['u', 1, 'Nak Dambi… dulu Mamang ajari kamu pegang joran. Sekarang kamu yang menjaga rumah tangga sendiri. Mamang terharu.']] : []),
-    [s, 1, { rani: 'Dari teman kantor yang sama-sama capek, jadi teman hidup yang sama-sama bahagia. Aku sayang kamu, Dam.', nirmala: 'Hatur nuhun sudah memilih Teteh, A. Mulai hari ini, Teteh pulang ke Aa.', wulan: 'Mulai sekarang, tur paling seru Teteh ya hidup bareng Kang Dambi!', dewi: 'Mulai hari ini, kopiku cuma buat kamu… sama pelanggan sih, hehe. Sayang kamu, Mas.', katya: 'Saya datang ke Indonesia untuk mencari pakis. Saya menemukan rumah. Ya tebya lyublyu, Dambi. Kali ini tidak perlu saya bisikkan.' }[id]],
+    [s, 1, { rani: 'Dulu aku menaruh roti di mejamu, lalu pergi diam-diam. Mulai hari ini aku menaruhnya, lalu duduk. Aku sayang kamu, Dam.', nirmala: 'Aa, dulu Teteh menunggu di balik pohon. Mulai hari ini Teteh berdiri di sebelah Aa. Gemetar sedikit, tapi tidak akan ke mana-mana.', wulan: 'Teteh pernah jadi penyu, ubur-ubur, sama Srikandi. Tapi hari ini peran yang paling Teteh mau: jadi istri Akang. Teteh sayang Akang!', dewi: 'Mulai hari ini, kopiku cuma buat kamu… sama pelanggan sih, hehe. Sayang kamu, Mas.', katya: 'Saya datang ke Indonesia untuk mencari pakis. Saya menemukan rumah. Ya tebya lyublyu, Dambi. Kali ini tidak perlu saya bisikkan.' }[id]],
     ['b', 1, 'Dari healing, jadi mata pencaharian, dan sekarang… tumbuh bersama kamu.'],
   ], () => { fAdd(id, 6); gainXp(200, 'pernikahan'); G.money += 300000; updateHUD(); jingle('level');
     toast(`💍 <b>Selamat menempuh hidup baru!</b> Amplop dari tamu <b>+Rp 300.000</b>.<br>${homeOwn() ? `🏠 ${FRIENDS[id].name} menempati rumah Sigura-gura bersamamu.` : `🏕️ Sementara kalian tinggal di tenda: ${FRIENDS[id].name} menemani di kavlingmu tiap malam & membawakan bekal pagi.`}<br>${LOVE_PERK[id]}`, 9000); save(); });
@@ -16390,7 +16570,7 @@ function loveTick() {
   if (L.wedDay && !L.wed && G.day >= L.wedDay && G.minute >= 7 * 60 && G.minute < 20 * 60) return loveWedding();
   if (L.wed && L.id === 'wulan' && dow(G.day) === 1 && L.wulDay !== G.day) { L.wulDay = G.day; let n = 0; const pool = Object.keys(FISH).filter(k => FISH[k].laut && FISH[k].rar !== 'Legenda');
     for (let i = 0; i < 2 && G.cooler.length < coolerMax(); i++) { const k = pool[Math.floor(Math.random() * pool.length)], [a, b] = FISH[k].kg; G.cooler.push({ type: k, kg: +(a + Math.random() * (b - a) * 0.7).toFixed(2) }); n++; }
-    if (n) toast(`🐟 Kiriman Senin dari Bapak Wulan: <b>${n} ikan laut segar</b> masuk cooler!`, 4500); }
+    if (n) toast(`🐟 Kiriman Senin dari Bapak Kirana: <b>${n} ikan laut segar</b> masuk cooler!`, 4500); }
 }
 setInterval(loveTick, 2000);
 // pasangan menemani di kavling tenda Dambi tiap malam (sebelum punya rumah)
@@ -16496,7 +16676,7 @@ function homeBuy(plan) {
     loveCG('assets/rumah/kunci.webp', '🔑 Rumah Pertama Dambi', [
       ['en', 2, 'Ini kuncinya, Mas. Kunci besar pintu depan, yang kecil pintu dapur. Jangan lupa siram kambojanya, nggih.'],
       ['ibu', 2, 'Le… Ibu dulu cuma bisa mimpi punya rumah begini. Sekarang anak Ibu punya. Ibu bangga sekali.'],
-      ...(sp ? [[SPK_OF[L.id], 1, { rani: 'Dam, akhirnya kita nggak tidur di tenda lagi! Tapi… kemah sesekali tetap ya, hehe.', nirmala: 'A, rumah ini teh hangat pisan. Teteh mau tanam melati di depan, nya.', wulan: 'Kang! Ada jendela besar! Teteh mau pasang foto laut Ciletuh di dinding!', dewi: 'Mas… dapurnya ada! Aku mau taruh mesin kopi kecil di pojok. Rumah kita, Mas.', katya: 'Ada kebun di belakang. KEBUN, Dambi! …Ekhm. Maksud saya, rumah ini memadai.' }[L.id]]] : []),
+      ...(sp ? [[SPK_OF[L.id], 1, { rani: 'Dam, dapurnya! Ada tempat untuk oven kecil! …Maaf, harusnya aku lihat kamarnya dulu, ya.', nirmala: 'I-ini rumah kita, A? Kita? …Teteh mau tanam melati di depan. Yang dari halaman rumah Ibu, nya.', wulan: 'Kang! Halamannya muat tenda! Kamarnya muat mesin jahit! Rumah ini cocok pisan sama kita, Kang!', dewi: 'Mas… dapurnya ada! Aku mau taruh mesin kopi kecil di pojok. Rumah kita, Mas.', katya: 'Ada kebun di belakang. KEBUN, Dambi! …Ekhm. Maksud saya, rumah ini memadai.' }[L.id]]] : []),
       ['b', 1, sp ? 'Dari tenda kecil di tepi Situ… sampai rumah ini. Pelan-pelan, tapi kita sampai.' : 'Rumah sendiri di kota kelahiran. Dari healing, jadi mata pencaharian, sekarang punya tempat pulang.'],
     ], () => { jingle('level'); toast(`🏡 <b>Rumah Jl. Sigura-gura 21 milik Dambi!</b>${plan === 'cicil' ? ` Cicilan ${rp(HOME_CICIL)}/hari × ${HOME_DAYS} hari.` : ''}<br>🛏️ Masuk lewat pagar: tidur, masak, sarapan${sp ? `. ${sp} pindah dari tenda ke rumah` : ''}.`, 7500); save(); }));
 }
@@ -16648,7 +16828,7 @@ function homeSleep() { const w = bedWake(6 * 60, 100);
 function rmMeja() {
   const H = homeState(), L = G.love || {}, m = G.minute;
   if (L.wed && m >= 6 * 60 && m < 9.5 * 60 && H.sarapan !== G.day) { H.sarapan = G.day; advanceTime(25); energyAdd(30); fAdd(L.id, 1); santaiAdd(8, '🍳 Sarapan bareng');
-    return narrate('🍳 Sarapan di rumah', [['n', 0, 'Nasi hangat, telur dadar, sambal, dan teh manis. Matahari pagi masuk lewat jendela hijau.'], [SPK_OF[L.id], 1, { rani: 'Makan yang banyak, Dam. Mancing itu olahraga, tahu.', nirmala: 'Bismillah. Hari ini Teteh ngajar sampai siang, Aa hati-hati di jalan, nya.', wulan: 'Habis ini Teteh pulang ke Ciletuh dulu, Kang. Bawa oleh-oleh ikan ya nanti!', dewi: 'Kopi pertama hari ini buat kamu, Mas. Rahasia: biji Dampit sangrai sendiri.', katya: 'Habiskan. Saya bangun jam lima untuk sambal ini. Bukan untuk kamu. …Ya, untuk kamu.' }[L.id]]], () => toast(`🍳 Sarapan bareng · ⚡ +30 · ${fIc(L.id)} +1`, 2800)); }
+    return narrate('🍳 Sarapan di rumah', [['n', 0, 'Nasi hangat, telur dadar, sambal, dan teh manis. Matahari pagi masuk lewat jendela hijau.'], [SPK_OF[L.id], 1, { rani: 'Selamat makan, Dam. Ini piringmu. Yang tinggi itu… piringku.', nirmala: 'S-selamat makan, suamiku. …Teteh latihan bilang itu dari tadi pagi.', wulan: 'Selamat makan! Ayo, Kang, balapan! Yang kalah cuci panci!', dewi: 'Kopi pertama hari ini buat kamu, Mas. Rahasia: biji Dampit sangrai sendiri.', katya: 'Habiskan. Saya bangun jam lima untuk sambal ini. Bukan untuk kamu. …Ya, untuk kamu.' }[L.id]]], () => toast(`🍳 Sarapan bareng · ⚡ +30 · ${fIc(L.id)} +1`, 2800)); }
   advanceTime(10); santaiAdd(3, '🪑 Duduk sebentar'); toast('🪑 Duduk sebentar di meja makan, menikmati rumah sendiri.', 2400);
 }
 function rmCook() {
@@ -16837,7 +17017,7 @@ function exitList() { const R0 = 0, L0 = Math.PI, D0 = Math.PI / 2, U0 = -Math.P
     case 'lembur': A.push([(LB_W - 70) * SS, 665 * SS, R0, lbCam, 0], [(LK_ENTRY[0] - 78) * SS, 772 * SS, Math.PI * 0.75, lbCam, 0]); break; // v470: panah di pojok kiri bawah papan (dulu menutupi tulisan SAWAH LEBAK), serong kiri-bawah
     case 'lebak': A.push([70 * SS, 665 * SS, L0, lkCam, 0]); break;
     case 'kawung': A.push([60 * SS, 655 * SS, L0, kkCam, 0]); break;
-    case 'klinik': case 'tokopancing': case 'tokobuku': case 'kos': case 'showroom': case 'minimarket': case 'kontrak': A.push([843 * SS, 775 * SS, D0, 0, 0]); break;
+    case 'klinik': case 'tokopancing': case 'tokobuku': case 'tokokue': case 'kos': case 'showroom': case 'minimarket': case 'kontrak': A.push([843 * SS, 775 * SS, D0, 0, 0]); break;
     case 'tenda': A.push([600 * SS, 850 * SS, D0, tdCam, 0]); if (P.x > 1100 * SS) A.push([1995 * SS, 700 * SS, 0, tdCam, 0]); break;
     case 'pabrik': A.push([857 * SS, 760 * SS, D0, 0, 0]); break;
     case 'galatama': case 'akbar': A.push([72 * SS, 845 * SS, L0, 0, 0]); break;
@@ -17190,7 +17370,7 @@ function kwCatToday() { const M = kwRm(); if (!lt2Done()) return null;
   if (!M.cat || (M.cat.done && M.cat.day !== G.day) || (!M.cat.done && G.day > M.cat.day + 1)) {
     if (M.cat && !M.cat.done && G.day > M.cat.day + 1) toast(`📦 Pesanan katering <b>${M.cat.who}</b> kedaluwarsa…`, 3000);
     const pool = VD().filter(d => G.recipes[d]); if (!pool.length) return null; const xs = CAT_WHO.slice();
-    if (G.love && G.love.id === 'rani' || fHearts('rani') >= 3) xs.push(['Kantor Rani', 'rapat cabang Malang']); if (fHearts('nirmala') >= 3) xs.push(['Sekolah Bu Nirmala', 'studi wisata ke Malang']); if (fHearts('wulan') >= 3) xs.push(['Rombongan geopark Mbak Wulan', 'tur kuliner']);
+    if (G.love && G.love.id === 'rani' || fHearts('rani') >= 3) xs.push(['Kantor Rani', 'rapat cabang Malang']); if (fHearts('nirmala') >= 3) xs.push(['Sekolah Bu Nirmala', 'studi wisata ke Malang']); if (fHearts('wulan') >= 3) xs.push(['Rombongan geopark Teh Kirana', 'tur kuliner']);
     const [who, why] = xs[Math.floor(Math.random() * xs.length)], dish = pool[Math.floor(Math.random() * pool.length)], n = 6 + Math.floor(Math.random() * 5);
     M.cat = { day: G.day, who, why, dish, n, done: false }; }
   return M.cat; }
@@ -17286,9 +17466,9 @@ function rooftopUpdate(dt) {
   if (near(RF_PT.bench, 110)) { hint('<kbd>E</kbd> 🪑 Duduk santai menikmati pemandangan'); if (hit('e')) roofBench(); return; }
   hint(null);
 }
-const ROOF_SAY = { rani: ['Dam… dari sini lampu kota kayak bintang jatuh ke bumi. Aku betah.', 'Dulu kita sama-sama capek di kantor. Sekarang lihat kamu, punya rooftop sendiri. Bangga aku.'],
-  nirmala: ['Aa, Gunung Arjuno mirip Burangrang dari Saguling, nya. Teteh jadi kangen kampung… tapi di dieu oge betah.', 'Angin peuting di dieu tiis, A. Untung Aa di sebelah.'],
-  wulan: ['Kang, kalau di Ciletuh lampunya dari perahu nelayan. Di sini dari rumah orang. Dua-duanya cantik.', 'Rooftop ini juara, Kang! Nanti ajak Bapak ke sini, ya.'],
+const ROOF_SAY = { rani: ['Lampu kotanya seperti taburan gula. Cantik sekali, Dam.', 'Kamu membangun ini dari bawah. Aku bangga. Bukan karena tingginya, tapi karena kamu masih menyapa semua orang.'],
+  nirmala: ['Jadi ini langit kota Aa… Dulu Teteh sering bertanya-tanya Aa sedang melihat bintang yang mana.', 'A-anginnya dingin, nya. T-tapi Teteh belum mau turun.'],
+  wulan: ['Kang, lampu-lampunya kayak api unggun kecil semua! Tiap rumah lagi masak apa, ya?', 'Rooftop ini muat tenda, Kang! Satu! Kecil saja! Ya? Ya?'],
   dewi: ['Mas, kopi tubruk Dampit di rooftop sendiri. Iki impianku dari dulu, lho.', 'Lampu kota Malang, kopi, kamu. Wis, aku ra njaluk liyane.'],
   katya: ['Dari sini gunungnya kelihatan ungu. Di Karelia semuanya putih. …Khorosho zdes. (Rusia: "enak di sini")', 'Lampunya seperti kunang-kunang yang tertib. Duduk agak dekat sini, anginnya dingin. Anginnya, Dambi.'] };
 function rooftopDraw() {
@@ -17664,7 +17844,7 @@ function visitorAfterCook(c, msg) { // dipanggil dari cookGearPerk setelah masak
 }
 // ---- Botram: makan bareng ala Sunda di atas daun pisang (butuh ≥2 alat masak + ada teman/tetangga, 1× per 3 hari)
 const BT_NB = ['🍘 kerupuk', '🌶️ sambal dadak', '🥜 tempe goreng', '🧈 tahu goreng', '🥒 lalapan', '🐟 ikan asin', '🍠 ubi rebus', '🍌 pisang'];
-const BT_FAM = { rani: '🍰 kue lapis dari Jakarta', nirmala: '🍙 nasi timbel buatan sendiri', wulan: '🦐 udang balado Ciletuh', dewi: '☕ kopi Dampit seduhan barista', katya: '🍞 pirozhki isi kentang dan kemangi' };
+const BT_FAM = { rani: '🍰 sekotak kue dari Toko Kenanga', nirmala: '🍙 nasi timbel buatan sendiri', wulan: '🍲 sepanci sup ikan Ciletuh', dewi: '☕ kopi Dampit seduhan barista', katya: '🍞 pirozhki isi kentang dan kemangi' };
 const BT_COST = { liwet: [['liwet', 1]], kopi: [['kopi', 1]], bandrek: [['jahe', 1]], tumis: [['jamur', 1], ['pakis', 1]] };
 const btFish = k => !!(COOK[k].fish || ['ikan', 'sate', 'sop'].includes(k));
 const btCost = k => BT_COST[k] || COOK[k].use || [];
@@ -17905,7 +18085,7 @@ const PCARD = { // scene → [nama, gambar]
 const PC_TO = ['ibu', 'rani', 'hendra', 'dimas'], PC_COST = 3000;
 const PC_REPLY = {
   ibu: ['Le, apik tenan {L}! Kartu posmu Ibu tempel ning kulkas.', 'Wah, {L}… Ibu dadi kepingin nyusul. Ati-ati yo, ojo kesel-kesel.', 'Budhe yo ndelok kartu posmu, jare kowe saiki ireng tapi bagus, hahaha. {L} ki adoh yo, Le?'],
-  rani: ['{L}?! Kamu bikin aku makin pengen resign wkwk 😭', 'Kartu pos {L} aku pajang di meja kantor. Pak Hendra sampai nanya 😆', 'Kapan aku diajak ke {L}?? Catat ya, aku nagih!'],
+  rani: ['{L}! Kartunya kupajang di meja. Tiap capek, aku lihat itu dulu.', 'Kartu posnya sampai! Tulisanmu masih miring ke kiri. Aku senang sekali.', 'Terima kasih, Dam. Suatu hari aku ingin berdiri di {L} juga. Sama kamu, kalau boleh.'],
   hendra: ['Dambi, kartu pos {L} sudah sampai. Bagus. Istirahat yang benar, ya.', 'Tim kangen kamu. Tapi dari kartu pos {L} ini, saya lihat kamu bahagia.', 'Hmm, {L}. Mungkin saya juga butuh cuti. Jangan bilang siapa-siapa.'],
   dimas: ['Komposisi kartu pos {L} ini keren, Dam! Kapan kita foto bareng ke sana?', '{L}! Itu masuk daftar tempat yang mau aku foto tahun ini.', 'Wah, cahayanya pas. Kamu makin jago milih tempat, Dam.'] };
 const pcS = () => (G.pcard = G.pcard || { got: {}, sent: {}, n: 0 });
@@ -20604,25 +20784,25 @@ function rmStage(id) { const L = lovePartner(), h = fHearts(id), s = h >= 8 ? 3 
 const RM_C = { h: () => isRaining(), p: () => G.minute % 1440 < 10 * 60, s: () => { const m = G.minute % 1440; return m >= 16 * 60 && m < 18.5 * 60; }, m: () => { const m = G.minute % 1440; return m >= 18.5 * 60 || m < 4 * 60; }, i: () => { const c = chLastCatch(); return !!c && c.day >= G.day - 1; }, w: () => !!(G.love && G.love.wed), c: () => !(G.love && G.love.wed) };
 const RM_L = {
   rani: [
-    [...PAS_LINES.rani, ['Kalau di kantor, jam segini aku lagi nyari colokan. Di sini nyari sinyal. Tapi kok lebih senang, ya.', 1]],
-    [['Aku masih ingat kopi kamu: hitam, gulanya satu, dan selalu lupa diminum sampai dingin.', 1], ['Anak-anak kantor titip salam. Kursimu sekarang ditempati tanaman hias. Lebih rajin dari kamu, katanya.', 1], ['Aku bikin folder khusus foto kirimanmu. Namanya "Obat Rapat".', 0], ['Hujan, Dam. Dulu kita nunggu reda di lobi kantor sambil makan gorengan, ingat?', 0, 'h'], ['Dapat {ikan}?! Tunjukin! Aku mau pamer ke grup kantor.', 2, 'i']],
-    [['Rambutku berantakan kena angin, ya? …Jangan dilihatin terus, Dam. Aku jadi salah tingkah.', 2], ['Tadi aku datang kepagian. Bukan nungguin kamu, kok. Kebetulan aja.', 2], ['Kamu tuh kalau lagi serius lihat pelampung, mukanya… ah, nggak jadi.', 1], ['Hujan, Dam. Untung aku bawa payung dua. Kebetulan. Iya, kebetulan.', 1, 'h'], ['Kalau malam di Jakarta aku susah tidur. Di sini, dengar kamu cerita ikan saja aku ngantuk. Itu pujian, lho.', 0, 'm']],
-    [['Senin sampai Jumat rasanya panjang. Terus Sabtu datang, aku lihat topimu dari jauh, dan rasanya pendek lagi.', 1], ['Aku tadi latihan ngomong di depan kaca. Sekarang lupa semua. Kamu sih, senyum duluan.', 2], ['Mama tanya kenapa aku sering ke Bandung. Aku jawab, udaranya. Mama ketawa.', 1], ['Bintangnya banyak banget. Tapi dari tadi aku lihatnya ke arah sini… eh, itu, ke arah apinya.', 2, 'm'], ['Dam, kalau suatu hari kamu berhenti mancing, aku tetap mau duduk di sebelahmu. Bawa bekal, tentu saja.', 1]],
-    [['Dambi sayang, topimu ketinggalan lagi. Untung aku hafal kebiasaanmu. Sekarang boleh pergi mancing.', 1], ['Aku sudah pasang fotomu jadi layar kunci. Yang lagi megang ikan. Ikannya kupotong, hehe.', 1], ['Kangen. Udah, itu aja. Aku nggak punya alasan lain.', 2, 'c'], ['Kalau hujan begini, kamu nggak usah ke mana-mana. Aku seduh teh dua gelas, kita dengar hujan saja.', 1, 'h'], ['Nanti kita punya rak khusus: atasnya buku resepmu, bawahnya kameraku. Tengahnya foto kita.', 0], ['Dambi sayang, malam ini aku yang jaga api, kamu yang bakar ikannya. Tim paling kompak sedunia.', 1, 'w']],
+    [...PAS_LINES.rani, ['Dam, kamu sudah makan? Aku tanya duluan, supaya nanti kalau aku makan di depanmu nggak kelihatan rakus.', 1]],
+    [['Aku masih ingat kopi kamu: hitam, gulanya satu, selalu lupa diminum sampai dingin. Hari ini diminum, ya.', 1], ['Anak-anak kantor titip salam. Mereka kangen. Aku juga, tapi aku bisa ke sini. Jadi aku menang.', 1], ['Aku punya folder foto kirimanmu. Kalau hari berat, kubuka satu. Jangan habiskan stoknya, ya.', 0], ['Hujan, Dam. Dulu kita menunggu reda di lobi kantor sambil makan gorengan. Itu salah satu sore kesukaanku.', 0, 'h'], ['Dapat {ikan}? Hebat sekali! Ceritakan, aku mau dengar dari awal.', 2, 'i']],
+    [['Kamu kelihatan bagus waktu serius melihat pelampung. …Kenapa? Aku cuma bilang yang kulihat.', 1], ['Tadi aku datang kepagian. Soalnya aku nggak sabar. Itu saja alasannya.', 1], ['Kalau kamu tertawa, aku ikut lupa tadi mau bilang apa.', 2], ['Hujan, Dam. Aku bawa payung satu. …Maksudku, aku lupa bawa dua. Aduh.', 2, 'h'], ['Kalau dengar kamu cerita ikan, aku jadi tenang, lalu mengantuk. Itu pujian tertinggi dariku.', 0, 'm']],
+    [['Senin sampai Jumat rasanya panjang. Lalu aku lihat topimu dari jauh, dan rasanya sudah terbayar.', 1], ['Aku sudah menyiapkan kalimat bagus untukmu. Begitu kamu datang, hilang semua. Yang tersisa cuma senang.', 2], ['Mama tanya kenapa aku sering ke sini. Kubilang, kuenya enak, dan ada kamu. Mama bilang urutannya terbalik.', 2], ['Bintangnya banyak. Tapi dari tadi aku lebih sering melihat ke arah sini. Maaf, ya. …Bukan, nggak maaf.', 2, 'm'], ['Kalau suatu hari kamu berhenti mancing, aku tetap mau duduk di sebelahmu. Bawa bekal, tentu saja.', 1]],
+    [['Dambi sayang, topimu ketinggalan. Ini. Sekarang kamu lengkap.', 1], ['Fotomu kupasang jadi layar kunci. Tiap mau lihat jam, aku jadi lupa lihat jam.', 1], ['Aku kangen. Padahal kamu di depanku. Ternyata bisa begitu, ya.', 2, 'c'], ['Kalau hujan begini, kita seduh teh dua gelas saja. Kuenya sudah kupotong. Yang besar untukmu. Kali ini sungguhan.', 1, 'h'], ['Nanti kita punya lemari khusus: atasnya buku resepmu, bawahnya toples kue. Tengahnya foto kita.', 0], ['Dambi sayang, malam ini aku jaga api, kamu bakar ikannya. Lalu kita makan pelan-pelan sampai malam habis.', 1, 'w']],
   ],
   nirmala: [
-    [...PAS_LINES.nirmala, ['Punten, A, suaranya jangan keras-keras. Itu burungnya baru hinggap. Sok, bisik-bisik saja.', 0]],
-    [['Tadi murid Teteh menggambar "orang yang suka duduk di dermaga". Topinya mirip pisan sama punya A Dambi.', 1], ['Teteh bawa pisang goreng dua. Kebiasaan sekarang, bawanya selalu dua.', 1], ['A Dambi téh kalau cerita ikan, tangannya ikut bergerak. Teteh jadi hafal ukuran ikannya.', 1], ['Pagi-pagi sudah di sini, A? Teteh kira cuma Teteh yang suka sepi.', 0, 'p'], ['Dapat {ikan}, A? Boleh Teteh ceritakan ke murid-murid besok?', 2, 'i']],
-    [['Buku ini sudah tiga hari di halaman yang sama, A. Teteh… lebih sering lihat ke jalan setapak.', 2], ['Aa… eh, A Dambi. Aduh, punten, kabiasaan. Tapi enak ya, dipanggil begitu?', 2], ['Kalau Aa datang, suara perahunya beda. Teteh juga nggak tahu kenapa bisa begitu.', 0], ['Cahaya sorenya jatuh di pundak Aa. Bagus pisan. Maksud Teteh, cahayanya.', 2, 's'], ['Teteh menulis puisi pendek. Belum boleh dibaca. Ada nama ikannya, dan ada nama… sudah, ah.', 1]],
-    [['Ibu di rumah tanya, "Saha nu sok dicaritakeun téh?" Teteh cuma bisa senyum, A.', 1], ['Teteh menyimpan daun yang jatuh di buku waktu Aa pertama kali duduk di sini. Masih ada.', 0], ['Kalau Aa belum datang, Teteh baca. Kalau Aa sudah datang, Teteh pura-pura baca.', 2], ['Sore ini rasanya jangan cepat-cepat habis, nya, A.', 1, 's'], ['Aa sudah makan? Teteh masak lebih. Sengaja, A. Sekarang Teteh berani bilang sengaja.', 1]],
-    [['Aa, tangannya pasti dingin. Ini Teteh rajutkan sarung tangan, biar hangat pegang jorannya.', 1], ['Aa téh halaman yang nggak mau Teteh lewati cepat-cepat.', 1], ['Murid-murid tanya kenapa Bu Guru sekarang sering senyum. Teteh suruh mereka mengerjakan matematika.', 1], ['Teteh sono, Aa. Seharian baca, tapi yang kebaca cuma nama Aa.', 2, 'c'], ['Kapan-kapan bacakan buku buat Teteh, ya. Nggak usah bagus. Yang penting suara Aa.', 0], ['Aa, pulangnya jangan kemalaman. Lampunya Teteh biarkan menyala sampai Aa datang.', 1, 'w']],
+    [...PAS_LINES.nirmala, ['P-punten, A… burungnya baru hinggap. Kalau pelan-pelan, dia tidak takut. Teteh juga begitu.', 0]],
+    [['Tadi murid Teteh menggambar "orang yang Bu Guru lihat tiap sore". T-topinya mirip topi Aa.', 2], ['Teteh bawa pisang goreng dua, A. Yang besar… untuk Aa.', 1], ['Hari ini Teteh mau menyapa duluan. …S-selamat sore. Nah. Sudah.', 1], ['Pagi-pagi sudah di sini, A? T-Teteh kira bangkunya masih kosong. Tidak apa-apa. Teteh senang.', 2, 'p'], ['Dapat {ikan}, A? Hebat pisan… Dari dulu Aa memang hebat.', 1, 'i']],
+    [['Buku ini sudah tiga hari di halaman yang sama, A. T-tulisannya kecil-kecil, jadi lama.', 2], ['Kalau Aa menoleh tiba-tiba, tolong bilang dulu. Jantung Teteh kaget.', 2], ['Teteh sudah menyiapkan kalimat bagus. Tapi Aa senyum duluan, jadi… jadi hilang.', 2], ['Cahaya sorenya jatuh di pundak Aa. Bagus… m-maksudnya cahayanya!', 2, 's'], ['Dulu Teteh kalau takut, menggenggam satu benda kecil. Sekarang masih, A. Ada di saku.', 0]],
+    [['Ibu tanya, "Yang dari dulu itu, nya?" Teteh cuma bisa menutup muka, A.', 2], ['Teteh dulu melihat Aa dari jauh. Dari dekat begini… ternyata lebih sulit bernapas.', 2], ['Kalau ada yang mengganggu Aa lagi, Teteh maju lagi. Gemetar juga tidak apa-apa.', 1], ['Sore ini jangan cepat habis, nya, A… Teteh belum selesai mengumpulkan berani.', 2, 's'], ['Aa, syalnya sudah hampir jadi. Warnanya Teteh pilih yang Aa suka waktu kecil.', 1]],
+    [['Aa… boleh Teteh panggil sekali lagi? Aa. …Hihi. Cuma ingin.', 1], ['Dari dulu Teteh berdoa supaya Aa bahagia. Tidak menyangka tempatnya di sebelah Teteh.', 1], ['Murid-murid bertanya kenapa Bu Guru sering tersenyum. Teteh suruh mereka mengerjakan matematika. Semuanya.', 2], ['Teteh kangen, Aa. Nah… sekarang Teteh bisa bilangnya tanpa lari.', 2, 'c'], ['Tangan Teteh masih suka gemetar. Tapi bukan karena takut lagi, Aa.', 1], ['Aa, pulangnya hati-hati, nya. Lampunya Teteh nyalakan sampai Aa datang. Seperti biasa.', 1, 'w']],
   ],
   wulan: [
-    [...PAS_LINES.wulan, ['Itu kakinya jangan di tepi, Kang! Teteh nggak mau tur hari ini berakhir jadi tur evakuasi.', 2]],
-    [['Kang Dambi, tebak! Batu mana yang paling tua? Salah semua! Yang paling tua itu lelucon Teteh, hahaha.', 1], ['Tadi Teteh ceritakan Akang ke turis: "Itu pemancing, bukan patung." Soalnya diam terus.', 1], ['Teteh pernah jatuh di tebing itu waktu kecil. Bapak bilang, batunya yang harus minta maaf. Teteh percaya sampai SMP.', 1], ['Pagi begini jejak kaki di pasir baru punya kita berdua, Kang.', 0, 'p'], ['{ikan}?! Bapak pasti pengen lihat. Beliau pura-pura cuek, tapi pasti nanya.', 2, 'i']],
-    [['Rombongan turis tadi tanya, "Itu pacarnya, Teh?" Teteh jawab apa coba? …Teteh lari, Kang. LARI.', 2], ['Teteh hafal nama semua batu di sini. Tapi tadi waktu Akang lambaikan tangan, lupa semuanya.', 2], ['Jangan berdiri sejauh itu, Kang. Ombaknya berisik, nanti suara Akang nggak kedengaran.', 0], ['Lihat, senjanya jingga! Pipi Teteh juga jingga? Itu… pantulan, Kang. Pantulan!', 2, 's'], ['Tangan Akang kapalan, ya, dari joran. Sama. Teteh dari tali. Cocok… maksudnya, kapalannya.', 1]],
-    [['Tiap ada perahu dari arah utara, Teteh berdiri. Refleks. Bapak sudah capek ngeledek.', 1], ['Batu ini sabar jutaan tahun, Kang. Teteh mah nggak sesabar itu. Kode, Kang. KODE.', 2], ['Teteh simpan satu kerang tiap Akang datang. Toplesnya sudah mau penuh.', 1], ['Kalau capek, duduk dulu, Kang. Teteh jagain jorannya. Teteh galak kok sama ikan.', 1], ['Turnya selesai. Tapi pemandunya masih mau di sini. Boleh, kan, Akang?', 0, 's']],
-    [['Akang! Senyum dulu, baru boleh lihat laut. Aturan geopark, pasal satu.', 1], ['Teteh ukir nama kita di pasir. Kehapus ombak, Teteh ukir lagi. Sudah tujuh kali.', 1], ['Dulu Teteh kira jatuh yang paling sakit itu dari tebing. Ternyata jatuh cinta nggak sakit, cuma bikin senyum sendiri di depan turis.', 2], ['Akang ke mana saja? Teteh sampai curhat sama kepiting!', 2, 'c'], ['Jalan di sebelah Teteh, ya. Bukan romantis, ini prosedur keselamatan. …Oke, romantis juga.', 1], ['Akang, hari ini anginnya bagus. Pulangnya bawa ikan boleh, bawa diri utuh wajib!', 1, 'w']],
+    [...PAS_LINES.wulan, ['Kang, hati-hati, di situ licin! Teteh tadi jatuh. Dua kali. Yang kedua waktu nunjukin yang pertama.', 1]],
+    [['Kang Dambi! Topi itu cocok pisan! Siapa yang pilih? Akang sendiri? HEBAT!', 1], ['Tadi Teteh ceritakan Akang ke turis: "Itu pemancing paling sabar di Ciletuh." Mereka minta foto, tapi nggak berani ganggu.', 1], ['Di tas Teteh selalu ada jarum, benang, dan peniti. Siapa tahu ada ksatria yang bajunya sobek.', 0], ['Pagi begini udaranya enak pisan, Kang. Kalau bisa dimasukkan panci, Teteh bawa pulang.', 1, 'p'], ['{ikan}?! Kang, itu cukup buat satu perkemahan! Eh, buat Teteh dulu, ya!', 2, 'i']],
+    [['Rombongan tadi tanya, "Itu pacarnya, Teh?" Teteh mau jawab bukan, tapi yang keluar "belum". BELUM, Kang! Aduh!', 2], ['Tadi waktu Akang melambai, Teteh balas dua tangan. Pancinya jatuh ke kaki.', 2], ['Semalam Teteh menjahit sambil ingat Akang. Lihat, jahitannya jadi bentuk ikan. Semuanya.', 1], ['Lihat, senjanya jingga, kayak jubah raja! …Kok Akang malah lihat Teteh?', 2, 's'], ['Akang ketawa, Teteh ikut ketawa. Padahal Teteh nggak tahu apa yang lucu.', 1]],
+    [['Dari tadi pagi Teteh sudah siapkan dua mangkuk. Padahal belum tentu Akang datang. Tapi datang! Lihat!', 1], ['Teteh gampang bilang "suka" ke apa saja, Kang. Tapi ada satu yang dari tadi cuma berputar di mulut.', 2], ['Kang, di tenda Teteh ada tempat buat satu kursi lagi di depannya. Teteh ukur. Pas.', 2], ['Kalau capek, duduk dulu, Kang. Teteh kipasi sambil ceritakan semua kostum yang gagal minggu ini.', 1], ['Turnya selesai, tapi Teteh belum mau pulang. Boleh, kan, duduk di sini sampai langitnya gelap?', 0, 's']],
+    [['AKANG! Teteh lari dari ujung sana begitu lihat topi Akang! …Hah… hah… Sebentar… Selamat siang!', 1], ['Teteh tulis nama kita di pasir, terus dihapus ombak. Nggak apa-apa. Berarti Teteh boleh tulis lagi.', 1], ['Kang, tahu nggak kostum favorit Teteh sekarang? Baju biasa, tapi jalannya di sebelah Akang.', 1], ['Akang ke mana saja? Teteh sampai salah pasang lengan baju!', 2, 'c'], ['Kalau nanti kita tua, kita tetap kemah, ya. Teteh bawa selimutnya, Akang bawa pinggang cadangan.', 1], ['Suamiku keren pisan hari ini! Kemarin juga! Besok juga! Teteh sudah lihat jadwalnya!', 1, 'w']],
   ],
   dewi: [
     [...PAS_LINES.dewi, ['Lungguh sik, Mas. Kopi iku ojok diombe karo ngadek, engkok atine yo melok kesusu.', 0]],
@@ -20643,12 +20823,12 @@ function rmPick(id) { const c = chLastCatch(), all = RM_L[id][rmStage(id)].filte
   const L = sp.length && hash01(G.day * 5.1 + id.length * 2.7) < 0.45 ? sp : all, l = L[(G.day + id.length) % L.length]; return [l[0].replace('{ikan}', c ? FISH[c.type].name : 'ikan'), l[1]]; }
 // ---- perhatian kecil, maksimal 1×/hari per orang (hanya obrolan pertama hari itu)
 const RM_CARE = {
-  rani: { minum: 'Kamu pucat, Dam. Nih, minum dulu. Nggak pakai protes.', payung: 'Nih, pakai payungku yang satu lagi. Jangan hujan-hujanan.', bekal: 'Aku bikin bekal. Bentuknya aneh, tapi niatnya serius.', snack: 'Eh, aku beli kebanyakan. Buat kamu satu.' },
-  nirmala: { minum: 'Aa lemes, nya? Teh hangatnya diminum dulu, pelan-pelan.', payung: 'Aa berteduh di sini dulu, nya. Payungnya sudah Teteh siapkan.', bekal: 'Teteh masak nasi timbel. Yang satu ini buat Aa.', snack: 'Ini, A. Buat teman nunggu ikan.' },
-  wulan: { minum: 'Kang! Mukanya kayak pasir basah. Minum dulu, cepat!', payung: 'Berteduh sini, Kang! Payungnya bekas badai, tapi masih gagah.', bekal: 'Bekal dari Teteh! Ikannya Bapak, bumbunya Teteh, cintanya… bumbunya enak, kan?', snack: 'Nih, Kang. Ransum pemandu. Jangan bilang turis.' },
+  rani: { minum: 'Kamu pucat, Dam. Duduk dulu. Ini, minum pelan-pelan. Aku temani.', payung: 'Pakai payungku, ya. Aku lebih tenang kalau kamu kering.', bekal: 'Aku buatkan bekal. Bentuknya belum cantik, tapi sudah kucicipi lima kali.', snack: 'Ini untukmu. Tadinya beli empat. Yang satu ini berhasil selamat sampai sini.' },
+  nirmala: { minum: 'A… mukanya pucat. Ini teh hangat. T-tolong diminum, nya?', payung: 'P-pakai payung Teteh, A. Teteh pakai… daun pisang juga bisa.', bekal: 'Ini… Teteh buatkan bekal. Kalau tidak enak, tidak usah dihabiskan, A.', snack: 'Ini, A. Teteh taruh di sini, nya. T-tidak usah dijawab.' },
+  wulan: { minum: 'Kang! Mukanya kayak mi kelamaan direbus. Duduk! Minum dulu!', payung: 'Sini, Kang! Payungnya kecil, kita gantian, ya. Dua langkah Akang, dua langkah Teteh.', bekal: 'Bekal dari Teteh! Porsinya besar, soalnya Teteh masaknya sambil senang.', snack: 'Nih, Kang, bagi dua! Kalau dimakan sendiri rasanya cuma setengah.' },
   dewi: { minum: 'Awakmu pucet, Mas. Ombe iki sik, gratis. Ojok ngeyel.', payung: 'Payungku loro, Mas. Siji gawe awakmu. Wis tak siapno mulai mau.', bekal: 'Iki sangu, Mas. Sambele tak pisah, ben gak klebus.', snack: 'Gawe sangu nang dalan, Mas. Ojok lali dipangan.' },
   katya: { minum: 'Kamu pucat. Ini teh manis. Jangan pingsan di trotoar saya, nanti lumutnya rusak.', payung: 'Masuk ke bawah payung. Kamu basah seperti kaus kaki. Cepat.', bekal: 'Saya membuat pirozhki. Roti isi. Terlalu banyak. Nenek saya tidak pernah mengajari cara membuat sedikit.', snack: 'Risol ini mirip buatan Nenek. Ambil, saya sudah kenyang melihatnya.' } };
-const RM_SNACK = { rani: 'roti', nirmala: 'pisang', wulan: 'kelapa', dewi: 'lemper', katya: 'risol' };
+const RM_SNACK = { rani: 'bolususu', nirmala: 'pisang', wulan: 'kelapa', dewi: 'lemper', katya: 'risol' };
 function rmCare(id) { const D = ((G.rm = G.rm || {}).care = G.rm.care || {}), C = D[id] = D[id] || {}, h = fHearts(id), T = RM_CARE[id], pt = lovePartner(); if (C.day === G.day || loveIs(id) || (pt && pt !== id)) return ''; // istri: bekalnya lewat loveBekal
   const out = (k, t) => { C.day = G.day; C[k] = G.day; return `<div class="dlg-req">💝 "${T[k]}"<br>${t}</div>`; };
   if (h >= 6 && G.energy < 45) { energyAdd(12); return out('minum', '⚡ +12'); }
@@ -20673,9 +20853,9 @@ pasTalk = function (id) {
 CH_V.nirmala[0] = 'A Dambi'; const RM_NM = { rani: 'Dambi sayang', nirmala: 'Aa', wulan: 'Akang', dewi: 'Mas-ku', katya: 'Rybka' };
 { const _v = CH_V; for (const id of PASANGAN) { const b = _v[id][0]; Object.defineProperty(_v[id], 0, { get: () => G && lovePartner() === id ? RM_NM[id] : b }); } }
 const RM_CHAT = {
-  rani: { kabar: ['Dam, sudah makan belum? Jawab jujur, camilan nggak dihitung.', 'Lagi rapat, tapi kepikiran Situ. Kamu lagi apa?'], malam: ['Selamat malam, Dam. Kalau mimpi ikan, ajak aku juga ya. 🌙', 'Barusan lihat bintang dari balkon, cuma tiga. Sisanya pasti di tempatmu. Selamat tidur. 🌙'], kangen: 'Dambi sayang, sudah {n} hari nggak ketemu. Aku kangen. Ini laporan resmi, tolong ditindaklanjuti. 🥺' },
-  nirmala: { kabar: ['A Dambi, damang? Teteh cuma mau memastikan Aa sudah makan siang.', 'A, tadi hujan di dermaga. Aa nggak kehujanan, kan?'], malam: ['Wilujeng wengi, A. Semoga mimpinya tenang seperti waduk subuh. 🌙', 'Teteh baru menutup buku. Halaman terakhir hari ini: selamat tidur, A. 🌙'], kangen: 'Aa, sudah {n} hari dermaga sepi. Bukunya habis, sononya belum. 🥺' },
-  wulan: { kabar: ['Kang! Hidup? Balas satu kata saja, biar Teteh tenang.', 'Kang, ombaknya bagus hari ini. Sayang Akang nggak lihat.'], malam: ['Tidur, Kang! Besok lautnya masih ada, janji. 🌙', 'Malam, Kang. Teteh titip suara ombak ya, buat teman tidur. 🌙'], kangen: 'AKANG. {n} HARI. Kepiting di sini sudah hafal semua curhatan Teteh. Cepat ke sini! 🥺' },
+  rani: { kabar: ['Dam, sudah makan? Aku sedang makan kue sus. Flanya kabur, tapi tertangkap. 😊', 'Hari ini ada hal baik apa? Yang kecil juga boleh. Aku mau dengar.'], malam: ['Selamat malam, Dam. Hari ini kamu sudah berusaha. Tidur yang nyenyak, ya. 🌙', 'Barusan lihat bintang dari balkon, cuma tiga. Kubagi: satu untukmu, dua untukku. Selamat tidur. 🌙'], kangen: 'Dambi sayang, sudah {n} hari kita nggak ketemu. Aku kangen. Aku kira lebih baik kubilang langsung. 🥺' },
+  nirmala: { kabar: ['A Dambi… sudah makan? Pesan ini Teteh hapus lalu tulis lagi sebelas kali.', 'A, tadi hujan di dermaga. Teteh harap Aa tidak kehujanan. Itu saja. …Sebenarnya tidak itu saja.'], malam: ['Selamat malam, A. Hari ini Teteh berhasil menyapa duluan. Semoga Aa ingat. 🌙', 'Selamat tidur, A. Teteh sudah mau bilang dari sore, baru berani sekarang. 🌙'], kangen: 'Aa, sudah {n} hari. Teteh biasa menunggu, A… tapi yang ini rasanya lebih lama. 🥺' },
+  wulan: { kabar: ['KANG! Lihat awan itu! Kayak paha ayam! Kirim foto awan di tempat Akang dong!', 'Kang, darurat! Biru laut atau biru langit?! Ini soal kain! Teteh sudah setengah jam di distro!'], malam: ['Selamat tidur, Kang! Selimutnya dililit dua kali, ya, biar jadi kepompong. 🌙', 'Malam, Kang. Teteh lagi lihat bintang dari depan tenda. Satu kursinya kosong, lho. 🌙'], kangen: 'AKANG. Sudah {n} hari! Kostumnya sudah jadi, tapi penonton favorit Teteh nggak ada. Cepat ke sini! 🥺' },
   dewi: { kabar: ['Mas, wis maem? Lek durung, tak seneni.', 'Mas, pojokanmu kosong seharian. Aku cuma lapor.'], malam: ['Turu, Mas. Kopine sesuk maneh. Sugeng dalu. 🌙', 'Kedai wis tutup, Mas. Tinggal lampu siji karo aku mikir awakmu. Selamat malam. 🌙'], kangen: 'Mas-ku, wis {n} dino gak ketemu. Kopiku dadi pait tenan iki. 🥺' },
   katya: { kabar: ['Apakah kamu sudah makan? Ini survei. Respondennya satu orang.', 'Saya menemukan pakis yang bentuknya seperti joran. Foto menyusul.'], malam: ['Selamat malam. Itu saja. …Spokoynoy nochi. (Rusia: "selamat tidur") 🌙', 'Lampu kamar saya sudah mati, tapi mata saya belum. Kamu tidur duluan. 🌙'], kangen: 'Rybka, sudah {n} hari. Pakis saya mulai bertanya kamu di mana. Pakisnya. 🥺' } };
 function rmTick() { if (!G || !G.day || scene === 'title') return; const R0 = (G.rm = G.rm || {}), m = G.minute % 1440, pt = lovePartner(), pick = (L, s) => L[Math.floor(hash01(G.day * 3.3 + s) * L.length)];
@@ -20684,7 +20864,7 @@ function rmTick() { if (!G || !G.day || scene === 'title') return; const R0 = (G
   if (L6.length && m >= 12 * 60 && m < 17 * 60 && R0.kabar !== G.day) { R0.kabar = G.day; if (hash01(G.day * 9.7) < 0.5) { const id = at(L6, 0); chPushMsg(id, pick(RM_CHAT[id].kabar, 2)); } }
   if (L8.length && m >= 20.5 * 60 && m < 22 * 60 && R0.malam !== G.day) { R0.malam = G.day; if (hash01(G.day * 4.9) < 0.6) { const id = at(L8, 1); chPushMsg(id, pick(RM_CHAT[id].malam, 5)); } } }
 setInterval(() => { try { rmTick(); } catch (e) { } }, 3300);
-const RM_KANGEN = { rani: 'Aku baru mau ngetik hal yang sama. Kamu curang, duluan.', nirmala: 'Teteh bacanya sampai tiga kali. Teteh juga, A.', wulan: 'KANG. Teteh lagi mandu turis ini! …Teteh juga kangen.', dewi: 'Iki pesen paling enak dino iki, ngalahno kopi. Aku yo kangen.', katya: 'Pesanmu saya baca sambil berdiri di tengah jalan. Saya diklakson angkot. Saya juga rindu.' };
+const RM_KANGEN = { rani: 'Terima kasih sudah bilang. Aku juga kangen. Sekarang aku senyum sendiri di toko kue, dilihat Oma.', nirmala: 'T-Teteh bacanya sambil berdiri, terus duduk, terus berdiri lagi. Teteh juga kangen, A.', wulan: 'KANG! Teteh lagi memandu, terus teriak "AKU JUGA KANGEN" di depan empat puluh orang! Mereka tepuk tangan!', dewi: 'Iki pesen paling enak dino iki, ngalahno kopi. Aku yo kangen.', katya: 'Pesanmu saya baca sambil berdiri di tengah jalan. Saya diklakson angkot. Saya juga rindu.' };
 { const _t = chTopics; chTopics = function (id) { const L = _t(id); if (PASANGAN.includes(id) && rmStage(id) >= 3) L[1] = ['kangen', rmStage(id) === 4 ? 'Kangen. Udah, itu aja. 💕' : 'Tadi lihat langit sore, jadi ingat kamu.']; return L; }; }
 { const _r = chReply; chReply = function (id, tp) { return tp === 'kangen' ? RM_KANGEN[id] + ' 💕' : _r(id, tp); }; }
 
@@ -20703,15 +20883,15 @@ kisAdd('rani', { title: 'Tuduhan di Grup Kantor', hint: 'Rani memandangi HP-nya 
   ['b', 0, 'Yang waktu itu kubantu pasang printer sebelum cuti? Kenapa?'],
   ['ra', 0, 'Dia menulis di grup kantor. Katanya… kamu bukan cuti. Kamu kabur, dan meninggalkan kerjaan berantakan buat orang lain.'],
   ['b', 2, 'Hah? Semua sudah kuserahkan ke Pak Hendra.'],
-  ['ra', 0, 'Aku tahu. Aku membelamu, terus grupnya jadi ramai. Ada yang bilang aku membela karena… ya, begitulah.'],
+  ['ra', 0, 'Aku tahu. Jadi kutulis di grup: "Itu tidak benar, dan aku tidak suka teman baikku dibicarakan begitu." Lalu grupnya jadi ramai.'],
   kisPick('rani', 'Rani menunduk. Dambi berkata…',
-    ['Kita cari buktinya dulu, baru bicara.', [['ra', 1, 'Tenang banget. Dulu kamu panik cuma gara-gara stapler hilang.'], ['b', 1, 'Ikan yang mengajari. Kalau langsung disentak, malah lepas.']]],
-    ['Kamu sendiri nggak apa-apa, Ran?', [['ra', 2, '…Kok malah nanya aku. Kamu yang dituduh, Dam.'], ['ra', 1, 'Nggak apa-apa. Sekarang sudah nggak apa-apa.']]]),
+    ['Kita cari buktinya dulu, baru bicara.', [['ra', 1, 'Kamu tenang sekali. Syukurlah. Dari tadi aku yang marah sendirian.'], ['b', 1, 'Ikan yang mengajari. Kalau langsung disentak, malah lepas.']]],
+    ['Kamu sendiri nggak apa-apa, Ran?', [['ra', 2, '…Kamu yang dituduh, tapi kamu malah bertanya aku. Kamu selalu begitu.'], ['ra', 1, 'Tadi belum makan apa-apa. Sekarang rasanya sudah bisa. Terima kasih.']]]),
   ['ra', 0, 'Coba tanya Pak Hendra. Harusnya ada berkas serah terimanya.'] ] },
 kisGet({ title: 'Tamu dari Jakarta', when: () => PAS_W('rani')() }, () => [
   ['n', 0, 'Seorang perempuan berkerudung marun turun dari bus dengan sepatu yang terlalu bersih untuk tanah kemah.'],
   ['ka', 0, 'Dambi? Aku Karin. Aku… boleh duduk?'],
-  ['ra', 0, 'Karin? Kamu jauh-jauh ke sini?'],
+  ['ra', 0, 'Karin? Jauh sekali kamu ke sini. Duduk dulu, pasti capek.'],
   ['b', 0, 'Berkasnya sudah kutemukan, Rin. Semua kerjaan sudah kuserahkan. Tanda terimanya ada, dan yang tanda tangan kamu.'],
   ['ka', 0, 'Iya. Aku tahu. Dari awal juga aku tahu.'],
   ['b', 0, 'Terus kenapa? Dan pesanmu kemarin… foto matahari terbit itu cuma kukirim ke Rani.'],
@@ -20723,26 +20903,26 @@ kisGet({ title: 'Tamu dari Jakarta', when: () => PAS_W('rani')() }, () => [
     { t: 'Makasih sudah jujur. Itu nggak gampang.', gain: 2, then: [['ka', 0, 'Kamu baik banget sih. Bikin makin susah, tahu.'], ['b', 0, `Tapi aku nggak bisa membalasnya, Rin. ${lovePartner() ? 'Sudah ada seseorang di hatiku.' : 'Maaf.'}`]] },
     { t: 'Yang kamu lukai bukan cuma aku. Rani juga.', gain: 3, then: [['ka', 0, 'Iya… Rani, maaf. Kamu satu-satunya yang mengajakku makan siang di minggu pertama, dan aku malah begini.'], ['b', 0, 'Soal perasaanmu, aku nggak bisa membalasnya, Rin. Tapi makasih sudah jujur.']] }] },
   ['ka', 0, 'Aku sudah menduga. Lega juga akhirnya bilang. Senin aku luruskan semuanya di kantor, di depan semua orang.'],
-  ['ra', 0, 'Tehnya keburu dingin, Rin. Minum dulu. Pulangnya bareng aku besok.'],
+  ['ra', 0, 'Aku sempat marah, Rin. Sekarang sudah selesai. Ini, kuenya masih ada. Besok kita pulang sama-sama, ya.'],
   ['n', 0, 'Malam itu mereka bertiga membakar jagung. Karin tertawa untuk pertama kalinya, waktu jagungnya gosong sebelah.'],
-  ...(kisLain() ? [['ra', 1, 'Hebat ya, dia berani jujur. Aku bangga punya sahabat kayak kamu, Dam. Yang di sana juga pasti bangga.'], ['b', 1, 'Aku juga bangga punya sahabat yang membela aku di grup kantor.']]
-    : kisJadi() ? [['ra', 2, 'Dam… waktu dia bilang suka kamu, aku refleks meremas gelas kertasku sampai penyok. Kelihatan nggak?'], ['b', 1, 'Kelihatan. Tehnya sampai tumpah, lho.'], ['ra', 1, 'Biarin.']]
-    : [['ra', 2, 'Dam. Jujur, tadi waktu dia bilang suka kamu… aku juga cemburu. Eh. Maksudku, kasihan. KASIHAN.'], ['b', 1, 'Tadi kamu bilang cemburu, Ran.'], ['ra', 2, 'Anginnya kencang, kamu salah dengar!']]),
+  ...(kisLain() ? [['ra', 1, 'Dia berani jujur. Itu hebat. Aku bangga punya sahabat seperti kamu, Dam. Yang di sana juga pasti bangga.'], ['b', 1, 'Aku juga bangga punya sahabat yang membela aku di grup kantor.']]
+    : kisJadi() ? [['ra', 2, 'Dam… waktu dia bilang suka kamu, kue susku tergencet. Aku nggak sadar. Kelihatan, ya?'], ['b', 1, 'Kelihatan. Flanya sampai ke lengan jaketmu.'], ['ra', 1, 'Aku cemburu. Nah, sudah kubilang. Sekarang aku lega, dan butuh kue sus baru.']]
+    : [['ra', 2, 'Dam, waktu dia bilang suka kamu, dadaku sesak. Aku kira karena kuenya. Ternyata bukan.'], ['b', 1, 'Ran, itu maksudnya…'], ['ra', 2, '…Aku baru dengar kalimatku sendiri. Permisi sebentar, aku mau lihat danau.']]),
 ]),
 kisGet({ title: 'Jaket yang Sama', hint: 'Rani menyembunyikan sesuatu di balik punggungnya.', when: () => PAS_W('rani')() && G.day > ((G.scenes || {}).ra8 || 0) }, () => [
   ['n', 0, 'Rani datang dengan kantong kain besar, dan gaya orang yang jelas-jelas sedang menyembunyikan sesuatu.'],
   ['ra', 1, 'Tutup mata. …Tanganmu mana? Nah. Sekarang buka.'],
   ['n', 0, 'Jaket denim biru. Persis seperti yang sedang dipakai Rani.'],
-  ['ra', 0, 'Waktu semua orang ribut soal kamu, aku sadar satu hal. Aku selalu berdiri di pihakmu tanpa perlu berpikir dulu.'],
-  ['ra', 0, 'Coba lihat di dalam kerahnya. Aku jahit sendiri. Tenda. Harusnya tenda. Kata Karin mirip gorengan.'],
+  ['ra', 0, 'Waktu semua orang ribut soal kamu, aku sadar satu hal. Aku berdiri di pihakmu tanpa perlu berpikir dulu. Aku suka diriku yang begitu.'],
+  ['ra', 0, 'Coba lihat di dalam kerahnya. Kujahit sendiri. Itu tenda. Kata Karin mirip risol, dan aku jadi lapar waktu menjahitnya.'],
   ['b', 1, 'Ini tenda paling bagus yang pernah kulihat.'],
   { ask: 'Rani menunggu Dambi mencoba jaketnya…', opts: [
-    { t: 'Pas banget. Kok tahu ukuranku?', gain: 3, then: [['ra', 1, 'Dua tahun duduk di seberang mejamu, Dam. Aku tahu semuanya. Termasuk stapler itu kamu yang ngilangin.']] },
-    { t: 'Aku pakai kalau kemah sama kamu.', gain: 3, then: [['ra', 2, 'Berarti harus sering-sering, dong. Jaketnya mahal, lho.']] }] },
-  ...(kisLain() ? [['ra', 0, 'Jaket sahabat, ya. Bilang sama dia, aku titip kamu. Kalau kamu telat makan, laporannya ke aku juga.']]
-    : kisJadi() ? [['ra', 1, 'Nah. Sekarang kalau foto berdua, orang nggak perlu nanya lagi.'], ['n', 0, 'Rani tersenyum lama sekali, lalu pura-pura sibuk merapikan kantong kain yang sudah kosong.']]
-    : [['ra', 2, 'Orang bakal mengira kita pasangan. …Aku sih nggak keberatan.'], ['n', 0, 'Rani buru-buru menengok ke arah danau. Telinganya merah.']]),
-  ['n', 0, 'HP Rani bergetar. Dari Karin: "Gimana, dia suka? Bilang tendanya memang tenda. Aku dukung kalian, serius."'],
+    { t: 'Pas banget. Kok tahu ukuranku?', gain: 3, then: [['ra', 1, 'Empat tahun aku duduk di seberang mejamu, Dam. Bahumu sudah kuhafal, dari zaman masih sering membungkuk.']] },
+    { t: 'Aku pakai kalau kemah sama kamu.', gain: 3, then: [['ra', 2, 'Berarti kita akan sering kemah. Aku senang. Kutandai kalendernya sekarang, ya.']] }] },
+  ...(kisLain() ? [['ra', 0, 'Jaket sahabat, ya. Bilang ke dia, aku titip kamu. Kalau kamu telat makan, aku kirim kue untuk kalian berdua.']]
+    : kisJadi() ? [['ra', 1, 'Kita kembar. Aku senang sekali, Dam, sampai bingung tanganku harus ditaruh di mana.'], ['n', 0, 'Rani tersenyum lama sekali, lalu pura-pura sibuk merapikan kantong kain yang sudah kosong.']]
+    : [['ra', 2, 'Orang akan mengira kita pasangan. Aku nggak keberatan. …Eh. Aku bilangnya keras, ya?'], ['n', 0, 'Rani buru-buru menengok ke arah danau. Telinganya merah.']]),
+  ['n', 0, 'HP Rani bergetar. Dari Karin: "Gimana, dia suka? Bilang tendanya memang tenda, bukan risol. Aku dukung kalian, serius."'],
 ]));
 { const L = SCENES.rani, F = L.pop(); L.splice(L.findIndex(s => s.id === 'ra10'), 0, F); } // jaket kembar sebelum adegan keluarga, supaya tetap bisa dilihat kalau Dambi tidak berpacaran dengan Rani
 { const A = SCENES.rani.find(s => s.id === 'ra7a'), _r = A.reward; A.reward = () => { chPushMsg('hendra', 'Dambi, saya lihat grup kantor agak ramai. Kalau ada yang mau ditanyakan, hubungi saya.'); return _r(); }; } // supaya Pak Hendra pasti ada di daftar Pesan
@@ -21592,7 +21772,7 @@ const TMU_O = { // [kode SPK, lembar gambar, jumlah frame (16 = bisa jalan), sap
   ujang: ['u', 'assets/warung_hd/walk_ujang.webp?s3', 16, 'Nak Dambi!'], euis: ['e', 'assets/npc/euis_jalan.webp', 16, 'Punten!'], dimas: ['m', 'assets/npc/walk_dimas.webp?s3', 16, 'Woy, Dam!'],
   darsa: ['hd', 'assets/npc/gl_darsa.webp', 4, 'Assalamualaikum!'], rina: ['rn', 'assets/npc/sm_rina.webp', 4, 'Pagi, Kak!'], karta: ['kr', 'assets/npc/petani.webp', 4, 'Sampurasun!'], engkos: ['eg', 'assets/npc/lb_engkos.webp', 4, 'Punten, Jang!'],
   rahmat: ['j', 'assets/npc/rahmat.webp', 4, 'Pagi, Dambi!'], liong: ['kl', 'assets/npc/liong.webp', 4, 'Selamat pagi.'], iyah: ['iy', 'assets/npc/kt_iyah.webp', 4, 'Punten, Jang!'], tejo: ['tj', 'assets/npc/kawi_tejo.webp', 4, 'Mas Dambi!'],
-  ibu: ['ibu', 'assets/npc/kawi_ibu.webp', 4, 'Le, wis tangi?'], sarni: ['sr', 'assets/npc/sb_sarni.webp', 4, 'Kulo nuwun!'], slamet: ['s', 'assets/npc/slamet_pose.webp', 4, 'Kulo nuwun!'], darmo: ['dr', 'assets/npc/sar_kusir.webp', 4, 'Kulo nuwun!'], ade: ['ad', 'assets/npc/ade_jalan.webp', 16, 'Dambi!'] };
+  ibu: ['ibu', 'assets/npc/kawi_ibu.webp', 4, 'Le, wis tangi?'], sarni: ['sr', 'assets/npc/sb_sarni.webp', 4, 'Kulo nuwun!'], slamet: ['s', 'assets/npc/slamet_pose.webp', 4, 'Kulo nuwun!'], darmo: ['dr', 'assets/npc/sar_kusir.webp', 4, 'Kulo nuwun!'], ade: ['ad', 'assets/npc/ade_jalan.webp', 16, 'Dambi!'], oma: ['ow', 'assets/npc/kk_oma.webp', 4, 'Punten, kasep!'] };
 const tmuS = () => G.tamu || (G.tamu = { d: {}, n: {}, last: 0 });
 const tmuSudah = sc => (statOf().visit || []).includes(sc) || !!(G.pandu || {})[sc];
 const tmuLok = (id, sc = id) => isUnlocked(id) && !tmuSudah(sc);
@@ -21604,6 +21784,7 @@ const TMU = [
   { id: 'akbar', o: 'ade', w: 'jabar', ok: () => akOpen() && !akS().paidOnce && !akS().champ, t: ['Dam, kabar besar! <b>Galatama Akbar Malang Raya</b> sudah buka. Kita satu tim, lawannya jago-jago se-Malang.', 'Lombanya tiap <b>Sabtu</b> di Kolam Sumber Rejeki: penyisihan, semifinal, lalu final. Naik angkot dari halte Jalan Kawi.', 'Pendaftaran pertama aku yang bayar. Hadiah juaranya <b>motor bebek</b>, Dam. Motor!'] },
   { id: 'turnamen', o: 'ujang', w: 'jabar', kini: 1, ok: () => dow(G.day) === 6 && G.day >= 6 && !G.tour && G.minute < 8.5 * 60, t: ['Nak, tiap <b>Sabtu pagi</b> ada turnamen mancing di Dermaga Saguling, jam 07.00 sampai 10.00.', 'Daftarnya Rp 10.000, yang ikannya paling berat juara. Hadiahnya Rp 150.000, lumayan buat modal!', 'Datang saja ke papan info dermaga. Mamang dukung dari pinggir.'] },
   { id: 'galatama', o: 'ade', w: 'jabar', baru: 1, kini: 1, ok: () => G.day >= 5 && !glBuka(), aksi: () => { const S = glS(); S.buka = S.adeMet = G.day; fAdd('ade', 1); }, t: ['Dambi, ya? Saya Ade. Katanya di Saguling ada anak baru yang jago mancing. Saya penasaran!', 'Saya ini cinta mati sama <b>galatama</b>: lomba mancing di kolam, ikan terberat yang menang. Tiga tahun saya belum pernah terkalahkan, hehe.', 'Mulai sekarang kamu boleh ikut. Lombanya <b>tiap hari Minggu</b>, jam 07.00 dan 15.00, daftarnya Rp 25.000.', 'Tempatnya Kolam Barokah. Dari Lembur, ikuti jalan sawah ke papan Galatama. Tiap minggu saya kasih satu <b>tantangan</b>. Berani?'] },
+  { id: 'tokokue', o: 'oma', w: 'jabar', ok: () => raniCome() && !tmuSudah('tokokue'), t: ['Punten, kasep. Oma Wiwi, dari <b>Toko Kue Kenanga</b>. Ini, klepon buat sarapan.', 'Tokonya di <b>Kebon Kawung</b>, sebelah toko buku, dekat Stasiun Bandung. Buka jam 08.00 sampai 20.00.', 'Langganan Oma, si geulis Rani, suka ke sana tiap <b>Minggu siang</b>. Katanya kenal kamu!'] },
   { id: 'situ', o: 'rina', w: 'jabar', ok: () => tmuLok('situ'), t: ['Kak Dambi, aku Rina, kasir SerbaMart Situ. Kebetulan lewat sini, sekalian kenalan!', 'Di <b>Situ Datar Buana</b> ikannya lebih mahal dari Saguling, dan ada tempat kemah di tepi air. Ada Hutan Pinus dan sungai juga di belakangnya.', 'Naik bus <b>BARAYA</b> dari halte pasar, cuma Rp 5.000. Mampir ke toko, ya!'] },
   { id: 'pantai', o: 'rahmat', w: 'jabar', ok: () => tmuLok('pantai'), t: ['Saya Rahmat, penjaga pantai di <b>Ciletuh</b>. Abah Odo titip pesan, kamu sudah ditunggu.', 'Di sana ada ikan laut, susur pantai, dan snorkeling lihat terumbu karang. Saung Seafood Abah juga bisa kamu kelola.', 'Naik bus <b>Doa Ema</b> dari halte pasar. Kalau mau menyelam, perhatikan napasmu. Saya jaga dari menara.'] },
   { id: 'sarangan', o: 'darmo', w: 'jatim', ok: () => tmuLok('sarangan'), t: ['Mas Dambi, saya Darmo, kusir kuda di <b>Telaga Sarangan</b>.', 'Hawanya adem, ada sate kelinci, naik kuda, sama speedboat. Ikannya laku hampir dua kali harga Saguling.', 'Naik bus <b>Sugeng Rawuh</b> dari halte pasar, dua jam perjalanan. Bawa bekal, nggih.'] },
