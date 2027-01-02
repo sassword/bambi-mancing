@@ -5524,6 +5524,242 @@ gn0 Besoknya saya diajak naik perahu lagi. Saya nangis. Mbah bilang, "Kenalan du
 gn1 Sekarang dayungnya saya yang pegang. Masih yang itu juga.
 `;
 // v601: Katya, peneliti tumbuhan dari Karelia, Rusia. Kalau malu ia bergumam bahasa Rusia; arti dalam kurung hanya untuk pemain. Mulai ♥8 Dambi mengerti.
+OBR_TXT.laras = `
+# judul
+lr0 Mas Dambi, tebak. Buku apa yang paling sering dipinjam anak-anak Sarangan?
+b0 Dongeng?
+lr0 Buku resep. Mereka pinjam, pilih gambar yang paling enak, lalu pulang dan merengek ke ibunya.
+b1 Strategi yang bagus.
+lr1 Ibu-ibunya sudah dua kali rapat untuk menutup rumah baca saya.
+# pelan | h0-6
+b0 Mbak Laras kalau membaca cepat sekali, ya?
+lr0 Yang cepat itu mata saya. Kepalanya tertinggal di halaman tiga.
+b1 Masa? Kelihatannya paham semua.
+lr1 Itu rahasia kacamata, Mas. Dipasang, mengangguk pelan, semua orang percaya.
+# ikanbuku
+lr0 Di buku, ikan nila bernapas dengan insang, berkembang biak cepat, dan mudah dipelihara.
+b0 Betul semua.
+lr0 Tidak ada satu kalimat pun yang bilang dia menampar muka waktu diangkat.
+b1 Kena, ya?
+lr2 …Kacamata saya masih bau telaga.
+# dingin | di_sarangan
+lr0 Pagi tadi sebelas derajat. Kabutnya masuk lewat jendela, duduk di kursi nomor dua.
+b1 Kabutnya ikut baca?
+lr1 Tamu paling sopan. Tidak pernah melipat ujung halaman.
+# lipat
+lr0 Ada dua macam orang di dunia. Yang memakai pembatas buku, dan yang melipat ujung halaman.
+b2 …Kalau yang pakai bungkus permen?
+lr0 Saya sedang mencari kata yang sopan untuk golongan ketiga.
+b1 Tolong jangan dicari, Mbak.
+# sapi | di_sarangan
+lr0 Kemarin sapi Pak Karso masuk rumah baca. Berdiri di depan rak peternakan.
+b1 Serius?
+lr0 Lima menit. Lalu keluar dengan wajah kecewa.
+b0 Mungkin bukunya kurang lengkap.
+lr1 Saya sudah pesan dua judul lagi, Mas. Demi kepuasan pelanggan.
+# odih | di_tokobuku
+lr0 Abah Odih menyusun buku menurut perasaannya. Buku sedih di bawah, buku marah dekat pintu.
+b0 Terus kalau ada yang cari judul?
+lr0 Abah bertanya dulu, "Hatina kumaha?" Baru menunjuk rak.
+b1 Dan Mbak Laras yang merapikan?
+lr1 Saya mencoba. Abjadnya kalah, Mas. Selalu.
+# belang | di_tokobuku
+lr0 Si Belang tidur di atas buku yang sedang saya cari. Sejak jam sepuluh.
+b0 Kenapa nggak dipindah?
+lr0 Saya sudah membaca sebelas buku tentang kucing. Semuanya sepakat.
+b1 Sepakat apa?
+lr1 Manusianya yang pindah.
+# kamus | h1-8
+lr0 Kata kesukaan saya "gerimis". Kecil, tapi membuat orang berhenti berjalan.
+b0 Kalau aku… "sambar".
+lr0 Sambar. Menarik. Pendek dan tidak memberi waktu berpikir.
+b1 Kayak ikannya.
+lr1 Kata kesukaan memang selalu membuka rahasia orangnya, Mas.
+# tanyaterus | h1-7
+lr0 Hari ini ada yang bertanya cara membuat pupuk, arti mimpi digigit ular, dan nomor tukang sedot sumur.
+b1 Dan Mbak Laras tahu semuanya?
+lr0 Yang ketiga saya hafal. Dia pelanggan tetap rak komik.
+b0 Nggak capek ditanya terus?
+lr0 …Pertanyaan yang bagus. Belum pernah ada yang menanyakan itu.
+# prenjak | h3-10
+lr0 Dengar itu? Burung prenjak. Kata orang Jawa, kalau dia berkicau di depan rumah, akan ada tamu.
+b1 Berarti betul. Aku datang.
+lr0 Secara statistik dia berkicau setiap hari, Mas.
+b0 Aku juga bisa datang setiap hari.
+lr2 …Statistiknya perlu saya hitung ulang.
+# pagi1 | pagi
+lr0 Pagi, Mas. Jam segini pikirannya masih kosong. Enak. Seperti halaman pertama.
+b0 Kalau aku, kosongnya sampai siang.
+lr1 Itu bukan halaman pertama, Mas. Itu belum sarapan.
+# sore1 | sore
+lr0 Cahaya sore membuat tulisan kecil jadi mudah dibaca. Lima belas menit saja setiap hari.
+b0 Terus Mbak Laras nungguin lima belas menit itu?
+lr0 Saya simpan halaman terbaik untuk jam ini.
+b1 Aku mengganggu, dong.
+lr1 Tidak. Hari ini saya sengaja menutup bukunya lebih awal.
+# hujan1 | hujan | u1
+lr0 Hujan. Buku-buku di rak jadi lembap dan gemuk. Seperti orang habis kondangan.
+b1 Hahaha! Terus diapakan?
+lr0 Diberi kapur barus dan dibiarkan berdiri renggang. Mereka perlu ruang untuk bernapas.
+b0 Kayak orang juga.
+lr0 …Iya. Seperti orang juga.
+# ngijih1 | ngijih | u1
+lr0 Musim begini atap rumah baca bocor di tiga tempat. Anak-anak sudah hafal harus duduk di mana.
+b0 Mau kubantu tambal?
+lr1 Jangan dulu, Mas. Mereka menamai bocornya. Yang besar namanya Pak Lurah.
+# halodo1 | halodo | u1
+lr0 Kemarau bagus untuk kertas, buruk untuk orang. Saya berkali-kali lupa minum.
+b0 Mbak Laras yang segitu pintarnya, lupa minum?
+lr0 Di buku tidak ada tokoh yang berhenti untuk minum, Mas.
+b1 Makanya mereka tamat di halaman terakhir.
+lr1 …Itu kalimat yang sangat bagus. Boleh saya pinjam?
+# tangan | h4-10
+b0 Jarinya kotor pensil, Mbak.
+lr0 Saya sedang menulis catatan pinggir. Kebiasaan lama.
+b0 Buat siapa?
+lr0 Untuk orang berikutnya yang membuka halaman itu. Entah kapan, entah siapa.
+b1 Kayak nitip umpan di tempat yang belum tentu ada ikannya.
+lr1 Ternyata kita satu pekerjaan, Mas.
+# sempurna | h5-10
+lr0 Waktu SD saya selalu juara satu. Semua orang bilang, "Laras memang begitu."
+b0 Bangga, dong.
+lr0 Sekali saya juara dua. Semua orang bertanya, "Laras kenapa?"
+b0 …Terus Mbak jawab apa?
+lr0 Saya jawab, "Tidak apa-apa." Saya pandai sekali mengucapkan kalimat itu, Mas.
+# kacamata | t2
+b0 Lho, kacamatanya mana?
+lr0 Sedang dibersihkan. Sekarang Mas Dambi cuma warna biru dan putih yang bergerak.
+b1 Kalau begini kelihatan?
+lr2 Itu… terlalu dekat. Sekarang kelihatan semua. Mundur satu langkah, Mas.
+# halamansama | t2
+lr0 Mas, saya mau mengaku. Sejak Mas datang, saya masih di halaman yang sama.
+b0 Ceritanya sulit?
+lr2 Tidak. Ceritanya biasa saja. Yang duduk di depan saya yang sulit diabaikan.
+# ramal | t2
+lr0 Di novel, kalau dua orang terlalu sering bertemu kebetulan, biasanya itu tanda.
+b0 Tanda apa?
+lr0 Tanda penulisnya malas.
+b1 Terus kalau kita?
+lr2 …Saya curiga kali ini penulisnya rajin sekali, Mas.
+# kataindah | t3
+lr0 Saya tahu dua puluh tiga kata untuk "rindu". Dari kamus lama, puisi, dan surat orang.
+b0 Yang paling pas yang mana?
+lr2 Kemarin saya coba semuanya. Tidak ada yang cukup, Mas. Jadi saya naik kereta ke sini saja.
+# tidakselesai | t3
+lr0 Ada satu buku yang sengaja tidak saya selesaikan. Tinggal dua halaman.
+b0 Nggak penasaran?
+lr0 Dulu saya takut pada halaman terakhir. Sekarang saya cuma ingin ada yang duduk di sebelah waktu membukanya.
+b1 Aku bisa. Kapan saja.
+lr2 Saya tahu. Makanya saya bawa bukunya hari ini.
+# pacar1 | pacar
+lr0 Mas, saya sudah membaca empat buku tentang hubungan.
+b2 Terus katanya kita bagaimana?
+lr0 Kata buku pertama, harus sering bicara. Kata buku kedua, harus sering diam.
+b0 Buku ketiga?
+lr1 Buku ketiga saya tutup. Mas keburu datang membawa gorengan.
+# pacar2 | pacar
+lr0 Anak-anak rumah baca membuat buku. Judulnya "Mbak Laras dan Tukang Ikan".
+b2 Aku tukang ikan?!
+lr0 Di halaman tiga Mas jadi pangeran. Halaman lima jadi lele. Ada kutukan.
+b1 Akhirnya gimana?
+lr2 …Ditulis pakai krayon merah besar. Saya sita. Saya simpan di bawah bantal.
+# pacar3 | pacar
+lr0 Dulu kalau saya sedih, saya mencari bukunya. Ada rak khusus.
+b0 Sekarang?
+lr2 Sekarang saya mencari Mas. Raknya jadi berdebu.
+b1 Nggak apa-apa?
+lr1 Buku-bukunya mengerti. Mereka memang sudah lama menyuruh saya keluar.
+# nikah1 | nikah, rumah
+lr0 Mas, rak buku kita sudah penuh. Saya punya usul.
+b0 Beli rak lagi?
+lr0 Kompornya jarang dipakai setelah jam delapan malam.
+b2 Jangan di kompor, Dik Laras.
+lr1 Saya sudah menduga jawabannya. Kulkas, kalau begitu. Yang bawah saja.
+# nikah2 | nikah
+lr0 Saya menemukan catatan pinggir di buku resep. Bukan tulisan saya.
+b1 Eh. Ketemu, ya?
+lr0 "Yang ini jangan pakai kencur. Laras nggak suka." Kapan Mas menulisnya?
+b0 Sudah lama. Waktu baru kenal.
+lr2 …Saya kira cuma saya yang menitip pesan di halaman.
+# nikah3 | nikah, malam
+lr0 Mas, bacakan sesuatu. Apa saja. Saya mau mendengar, bukan membaca.
+b0 Ini… petunjuk pakai mesin cuci.
+lr0 Bagus. Pelan-pelan saja.
+b1 "Satu. Colokkan kabel."
+lr1 Hm. Pembukaannya kuat.
+# nikah4 | nikah
+lr0 Tadi ada tetangga bertanya cara mengusir semut. Saya jawab, "Saya tidak tahu."
+b2 Kamu bilang begitu?
+lr1 Iya! Rasanya ringan sekali, Mas. Saya bilang sekali lagi ke semutnya.
+# langka | langka | u3
+lr0 {ikan}? Di ensiklopedia saya, halamannya cuma setengah. Penulisnya belum pernah melihat langsung.
+b1 Sekarang ada yang pernah.
+lr0 Kalau begitu saya butuh pensil. Warnanya seperti apa waktu baru keluar dari air?
+b0 Kayak… pagi, tapi licin.
+lr1 "Seperti pagi, tapi licin." Ensiklopedianya kalah, Mas.
+# bos | bos | u3
+lr0 Saya dengar Mas menaklukkan {ikan}. Ceritakan. Pelan-pelan, jangan ada yang dilewat.
+b0 Awalnya kukira kailku tersangkut batu…
+lr2 …Tunggu. Saya sampai lupa bernapas. Lanjutkan, Mas.
+b1 Nggak dicatat?
+lr1 Nanti. Ada cerita yang harus didengar dulu sampai habis.
+# pingsan | pingsan | u3
+lr0 Mas Dambi pingsan. Sebabnya kelelahan dan perut kosong. Saya sudah membaca semuanya semalam.
+b0 Maaf bikin khawatir, Mbak.
+lr0 Saya hafal tandanya, penyebabnya, penanganannya. Empat bab.
+lr2 Tapi tangan saya tetap gemetar waktu dengar kabarnya. Itu tidak ada di bab mana pun.
+b0 …Aku janji makan dulu sebelum mancing.
+`;
+OBR_TXT.ikut_laras = `
+# kebun
+lr0 Kata buku, cabai disiram pagi. Kata Ibu, cabai disiram kalau ingat.
+b1 Yang berhasil yang mana?
+lr0 Cabai Ibu setinggi pagar. Cabai saya menulis surat wasiat.
+b1 Hahaha! Yang ini kita rawat berdua.
+lr1 Setuju. Mas bagian ingat, saya bagian minta maaf ke tanamannya.
+# resto
+lr0 Meja dua meminta saran menu. Saya jelaskan asal-usul tiap bumbu.
+b0 Terus mereka pesan apa?
+lr0 Semuanya. Katanya supaya ceritanya lengkap.
+b1 Kamu harus sering-sering ikut.
+lr1 Besok saya siapkan cerita tentang kerupuk. Kita untung besar, Mas.
+# kemah
+lr0 Saya sudah membaca tujuh buku tentang menyalakan api. Batu, kayu gesek, kaca pembesar.
+b0 Yang mana yang mau dicoba?
+lr0 Korek, Mas.
+b1 Pilihan orang berilmu.
+lr1 Ada di bab delapan. Bab yang paling tipis dan paling jujur.
+# puncak
+lr0 Saya punya sembilan puisi tentang lautan awan. Saya hafal semuanya.
+b0 Mau dibacakan?
+lr2 …Tidak jadi. Mereka semua kedengaran seperti orang yang melihatnya dari kartu pos.
+b1 Ya sudah. Lihat saja dulu.
+lr1 Iya. Lihat saja dulu. Aneh, ya, baru sekarang saya bisa.
+# pantai
+lr0 Umur sembilan belas saya menulis karangan tentang laut. Dimuat di koran.
+b1 Hebat!
+lr0 Saya belum pernah ke laut waktu itu, Mas.
+b2 Terus sekarang?
+lr2 Saya mau minta korannya dikembalikan. Saya lupa menulis bahwa suaranya sampai ke perut.
+# teh
+lr0 Teh, kalau dipetik dengan tergesa, rasanya jadi pahit. Itu kata Ceu Iyah.
+b0 Di buku ada?
+lr0 Tidak ada. Jadi tadi saya tulis di pinggir halamannya.
+b1 Pakai nama Ceu Iyah?
+lr1 Tentu. Pengarang harus disebut, Mas.
+# malang
+lr0 Ibu mengajak saya menata lemari. Di laci paling bawah ada rapor Mas kelas empat.
+b2 Jangan dibaca!
+lr0 "Dambi anak yang baik, tetapi sering memandang keluar jendela."
+b1 Jendelanya menghadap kali.
+lr1 Saya minta izin Ibu untuk meminjamnya. Ini buku terbaik yang saya baca tahun ini.
+# laut
+lr0 Mas, di peta lama, bagian yang belum dikenal diisi gambar naga.
+b1 Kalau di sini?
+lr0 Di sini yang belum dikenal diisi Pak Darsono. "Ojok nyender pager, Mbak!"
+b1 Lebih galak dari naga.
+lr1 Tapi dia membagi nasi jagungnya. Naga tidak pernah begitu.
+`;
 OBR_TXT.katya = `
 # nomor | h0-5
 ky0 Nomor tujuh belas bertambah satu daun hari ini.

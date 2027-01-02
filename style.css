@@ -580,3 +580,7 @@ body.lvup #hint, body.lvup #toast { opacity: 0 !important; }
 @keyframes upgIn { from { opacity: 0; } } @keyframes upgK { from { transform: scale(.7); } }
 /* v597: tombol Lewati di percakapan */
 #dlg-btns .obr-lewat { margin-right: auto; opacity: .8; font-size: 13px; }
+
+/* v608: teks narator tanpa kotak foto */
+#dlg.narasi #dlg-face { display: none; }
+#dlg.narasi #dlg-main { padding: 4px 12px; }
