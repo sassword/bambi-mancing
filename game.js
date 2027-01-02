@@ -4166,7 +4166,7 @@ function npcTalk(id) {
   if (first) { D.lastTalk = G.day; gain = 1; }
   if (!D.req && first && Math.random() < 0.6) { const R = NPC_REQ[id]; D.req = { ...R[Math.floor(Math.random() * R.length)], base: (campState().album.jagung || 0) }; }
   const L = npcLines(id); let [t, face] = L[Math.floor(Math.random() * L.length)];
-  if (first) { t = talkFlavor(id) + t; D.flavDay = G.day; D.talkN = (D.talkN || 0) + 1; }
+  if (first) { D.talkN = (D.talkN || 0) + 1; if (obrHarian(id, () => npcDialog(id, t, face, gain))) return; t = talkFlavor(id) + t; D.flavDay = G.day; }
   npcDialog(id, t, face, gain);
 }
 function npcPerkGain(id, h) {
@@ -4927,6 +4927,7 @@ function asepTalk() {
   if (w.mode !== 'jual') { toast('🛒 Kang Asep: "Sebentar, Mas, gerobaknya belum dipasang!"'); return; }
   { const sc = sceneReady('asep'); if (sc) return scenePlay('asep', sc); }
   if (talkAskMaybe('asep')) return;
+  if (obrHarian('asep', asepTalk)) return fTalk('asep');
   const L = ['Silakan, Mas! Ikan apa saja dibeli, harga pasar. Tidak usah jauh-jauh ke pasar!', 'Selamat datang! Ada hasil pancingan? Kang Asep beli semuanya.', 'Ikan segar dari Situ laku banget di kota, Mas!'];
   menuOpen = true; hint(null); ujang.dlg = true; $('dlg').classList.remove('hidden');
   $('dlg-face').style.backgroundImage = 'url(assets/npc/keliling_potret.webp)'; $('dlg-face').style.backgroundPosition = `${50 * Math.floor(Math.random() * 2)}% 0`;
@@ -6325,7 +6326,8 @@ function slametTalk() {
   if (talkAskMaybe('slamet')) return;
   const first = fTalk('slamet');
   const t = (first ? 'Eh, Mas Dambi! ' : '') + SLAMET_TALK[(G.day + (first ? 0 : 3)) % SLAMET_TALK.length] + `<div class="dlg-req">🌊 Air <b>${pasang() ? 'PASANG' : 'surut'}</b>${tukikOk() ? ' · 🐢 sore ini ada pelepasan tukik!' : ''}</div>`;
-  friendChat('slamet', t, G.minute >= 17 * 60 ? 2 : first ? 1 : 0, [...(tukikOk() ? [['🐢 Ikut lepas tukik', 'green', tukikScene]] : []), ['🛖 Perlengkapan ranger', '', menuSlamet]]);
+  const slAkhir = () => friendChat('slamet', t, G.minute >= 17 * 60 ? 2 : first ? 1 : 0, [...(tukikOk() ? [['🐢 Ikut lepas tukik', 'green', tukikScene]] : []), ['🛖 Perlengkapan ranger', '', menuSlamet]]);
+  if (!obrHarian('slamet', slAkhir)) slAkhir();
 }
 function menuSlamet() {
   const B = bakau(), free = bubuMax() - B.bubu;
@@ -11686,7 +11688,7 @@ function lgTalk() { const L = lgS();
   if (fHearts('liong') >= 10 && !L.hotel) return lgHotel();
   const first = fTalk('liong'); let t = LG_TALK[(G.day + (L.talkN = (L.talkN || 0) + 1)) % LG_TALK.length];
   if (fHearts('liong') >= 7 && L.tipDay !== G.day && first) { L.tipDay = G.day; L.tipN = (L.tipN || 0) + 1; t = '💡 ' + lgTip(); }
-  friendChat('liong', (first ? 'Dambi! ' : '') + t, first ? 0 : 2, [['🐟 Tawarkan ikan', 'orange', () => lgOffer(false)], ['📋 Pesanan minggu ini', '', lgReqMenu]]); }
+  { const akh = () => friendChat('liong', (first ? 'Dambi! ' : '') + t, first ? 0 : 2, [['🐟 Tawarkan ikan', 'orange', () => lgOffer(false)], ['📋 Pesanan minggu ini', '', lgReqMenu]]); if (!obrHarian('liong', akh)) akh(); }; }
 // ---- ★10: dapur hotel Surabaya
 function lgHotel() { const L = lgS();
   loveCG('assets/extra/cg_liong.webp', '🍽️ Dapur Hotel di Surabaya', [
@@ -12296,7 +12298,7 @@ function yuniTalk() { const B = SBB();
   if (!B.yuniMet) { B.yuniMet = G.day; fTalk('yuni'); return friendChat('yuni', 'Mas yang ikut kapal Bapak, ya? Aku <b>Yuni</b>, kelas empat! Mas sering mancing, kan? Ikan apa saja yang sudah Mas dapat? Aku mau jadi <b>ahli biologi laut</b>, jadi harus tahu semua ikan!', 2, [['📖 Tunjukkan ensiklopedia ikan', 'orange', yuniEnsi]]); }
   if (talkAskMaybe('yuni')) return;
   const s = sceneReady('yuni'); if (s) return scenePlay('yuni', s);
-  const first = fTalk('yuni'); friendChat('yuni', (first ? 'Mas Dambi! ' : '') + YN_TALK[(G.day + (B.ynN = (B.ynN || 0) + 1)) % YN_TALK.length], first ? 0 : 1, [['📖 Tunjukkan ensiklopedia ikan', 'orange', yuniEnsi]]); }
+  const first = fTalk('yuni'); { const akh = () => friendChat('yuni', (first ? 'Mas Dambi! ' : '') + YN_TALK[(G.day + (B.ynN = (B.ynN || 0) + 1)) % YN_TALK.length], first ? 0 : 1, [['📖 Tunjukkan ensiklopedia ikan', 'orange', yuniEnsi]]); if (!obrHarian('yuni', akh)) akh(); }; }
 function yuniEnsi() { const B = SBB(), dex = Object.keys(G.dex || {}).filter(k => FISH[k] && !FISH[k].boss), n = dex.length, nw = n - (B.ensiN || 0);
   const pick = dex.length ? FISH[dex[(G.day * 7) % dex.length]].name : null;
   if (B.ensiDay === G.day) return friendChat('yuni', 'Hehe, tadi sudah lihat, Mas. Besok tunjukkan lagi kalau ada ikan baru!', 1);
@@ -12470,7 +12472,7 @@ function ajikSetor() { const B = SBB(), n = B.bag || 0; if (!n) return; B.bag = 
   const good = B.bad !== G.day && B.touch !== G.day; fAdd('ajik', n >= 5 ? (good ? 3 : 2) : 1); G.money += n * 1000; gainXp(n * 3, 'setor sampah'); santaiAdd(4); updateHUD(); sfx('coin');
   friendChat('ajik', `${n} sampah! ${n >= 5 ? 'Mantap, Mas, ini baru <b>Sahabat Sempu</b>.' : 'Matur nuwun, Mas.'} Saya ganti uang kebersihan ${rp(n * 1000)}.${B.bad === G.day ? ' Tapi tadi saya lihat ada yang <b>menginjak karang</b>… hati-hati, ya.' : ''}${B.touch === G.day ? ' Satu lagi: <b>penyu jangan dipegang</b>, Mas. Mereka stres kalau disentuh.' : ''}`, good ? 1 : 2); }
 function ajikTalk() { if (talkAskMaybe('ajik')) return; const s = sceneReady('ajik'); if (s) return scenePlay('ajik', s);
-  const B = SBB(), first = fTalk('ajik'); friendChat('ajik', (first ? 'Mas Dambi! ' : '') + AJ_TALK[(G.day + (B.ajN = (B.ajN || 0) + 1)) % AJ_TALK.length], first ? 0 : 1); }
+  const B = SBB(), first = fTalk('ajik'); { const akh = () => friendChat('ajik', (first ? 'Mas Dambi! ' : '') + AJ_TALK[(G.day + (B.ajN = (B.ajN || 0) + 1)) % AJ_TALK.length], first ? 0 : 1); if (!obrHarian('ajik', akh)) akh(); }; }
 { const _dk = drawKiosk; drawKiosk = function (items) { if (scene === 'gatra') return true; return _dk(items); }; }
 { const _mp = menuPitch; menuPitch = function (spot) { if (scene === 'gatra' && !twReg()) return toast('📋 Kemah di kawasan konservasi wajib <b>lapor dulu</b> ke pos Mas Ajik (pondok di kiri bawah).', 3600); return _mp(spot); }; }
 function gatraUpdate(dt) {
@@ -15313,13 +15315,19 @@ const OBR_OK = { pagi: () => G.minute % 1440 < 9.5 * 60, siang: () => G.minute >
   besokS: () => festSituDay(G.day + 1), besokM: () => festMapagDay(G.day + 1), besokD: () => festDayungDay(G.day + 1), habisS: () => festSituDay(G.day - 1), habisM: () => festMapagDay(G.day - 1), habisD: () => festDayungDay(G.day - 1),
   langka: () => obrHari('langka'), bos: () => obrHari('bos'), pingsan: () => obrHari('pingsan'), pk1: () => pkN() >= 1, pk2: () => pkN() >= 2, pk3: () => pkN() >= 3, staf: () => (G.staff || []).length > 0,
   joran3: () => G.upg.rod >= 2, joran5: () => G.upg.rod >= 4, belut: () => (statOf().belut || 0) > 0, rumah: () => homeOwn(), kucing: () => catOwned() };
-const obrOk = o => o.ok.every(k => { try { return !!OBR_OK[k](); } catch (e) { return false; } });
-function obrS() { if (G.obr) return G.obr; const S = G.obr = { v: {}, d: {} }; if (G.day > 3) for (const id in OBR) for (const o of OBR[id]) if (o.x && obrOk(o)) S.v[id + ':' + o.k] = -1; return S; } // simpanan lama: kabar yang sudah lewat tidak diceritakan
-function obrPilih(id) { const S = obrS(), h = fHearts(id), v = o => S.v[id + ':' + o.k]; let L = (OBR[id] || []).filter(o => h >= o.h[0] && h <= o.h[1] && obrOk(o) && !(o.x && v(o) !== undefined));
+// Tahap 2 (v598): tahap hubungan calon pasangan (t1 teman, t2 mulai dekat, t3 saling suka, pacar, nikah), tempat (di_<scene>), dan kabar khusus tokoh
+Object.assign(OBR_OK, { t1: id => rmStage(id) <= 1, t2: id => [2, 3].includes(rmStage(id)), t3: id => rmStage(id) === 3, pacar: id => rmStage(id) === 4 && !loveIs(id), nikah: id => loveIs(id),
+  pasang: () => pasang(), surut: () => !pasang(), L_teh: () => obrPernah('teh'), L_bedul: () => obrPernah('bedul'), L_sendang: () => obrPernah('sendangbiru'), L_hutan: () => obrPernah('hutan'), L_susur: () => obrPernah('susur'), L_tiga: () => obrPernah('tigawarna'),
+  juara: () => ((G.gala || {}).wins || 0) > 0, akbar: () => ((G.akbar || {}).champ || 0) > 0, olah: () => (statOf().olah || 0) > 0, patroli: () => ((bakau().pt || {}).n || 0) > 0, pegawai: () => (G.staff || []).length > 0, raniBdg: () => !!(G.scenes || {}).ra8, raniJkt: () => !(G.scenes || {}).ra8, resmi: () => ((G.kawi || {}).st || 0) >= 5 });
+const obrOk = (o, id) => o.ok.every(k => { try { return k.startsWith('di_') ? scene === k.slice(3) : !!OBR_OK[k](id); } catch (e) { return false; } });
+function obrS() { if (G.obr) return G.obr; const S = G.obr = { v: {}, d: {} }; if (G.day > 3) for (const id in OBR) for (const o of OBR[id]) if (o.x && obrOk(o, id)) S.v[id + ':' + o.k] = -1; return S; } // simpanan lama: kabar yang sudah lewat tidak diceritakan
+function obrPilih(id) { const S = obrS(), h = fHearts(id), v = o => S.v[id + ':' + o.k]; let L = (OBR[id] || []).filter(o => h >= o.h[0] && h <= o.h[1] && obrOk(o, id) && !(o.x && v(o) !== undefined));
   const ev = { langka: 1, bos: 1, pingsan: 1 }; L = L.filter(o => { const e = o.ok.find(k => ev[k]); return e ? !(v(o) >= S[e].d) : o.u === 2 ? !(v(o) > G.day - 60) : true; }); // kejadian: sekali tiap kejadian; festival: paling cepat diulang setelah 60 hari
   const baru = L.filter(o => o.u >= 2 || v(o) === undefined), r = hash01(G.day * 5.7 + id.length * 2.3), ac = A => A[Math.floor(hash01(G.day * 3.3 + id.length * 7.1) * A.length)];
+  if (PASANGAN.includes(id) && loveIs(id)) for (let i = baru.length; i--;) if (!baru[i].ok.includes('nikah') && baru[i].u < 3) baru.splice(i, 1);
   for (const u of [3, 2]) { const A = baru.filter(o => o.u === u); if (A.length) return ac(A); }
   const k1 = baru.filter(o => o.u === 1), k0 = baru.filter(o => o.u === 0); if (k1.length && (r < 0.5 || !k0.length)) return ac(k1); if (k0.length) return ac(k0);
+  if (PASANGAN.includes(id) && loveIs(id)) { const A = L.filter(o => o.ok.includes('nikah') && !(v(o) > G.day - 14)); L = A; } L = L.filter(o => !(v(o) > G.day - 20)); // baru saja diceritakan: pakai kalimat pendek dulu
   return L.sort((a, b) => v(a) - v(b))[0] || null; } // semua sudah pernah: ulang dari yang paling lama
 const obrIsi = (t, o) => t.replace(/\{(\w+)\}/g, (m, k) => k === 'ikan' ? (FISH[((G.obr || {})[o && o.ok.includes('bos') ? 'bos' : 'langka'] || {}).t] || { name: 'ikan itu' }).name : k === 'pangkat' ? pkNm() : k === 'kucing' ? (G.cat && G.cat.name) || 'Si Oyen' : m);
 function obrLewat(fn) { const b = el('button', { class: 'btn obr-lewat' }, 'Lewati ▶▶'); b.onclick = fn; return b; }
@@ -17476,7 +17484,7 @@ function jakaTalk(skipFirst) {
   if (c && jkReady()) extra.push(['✅ Lapor tantangan', 'green', jkReport]);
   if (!c && J.done < JK_CH.length) extra.push(['🎯 Minta tantangan', 'green', () => { jkGive(); jakaTalk(true); }]);
   const req = c ? `🎯 <b>${c[0]}</b> · ${Math.min(jkProg(), c[2])}/${c[2]} · 💡 ${c[4]}` : J.done >= JK_CH.length ? '🏅 Semua tantangan Kang Jaka selesai!' : `🎯 Tantangan selesai ${J.done}/${JK_CH.length}`;
-  friendChat('jaka', t + `<div class="dlg-req">${req}</div>`, jakaEve() ? 0 : first ? 1 : 0, extra);
+  { const akh = () => friendChat('jaka', t + `<div class="dlg-req">${req}</div>`, jakaEve() ? 0 : first ? 1 : 0, extra); if (!obrHarian('jaka', akh)) akh(); };
 }
 GIFT_PREF.jaka = (it) => it.k === 'fish' ? (['kancra', 'paray', 'beunteur'].includes(it.key) ? 3 : FISH[it.key] && FISH[it.key].rar === 'Langka' ? 2 : 1) : (['bandrek', 'kopi', 'kopisusu', 'wedang', 'liwetikan', 'liwet', 'sate'].includes(it.key) ? 3 : 2);
 GIFT_SAY.jaka = { 3: 'Waduh, ieu mah kesukaan Akang pisan! Hatur nuhun, Jang!', 2: 'Wah, enak ieu. Buat bekal ngaprak besok.', 1: 'Hatur nuhun, Jang. Akang terima.', '-1': 'Hehe, Akang kurang cocok yang ini, Jang.' };
@@ -17855,7 +17863,7 @@ function adeTalk(skip) {
   if (!S.adeMet) { S.adeMet = G.day; fData('ade').flavDay = G.day;
     return friendChat('ade', 'Wih, muka baru! Kenalin, saya Ade. Juara galatama Kolam Barokah tiga tahun berturut-turut, hehe.<br>Mau ikut lomba? Tiap <b>hari Minggu</b>, jam tujuh pagi sama jam tiga sore. Daftar ke Pak Haji. Tapi siap-siap kalah, ya!', 1); }
   const t = (first ? 'Eh, Dambi! ' : '') + (S.wins && hash01(G.day * 1.3) < 0.4 ? `Kamu udah juara ${S.wins}× ya? Wah, saingan berat nih. Minggu depan saya nggak mau kalah!` : AD_TALK[(G.day + (first ? 0 : 3)) % AD_TALK.length]);
-  friendChat('ade', t + `<div class="dlg-req">📅 Galatama berikutnya: ${glNextTxt()} · menang dari Kang Ade: ${S.beatAde || 0}×</div>${adcTxt()}`, first ? 1 : 0);
+  { const akh = () => friendChat('ade', t + `<div class="dlg-req">📅 Galatama berikutnya: ${glNextTxt()} · menang dari Kang Ade: ${S.beatAde || 0}×</div>${adcTxt()}`, first ? 1 : 0); if (!obrHarian('ade', akh)) akh(); };
 }
 GIFT_PREF.ade = (it) => it.k === 'fish' ? (['patin', 'bawal', 'ikan_mas'].includes(it.key) ? 3 : FISH[it.key] && FISH[it.key].rar !== 'Umum' ? 2 : 1) : (['kopi', 'kopisusu', 'goreng', 'pisgor', 'bala', 'sate'].includes(it.key) ? 3 : 1);
 GIFT_SAY.ade = { 3: 'Waduh, ieu mah favorit saya! Hatur nuhun, Dam!', 2: 'Wih, mantap. Makasih, Dam.', 1: 'Oke, saya terima. Makasih ya.', '-1': 'Hehe, saya kurang suka yang ini, Dam.' };
@@ -18495,7 +18503,7 @@ function doelTalk() { const A = akS();
     return friendChat('doel', 'Hoo, iki tim teko Saguling? Kenalno, ayas <b>Doel</b>. Juara Galatama Malang Raya telung taun. Arek Malang asli, kera Ngalam!<br>Sampeyan wong Malang? Wah, kok malah mancing nang Sunda. Yo wis, ketemu nang final… nek iso tekan kono, hehe.', 0); }
   if (akLive()) return friendChat('doel', ['Ssst, ojok ganggu, Rek! Ayas lagi fokus.', 'Wis oleh piro? Ayas wis rodok akeh, hehe.', 'Babon e durung metu. Sabar…'][Math.floor(now / 5) % 3], 2);
   const first = fTalk('doel'), t = A.champ ? (hash01(G.day * 1.9) < 0.5 ? `Juara ${A.champ}× sampeyan, Rek. Ayas sik penasaran. Liga ngarep ayas balas!` : DL_TALK[G.day % DL_TALK.length]) : DL_TALK[(G.day + (first ? 0 : 2)) % DL_TALK.length];
-  friendChat('doel', (first ? 'Lho, Dambi! ' : '') + t + (akOpen() ? `<div class="dlg-req">📅 ${akNextTxt() || 'Liga berikutnya menunggu jadwal panitia'}</div>` : ''), first ? 1 : 0); }
+  { const akh = () => friendChat('doel', (first ? 'Lho, Dambi! ' : '') + t + (akOpen() ? `<div class="dlg-req">📅 ${akNextTxt() || 'Liga berikutnya menunggu jadwal panitia'}</div>` : ''), first ? 1 : 0); if (!obrHarian('doel', akh)) akh(); }; }
 // ---------- lapak, masuk/keluar ----------
 function akFishGo(n) { closeMenu(); fishing.loc = 'akbar'; fishing.glLapak = n; goto('perahu'); }
 function akLapakHint(n) { const L = akLive(), A = akS();
@@ -20343,7 +20351,7 @@ pasTalk = function (id) {
   { const s = sceneReady(id); if (s) return scenePlay(id, s); }
   if (talkAskMaybe(id)) return;
   const first = fTalk(id), [t, f] = rmPick(id), care = first ? rmCare(id) : '';
-  friendChat(id, (first ? '' : '<i>(sudah ngobrol hari ini)</i> ') + t + care + loveBekal(id), f, [...loveActs(id), ...(id === 'dewi' && pasOn('dewi') && scene === 'kawi' ? [['☕ Pesan kopi', 'green', () => kwEat('kopi')]] : [])]);
+  { const akh = () => friendChat(id, (first ? '' : '<i>(sudah ngobrol hari ini)</i> ') + t + care + loveBekal(id), f, [...loveActs(id), ...(id === 'dewi' && pasOn('dewi') && scene === 'kawi' ? [['☕ Pesan kopi', 'green', () => kwEat('kopi')]] : [])]); if (!obrHarian(id, akh)) akh(); };
   if (rmStage(id) >= 2) $('dlg-face').classList.add('hati'); if (kisOn(id)) $('dlg-text').insertAdjacentHTML('beforeend', `<div class="dlg-req">📖 ${kisDone(id) ? 'Semua sudah siap, tinggal menunggu waktu yang pas.' : kisTodo(id)}</div>`);
 };
 { const _d = dlgFace; dlgFace = function (...a) { $('dlg-face').classList.remove('hati'); return _d(...a); }; }
@@ -21214,7 +21222,7 @@ const MB_MAKAN = ['Makan dulu, Le. Yang jualan jamu juga harus kenyang. Hehehe!'
 function mbTalk() { const M = mbS(), md = mbMode(), beli = md === 'jual' ? [['🍵 Beli jamu', 'green', mbJual]] : [];
   if (!M.met) { M.met = G.day; fTalk('tumi'); return friendChat('tumi', 'Lho, kamu Dambi, anak Malang itu, to? Ibumu sering cerita! Saya <b>Mbok Tumi</b>, jualan jamu gendong keliling. Pagi di satu tempat, sorenya sudah di tempat lain. Kalau nyari Mbok, lihat saja di <b>Peta Tokoh</b>.', 1, beli); }
   const s = sceneReady('tumi'); if (s) return scenePlay('tumi', s);
-  const first = fTalk('tumi'), L = md === 'makan' ? MB_MAKAN : md === 'jalan' ? MB_JALAN : MB_TALK; M.t = (M.t || 0) + 1; friendChat('tumi', `<span>${L[(G.day + M.t) % L.length]}</span>`, first ? 1 : 0, beli); }
+  const first = fTalk('tumi'), L = md === 'makan' ? MB_MAKAN : md === 'jalan' ? MB_JALAN : MB_TALK; M.t = (M.t || 0) + 1; { const akh = () => friendChat('tumi', `<span>${L[(G.day + M.t) % L.length]}</span>`, first ? 1 : 0, beli); if (!obrHarian('tumi', akh)) akh(); }; }
 SCENES.tumi = [
   { id: 'tm2', h: 2, title: 'Gelas Pertama', hint: 'Mbok Tumi menurunkan bakulnya sebentar.', when: () => mbOn(),
     lines: [['tm', 0, 'Mbok mulai jualan umur lima belas, Le. Ikut simbok keliling Solo, bawa dua botol saja.'], ['b', 0, 'Sekarang bakulnya penuh begini. Nggak berat, Mbok?'], ['tm', 1, 'Berat itu kalau pulangnya masih penuh. Hehehe!'], ['b', 1, 'Kalau gitu aku bantu kosongin, Mbok.'], ['tm', 1, 'Nah, langganan kayak kamu harus dikasih harga saudara.']],
