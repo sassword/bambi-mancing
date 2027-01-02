@@ -12549,7 +12549,7 @@ setTimeout(() => BADGES.push(['sempu', 'Sahabat Sempu', 'Setor 5 sampah ke pos M
 // =====================================================================
 const ZZ = { on: 0, t: 0, dur: 1.9, tent: null };
 function zzzThen(fn, tent) { if (ZZ.on) return; ZZ.on = 1; ZZ.t = 0; ZZ.sx = null; ZZ.tent = tent || null; menuOpen = true; hint(null); sfx('pop', 0.4);
-  setTimeout(() => { ZZ.on = 0; ZZ.tent = null; menuOpen = false; try { fn(); } catch (e) { console.error(e); } }, ZZ.dur * 1000); }
+  setTimeout(() => iklHari(() => { ZZ.on = 0; ZZ.tent = null; menuOpen = false; try { fn(); } catch (e) { console.error(e); } }), ZZ.dur * 1000); } // v593: iklan ganti hari diputar sebelum bangun
 function zzzDraw(x, y, k) { const I = IMG.fx_zzz; if (!I || I.width < 2) return; const z = 76 * (k || 1);
   for (let i = 0; i < 2; i++) { const u = ((now * 0.55) + i * 0.5) % 1, a = u < 0.2 ? u / 0.2 : 1 - (u - 0.2) / 0.8; ctx.save(); ctx.globalAlpha = a; ctx.drawImage(I, x + 6 + u * 26 - z / 2, y - u * 46 - z, z * (0.8 + u * 0.3), z * (0.8 + u * 0.3)); ctx.restore(); } }
 { const _dp = drawPlayer; drawPlayer = function (scale) { const at = (x, y, k) => { const m = ctx.getTransform(); ZZ.sx = m.a * x + m.c * y + m.e; ZZ.sy = m.b * x + m.d * y + m.f; ZZ.sk = m.a * k; };
@@ -13933,9 +13933,9 @@ SPK.tw = { name: 'Mbak Tiwi', face: 'assets/npc/sm_tiwi_potret.webp' };
 const smKasir = () => SM_WHO[SM_PLACE.kawi.who].nm;
 
 // ===== IKLAN (v522, USULAN_IKLAN_SAWERIA.md): hanya di aplikasi HP (plugin AdMob di ../aplikasi). Versi web tidak punya iklan. =====
-// Hanya video berhadiah yang ditekan pemain sendiri; banner dibuang v525 (permintaan pemilik: mengganggu). IKL_ID = kode asli milik pemilik, hanya dipakai kalau window.IKLAN_ASLI (bash rilis.sh asli); selain itu iklan contoh Google.
-const IKL_ID = { hadiah: 'ca-app-pub-9224411223010576/5020911162' }, IKL_ASLI = !!window.IKLAN_ASLI;
-const IKL_UJI = { hadiah: 'ca-app-pub-3940256099942544/5224354917' };
+// Video berhadiah yang ditekan pemain + satu iklan otomatis saat ganti hari/tidur (v593, permintaan pemilik); banner dibuang v525 (permintaan pemilik: mengganggu). IKL_ID = kode asli milik pemilik, hanya dipakai kalau window.IKLAN_ASLI (bash rilis.sh asli); selain itu iklan contoh Google.
+const IKL_ID = { hadiah: 'ca-app-pub-9224411223010576/5020911162', hari: '' /* kode unit Interstitial dari AdMob, diisi setelah pemilik membuatnya */ }, IKL_ASLI = !!window.IKLAN_ASLI;
+const IKL_UJI = { hadiah: 'ca-app-pub-3940256099942544/5224354917', hari: 'ca-app-pub-3940256099942544/1033173712' };
 const IKL = { on: false, siap: false, t: 0, main: null, dapat: false, gagal: 0, sim: false, opsi: false }; // sim: uji di browser (?dev=1), konsol: IKL.sim = true
 const iklAPI = () => window.APLIKASI && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob || null;
 const iklId = k => (IKL_ASLI ? IKL_ID : IKL_UJI)[k], iklOpt = k => ({ adId: iklId(k), isTesting: !IKL_ASLI });
@@ -13944,15 +13944,28 @@ async function iklMulai() { const A = iklAPI(); if (!A || IKL.on) return;
   A.addListener('onRewardedVideoAdReward', () => { IKL.dapat = true; });
   A.addListener('onRewardedVideoAdDismissed', iklTutup);
   A.addListener('onRewardedVideoAdFailedToShow', () => { IKL.dapat = false; iklTutup(); toast('📻 Videonya gagal diputar. Coba lagi nanti ya.', 3000); });
+  A.addListener('interstitialAdDismissed', iklHariLanjut); A.addListener('interstitialAdFailedToShow', iklHariLanjut);
   let boleh = false, uji = !IKL_ASLI;
   try { let c = await A.requestConsentInfo({}); if (!c.canRequestAds && c.isConsentFormAvailable) c = await A.showConsentForm(); boleh = !!c.canRequestAds; IKL.opsi = c.privacyOptionsRequirementStatus === 'REQUIRED'; } catch (e) { console.warn('persetujuan iklan', e && e.message); }
   if (!boleh && !uji) return; // iklan asli hanya diminta kalau persetujuan data beres
-  try { await A.initialize({ maxAdContentRating: 'ParentalGuidance' }); IKL.on = true; iklMuat(); setInterval(() => { if (IKL.siap && Date.now() - IKL.t > 54 * 60000) { IKL.siap = false; iklMuat(); } }, 60000); } catch (e) { console.warn('iklan', e && e.message); } }
+  try { await A.initialize({ maxAdContentRating: 'ParentalGuidance' }); IKL.on = true; iklMuat(); iklHariMuat(); setInterval(() => { if (IKL.hariT && Date.now() - IKL.hariT > 54 * 60000) { IKL.hariT = 0; iklHariMuat(); } if (IKL.siap && Date.now() - IKL.t > 54 * 60000) { IKL.siap = false; iklMuat(); } }, 60000); } catch (e) { console.warn('iklan', e && e.message); } }
 async function iklMuat() { const A = iklAPI(); if (!A || !IKL.on || IKL.siap || IKL.muat) return; IKL.muat = true;
   try { await A.prepareRewardVideoAd(iklOpt('hadiah')); IKL.siap = true; IKL.t = Date.now(); IKL.gagal = 0; if (menuOpen && menuRefresh && IKL.tunggu === $('menu-title').textContent) menuRefresh(); }
   catch (e) { IKL.gagal++; setTimeout(iklMuat, Math.min(600000, 30000 * 2 ** Math.min(5, IKL.gagal))); } // tanpa internet: coba lagi makin jarang
   IKL.muat = false; }
-function iklTutup() { const f = IKL.main, ok = IKL.dapat; IKL.main = null; IKL.dapat = false; IKL.siap = false; if (AC && !document.hidden) AC.resume().catch(() => {}); iklMuat(); if (f && ok) { f(); save(); } }
+// iklan otomatis saat ganti hari: diputar di layar gelap setelah Zzz, sebelum Dambi bangun. Malam pertama tanpa iklan; jarak antar-iklan layar penuh minimal 4 menit asli.
+// Tidak siap (misalnya tanpa internet) = langsung bangun, tidak pernah menahan permainan.
+const IKL_JEDA = 4 * 60000;
+async function iklHariMuat() { const A = iklAPI(); if (!A || !IKL.on || IKL.hariT || IKL.hariM || !iklId('hari')) return; IKL.hariM = true;
+  try { await A.prepareInterstitial(iklOpt('hari')); IKL.hariT = Date.now(); IKL.hariG = 0; } catch (e) { IKL.hariG = (IKL.hariG || 0) + 1; setTimeout(iklHariMuat, Math.min(600000, 30000 * 2 ** Math.min(5, IKL.hariG))); }
+  IKL.hariM = false; }
+function iklHariLanjut() { const f = IKL.auto; if (!f) return; IKL.auto = null; IKL.akhir = Date.now(); IKL.hariT = 0; if (AC && !document.hidden) AC.resume().catch(() => {}); iklHariMuat(); f(); }
+function iklHari(lanjut) { const sim = IKL.sim && devOn(), siap = sim || (IKL.on && IKL.hariT && Date.now() - IKL.hariT < 55 * 60000);
+  if (!siap || IKL.main || G.day < 2 || Date.now() - (IKL.akhir || 0) < IKL_JEDA) return lanjut();
+  const d = G.day; IKL.auto = () => { lanjut(); if (G.day !== d) IKL.hariD = G.day; }; const ini = IKL.auto; setTimeout(() => { if (IKL.auto === ini) iklHariLanjut(); }, 90000); // pengaman kalau kabar "ditutup" tidak pernah datang
+  if (sim) return setTimeout(iklHariLanjut, 1500);
+  if (AC) AC.suspend().catch(() => {}); iklAPI().showInterstitial().catch(() => setTimeout(iklHariLanjut, 300)); }
+function iklTutup() { IKL.akhir = Date.now(); const f = IKL.main, ok = IKL.dapat; IKL.main = null; IKL.dapat = false; IKL.siap = false; if (AC && !document.hidden) AC.resume().catch(() => {}); iklMuat(); if (f && ok) { f(); save(); } }
 function iklTonton(hadiah) { if (!iklSiap()) return; save(); IKL.dapat = false; IKL.main = hadiah;
   if (IKL.sim && devOn()) { IKL.dapat = true; return iklTutup(); }
   if (AC) AC.suspend().catch(() => {});
@@ -14104,7 +14117,7 @@ const MIMPI_MAX = 5, MIMPI = [ // [ikon, cerita, hadiah, fungsi]
 const MIMPI_LEMAS = ['energi', 'Tidurnya kurang nyenyak. Mau lanjut mimpi sebentar?', () => 'Energi +30', () => { energyAdd(30, true); popEnergy(30); sfx('chime'); return '⚡ +30, badan terasa enakan!'; }];
 const mimpiUang = () => 5000 + (G.lv || 1) * 1000;
 function mimpiS() { const I = iklS(), M = I.mim = I.mim || { n: 0, skip: 0, jeda: 0 }; if (M.tgl !== kkTgl()) { M.tgl = kkTgl(); M.n = 0; } return M; }
-const mimpiBoleh = () => { const M = mimpiS(); return G.day >= 3 && M.d !== G.day && M.n < MIMPI_MAX && G.day >= M.jeda && iklSiap(); };
+const mimpiBoleh = () => { const M = mimpiS(); return IKL.hariD !== G.day && G.day >= 3 && M.d !== G.day && M.n < MIMPI_MAX && G.day >= M.jeda && iklSiap(); };
 function mimpiTawar() { const M = mimpiS(), T = energy() < 80 ? MIMPI_LEMAS : (G.buff && G.buff.manis === G.day && G.day % 3 === 1) ? MIMPI[0] : MIMPI[G.day % 3]; M.d = G.day; if (++M.skip >= 2) { M.skip = 0; M.jeda = G.day + 4; } let dapat = false; // dihitung dilewati dulu (Lewati, ✕, tombol kembali), dibatalkan kalau videonya ditonton
   openMenu('🌙 Mimpi Indah', body => { body.append(el('div', { class: 'row', html: `<i>${T[1]}</i>` })); iklBaris(body, T[0], T[2](), 'Tonton satu iklan video sampai selesai.', () => { if (dapat) return; dapat = true; M.n++; M.skip = 0; M.jeda = 0; const t = T[3](); closeMenu(); updateHUD(); toast(t, 3200); save(); });
     body.append(el('div', { class: 'big-actions' }, button('Lewati', '', closeMenu))); }); }
@@ -14261,7 +14274,7 @@ const TD_BAG = { segitiga_krem: 'krem', segitiga_kuning: 'kuning', segitiga_hija
 const tdSlotOf = id => { const D = tdDeco(), S = TD_SLOTS[tdSet()]; for (const s in S) if (D[s] === id) return S[s]; return null; };
 function tdKucing() { return catOwned() && (!!tdSlotOf('kasurkucing') || now - tdMkT < 5); }
 const tdBobo = () => ZZ.on || (nap && !tdHam && tdNapDlm); let tdNapDlm = false;
-{ const _z = zzzThen; zzzThen = function (fn, tent) { const di = scene === 'tenda'; ZZ.bsk = besokList(); ZZ.dur = Math.max(di ? 3 : 1.9, ZZ.bsk.length ? 2.2 + ZZ.bsk.length * 0.6 : 0); tdSit = null; tdAct = null; const d0 = G.day; const r = _z(fn, tent); if (di) { let n = 0; const iv = setInterval(() => { if (++n > 80 || (G.day !== d0 && scene !== 'tenda' && !fadeTo)) return clearInterval(iv); if (G.day !== d0 && scene === 'tenda' && !fadeTo && !menuOpen) { clearInterval(iv); tdAct = { k: 'ngulet', t: 0, dur: 2.6 }; } }, 100); } return r; }; }
+{ const _z = zzzThen; zzzThen = function (fn, tent) { const di = scene === 'tenda'; ZZ.bsk = besokList(); ZZ.dur = Math.max(di ? 3 : 1.9, ZZ.bsk.length ? 2.2 + ZZ.bsk.length * 0.6 : 0); tdSit = null; tdAct = null; const d0 = G.day; const r = _z(fn, tent); if (di) { let n = 0; const iv = setInterval(() => { if ((IKL.auto ? n : ++n) > 80 || (G.day !== d0 && scene !== 'tenda' && !fadeTo)) return clearInterval(iv); if (G.day !== d0 && scene === 'tenda' && !fadeTo && !menuOpen) { clearInterval(iv); tdAct = { k: 'ngulet', t: 0, dur: 2.6 }; } }, 100); } return r; }; }
 { const _s = startNap; startNap = function (to) { tdNapDlm = scene === 'tenda' && tdDiDalam(P.x / SS, P.y / SS); return _s(to); }; }
 function tdTidurDraw() { const I = IMG['td_tidur_' + (TD_BAG[tdType()] || 'krem')], K = tdKas(); if (!I || I.ph) return; const w = 236 * SS, h = w * I.height / I.width * (1 + Math.sin(now * 2.1) * 0.018), x = ((K[0] + K[1]) / 2 + 6) * SS, y = (K[2] - 6) * SS; // napas pelan
   shadow(x, y - 6, w * 0.42); ctx.drawImage(I, x - w / 2, y - h, w, h);
