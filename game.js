@@ -731,7 +731,7 @@ const EMO_CAT = {
   keranjang: '🧺', monyet: '🐒', ombak: '🌊', perahu: '🛶⛵🚤', tenda: '⛺🏕️', joran: '🎣🪝', kentongan: '🥁', // v461: kategori belakangan menimpa yang di atas,
   kunang: '🪲', tehhijau: '🍵', tehmerah: '🫖', // v508
 };
-EMO_CAT.medali = '🏅🎖️🎗️'; EMO_CAT.ular = '🐍🐊🪼'; /* v585: ikon yang sesuai artinya (dulu ✨ = medali, 🎯 = piala, 🐊 & 😢 = ular) */ Object.assign(EMO_CAT, { kilau: '✨💫', bintang: '⭐🌟', sasaran: '🎯', ide: '💡', sedih: '😢😭😞😟😖😩🥺💔😮‍💨', senang: '🙂😊😄😆😂😌😎😅🤩🥲🥹😍🥰', buaya: '🐊', cacing: '🪱🟤', udang: '🦐🦞🍤', bunga: '🌼🌺💐🌸', burung: '🕊️🐦🦢🪶', orang: '👥👤👩👵🧓👴👷', lokasi: '📍📌', baju: '👕👔🥋🧢', ranjang: '🛏️', sayur: '🥬🌽🌶️🥒🍅🍆', kapal: '🚢', turun: '⬇️', pabrik: '🏭', palu: '🔨🛠️' });
+EMO_CAT.medali = '🏅🎖️🎗️'; EMO_CAT.ular = '🐍🐊🪼'; /* v585: ikon yang sesuai artinya (dulu ✨ = medali, 🎯 = piala, 🐊 & 😢 = ular) */ Object.assign(EMO_CAT, { kilau: '✨💫', bintang: '⭐🌟', sasaran: '🎯', ide: '💡', sedih: '😢😭😞😟😖😩🥺💔😮‍💨', senang: '🙂😊😄😆😂😌😎😅🤩🥲🥹😍🥰', buaya: '🐊', cacing: '🪱', pelet: '🟤', udang: '🦐🦞🍤', bunga: '🌼🌺💐🌸', burung: '🕊️🐦🦢🪶', orang: '👥👤👩👵🧓👴👷', lokasi: '📍📌', baju: '👕👔🥋🧢', ranjang: '🛏️', sayur: '🥬🌽🌶️🥒🍅🍆', kapal: '🚢', turun: '⬇️', pabrik: '🏭', palu: '🔨🛠️' });
 EMO_CAT.juara1 = '🥇'; EMO_CAT.juara2 = '🥈'; EMO_CAT.juara3 = '🥉'; EMO_CAT.kucing = '🐱😺🐈'; EMO_CAT.peti = '📦'; EMO_CAT.kue = '🍰🧁🎂'; EMO_CAT.makan += '🍆🧂'; // v528
 const EMO_FILE = { '🎒': 'assets/ui/hud_tas.webp', '🍶': 'assets/ui/ti/jamu.webp', '📱': 'assets/ui/hud_phone.webp', '📖': 'assets/ui/hud_book.webp', '📅': 'assets/ui/hud_day.webp', '⏰': 'assets/ui/hud_time.webp' }; // emoji yang sudah punya ikon HUD
 const EMO_MAP = {}; (() => { const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('id', { granularity: 'grapheme' }) : null;
@@ -7519,7 +7519,7 @@ function menuDex() {
     const grid = el('div', { class: 'dex' });
     for (const t of FISHN()) {
       const d = G.dex[t];
-      grid.append(el('div', { class: d ? '' : 'unk', html: `<img src="${toLoad['f_' + t]}"><b>${d ? FISH[t].name : '???'}</b><br><span class="tag t-${FISH[t].rar}">${FISH[t].rar}</span><br><span style="color:#d4ac0d">${difTxt(t)}</span>${d ? ` ${patOf(t).ic}<br>×${d.n} · ${MEDAL[medalOf(t)]} rekor ${d.max.toFixed(2)}kg${G.baitKnow && G.baitKnow[t] ? `<br>${BAITS[G.baitKnow[t]].ic} suka ${BAITS[G.baitKnow[t]].name}` : ''}` : ''}` }));
+      grid.append(el('div', { class: d ? '' : 'unk', html: `<img src="${toLoad['f_' + t]}"><b>${d ? FISH[t].name : '???'}</b><br><span class="tag t-${FISH[t].rar}">${FISH[t].rar}</span><br><span style="color:#d4ac0d">${difTxt(t)}</span>${d ? ` ${patOf(t).ic}<br>×${d.n} · ${MEDAL[medalOf(t)]} rekor ${d.max.toFixed(2)}kg${G.baitKnow && G.baitKnow[t] ? `<br>${BAITS[baitSuka(t)].ic} suka ${BAITS[baitSuka(t)].name}` : ''}` : ''}` }));
     }
     body.append(grid);
   });
@@ -8847,17 +8847,32 @@ const WORLD_H = 1380;
 const SPOT_BOOST = { keramba: { nila: 1.8, ikan_mas: 1.8, tawes: 1.5, patin: 1.5, lalawak: 1.3, kerapu: 1.8, kakatua: 1.8, lobster: 1.5, kakap: 1.4, mujair: 1.8 }, tengah: { wader: 1.5, tombro_kencana: 1.5, nilem: 1.4, hampal: 1.3, betutu: 1.3, paray: 1.3, tongkol: 1.6, layaran: 1.6, layur: 1.4 }, tepi: { gabus: 2, betok: 1.6, red_devil: 1.5, baronang: 1.6, cumi: 1.6, kuwe: 1.3, lele: 1.6, sidat: 1.4 } };
 const BOAT = { x: 1000, y: 232, face: -1, vx: 0 }; // posisi kaki Dambi (di haluan perahu), face -1 = hadap kiri
 // ---- TAHAP 3 MANCING: umpan, spot riak, rekor & medali (27 Des 2026)
+// v613 (permintaan pemilik: jangan ribet, ikannya banyak): cukup 4 umpan, tiap umpan satu kalimat. Semua ikan dibagi dua kelompok: PEMANGSA (suka Udang) & sisanya ikan jinak (suka Pelet).
+// Lumut & Cacing Merah dilebur jadi Pelet (baitMig). Adonan Essen hanya di kolam galatama. Ikan baru: kalau pemangsa, tambahkan ke PEMANGSA. Usulan: USULAN_UMPAN.md
+const PEMANGSA = new Set('gabus hampal betutu betutu_emas sidat lele kakap kerapu kuwe layur tongkol layaran lika tenggiri kembung albakora sembilang kakap_putih baung cumi sotong cumi_bangka lobster cakalang lemadang sunglir madidihang pari'.split(' '));
+const KOLAM = { ikan_mas: 1, bawal: 1, patin: 1, nila: 1, mujair: 1, lele: 1, nila_merah: 1, punten: 1 };
 const BAITS = {
-  cacing:  { name: 'Cacing', ic: '🪱', price: 0, desc: 'Umpan biasa, gratis & tak terbatas. Disukai ikan kecil.', like: ['nilem', 'tawes', 'betok', 'paray', 'beunteur', 'wader', 'nila', 'mujair', 'lele', 'red_devil', 'udang_galah', 'udang_raksasa'] },
-  pelet:   { name: 'Pelet', ic: '🟤', price: 2000, desc: 'Disukai ikan budidaya & pemakan tumbuhan: mas, nila, patin, baronang…', like: ['nila', 'ikan_mas', 'mas_merah', 'patin', 'mujair', 'lalawak', 'nilem', 'tombro_kencana', 'kakatua', 'baronang'] },
-  udang:   { name: 'Udang Hidup', ic: '🦐', price: 4000, desc: 'Disukai ikan predator & ikan laut besar: gabus, hampal, kakap, kerapu…', like: ['gabus', 'hampal', 'betutu', 'betutu_emas', 'kancra', 'sidat', 'lele', 'kakap', 'kerapu', 'kuwe', 'layur', 'tongkol', 'layaran', 'lobster', 'cumi'] },
-  rahasia: { name: 'Umpan Rahasia', ic: '✨', price: 0, desc: 'Racikan sendiri dari 2 ikan kecil. Ikan langka & legenda jauh lebih sering datang.', like: [] },
+  cacing:  { name: 'Cacing', ic: '🪱', price: 0, desc: 'Gratis, semua ikan mau.' },
+  pelet:   { name: 'Pelet', ic: '🟤', price: 1000, desc: 'Ikan jinak (nila, mas, tawes, gurame…) cepat datang & lebih besar.' },
+  udang:   { name: 'Udang Hidup', ic: '🦐', price: 2000, desc: 'Ikan pemangsa (gabus, lele, kakap…) lebih mahal, tarikannya lebih kuat.' },
+  rahasia: { name: 'Umpan Rahasia', ic: '✨', price: 0, desc: 'Ikan langka & legenda. Racik dari 2 ikan kecil.' },
+  adonan:  { name: 'Adonan Essen', ic: '🍡', price: 2000, desc: 'Khusus kolam galatama. Ikan kolam paling suka ini.' },
 };
+const baitSuka = t => PEMANGSA.has(t) ? 'udang' : 'pelet', diKolam = () => fishing.loc === 'galatama' || fishing.loc === 'akbar';
+const uIco = (k, sz = 44) => { const [b, kol] = UMP[k], q = sz / 104; return `<span style="display:inline-block;flex:none;vertical-align:middle;width:${96 * q}px;height:${sz}px;background:url(assets/extra/umpan_kail.webp) ${-(kol || 0) * 96 * q}px ${-b * 104 * q}px/${384 * q}px ${416 * q}px no-repeat"></span>`; };
 const isRareT = t => FISH[t].rar === 'Langka' || FISH[t].rar === 'Legenda';
-function baitCur() { G.bait = G.bait || { cur: 'cacing', inv: {} }; const b = G.bait; if (b.cur !== 'cacing' && !(b.inv[b.cur] > 0)) b.cur = 'cacing'; return b.cur; }
-const baitLikes = (bait, t) => BAITS[bait].like.includes(t);
-function baitWeight(t) { const b = baitCur(); if (b === 'rahasia') return isRareT(t) ? 2.2 : 0.9; if (b === 'cacing') return 1; return baitLikes(b, t) ? 2.5 : 0.7; }
-function baitApproach(t) { const b = baitCur(); return (b === 'rahasia' ? 1.3 : b !== 'cacing' && baitLikes(b, t) ? 1.6 : 1) * tkApproach() * (LV(14) ? 1.1 : 1); }
+function baitMig(b) { const n = (b.inv.lumut || 0) + (b.inv.cacingmerah || 0); if (b.inv.lumut === undefined && b.inv.cacingmerah === undefined) return; delete b.inv.lumut; delete b.inv.cacingmerah; if (n) { b.inv.pelet = (b.inv.pelet || 0) + n; setTimeout(() => toast(`🎣 Umpan sekarang cukup 4 macam. ${n} Lumut/Cacing Merah milikmu ditukar jadi <b>${n} Pelet</b>.`, 5000), 3000); } if (!BAITS[b.cur]) b.cur = n ? 'pelet' : 'cacing'; }
+function baitCur() { G.bait = G.bait || { cur: 'cacing', inv: {} }; const b = G.bait; baitMig(b); if (!BAITS[b.cur] || b.cur !== 'cacing' && !(b.inv[b.cur] > 0)) b.cur = 'cacing'; return b.cur === 'adonan' && !diKolam() ? 'cacing' : b.cur; }
+const baitLikes = (bait, t) => FISH[t].boss ? BOSS[t] && BOSS[t].bait === bait : bait === 'adonan' ? !!KOLAM[t] : bait === 'rahasia' ? isRareT(t) : bait !== 'cacing' && baitSuka(t) === bait;
+function baitW(b, t) { if (b === 'rahasia') return isRareT(t) ? 2.2 : 0.9; if (!baitLikes(b, t)) return 1; return b === 'pelet' ? 1.5 : b === 'adonan' ? 2.2 : isRareT(t) ? 1.65 : 1; } // salah umpan tidak dihukum
+const BAIT_KG = { pelet: 1.5, udang: 1.15, adonan: 1.7 }, baitKg = (b, t, kg) => BAIT_KG[b] && baitLikes(b, t) ? Math.min(FISH[t].kg[1], kg * BAIT_KG[b]) : kg; // ikan yang suka umpannya datang lebih besar. Angka disetel supaya umpan yang cocok ±15–35% lebih untung daripada cacing
+const baitWeight = t => baitW(baitCur(), t);
+function baitApproach(t) { const b = baitCur(); return (b === 'rahasia' ? 1.3 : baitLikes(b, t) ? 1.6 : 1) * tkApproach() * (LV(14) ? 1.1 : 1); }
+// perkiraan hasil satu lemparan (Rp, sudah dipotong harga umpan) di tempat mancing sekarang; dipakai tanda "Cocok di sini"
+function baitNilai(b) { let n = 0, m = 0; for (const t in FISH) { const F = FISH[t]; if (F.boss || F.season && !F.season.includes(musim()) && !(fishing.loc === 'leuwi' && t === 'kancra')) continue; const w0 = Math.max(fishing.lokW(t), nightFishW(t, fishing.loc)); if (!w0) continue;
+    const suka = b === 'rahasia' ? 1.3 : baitLikes(b, t) ? 1.6 : 1, w = w0 * baitW(b, t) * suka; let v = 0; for (const q of [0.2, 0.4, 0.65]) v += fishPrice({ type: t, kg: baitKg(b, t, F.kg[0] + (F.kg[1] - F.kg[0]) * q), asal: fishing.loc, d: G.day }); n += w * v / 3; m += w; }
+  return m ? n / m - BAITS[b].price : 0; }
+function baitCocok() { const bos = Object.keys(BOSS).find(k => FISH[k].boss === fishing.loc && bossS().know[k] && !bossS().got[k] && k !== 'bos_capit' && BOSS[k].cond(fishing.bkZone)); if (bos) return { k: BOSS[bos].bait, bos }; const L = diKolam() ? ['adonan', 'pelet'] : ['pelet', 'udang']; return { k: L.sort((a, b) => baitNilai(b) - baitNilai(a))[0] }; }
 function baitUse() { const b = baitCur(); if (b === 'cacing') return b; if (tkAlat().rompi && Math.random() < 0.2 || LV(11) && Math.random() < 0.1) return b; G.bait.inv[b]--; if (G.bait.inv[b] <= 0) setTimeout(() => toast(`${BAITS[b].ic} ${BAITS[b].name} habis, kembali pakai 🪱 Cacing.`), 600); return b; }
 function baitLearn(t, bait) {
   G.baitKnow = G.baitKnow || {}; if (!bait || bait === 'rahasia' || !baitLikes(bait, t) || G.baitKnow[t]) return; G.baitKnow[t] = bait;
@@ -8866,32 +8881,34 @@ function baitLearn(t, bait) {
 function baitEcer(body) { // v534: umpan eceran di SerbaMart, pos jaga/kios kemah, Kang Asep, dst. (lebih mahal 20%); lengkap & hemat hanya di toko pancing
   baitCur(); body.append(el('h3', {}, '🪱 Umpan Eceran'));
   for (const k of ['pelet', 'udang']) { const B = BAITS[k], pr = Math.round(B.price * 1.2 * 5 / 500) * 500, n = G.bait.inv[k] || 0;
-    body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<span style="font-size:22px">${B.ic}</span> <b>${B.name}</b><div class="sub">Isi 5. Punya: <b>${n}</b></div>` }),
+    body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `${uIco(k, 36)} <b>${B.name}</b><div class="sub">Isi 5. Punya: <b>${n}</b></div>` }),
       button(`+5 (${rp(pr)})`, 'green', () => { G.money -= pr; G.bait.inv[k] = n + 5; sfx('coin'); updateHUD(); toast(`${B.ic} +5 ${B.name}`); if (menuRefresh) menuRefresh(); }, G.money < pr))); }
   body.append(el('div', { class: 'sub', html: '🎣 Lebih lengkap & lebih murah di <b>Lapak Pancing Kang Iwan</b>, sebelah tenda Dambi.' }));
 }
 function baitShop(body) {
   baitCur(); body.append(el('h3', {}, '🪱 Umpan'));
   for (const k of ['pelet', 'udang']) { const B = BAITS[k], n = G.bait.inv[k] || 0;
-    body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<span style="font-size:22px">${B.ic}</span> <b>${B.name}</b> — ${rp(B.price)}/buah<div class="sub">${B.desc} Punya: <b>${n}</b></div>` }),
+    body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `${uIco(k, 36)} <b>${B.name}</b> — ${rp(B.price)}/buah<div class="sub">${B.desc} Punya: <b>${n}</b></div>` }),
       button(`+10 (${rp(B.price * 10)})`, 'green', () => { G.money -= B.price * 10; G.bait.inv[k] = n + 10; sfx('coin'); toast(`${B.ic} +10 ${B.name}`); }, G.money < B.price * 10))); }
   baitRacik(body);
 }
 function baitRacik(body) {
   const smallIdx = () => G.cooler.map((c, i) => i).filter(i => ['Umum', 'Invasif'].includes(FISH[G.cooler[i].type].rar)).sort((a, b) => fishPrice(G.cooler[a]) - fishPrice(G.cooler[b]));
   const s = smallIdx();
-  body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<span style="font-size:22px">✨</span> <b>Racik Umpan Rahasia</b><div class="sub">2 ikan kecil (Umum/Invasif) termurah dari cooler → 2 Umpan Rahasia. Punya: <b>${G.bait.inv.rahasia || 0}</b> · ikan kecil di cooler: ${s.length}</div>` }),
+  body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `${uIco('rahasia', 36)} <b>Racik Umpan Rahasia</b><div class="sub">2 ikan kecil (Umum/Invasif) termurah dari cooler → 2 Umpan Rahasia. Punya: <b>${G.bait.inv.rahasia || 0}</b> · ikan kecil di cooler: ${s.length}</div>` }),
     button('Racik', 'orange', () => { const i2 = smallIdx().slice(0, 2).sort((a, b) => b - a); for (const i of i2) G.cooler.splice(i, 1); G.bait.inv.rahasia = (G.bait.inv.rahasia || 0) + 2; sfx('sparkle'); toast('✨ +2 Umpan Rahasia'); }, s.length < 2)));
 }
 function baitMenu() {
   openMenu('🪱 Pilih Umpan', body => {
-    baitCur();
-    body.append(el('div', { class: 'sub', html: 'Tiap lemparan memakai 1 umpan (cacing gratis). Ikan yang suka umpanmu lebih sering muncul & lebih cepat menyambar. Kesukaan ikan tercatat di 📖 Buku Ikan setelah ketahuan.' }));
-    for (const k in BAITS) { const B = BAITS[k], n = k === 'cacing' ? '∞' : (G.bait.inv[k] || 0), cur = G.bait.cur === k;
-      body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<span style="font-size:22px">${B.ic}</span> <b>${B.name}</b> ×${n}<div class="sub">${B.desc}</div>` }),
-        button(cur ? '✔ Dipakai' : 'Pakai', cur ? '' : 'green', () => { G.bait.cur = k; toast(`${B.ic} Sekarang pakai <b>${B.name}</b>`); for (let i = 0; i < 5; i++) { const o = fishing.fish.find(f => f.state === 'swim' && f !== fishing.target); if (o) o.dead = true; } }, cur || (k !== 'cacing' && !(G.bait.inv[k] > 0))))); }
-    body.append(el('div', { class: 'sub', html: '🛶 Umpan bisa dibeli di sini (diantar perahu warung) atau di Lapak Pancing Kang Iwan, sebelah tenda Dambi.' }));
-    baitEcer(body); baitRacik(body);
+    const pakai = baitCur(), C = baitCocok(), di = Object.keys(FISH).filter(t => !FISH[t].boss && fishing.lokW(t) > 0 && !(FISH[t].season && !FISH[t].season.includes(musim())));
+    if (C.bos) body.append(el('div', { class: 'sub', html: `🐉 Waktunya <b>${FISH[C.bos].name}</b> keluar! Dia hanya mau <b>${BAITS[C.k].name}</b>.` }));
+    for (const k of diKolam() ? ['cacing', 'pelet', 'udang', 'rahasia', 'adonan'] : ['cacing', 'pelet', 'udang', 'rahasia']) { const B = BAITS[k], n = k === 'cacing' ? Infinity : G.bait.inv[k] || 0, cur = pakai === k, c5 = Math.round(B.price * 1.2 * 5 / 500) * 500;
+      const ik = k === 'cacing' ? [] : di.filter(t => baitLikes(k, t)).sort((a, b) => fishing.lokW(b) - fishing.lokW(a)).slice(0, 6), kena = () => { G.bait.cur = k; toast(`${B.ic} Sekarang pakai <b>${B.name}</b>`); for (let i = 0; i < 8; i++) { const o = fishing.fish.find(f => f.state === 'swim' && f !== fishing.target && !f.babon && !FISH[f.type].boss); if (o) o.dead = true; } closeMenu(); };
+      if (k === 'rahasia' && !ik.length && !cur) continue; // kolam galatama: tidak ada ikan langka
+      body.append(el('div', { class: 'row', style: C.k === k ? 'background:#e4f0c8;box-shadow:inset 0 0 0 2px #6a9a3a' : '' }, el('div', { style: 'flex:none', html: uIco(k, 48) }), el('div', { class: 'grow', html: `<b>${B.name}</b> ${k === 'cacing' ? '· gratis' : `×${n}`}${C.k === k ? ' <span class="tag" style="background:#4f7d2a">Cocok di sini</span>' : ''}<div class="sub">${B.desc}</div>${ik.length ? `<div style="display:flex;gap:6px;margin-top:3px">${ik.map(t => `<img src="${toLoad['f_' + t]}" title="${G.dex[t] ? FISH[t].name : '???'}" style="width:42px;height:24px;object-fit:contain${G.dex[t] ? '' : ';filter:brightness(0);opacity:.45'}">`).join('')}</div>` : ''}` }),
+        cur ? button('✔ Dipakai', '', () => {}, true) : n > 0 ? button('Pakai', 'green', kena) : B.price && k !== 'adonan' ? button(`Beli 5 (${rp(c5)})`, 'orange', () => { G.money -= c5; G.bait.inv[k] = 5; sfx('coin'); updateHUD(); kena(); }, G.money < c5) : el('span', { class: 'sub' }, 'habis'))); }
+    body.append(el('div', { class: 'sub', html: '♥ di atas ikan = dia suka umpanmu dan akan mendekat. Beli banyak lebih murah di <b>Lapak Pancing Kang Iwan</b>, sebelah tenda Dambi.' }));
+    baitRacik(body);
   });
 }
 const MEDAL = ['', '🥉', '🥈', '🥇'], MEDAL_NAME = ['', 'perunggu', 'perak', 'emas'];
@@ -8930,13 +8947,14 @@ const fishing = {
   },
   get raft() { return (this.loc === 'situ' || this.loc === 'galatama' || this.loc === 'akbar') && !!IMG.rakit_samping; }, // di Situ mancing dari rakit (geladak lebih rendah dari perahu)
   bob() { return this.loc === 'leuwi' ? 0 : this.raft ? 14 + Math.sin(now * 1.6) * 1.2 : this.loc === 'pantai' || this.loc === 'laut' ? Math.sin(now * 1.7) * 4 + Math.sin(now * 0.8) * 2.5 : Math.sin(now * 2.2) * 2; }, // laut: ombak lebih besar
+  lokW(k) { const F = FISH[k], rn = isRaining(); return this.loc === 'akbar' ? (AKBAR_FISH[k] || 0) : this.loc === 'galatama' ? (GALA_FISH[k] || 0) : F.rain ? (rn && F.rain === this.loc ? 4 : 0) : this.loc === 'bakau' ? ((KY_FISH[this.bkZone || 'dangkal'] || {})[k] || 0) : this.loc === 'leuwi' ? (LEUWI_FISH[k] || 0) : this.loc === 'pantai' ? (F.laut || 0) : this.loc === 'laut' ? (SBF.joran[k] || 0) : this.loc === 'sarangan' ? (SAR_FISH[k] || F.sar || 0) : (this.loc === 'situ' ? (SITU_FISH[k] || F.situW || 0) : F.w); }, // bobot muncul di tempat mancing sekarang
   spawn(initial, at) {
     const w = {}; let tot = 0;
     const rn = isRaining();
     for (const k in FISH) {
       const F = FISH[k];
       if (F.season && !F.season.includes(musim()) && !(this.loc === 'leuwi' && k === 'kancra')) continue; // ikan musiman (Kancra di Leuwi sepanjang tahun)
-      let v = this.loc === 'akbar' ? (AKBAR_FISH[k] || 0) : this.loc === 'galatama' ? (GALA_FISH[k] || 0) : F.rain ? (rn && F.rain === this.loc ? 4 : 0) : this.loc === 'bakau' ? ((KY_FISH[this.bkZone || 'dangkal'] || {})[k] || 0) : this.loc === 'leuwi' ? (LEUWI_FISH[k] || 0) : this.loc === 'pantai' ? (F.laut || 0) : this.loc === 'laut' ? (SBF.joran[k] || 0) : this.loc === 'sarangan' ? (SAR_FISH[k] || F.sar || 0) : (this.loc === 'situ' ? (SITU_FISH[k] || F.situW || 0) : F.w);
+      let v = this.lokW(k);
       v = Math.max(v, nightFishW(k, this.loc));
       if (!v) continue;
       if (this.loc === 'pantai' && F.rar === 'Langka' && hperk('lautDalam')) v *= 1.3;
@@ -8955,7 +8973,7 @@ const fishing = {
     let r = Math.random() * tot, type = 'nila';
     for (const k in w) { r -= w[k]; if (r <= 0) { type = k; break; } }
     const F = FISH[type];
-    const fy = at ? clamp(at.y + rand(-50, 50), F.zone[0], F.zone[1]) : rand(F.zone[0], F.zone[1]); let kg = Math.min(F.kg[1], kgDalam(F, fy) * lvKg()), babon = false; kg = diffKg(F, rodKg(F, kg, this.loc));
+    const fy = at ? clamp(at.y + rand(-50, 50), F.zone[0], F.zone[1]) : rand(F.zone[0], F.zone[1]); let kg = Math.min(F.kg[1], kgDalam(F, fy) * lvKg()), babon = false; kg = diffKg(F, rodKg(F, kg, this.loc)); if (!F.boss) kg = Math.max(kg, baitKg(baitCur(), type, kg));
     if ((this.loc === 'galatama' && glBabon()) || (this.loc === 'akbar' && akBabon())) { kg = +(F.kg[1] * rand(1.5, 2.3)).toFixed(2); babon = true; } // ikan babon (paling berat) saat lomba
     this.fish.push({
       type, kg, x: x0, y: fy, hot: !!at,
@@ -9006,6 +9024,8 @@ const fishing = {
     this.fish = this.fish.filter(f => !f.dead);
     while (this.fish.length < 16) this.spawn(false);
 
+    if (this.state === 'sink' && this.hook && !this.gulungQ) { const b = this.castBait || 'cacing'; for (const f of this.fish) { const su = b !== 'cacing' && f.state !== 'bite' && f.scared <= 0 && baitLikes(b, f.type) && dist(f.x, f.y, this.hook.x, this.hook.y) < 330; f.hati = clamp((f.hati || 0) + (su ? dt * 3 : -dt * 4), 0, 1); // v613: ikan yang suka umpannya menoleh & mendekat
+      if (su && f.state === 'swim') { const dx = this.hook.x - f.x; if (Math.abs(dx) > 70) f.vx += (Math.sign(dx) * 52 - f.vx) * Math.min(1, dt * 1.6); f.baseY += clamp(this.hook.y - f.baseY, -14, 14) * dt; } } } else for (const f of this.fish) f.hati = 0;
     // ---- state machine
     const camTarget = this.hook ? clamp(this.hook.y - 300, 0, WORLD_H - H) : 0;
     if (this.state === 'idle') {
@@ -9198,7 +9218,7 @@ const fishing = {
     }
     const st = clamp(this.stamina / this.staminaMax, 0.25, 1);
     const pull = F.str * st * (this.thrash ? PT.k : 1) * (easy() ? 1 : 1 + f.kg / F.kg[1] * 0.3) * (1 + (this.phase - 1) * 0.15) * heavyK(f);
-    this.tarikT = (this.tarikT || 0) + dt; const rodK = (1 - G.upg.rod * 0.13) * (1 - G.upg.line * 0.06) * (campBuff('kenyang') ? 0.9 : 1) * rodGapK(f.type) * dk('ten') * tkTen() * enTenK() * (jmOn('cabepuyang') ? 0.88 : 1) * (LV(16) ? 0.9 : 1);
+    this.tarikT = (this.tarikT || 0) + dt; const rodK = (1 - G.upg.rod * 0.13) * (1 - G.upg.line * 0.06) * (campBuff('kenyang') ? 0.9 : 1) * rodGapK(f.type) * dk('ten') * tkTen() * enTenK() * (jmOn('cabepuyang') ? 0.88 : 1) * (LV(16) ? 0.9 : 1) * (this.castBait === 'udang' && PEMANGSA.has(f.type) ? 1.08 : 1);
     const reeling = keys[' '];
     if (reeling) { this.reelT = (this.reelT || 0) - dt; if (this.reelT <= 0) { this.reelT = 0.075; sfx('reel'); } } else this.reelT = 0;
     let dx = bx - h.x, dy = by - h.y, d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
@@ -9344,7 +9364,7 @@ const fishing = {
         }
       }
       ctx.restore();
-      if (f.state === 'bite') label('!', f.x, f.y - 30, 26, '#ff4d4d');
+      if (f.state === 'bite') label('!', f.x, f.y - 30, 26, '#ff4d4d'); else if (f.hati > 0.02) { const I = IMG.ump_hati; if (I && I.width > 1 && !I.ph) { const z = 24 * f.hati * (1 + Math.sin(now * 6 + f.ph) * 0.1); ctx.save(); ctx.globalAlpha = f.hati; ctx.drawImage(I, f.x - z / 2, f.y - img.height * s / fhd(img) / 2 - 16 - z / 2, z, z); ctx.restore(); } }
     }
     uwFrontPlants(this.loc);                                     // tanaman depan bergoyang (ikan lewat di belakangnya)
     // Dambi di perahu (menghadap kiri / ke air)
@@ -13626,8 +13646,6 @@ const IKD_JAM = { genggehek: [[[5, 9]], 'pagi 05–09'], lika: [[[18, 29]], 'mal
 function ikdNow(k) { const J = IKD_JAM[k]; if (!J) return true; const h = (G.minute % 1440) / 60; return J[0].some(([a, b]) => (h >= a && h < b) || (h + 24 >= a && h + 24 < b)); }
 { const _w = wxFishK; wxFishK = function (k) { const m = _w(k); return IKD_JAM[k] ? m * (ikdNow(k) ? 1.5 : 0.3) : m; }; }
 WX_PRED.push('tenggiri', 'lika', 'sembilang'); WX_DASAR.push('lika', 'sembilang', 'kehkel', 'jeler');
-BAITS.cacing.like.push('genggehek', 'jeler', 'kehkel', 'uceng', 'sepat', 'sembilang'); BAITS.pelet.like.push('gurame', 'tambakan', 'punten');
-BAITS.udang.like.push('lika', 'tenggiri', 'kembung', 'albakora', 'sembilang');
 Object.assign(SPOT_BOOST.keramba, { gurame: 1.5, punten: 1.4 }); Object.assign(SPOT_BOOST.tengah, { genggehek: 1.4, kembung: 1.5, tenggiri: 1.5 }); Object.assign(SPOT_BOOST.tepi, { sepat: 1.6, tambakan: 1.4, uceng: 1.5, kehkel: 1.4, jeler: 1.4 });
 for (const s of ['dermaga', 'saguling']) JUMP_POOL[s].push('genggehek'); for (const s of ['pantai', 'susur']) JUMP_POOL[s].push('kembung', 'tenggiri');
 OL_PINDANG.push('kembung'); PB_PRESTO.push('kembung'); PB_KALENG.push('albakora'); OL_TUNA.push('albakora');
@@ -13672,7 +13690,7 @@ function rsdRows(body, id) { const S = RSD[id]; body.append(el('h3', {}, `📜 R
 setTimeout(() => { const _rr = rqRows; rqRows = function (body, where) { if (where.startsWith('rsd_')) return rsdRows(body, where.slice(4)); return _rr(body, where); };
   menuTokoSar = rqWrap(menuTokoSar, 'rsd_sarangan'); menuLelang = rqWrap(menuLelang, 'rsd_ciletuh'); const _k = kwEat; kwEat = k => k === 'pecel' ? rqWrap(_k, 'rsd_kawi')(k) : _k(k); }, 0);
 // ---- ensiklopedia
-setTimeout(() => { AKBAR_FISH.punten = 18; BAITS.lumut.like.push('kiper', 'tambakan', 'gurame', 'sepat'); /* tabel ini baru ada di bawah file */
+setTimeout(() => { AKBAR_FISH.punten = 18; /* tabel ini baru ada di bawah file */
   Object.assign(ENSI, {
   genggehek: ['Mystacoleucus marginatus', 'Jawa Barat (Citarum & Cimanuk)', 'Sungai, waduk & danau', 'Plankton & sisa tumbuhan', 'Di Jawa namanya banyak: genggehek, keprek, kapyah, sampai wader. Orang Sunda suka memepesnya bersama kemangi.'],
   lika: ['Bagarius lica', 'Jawa Barat (Citarum & Cipunagara)', 'Dasar sungai berarus yang dalam', 'Ikan & udang', 'Ikan berkumis raksasa dari sungai-sungai besar Tatar Sunda. Kulitnya belang cokelat tanpa sisik.'],
@@ -14561,7 +14579,7 @@ function jwKenal(id) { return FRIENDS[id] && chMet(id) || (statOf().visit || [])
 const bahanTot = () => Object.values(G.bahan || {}).reduce((a, n) => a + (n || 0), 0), BARU_G = [
   { nm: 'Pemancing Sungguhan', mulai: () => ({ dex: Object.fromEntries(Object.entries(G.dex || {}).map(([k, d]) => [k, d.n])), uj: 0, bb: 0, bl: bahanTot() }),
     l: [['Ngobrol sama <b>Mang Ujang</b>', c => [c.uj ? 1 : 0, 1], () => { const w = ujangWhere(); return w ? [w.scene, w.x, w.y] : null; }, () => { const f = friendNow('ujang'); return f ? `Mang Ujang sekarang: ${f[0] && (LOCNAME[f[0]] || PLACE_NAME[f[0]]) || 'di rumahnya'}` : ''; }],
-      ['Tangkap <b>2 jenis ikan berbeda</b>', c => [Math.min(2, Object.entries(G.dex || {}).filter(([k, d]) => d.n > (c.dex[k] || 0)).length), 2], () => ['dermaga', DERMAGA.boat.x, DERMAGA.boat.y], () => 'Umpan berbeda disukai ikan berbeda. Kang Iwan di sebelah tenda menjual umpan & joran.'],
+      ['Tangkap <b>2 jenis ikan berbeda</b>', c => [Math.min(2, Object.entries(G.dex || {}).filter(([k, d]) => d.n > (c.dex[k] || 0)).length), 2], () => ['dermaga', DERMAGA.boat.x, DERMAGA.boat.y], () => 'Ikan jinak suka Pelet, ikan pemangsa suka Udang Hidup. Di menu umpan ada tanda Cocok di sini.'],
       ['Belanja <b>bahan</b> di Toko Bumbu (pasar)', c => [c.bb ? 1 : 0, 1], () => ['hub', HUB_SPOTS.olahan.x, HUB_SPOTS.olahan.y], () => 'Ikan Bakar butuh kecap, cabai, dan bawang.']],
     had: 'Rp 15.000 + 10 Pelet', beri: () => { G.money += 15000; lvUmpan('pelet', 10); } },
   { nm: 'Warung Mulai Dikenal', mulai: () => ({ sv: statOf().serve || 0, papan: 0, peta: 0 }),
@@ -14897,8 +14915,8 @@ setInterval(() => { try { bkmTick(); } catch (e) { console.warn('kb', e); } }, 1
 //  UMPAN DI KAIL (v580): tiap umpan punya gambar & gerakan sendiri. Lembar assets/extra/umpan_kail.webp (sel 96x104, mata kail di 48,3; hasil_ai/umpan/olah.py)
 //  UMP[umpan] = [baris, kolom (null = 4 gerakan)]. Umpan baru: tambah di sini + gambar; yang belum ada memakai bulatan lama
 // =====================================================================
-toLoad.umpan_kail = 'assets/extra/umpan_kail.webp';
-const UMP = { cacing: [0, null], cacingmerah: [1, null], udang: [2, null], pelet: [3, 0], lumut: [3, 1], adonan: [3, 2], rahasia: [3, 3] }, UMP_K = 0.5;
+toLoad.umpan_kail = 'assets/extra/umpan_kail.webp'; toLoad.ump_hati = 'assets/ui/ti/hati.webp';
+const UMP = { cacing: [0, null], udang: [2, null], pelet: [3, 0], adonan: [3, 2], rahasia: [3, 3] }, UMP_K = 0.5;
 function umpanDraw(h, b, st) {
   const I = IMG.umpan_kail, U = UMP[b];
   if (!U || !I || I.ph || !I.width) { ctx.fillStyle = '#e74c3c'; ctx.beginPath(); ctx.arc(h.x, h.y, 4, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(h.x, h.y - 2, 2, 0, 7); ctx.fill(); return; }
@@ -14915,8 +14933,7 @@ function umpanDraw(h, b, st) {
   if (b === 'rahasia') { const p = 0.5 + Math.sin(t * 3) * 0.5, g = ctx.createRadialGradient(h.x, h.y + 20, 2, h.x, h.y + 20, 32); g.addColorStop(0, `rgba(255,215,90,${(0.34 + p * 0.22).toFixed(3)})`); g.addColorStop(1, 'rgba(255,215,90,0)'); ctx.fillStyle = g; ctx.fillRect(h.x - 32, h.y - 12, 64, 64); }
   const w = 96, hh = 104, sx = fr * w, sy = U[0] * hh;
   ctx.save(); ctx.translate(h.x, h.y + dy); ctx.rotate(rot);
-  if (b === 'lumut') { const n = 13, sh = hh / n; for (let i = 0; i < n; i++) { const q = Math.max(0, i - 3) / n, ox = Math.sin(t * 2.6 - i * 0.55) * q * 9; ctx.drawImage(I, sx, sy + i * sh, w, sh, -48 * K + ox, (i * sh - 3) * K, w * K, sh * K + 0.6); } }
-  else ctx.drawImage(I, sx, sy, w, hh, -48 * K, -3 * K, w * K, hh * K);
+  ctx.drawImage(I, sx, sy, w, hh, -48 * K, -3 * K, w * K, hh * K);
   ctx.restore();
   if (air && b === 'pelet') for (let i = 0; i < (HEMAT ? 4 : 7); i++) { const q = (t * 0.42 + i * 0.37) % 1, x = h.x + Math.sin(i * 3.1) * 9 + Math.sin(t * 2 + i) * 3 - (h.vx || 0) * q * 0.15; ctx.fillStyle = `rgba(${i % 2 ? '190,120,60' : '226,160,92'},${(0.95 * (1 - q)).toFixed(2)})`; const z = 3.2 - q * 1.4; ctx.fillRect(x, h.y + 26 + q * 30, z, z); }
   if (b === 'rahasia') for (let i = 0; i < 4; i++) { const q = (t * 0.9 + i * 0.25) % 1, a = i * 1.9 + Math.floor(t * 0.9 + i * 0.25) * 2.3, x = h.x + Math.cos(a) * 20, y = h.y + 20 + Math.sin(a) * 17, z = Math.sin(q * Math.PI) * 4.5; ctx.fillStyle = '#fff3b0'; ctx.fillRect(x - z, y - 0.8, z * 2, 1.6); ctx.fillRect(x - 0.8, y - z, 1.6, z * 2); }
@@ -17864,7 +17881,7 @@ function ensiTick() { // hadiah saat ikan pertama kali ★3, dan saat jumlahnya 
 setInterval(() => { if (G && scene !== 'title') ensiTick(); }, 3000);
 function ensiHtml(k) { // bagian ensiklopedia di halaman ikan (HP)
   const E = ENSI[k], F = FISH[k], st = ensiStars(k), d = G.dex[k]; if (!E) return '';
-  const fav = Object.keys(BAITS).filter(b => BAITS[b].like.includes(k)).map(b => BAITS[b].ic + ' ' + BAITS[b].name);
+  const fav = [BAITS[baitSuka(k)]].map(b => b.ic + ' ' + b.name);
   const stars = [0, 1, 2].map(i => `<span title="${ENSI_ST[i]}" style="color:${i < st ? '#f1c40f' : '#bbb'}">★</span>`).join('');
   const rows = d ? `<div><i>${E[0]}</i></div><div>🌏 <b>Asal:</b> ${E[1]}</div><div>🏞️ <b>Habitat:</b> ${E[2]}</div><div>🍽️ <b>Makanan:</b> ${E[3]}</div><div style="margin-top:4px">💡 ${E[4]}</div>`
     : `<div>🏞️ <b>Petunjuk habitat:</b> ${E[2]}</div><div class="sub">Tangkap dulu untuk membuka asal, makanan & fakta menarik.</div>`;
@@ -18237,8 +18254,6 @@ FLOC_NAME.galatama = 'Kolam Barokah';
 FRIENDS.ade = { name: 'Kang Ade', ic: '🧢', face: 'assets/npc/gl_ade_potret.webp', role: 'Juara galatama Kolam Barokah 3 tahun berturut-turut', where: 'Kolam Barokah, ujung Lembur Saguling (06:00–17:00, Jumat libur)', day: 7 };
 SPK.ad = { name: 'Kang Ade', face: 'assets/npc/gl_ade_potret.webp' };
 SPK.hd = { name: 'Pak Haji Darsa', face: 'assets/npc/gl_darsa_potret.webp' };
-BAITS.adonan = { name: 'Adonan Essen', ic: '🍡', price: 3000, desc: 'Racikan tepung + essen khas galatama. Disukai ikan kolam: mas, bawal, patin, nila.', like: ['ikan_mas', 'bawal', 'patin', 'nila', 'mujair', 'lele'] };
-if (!BAITS.pelet.like.includes('bawal')) BAITS.pelet.like.push('bawal');
 const GL_W = 1536, GL_H = 864;                                         // ukuran gambar latar (digambar penuh layar, koordinat kode = peta 1672)
 const GALA_FISH = { ikan_mas: 24, nila: 22, bawal: 11, lele: 14, patin: 11 };   // ikan tebaran kolam
 const GL_LAPAK = [[418, 548], [567, 548], [725, 548], [882, 548], [1037, 548], [1189, 548], [1392, 530], [1372, 470], [1352, 414], [1332, 364], [1312, 318]]; // lapak 1–11
@@ -18357,7 +18372,7 @@ function glWarung() { const S = glS();
     body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `☕ <b>Kopi hitam + gorengan</b> · Rp 4.000<div class="sub">⚡ +12${kopi ? ' · sudah ngopi hari ini' : ''}</div>` }),
       button('Rp 4.000', 'green', () => { G.money -= 4000; S.kopi = G.day; melek(); energyAdd(12); advanceTime(10); sfx('pop'); updateHUD(); toast('☕ Ngopi di pinggir kolam… ⚡ +12', 2200); closeMenu(); dineStart('kopipisgor', '😋 Kopi & gorengannya habis. Siap mancing lagi!'); }, kopi || G.money < 4000)));
     baitCur(); for (const k of ['adonan', 'pelet']) { const B = BAITS[k], n = G.bait.inv[k] || 0;
-      body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<span style="font-size:22px">${B.ic}</span> <b>${B.name}</b> — ${rp(B.price)}/buah<div class="sub">${B.desc} Punya: <b>${n}</b></div>` }),
+      body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `${uIco(k, 36)} <b>${B.name}</b> — ${rp(B.price)}/buah<div class="sub">${B.desc} Punya: <b>${n}</b></div>` }),
         button(`+10 (${rp(B.price * 10)})`, 'green', () => { G.money -= B.price * 10; G.bait.inv[k] = n + 10; sfx('coin'); updateHUD(); toast(`${B.ic} +10 ${B.name}`); menuRefresh(); }, G.money < B.price * 10))); }
     body.append(el('div', { class: 'sub', html: '🪱 Cacing tetap gratis. Ganti umpan saat mancing: ' + (LAYAR_SENTUH ? 'tombol <b>Umpan</b>.' : 'tekan <kbd>E</kbd>.') }));
     body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu)));
@@ -19057,7 +19072,7 @@ function akWarung() { const A = akS();
       body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `${jH(k, 34)}<b>${nm}</b> · ${rp(pr)}<div class="sub">${ds} · ⚡ +${en}${done ? ' · sudah hari ini' : ''}</div>` }),
         button(rp(pr), 'green', () => { G.money -= pr; A['w_' + k] = G.day; energyAdd(en); advanceTime(10); sfx('pop'); updateHUD(); toast(`${jH(k)}${nm} Nyam… ⚡ +${en}`, 2200); closeMenu(); dineStart(k, k === 'degan' ? '😋 Es degannya habis. Segar!' : '😋 Ciloknya habis. Pedasnya mantap!'); }, done || G.money < pr))); }
     baitCur(); for (const k of ['adonan', 'pelet']) { const B = BAITS[k], n = G.bait.inv[k] || 0;
-      body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<span style="font-size:22px">${B.ic}</span> <b>${B.name}</b> — ${rp(B.price)}/buah<div class="sub">${B.desc} Punya: <b>${n}</b></div>` }),
+      body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `${uIco(k, 36)} <b>${B.name}</b> — ${rp(B.price)}/buah<div class="sub">${B.desc} Punya: <b>${n}</b></div>` }),
         button(`+10 (${rp(B.price * 10)})`, 'green', () => { G.money -= B.price * 10; G.bait.inv[k] = n + 10; sfx('coin'); updateHUD(); toast(`${B.ic} +10 ${B.name}`); menuRefresh(); }, G.money < B.price * 10))); }
     body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu)));
   }); }
@@ -20255,10 +20270,6 @@ function showroomDraw() {
 }
 Object.assign(LOCNAME, { showroom: 'Showroom KAWI MOTOR' }); Object.assign(PLACE_NAME, { showroom: 'Kawi Motor' }); LOC_NEW.showroom = 'kota';
 // ---------- Toko Pancing "Kail Juara" (Koh Ahong) ----------
-Object.assign(BAITS, {
-  lumut: { name: 'Lumut Sungai', ic: '🌿', price: 3000, desc: 'Dari Kail Juara. Disukai ikan pemakan tumbuhan: nilem, tawes, mujair, nila, mas, baronang.', like: ['nilem', 'tawes', 'mujair', 'nila', 'lalawak', 'baronang', 'kakatua', 'ikan_mas', 'tombro_kencana'].filter(k => FISH[k]) },
-  cacingmerah: { name: 'Cacing Merah', ic: '🪱', price: 3500, desc: 'Dari Kail Juara. Disukai ikan kecil & ikan dasar: wader, paray, beunteur, lele, sidat, soro, baung.', like: ['wader', 'paray', 'beunteur', 'betok', 'lele', 'sidat', 'soro', 'baung', 'belanak', 'gabus'].filter(k => FISH[k]) },
-});
 const TK_ITEM = [ // [kunci G.alat, level, nama, harga, ikon, keterangan]
   ['kail', 1, 'Kail Tajam', 45000, 'kailtajam', 'Waktu sentak +0,2 dtk'],
   ['kail', 2, 'Kail Anti Lepas', 120000, 'kailanti', 'Waktu sentak +0,35 dtk · 35% ikan yang telat disentak masih tertancap'],
@@ -20270,7 +20281,7 @@ const TK_ITEM = [ // [kunci G.alat, level, nama, harga, ikon, keterangan]
   ['rompi', 1, 'Rompi Pancing', 90000, 'rompi', '20% umpan khusus tidak terpakai saat melempar'],
   ['kursi', 1, 'Kursi Lipat Pancing', 65000, 'kursi', 'Santai +2 tiap ikan didaratkan'],
 ];
-const AHONG_SAY = ['Dulu Koh mancing di Saguling tiap Minggu. Ikan kumis raksasanya… wah, senar Koh putus tiga kali!', 'Joran bagus itu penting, tapi kail tajam dan leader yang benar sering lebih menentukan.', 'Pelampung nyala itu andalan buat mancing malam. Lele & sidat suka keluar gelap-gelap.', 'Cacing merah itu umpan sejuta umat. Wader, paray, sampai lele doyan semua.', 'Mancing itu sabar. Kalau buru-buru, ikannya yang menang. Hahaha!'];
+const AHONG_SAY = ['Dulu Koh mancing di Saguling tiap Minggu. Ikan kumis raksasanya… wah, senar Koh putus tiga kali!', 'Joran bagus itu penting, tapi kail tajam dan leader yang benar sering lebih menentukan.', 'Pelampung nyala itu andalan buat mancing malam. Lele & sidat suka keluar gelap-gelap.', 'Umpan itu gampang. Ikan jinak kasih pelet, ikan pemangsa kasih udang hidup.', 'Mancing itu sabar. Kalau buru-buru, ikannya yang menang. Hahaha!'];
 function tkShop() { const A = tkAlat();
   openMenu('🎣 Toko Pancing Kail Juara', body => {
     body.append(el('img', { src: 'assets/extra/toko_pancing.webp', style: 'width:100%;border-radius:10px;display:block' }),
@@ -20289,9 +20300,9 @@ function tkShop() { const A = tkAlat();
       body.append(el('div', { class: 'row' }, el('img', { src: `assets/camp/tk_${ic}.webp`, style: 'width:44px;height:44px' }), el('div', { class: 'grow', html: `<b>${nm}</b> — ${rp(pr)}<div class="sub">${ds}${need ? ' · 🔒 beli versi sebelumnya dulu' : ''}</div>` }),
         have ? el('b', {}, '✅') : button('Beli', 'green', () => { G.money -= pr; A[k] = l; sfx('coin'); updateHUD(); save(); closeMenu(); toast(`🎣 <b>${nm}</b> terpasang! ${ds}.`, 3600); tkShop(); }, need || G.money < pr))); }
     // umpan
-    baitCur(); body.append(el('h3', {}, '🪱 Umpan Khusus & Paket Hemat'));
-    for (const [k, n, d] of [['lumut', 10, 1], ['cacingmerah', 10, 1], ['pelet', 25, 0.85], ['udang', 25, 0.85]]) { const B = BAITS[k], c = Math.round(B.price * n * d / 500) * 500, have = G.bait.inv[k] || 0;
-      body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<span style="font-size:22px">${B.ic}</span> <b>${B.name}</b> ×${n}${d < 1 ? ' <span class="tag" style="background:#27ae60">hemat 15%</span>' : ''}<div class="sub">${B.desc} Punya: <b>${have}</b></div>` }),
+    baitCur(); body.append(el('h3', {}, '🪱 Umpan Paket Hemat'));
+    for (const [k, n, d] of [['pelet', 25, 0.85], ['udang', 25, 0.85]]) { const B = BAITS[k], c = Math.round(B.price * n * d / 500) * 500, have = G.bait.inv[k] || 0;
+      body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `${uIco(k, 36)} <b>${B.name}</b> ×${n}${d < 1 ? ' <span class="tag" style="background:#27ae60">hemat 15%</span>' : ''}<div class="sub">${B.desc} Punya: <b>${have}</b></div>` }),
         button(rp(c), 'green', () => { G.money -= c; G.bait.inv[k] = have + n; sfx('coin'); updateHUD(); closeMenu(); toast(`${B.ic} +${n} ${B.name}`, 2200); tkShop(); }, G.money < c))); }
     body.append(el('div', { class: 'sub', html: '💡 Pilih umpan di layar mancing dengan tombol umpan. Alat yang dibeli langsung terpakai otomatis.' }));
     baitRacik(body);
