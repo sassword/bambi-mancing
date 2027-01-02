@@ -491,10 +491,10 @@ const WXP = new Set(['warung terbuka', 'pelanggan puas', 'meja bersih', 'pesanan
 const PK_R = [
   { nm: 'Warung Kecil', c: '#d9c3a0', f: 0, rs: 0, t: [] },
   { nm: 'Perunggu', c: '#ffb877', f: 12, rs: 40, uang: 20000, il: 2, rec: 'pepes', t: ['👥 Boleh rekrut 1 pegawai', '📜 Resep gratis: Pepes Ikan'] },
-  { nm: 'Perak', c: '#e8eef5', f: 40, rs: 80, uang: 50000, il: 3, rec: 'asap', t: ['👥 Pegawai ke-2', '📜 Resep gratis: Ikan Asap'] },
-  { nm: 'Emas', c: '#ffd23a', f: 100, rs: 140, uang: 100000, il: 3, rec: 'pindang', t: ['👥 Pegawai ke-3', '📜 Resep gratis: Pindang', '💰 Harga masakan +5%'] },
-  { nm: 'Platinum', c: '#a8f0f0', f: 220, rs: 220, uang: 200000, il: 4, t: ['😊 Pelanggan 15% lebih sabar', '👥 Gaji pegawai 10% lebih ringan'] },
-  { nm: 'Berlian', c: '#a9c4ff', f: 500, rs: 320, uang: 400000, il: 5, t: ['💰 Harga masakan +10% (total)', '🏆 Gelar "Maestro Rumah Makan"'] } ];
+  { nm: 'Perak', c: '#e8eef5', f: 60, rs: 80, uang: 50000, il: 3, rec: 'asap', t: ['👥 Pegawai ke-2', '📜 Resep gratis: Ikan Asap'] },
+  { nm: 'Emas', c: '#ffd23a', f: 170, rs: 140, uang: 100000, il: 3, rec: 'pindang', t: ['👥 Pegawai ke-3', '📜 Resep gratis: Pindang', '💰 Harga masakan +5%'] },
+  { nm: 'Platinum', c: '#a8f0f0', f: 400, rs: 220, uang: 200000, il: 4, t: ['😊 Pelanggan 15% lebih sabar', '👥 Gaji pegawai 10% lebih ringan'] },
+  { nm: 'Berlian', c: '#a9c4ff', f: 850, rs: 320, uang: 400000, il: 5, t: ['💰 Harga masakan +10% (total)', '🏆 Gelar "Maestro Rumah Makan"'] } ];
 // ===== MISI WILAYAH (v576, permintaan pemilik): selesaikan kegiatan di satu daerah → daerah berikutnya bisa terbuka (ditambah syarat level).
 //  WIL = urutan daerah: {id, nm, buka (kunci daerah berikutnya), uang, l: [[teks, () => jumlah sekarang, target], …]}. Daerah baru WAJIB ditambah di sini.
 const pernahKe = sc => (statOf().visit || []).includes(sc);
@@ -612,8 +612,8 @@ const DISH_CROP = {
 };
 
 const UPG = {
-  rod:    { name: 'Joran',          desc: 'Bambu → Fiber → Karbon → Pro → Legenda. Kekuatan ★ joran vs ★ ikan: ikan lebih kuat dari joran = senar cepat tegang', max: 4, cost: [40000, 90000, 180000, 320000] },
-  line:   { name: 'Senar',          desc: 'Umpan bisa turun lebih dalam: ikan lebih besar & langka',   max: 4, cost: [30000, 80000, 160000, 300000] },
+  rod:    { name: 'Joran',          desc: 'Bambu → Fiber → Karbon → Pro → Legenda. Kekuatan ★ joran vs ★ ikan: ikan lebih kuat dari joran = senar cepat tegang', max: 4, cost: [40000, 90000, 240000, 550000] },
+  line:   { name: 'Senar',          desc: 'Umpan bisa turun lebih dalam: ikan lebih besar & langka',   max: 4, cost: [30000, 80000, 210000, 480000] },
   cooler: { name: 'Cooler Box',     desc: 'Muat lebih banyak ikan (+4)',                    max: 6, cost: [25000, 60000, 120000, 220000, 380000, 600000] },
   bait:   { name: 'Umpan Racikan',  desc: 'Ikan lebih cepat makan umpan & peluang langka',  max: 3, cost: [35000, 100000, 220000] },
   decor:  { name: 'Dekor Warung',   desc: 'Pelanggan lebih sabar & tip lebih besar (Lv 4–5: renovasi besar), dikerjakan Tejo Karya', max: 5, cost: [50000, 130000, 260000, 480000, 850000] },
@@ -9896,7 +9896,7 @@ function frame(ts) {
     else if (scene === 'galatama') galatamaDraw();
     else if (scene === 'stasiun') stasiunDraw();
     else if (scene === 'akbar') akbarDraw();
-    swCicil(); zzzDim(); exitArrows(); boardDraw(); drawChill(); hpUI(drawXpFx); drawLvUp(); hpUI(drawEnergyPops);
+    swCicil(); zzzDim(); hpUI(besokDraw); exitArrows(); boardDraw(); drawChill(); hpUI(drawXpFx); drawLvUp(); hpUI(drawEnergyPops);
     if (nap) { drawNap(); hint(null); }
     if (menuOpen) hint(null);
     // fade transisi
@@ -13894,9 +13894,12 @@ const JW_ITEMS = new Set(['susur', 'kawi', 'bedul', 'sigura']); // scene berdaft
 { const _d = drawPlayer; drawPlayer = function (s) { if (!JW_SC[scene] || JW_ITEMS.has(scene)) return _d(s); const L = jwHere(scene).sort((a, b) => jwPos(a).y - jwPos(b).y), cf = L.length ? charFilter() : null;
     for (const id of L) if (jwPos(id).y <= P.y) jwDrawOne(id, cf); _d(s); for (const id of L) if (jwPos(id).y > P.y) jwDrawOne(id, cf); }; }
 function jwLine(id) { const L = JW[id].say, D = (G.jw = G.jw || {}); D[id] = (D[id] || 0) + 1; return L[(D[id] + G.day) % L.length]; }
+const JW_BEBAS = new Set(['as2', 'as5', 'yn2', 'yn5']);
+const jwCerita = id => { const s = sceneReadySoon(id) && sceneNext(id); return s ? `<div class="dlg-perk">💬 <b>Ada cerita baru dengan ${FRIENDS[id].name}</b><br><span>${s.hint || 'Temui lagi di tempat biasanya.'}</span></div>` : ''; };
 function jwTalk(id) { const J = JW[id], t = (G.jwDay = G.jwDay || {}), first = t[id] !== G.day; t[id] = G.day;
   if (id === 'hendri' && kisNeed('ujang', 'dok')) return klHendri();
-  if (FRIENDS[id]) { fTalk(id); if (first) fAdd(id, 1); return friendChat(id, jwLine(id) + (first ? `<div class="dlg-req">🌿 Ketemu di waktu santainya · ${fIcS(id)} +1</div>` : ''), 1, jwHobiBtn(id)); }
+  if (FRIENDS[id]) { const s = sceneReady(id); if (s && JW_BEBAS.has(s.id)) { if (first) fAdd(id, 1); return scenePlay(id, s); } // v591: cerita yang tidak terikat tempat kerja bisa dimulai di mana saja
+    fTalk(id); if (first) fAdd(id, 1); return friendChat(id, jwLine(id) + jwCerita(id) + (first ? `<div class="dlg-req">🌿 Ketemu di waktu santainya · ${fIcS(id)} +1</div>` : ''), 1, jwHobiBtn(id)); }
   let g = ''; if (first) { if (J.gift) { const C = campState(); C.items[J.gift] = (C.items[J.gift] || 0) + 1; g = `<div class="dlg-perk">🎁 ${J.nm} memberi 1 ${SNACK[J.gift][0]}.</div>`; } else if (J.en) { energyAdd(J.en); g = `<div class="dlg-perk">💊 Dikasih vitamin C · ⚡ +${J.en}</div>`; } santaiAdd(6); }
   const b = el('button', { class: 'btn' }, 'Oke 👋 (E)'); b.onclick = ujDialogClose; sceneShow(J.spk, 1, jwLine(id) + g, [b]); ujang.next = ujDialogClose; save(); }
 function jwWrap(fn) { return function (dt) { let n = null; if (!menuOpen && !(typeof ANG !== 'undefined' && ANG) && !BOARD) for (const id of jwHere(scene)) { const p = jwPos(id); if (dist(P.x, P.y, p.x, p.y) < 58) n = id; }
@@ -14253,7 +14256,7 @@ const TD_BAG = { segitiga_krem: 'krem', segitiga_kuning: 'kuning', segitiga_hija
 const tdSlotOf = id => { const D = tdDeco(), S = TD_SLOTS[tdSet()]; for (const s in S) if (D[s] === id) return S[s]; return null; };
 function tdKucing() { return catOwned() && (!!tdSlotOf('kasurkucing') || now - tdMkT < 5); }
 const tdBobo = () => ZZ.on || (nap && !tdHam && tdNapDlm); let tdNapDlm = false;
-{ const _z = zzzThen; zzzThen = function (fn, tent) { const di = scene === 'tenda'; ZZ.dur = di ? 3 : 1.9; tdSit = null; tdAct = null; const d0 = G.day; const r = _z(fn, tent); if (di) { let n = 0; const iv = setInterval(() => { if (++n > 80 || (G.day !== d0 && scene !== 'tenda' && !fadeTo)) return clearInterval(iv); if (G.day !== d0 && scene === 'tenda' && !fadeTo && !menuOpen) { clearInterval(iv); tdAct = { k: 'ngulet', t: 0, dur: 2.6 }; } }, 100); } return r; }; }
+{ const _z = zzzThen; zzzThen = function (fn, tent) { const di = scene === 'tenda'; ZZ.bsk = besokList(); ZZ.dur = Math.max(di ? 3 : 1.9, ZZ.bsk.length ? 2.2 + ZZ.bsk.length * 0.6 : 0); tdSit = null; tdAct = null; const d0 = G.day; const r = _z(fn, tent); if (di) { let n = 0; const iv = setInterval(() => { if (++n > 80 || (G.day !== d0 && scene !== 'tenda' && !fadeTo)) return clearInterval(iv); if (G.day !== d0 && scene === 'tenda' && !fadeTo && !menuOpen) { clearInterval(iv); tdAct = { k: 'ngulet', t: 0, dur: 2.6 }; } }, 100); } return r; }; }
 { const _s = startNap; startNap = function (to) { tdNapDlm = scene === 'tenda' && tdDiDalam(P.x / SS, P.y / SS); return _s(to); }; }
 function tdTidurDraw() { const I = IMG['td_tidur_' + (TD_BAG[tdType()] || 'krem')], K = tdKas(); if (!I || I.ph) return; const w = 236 * SS, h = w * I.height / I.width * (1 + Math.sin(now * 2.1) * 0.018), x = ((K[0] + K[1]) / 2 + 6) * SS, y = (K[2] - 6) * SS; // napas pelan
   shadow(x, y - 6, w * 0.42); ctx.drawImage(I, x - w / 2, y - h, w, h);
@@ -20517,6 +20520,7 @@ function phoneShow(id, arg) {
       if (G.cuti) chips.append(el('div', { class: 'hw-chip', html: G.cuti.end ? (G.cuti.end === 'resign' ? '🎣 <b>Pengusaha perikanan & kuliner</b>' : '🏢 Kantoran · akhir pekan di Saguling') : `🏖️ Sisa cuti <b>${Math.max(0, cutiLeft())} hari</b>` }));
       if (un) { const c = el('div', { class: 'hw-chip hw-msg', html: `💬 <b>${un}</b> pesan baru` }); c.onclick = () => { sfx('cast'); phoneShow('pesan'); }; chips.append(c); }
       if (chips.children.length) sc.append(chips); }
+    { const B = besokList(); if (B.length) sc.append(el('div', { class: 'hw', style: 'margin-bottom:10px', html: '<div class="hw-s"><b>🌅 Besok</b></div>' + B.map(b => `<div class="hw-s">${b[0]} <span>${b[1]}</span></div>`).join('') })); }
     const g = el('div', { class: 'ph-grid' });
     for (const a of APPS) { if (a.show && !a.show() || !baruApp(a.id)) continue; const bd = a.id === 'pesan' && un ? `<span class="ph-badge">${un}</span>` : baruAppBaru(a.id) ? '<span class="ph-badge">!</span>' : '';
       const d = el('div', { class: 'ph-app', html: `<div class="ic" style="--c:${a.bg}"><img src="assets/ui/app_${a.id}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${a.ic}'))">${bd}</div><span>${a.name}</span>` }); d.onclick = () => { sfx('cast'); if (G.baru) (G.baru.app = G.baru.app || {})[a.id] = 1; phoneShow(a.id); }; g.append(d); }
@@ -21241,4 +21245,27 @@ function adcPesan() { if (!G || scene === 'title' || !glBuka() || dow(G.day) !==
 setInterval(() => { try { adcPesan(); } catch (e) { console.warn(e); } }, 3000);
 JW_SC.kavling = y => kvlScale(y); kvlUpdate = jwWrap(kvlUpdate);
 AD_TALK.push('Orang lain hafal lagu, saya hafal suara pelampung masuk air. Plung! Itu musik paling enak sedunia.', 'Kolam ini sudah kayak rumah kedua, Dam. Pak Haji sampai hafal pesanan kopi saya.', 'Minggu tanpa galatama itu kayak sayur tanpa garam. Hambar!');
+// =====================================================================
+//  BESOK ADA APA (v591, permintaan pemilik: game harus ngangenin): maksimal 3 hal yang ditunggu besok, tampil saat Dambi tidur & di layar utama HP.
+//  Hanya kabar yang benar-benar ada (tidak ada hitung mundur palsu / hukuman kalau tidak main). Acara baru lewat kalEv otomatis ikut.
+//  Dicoba dengan simulasi 30 hari: tools/uji/sim30.js
+// =====================================================================
+const BSK_KUNCI = { 'Festival Situ': 'situ', 'Galatama Akbar': 'kawi' };
+function besokList() { const L = []; if (!G || G.tut >= 0) return L; const d = G.day + 1, add = (u, ic, t) => L.push([ic, t, u]); // u = urutan penting
+  try {
+    for (const e of kalEv(d)) if (!(BSK_KUNCI[e.nm] && !isUnlocked(BSK_KUNCI[e.nm])) && !(G.baru && d < 4)) add(e.jenis === 'fest' ? 0 : e.jenis === 'lain' ? 1 : 3, e.ic, e.nm + (e.jam ? ` (${e.jam})` : ''));
+    if (G.cands && G.cands.post === G.day) add(1, '👥', '3 pelamar kerja datang pagi-pagi');
+    const T = ((G.lebak || {}).traps || []).length; if (T) add(1, '🪤', `${T} bubu belut siap diangkat`);
+    const K = G.kebun; if (K) { const P = [...(K.p || []), ...(K.pot || [])].filter(p => p && p.c && p.w === G.day && kbStage(p) < 3 && p.g + 1 >= CROP[p.c].d); if (P.length) add(1, '🌿', `${CROP[P[0].c].nm} siap dipanen`); }
+    if (pkNx() && !(G.baru && G.day < 3)) { const N = pkNx(), s = N.f - (G.rep || 0); if (pkSiap()) add(2, '🍽️', `Juri datang saat rumah makan buka, menuju ${N.nm}`); else if (s > 0 && s <= 25) add(4, '🍽️', `${s} pengikut lagi menuju peringkat ${N.nm}`); }
+    const c = Object.keys(FRIENDS).filter(id => sceneReadySoon(id)); if (c.length) add(2, '💬', `${FRIENDS[c[G.day % c.length]].name} punya cerita untuk Dambi`);
+    const w = wilKini(); if (w) { const q = (G.lq || {})[w.buka], s = w.l.filter(m => !wilOk(m)).length, n = wilNama(w.buka); if (!q && wilBeres(w.id) && G.lv < wilLv(w.buka)) add(4, '🔓', `Level ${wilLv(w.buka)} membuka ${n}`); else if (!wilBeres(w.id) && s === 1) add(2, '🔓', `1 tugas lagi sebelum ${n}`); }
+    if (G.lv < LV_MAX) { const s = lvTotal(G.lv + 1) - (G.xp || 0), P = lvNextPerks(1)[0]; if (s > 0 && s <= lvNeed(G.lv) * 0.35) add(4, '🎣', `Sedikit lagi Level ${G.lv + 1}`); }
+    const x = wxNext(); if (x.rain) add(5, '🌧️', 'Hujan: ikan langka lebih sering muncul'); else if (x.kabut) add(5, '🌅', 'Pagi berkabut: ikan bagus mendekat');
+  } catch (e) { console.warn(e); }
+  return L.sort((a, b) => a[2] - b[2]).slice(0, 3); }
+function besokDraw() { const B = ZZ.on && ZZ.bsk; if (!B || !B.length) return; const a = Math.min(1, ZZ.t / 0.35, Math.max(0, (ZZ.dur - ZZ.t) / 0.25)); if (a <= 0) return; const w = 620, h = 62 + B.length * 36, x = (W - w) / 2, y = 120;
+  ctx.save(); ctx.globalAlpha = a; uiPanel(x, y, w, h); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffd76a'; ctx.font = 'bold 21px sans-serif'; ctx.fillText('🌅 Besok', W / 2, y + 30); ctx.fillStyle = '#fff4d6'; ctx.font = 'bold 19px sans-serif';
+  B.forEach((b, i) => { const t = `${b[0]} ${enT(b[1])}`, m = ctx.measureText(t).width, k = Math.min(1, (w - 56) / m); ctx.save(); ctx.translate(W / 2, y + 62 + i * 36); ctx.scale(k, k); ctx.fillText(t, 0, 0); ctx.restore(); }); ctx.restore(); }
+
 setTimeout(klsPasang, 0); // v550: paling akhir, setelah semua resep terdaftar
