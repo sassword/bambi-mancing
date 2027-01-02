@@ -2647,6 +2647,7 @@ function ujangTalk() {
   // permintaan baru: kadang-kadang, kalau belum ada
   if (!U.req && first && G.day >= 2 && Math.random() < 0.5) { const t = ['nilem', 'nila', 'tawes', 'betok'][Math.floor(Math.random() * 4)]; U.req = { type: t, n: 2, day: G.day }; }
   const lines = ujLines(u), [txt, face] = lines[Math.floor(Math.random() * lines.length)];
+  if (obrHarian('ujang', () => ujDialog('Oh iya, Nak. ' + txt, face, gain))) return; // v597: percakapan harian
   ujDialog(first ? `${['Eh, Nak Dambi!', 'Gimana kabarnya, Nak? Sehat?', 'Hei, juragan warung!'][G.day % 3]} ${txt}` : txt, face, gain);
 }
 function ujDialog(text, face, gain = 0) {
@@ -2699,7 +2700,7 @@ function prologStep(i) {
   else sfx('pop');
   const bt = $('dlg-btns'); bt.innerHTML = '';
   const n = el('button', { class: 'btn green' }, i === PROLOG.length - 1 ? 'Ayo, Mang! 🎣 (E)' : 'Lanjut ▶ (E)'); n.onclick = () => prologStep(i + 1);
-  bt.append(n); ujang.next = () => prologStep(i + 1);
+  bt.append(n); ujang.next = () => prologStep(i + 1); if (i < PROLOG.length - 2) bt.prepend(obrLewat(() => { G.joranUjang = true; prologStep(PROLOG.length); }));
 }
 const DADANG_TALK = [ /* ngobrol pertama dengan Mang Dadang: membuka fitur warung */
   ['d', 1, 'Eh, ini Nak Dambi yang dulu suka ikut Mang Ujang mancing? Selamat datang di Warung Sambelan Sunda!'],
@@ -2720,7 +2721,7 @@ function dadangStep(i) {
   if (fx === 'warung') { sfx('catch'); G.warungOk = true; gainXp(40, 'warung terbuka'); save(); } else sfx('pop');
   const bt = $('dlg-btns'); bt.innerHTML = '';
   const n = el('button', { class: 'btn green' }, i === DADANG_TALK.length - 1 ? 'Ayo, Mang! 🍲 (E)' : 'Lanjut ▶ (E)'); n.onclick = () => dadangStep(i + 1);
-  bt.append(n); ujang.next = () => dadangStep(i + 1);
+  bt.append(n); ujang.next = () => dadangStep(i + 1); if (i < DADANG_TALK.length - 2) bt.prepend(obrLewat(() => { if (!G.warungOk) { G.warungOk = true; gainXp(40, 'warung terbuka'); save(); } dadangStep(DADANG_TALK.length); }));
 }
 // ---------------------------------------------------------------- CAMPING DI SITU: api unggun, masak, tenda, tidur, pekemah
 // Koordinat gambar Situ (x SS). Nanti tinggal diganti saat peta camping baru masuk.
@@ -4416,6 +4417,7 @@ function chefTalk() {
   else if (m.order) t = (kafe ? 'Turis lagi ramai, Nak. ' : 'Pelanggan lagi banyak, Nak. ') + 'Pesanan minggu ini sudah siap kamu antar?', act = '📦 Lihat pesanan';
   else { const L = kafe ? ['Turis suka sekali sama ikan dari kamu, Nak!', 'Abah senang, Saung makin ramai.', 'Angin laut enak ya, Nak.', 'Bara yang bagus itu warnanya jingga, bukan merah. Ingat itu, Nak.'] : ['Pelanggan nanyain terus ikan dari kamu, Nak!', 'Sambalnya makin enak kalau ikannya segar.', 'Hari ini mau masak apa, Nak? Mamang siap!', 'Capek? Duduk dulu, Mamang bikinin teh manis.'];
     t = L[(G.day + (first ? 0 : 1)) % L.length]; }
+  if (M.ok() && obrHarian(id, () => friendChat(id, t, 1, act ? [[act, 'green', menuChef]] : []))) return;
   friendChat(id, hi + t, first ? 1 : 0, act ? [[act, 'green', menuChef]] : []);
 }
 function friendHead(body, id) { // dipakai di menu koki (Mang Dadang / Abah Odo)
@@ -4724,6 +4726,7 @@ function euisTalk() {
   const first = fTalk('euis');
   const L = ['Selamat datang, Nak! Sudah makan belum? Jangan sampai lupa makan, ya.', 'Kang Dadang lagi semangat-semangatnya hari ini, hihi.', 'Kalau warung ramai, Ceu Euis jadi semangat ngitung uang!',
     isRaining() ? 'Hujan begini enaknya minum bandrek, ya.' : 'Cuacanya bagus, pasti banyak pelanggan nanti.', `Sekarang peringkat ${pkNm()}… pertahankan ya, Nak!`];
+  if (obrHarian('euis', () => friendSay('euis', L[Math.floor(Math.random() * L.length)], 1, true))) return;
   friendSay('euis', (first ? 'Eh, Nak Dambi! ' : '') + L[Math.floor(Math.random() * L.length)], Math.random() < 0.5 ? 0 : 1, true);
 }
 
@@ -14558,7 +14561,7 @@ function turUpdate(dt) { const T = TUR, u = T.uj; if (T.fase === 'pindah' || uja
     if (d <= s) { P.x = tx; P.y = ty; T.tr.shift(); s -= Math.max(d, 0.01); } else { P.x += dx / d * s; P.y += dy / d * s; s = 0; } }
   if (P.moving) P.t += dt * 11;
   if (!T.pts.length && !P.moving || T.t > 15) { const ka = P.x < u.x; u.dir = ka ? 'l' : 'r'; P.dir = ka ? 'right' : 'left'; u.mv = false; if ((T.diam = (T.diam || 0) + dt) > 0.35) { T.diam = 0; turBicara(); } } }
-function turBicara() { const T = TUR, S = T.L[T.i]; if (S[0] === 'kavling' || S[0] === 'hub') G.pandu[S[0]] = G.day; const akhir = T.i >= T.L.length - 1, lanjut = () => { ujDialogClose(); menuOpen = true; turLanjut(); };
+function turBicara() { const T = TUR, S = T.L[T.i]; if (obrTur(T, S)) return; if (S[0] === 'kavling' || S[0] === 'hub') G.pandu[S[0]] = G.day; const akhir = T.i >= T.L.length - 1, lanjut = () => { ujDialogClose(); menuOpen = true; turLanjut(); };
   const n = el('button', { class: 'btn green' }, akhir ? 'Siap, Mang! 🎣 (E)' : 'Lanjut ▶ (E)'); n.onclick = lanjut; const b = [n];
   if (!akhir) { const x = el('button', { class: 'btn' }, 'Lewati keliling'); x.onclick = () => turSelesai(true); b.push(x); }
   document.body.classList.toggle('tur', !S[6]); sceneShow(S[7] || 'u', S[5], S[4], b); ujang.next = lanjut; sfx('pop'); }
@@ -14608,7 +14611,7 @@ function panduTick() { if (!G || TUR || !G.prolog) return; if (!G.pandu) { G.pan
   if (scene !== pnSc) { pnSc = scene; pnT = now; } if (!PANDU[scene] || G.pandu[scene] || now - pnT < 1 || (PANDU_BARU.has(scene) && !(G.baru && G.day <= 3)) || (scene === 'hub' && !G.tur)) return;
   if (menuOpen || fadeTo || fade > 0.05 || introWalk || nap || EAT || DINE || phone.open || (BOARD && BOARD.on) || ujang.dlg || P.moving) { if (now - pnT < 6 || !P.moving || menuOpen || fadeTo) return; }
   G.pandu[scene] = G.day; keysLepas(); panduTawar(PANDU[scene]); }
-function panduTawar(L) { document.body.classList.add('scene-mode'); const ya = () => narrate('', L.slice(1)), tdk = () => ujDialogClose(); // permintaan pemilik: boleh pilih dijelaskan atau tidak
+function panduTawar(L) { document.body.classList.add('scene-mode'); const ya = () => EN ? narrate('', L.slice(1)) : obrMain(L.slice(1)), tdk = () => ujDialogClose(); // permintaan pemilik: boleh pilih dijelaskan atau tidak
   const a = el('button', { class: 'btn green' }, 'Boleh, jelaskan (E)'), b = el('button', { class: 'btn' }, 'Tidak usah, makasih'); a.onclick = ya; b.onclick = tdk;
   sceneShow(L[0][0], L[0][1], `<span>${L[0][2]}</span> <span>Mau dijelaskan dulu ada apa saja di sini?</span>`, [a, b]); ujang.next = ya; sfx('pop'); }
 function keysLepas() { for (const k in keys) keys[k] = false; P.moving = false; }
@@ -15291,6 +15294,57 @@ function jwWargaCard(B) { const L = Object.keys(JWL).filter(id => !FRIENDS[id] &
 const kisNeedJw = id => (id === 'ujang' || id === 'asep') && kisOn(id); // sedang ada tugas kisah: tetap di tempat biasa supaya mudah ditemui
 Object.assign(JW_SC, { situ: y => situScale(y), lembur: y => lbScale(y), sigura: y => sgScale(y), gatra: y => campScale(y) });
 situUpdate = jwWrap(situUpdate); lemburUpdate = jwWrap(lemburUpdate); siguraUpdate = jwWrap(siguraUpdate); gatraUpdate = jwWrap(gatraUpdate);
+// =====================================================================
+//  PERCAKAPAN WARGA (v597, USULAN_DIALOG.md, permintaan pemilik: dialog terlalu singkat, ingin seperti Story of Seasons).
+//  Naskah ada di dialog.js (OBR_TXT). Obrolan pertama tiap hari = percakapan beberapa kotak, Dambi ikut menjawab; topik dipilih menurut
+//  kejadian > festival > keadaan (cuaca, hari) > biasa, dan tidak diulang sebelum semuanya terpakai. Selalu ada tombol Lewati.
+//  G.obr {v: {'tokoh:kunci': hari}, d: {tokoh: hari terakhir}, langka/bos/pingsan: {t, d}}. Bahasa Inggris memakai dialog lama (naskah baru belum diterjemahkan).
+// =====================================================================
+const OBR = {}; // {tokoh: [{k, ok: [syarat], h: [min, maks], u, x, l: [[kode, wajah, teks, hadiah]]}]}
+if (typeof OBR_TXT !== 'undefined') for (const id in OBR_TXT) OBR[id] = OBR_TXT[id].trim().split(/^# /m).filter(Boolean).map(b => { const [kp, ...ln] = b.trim().split('\n'), q = kp.split('|').map(t => t.trim()), o = { k: q[0], ok: [], h: [0, 10], u: 0, x: 0 };
+  for (const t of q.slice(1).join(',').split(',').map(t => t.trim()).filter(Boolean)) { const m = t.match(/^h(\d+)-(\d+)$/); if (m) o.h = [+m[1], +m[2]]; else if (/^u\d$/.test(t)) o.u = +t[1]; else if (t === 'x') o.x = 1; else o.ok.push(t); }
+  o.l = ln.filter(t => t.trim()).map(t => { const m = t.match(/^([a-z]+)(\d) (.*?)(?: @(\w+))?$/); if (!m) { console.warn('dialog.js:', id, q[0], t); return ['n', 0, t]; } return [m[1], +m[2], m[3], m[4]]; }); return o; });
+const obrAmbil = (g, k) => { if (EN) return null; const o = (OBR[g] || []).find(q => q.k === String(k)); return o ? o.l : null; };
+const obrHari = (k, n = 3) => { const e = (G.obr || {})[k]; return !!e && G.day >= e.d && G.day - e.d <= n; }, obrPernah = sc => (statOf().visit || []).includes(sc);
+const OBR_OK = { pagi: () => G.minute % 1440 < 9.5 * 60, siang: () => G.minute >= 11 * 60 && G.minute < 15 * 60, sore: () => G.minute >= 15 * 60 && G.minute < 18.5 * 60, malam: () => G.minute >= 18.5 * 60,
+  hujan: () => isRaining(), cerah: () => !isRaining(), ngijih: () => musim() === 'ngijih', pancaroba: () => musim() === 'pancaroba', halodo: () => musim() === 'halodo', air: () => !!(ujang.here && ujang.here.mode === 'fish'),
+  senin: () => dow(G.day) === 1, jumat: () => dow(G.day) === 5, sabtu: () => dow(G.day) === 6, minggu: () => dow(G.day) === 7,
+  L_situ: () => obrPernah('situ') || obrPernah('camp'), L_pantai: () => obrPernah('pantai'), L_sarangan: () => obrPernah('sarangan'), L_kawi: () => obrPernah('kawi'), L_laut: () => obrPernah('laut'), lebak: () => obrPernah('lebak'),
+  besokS: () => festSituDay(G.day + 1), besokM: () => festMapagDay(G.day + 1), besokD: () => festDayungDay(G.day + 1), habisS: () => festSituDay(G.day - 1), habisM: () => festMapagDay(G.day - 1), habisD: () => festDayungDay(G.day - 1),
+  langka: () => obrHari('langka'), bos: () => obrHari('bos'), pingsan: () => obrHari('pingsan'), pk1: () => pkN() >= 1, pk2: () => pkN() >= 2, pk3: () => pkN() >= 3, staf: () => (G.staff || []).length > 0,
+  joran3: () => G.upg.rod >= 2, joran5: () => G.upg.rod >= 4, belut: () => (statOf().belut || 0) > 0, rumah: () => homeOwn(), kucing: () => catOwned() };
+const obrOk = o => o.ok.every(k => { try { return !!OBR_OK[k](); } catch (e) { return false; } });
+function obrS() { if (G.obr) return G.obr; const S = G.obr = { v: {}, d: {} }; if (G.day > 3) for (const id in OBR) for (const o of OBR[id]) if (o.x && obrOk(o)) S.v[id + ':' + o.k] = -1; return S; } // simpanan lama: kabar yang sudah lewat tidak diceritakan
+function obrPilih(id) { const S = obrS(), h = fHearts(id), v = o => S.v[id + ':' + o.k]; let L = (OBR[id] || []).filter(o => h >= o.h[0] && h <= o.h[1] && obrOk(o) && !(o.x && v(o) !== undefined));
+  const ev = { langka: 1, bos: 1, pingsan: 1 }; L = L.filter(o => { const e = o.ok.find(k => ev[k]); return e ? !(v(o) >= S[e].d) : o.u === 2 ? !(v(o) > G.day - 60) : true; }); // kejadian: sekali tiap kejadian; festival: paling cepat diulang setelah 60 hari
+  const baru = L.filter(o => o.u >= 2 || v(o) === undefined), r = hash01(G.day * 5.7 + id.length * 2.3), ac = A => A[Math.floor(hash01(G.day * 3.3 + id.length * 7.1) * A.length)];
+  for (const u of [3, 2]) { const A = baru.filter(o => o.u === u); if (A.length) return ac(A); }
+  const k1 = baru.filter(o => o.u === 1), k0 = baru.filter(o => o.u === 0); if (k1.length && (r < 0.5 || !k0.length)) return ac(k1); if (k0.length) return ac(k0);
+  return L.sort((a, b) => v(a) - v(b))[0] || null; } // semua sudah pernah: ulang dari yang paling lama
+const obrIsi = (t, o) => t.replace(/\{(\w+)\}/g, (m, k) => k === 'ikan' ? (FISH[((G.obr || {})[o && o.ok.includes('bos') ? 'bos' : 'langka'] || {}).t] || { name: 'ikan itu' }).name : k === 'pangkat' ? pkNm() : k === 'kucing' ? (G.cat && G.cat.name) || 'Si Oyen' : m);
+function obrLewat(fn) { const b = el('button', { class: 'btn obr-lewat' }, 'Lewati ▶▶'); b.onclick = fn; return b; }
+function obrMain(L, akhir, o) { document.body.classList.add('scene-mode'); let i = 0; const tutup = () => { ujDialogClose(); if (akhir) akhir(); };
+  const step = () => { if (i >= L.length) return tutup(); const [w, f, t] = L[i++], n = el('button', { class: 'btn green' }, i >= L.length && !akhir ? 'Selesai ▶ (E)' : 'Lanjut ▶ (E)'), b = [n]; n.onclick = step; if (L.length - i >= 2) b.unshift(obrLewat(tutup));
+    sceneShow(w, f, obrIsi(t, o), b); const id = Object.keys(FRIENDS).find(k => SPK[w] && FRIENDS[k].name === SPK[w].name); if (id) $('dlg-name').insertAdjacentHTML('beforeend', ` <span class="dlg-heart">${heartStr(fHearts(id), id)}</span>`); ujang.next = step; sfx('pop'); };
+  step(); }
+function obrHarian(id, akhir) { if (EN || !OBR[id] || resto.active || G.tut >= 0 || TUR) return false; const S = obrS(); if (S.d[id] === G.day) return false; const o = obrPilih(id); if (!o) return false;
+  S.d[id] = G.day; S.v[id + ':' + o.k] = G.day; fData(id).flavDay = G.day; obrMain(o.l, () => kisMood(id, akhir), o); return true; }
+function obrTur(T, S) { const L = obrAmbil('tur', T.i); if (!L) return false; if (S[0] === 'kavling' || S[0] === 'hub') G.pandu[S[0]] = G.day; const akhir = T.i >= T.L.length - 1; let i = 0; document.body.classList.toggle('tur', !S[6]);
+  const step = () => { if (i >= L.length) { ujDialogClose(); menuOpen = true; return turLanjut(); } const q = L[i++], n = el('button', { class: 'btn green' }, akhir && i >= L.length ? 'Siap, Mang! 🎣 (E)' : 'Lanjut ▶ (E)'), b = [n]; n.onclick = step;
+    if (!akhir) { const x = el('button', { class: 'btn' }, 'Lewati keliling'); x.onclick = () => turSelesai(true); b.unshift(x); } sceneShow(q[0], q[1], q[2], b); ujang.next = step; sfx('pop'); };
+  step(); return true; }
+// kejadian yang jadi bahan obrolan
+{ const _m = missionProgress; missionProgress = function (type, key) { const r = _m.apply(this, arguments); if (type === 'catch' && FISH[key] && !FISH[key].boss && isRare(key)) obrS().langka = { t: key, d: G.day }; return r; }; }
+{ const _b = bossLand; bossLand = function (f) { const r = _b.apply(this, arguments); obrS().bos = { t: f.type, d: G.day }; return r; }; }
+{ const _f = faint; faint = function () { const r = _f.apply(this, arguments); obrS().pingsan = { d: G.day }; return r; }; }
+// naskah baru untuk awal permainan & pemandu daerah
+if (!EN) { const P0 = obrAmbil('awal', 'prolog'), D0 = obrAmbil('awal', 'dadang'); if (P0) PROLOG.splice(0, PROLOG.length, ...P0); if (D0) DADANG_TALK.splice(0, DADANG_TALK.length, ...D0); for (const o of OBR.pandu || []) PANDU[o.k] = o.l; }
+// tutorial: obrolan setelah tiap langkah selesai (menunggu layar tenang)
+let OBRT = []; const OBRT_SC = ['perahu', 'perahu', 'hub', '', 'warung', 'warung', 'warung', 'tenda'];
+{ const _t = tutCheck; tutCheck = function () { const a = G.tut, r = _t.apply(this, arguments); if (a >= 0 && G.tut !== a && obrAmbil('tut', a)) OBRT.push({ i: a, g: G, at: 0 }); return r; }; }
+setInterval(() => { try { const q = OBRT[0]; if (!q) return; if (q.g !== G || scene === 'title' || (G.tut < 0 && q.i < 7)) { OBRT.shift(); return; }
+  if (menuOpen || fadeTo || fade > 0.05 || ujang.dlg || phone.open || BM.open || nap || resto.active || TUR || introWalk || (scene === 'perahu' && fishing.state !== 'idle') || document.body.classList.contains('scene-mode')) { q.at = 0; return; }
+  if (scene !== OBRT_SC[q.i]) { OBRT.shift(); return; } if (!q.at) { q.at = now; return; } if (now - q.at < 0.7) return; OBRT.shift(); keysLepas(); obrMain(obrAmbil('tut', q.i)); } catch (e) { console.warn(e); } }, 200);
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
@@ -21270,9 +21324,9 @@ function tmuDatang(T) { const O = TMU_O[T.o]; if (!O[1] || T.w !== tmuWil() || !
   I.onload = mulai; I.onerror = () => { jadi = true; tmuBicara(T, false); }; I.src = O[1]; }
 function tmuBicara(T, telp) { const O = TMU_O[T.o], S = tmuS(), c = O[0]; if (T.aksi) T.aksi(); keysLepas(); document.body.classList.add('scene-mode');
   const pergi = () => { if (TM) { TM.ph = 'pulang'; TM.t = 0; } }, selesai = () => { S.d[T.id] = G.day; if (!T.fest && !T.kini) S.last = G.day; if (T.fest) { const L = festL(); L.ann = L.annM = L.annD = 1; } save(); pergi(); };
-  const ya = () => narrate('', T.t.slice(1).map((t, i) => [c, i % 2 ? 0 : 1, t]), selesai), tdk = () => { ujDialogClose(); S.n[T.id] = (S.n[T.id] || 0) + 1; if (T.fest || S.n[T.id] >= 2) selesai(); else { S.last = G.day; save(); pergi(); } };
+  const TL = obrAmbil('tamu', T.id), ya = () => TL ? obrMain(TL.slice(1), selesai) : narrate('', T.t.slice(1).map((t, i) => [c, i % 2 ? 0 : 1, t]), selesai), tdk = () => { ujDialogClose(); S.n[T.id] = (S.n[T.id] || 0) + 1; if (T.fest || S.n[T.id] >= 2) selesai(); else { S.last = G.day; save(); pergi(); } };
   const a = el('button', { class: 'btn green' }, 'Ceritakan, dong (E)'), b = el('button', { class: 'btn' }, 'Nanti saja, ya'); a.onclick = ya; b.onclick = tdk;
-  sceneShow(c, 0, `${telp ? '<span class="sub">📱 Telepon masuk</span><br>' : ''}<span>${T.t[0]}</span>`, [a, b]); ujang.next = ya; sfx('pop'); }
+  sceneShow(c, TL ? TL[0][1] : 0, `${telp ? '<span class="sub">📱 Telepon masuk</span><br>' : ''}<span>${TL ? TL[0][2] : T.t[0]}</span>`, [a, b]); ujang.next = ya; sfx('pop'); }
 function tmuGerak() { const t = TM, dt = clamp(now - t.last, 0, 0.1); t.last = now; t.t += dt; const v = 125 * t.s;
   if (t.ph === 'datang') { t.a = Math.min(1, t.a + dt * 2.5); const d = t.tx - t.x; if (Math.abs(d) <= v * dt + 1) { t.x = t.tx; t.ph = 'sapa'; t.t = 0; } else t.x += Math.sign(d) * v * dt; }
   else if (t.ph === 'sapa') { if (t.t > 1.1 && !tmuSibuk()) { t.ph = 'bicara'; P.dir = P.x > t.x ? 'left' : 'right'; tmuBicara(t.T, false); } }

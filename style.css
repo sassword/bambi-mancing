@@ -578,3 +578,5 @@ body.lvup #hint, body.lvup #toast { opacity: 0 !important; }
 #upg-pop .g { width: 96px; height: 96px; margin: 6px auto; background: url(assets/extra/joran.webp?i2) 0 0 / 480px 96px no-repeat; } #upg-pop img:not(.ti) { width: 88px; height: 88px; margin: 6px auto; display: block; }
 #upg-pop .ust { margin: 8px auto; text-align: left; } #upg-pop .ust em { color: #a8f08a; } #upg-pop .p { font-size: 14px; margin-top: 8px; }
 @keyframes upgIn { from { opacity: 0; } } @keyframes upgK { from { transform: scale(.7); } }
+/* v597: tombol Lewati di percakapan */
+#dlg-btns .obr-lewat { margin-right: auto; opacity: .8; font-size: 13px; }
