@@ -2892,7 +2892,7 @@ function drawKampungMarks() {
 }
 function pantaiStand(x, y) {
   const ext = PANTAI_EXT(); if (x < (12 - PANTAI_X0) * SS || x > pantaiW() - 12 || campBlk(x, y)) return false;
-  const ix = x / SS, iy = y / SS;
+  const ix = x / SS, iy = y / SS; if (kumBlk(ix, iy, 'pantai')) return false;
   if (!PANTAI_ZONES.some(z => inPoly(ix, iy, z)) && !(ext && PANTAI_ZONES_EXT.some(z => inPoly(ix, iy, z)))) return false;
   if (PANTAI_BLOCKS.some(([a, b, c, d]) => ix > a && ix < c && iy > b && iy < d)) return false;
   if (ext && PANTAI_BLOCKS_EXT.some(([a, b, c, d]) => ix > a && ix < c && iy > b && iy < d)) return false;
@@ -3118,7 +3118,7 @@ function campInteract() {
   if (scene === 'camp' && smKiosInteract()) return true;
   const n = campNearest(); if (!n || n.d > 58) return false;
   if (n.k === 'halte') { const hk = scene === 'pantai' ? 'pantai' : 'situ'; hint(`<kbd>E</kbd> Halte — jadwal bus ke pasar${busNext(hk) ? ' · berikutnya ' + clock(busNext(hk).t) : ' · sudah habis'}`); if (hit('e')) menuBus(hk); return true; }
-  if (n.k === 'stall') { if (scene === 'pantai') { hint('<kbd>E</kbd> 🐟 Saung Seafood Ciletuh — jual ikan & perlengkapan camping'); if (hit('e')) menuSaungPantai(); return true; }
+  if (n.k === 'stall') { if (scene === 'pantai') { hint('<kbd>E</kbd> 🐟 Saung Seafood Ciletuh — masak, jualan & jual ikan'); if (hit('e')) menuSaungPantai(); return true; }
     { const K = KIOSK[scene]; hint(K ? kioskHint() : '<kbd>E</kbd> 🏕️ Pos Jaga — tenda & bahan masak'); if (hit('e')) menuCampShop(); return true; } }
   if (n.k === 'seat') { hint(`<kbd>E</kbd> Duduk di api unggun & masak${campFireLit() ? '' : ' (nyalakan api)'}`); if (hit('e')) { camp.sit = true; camp.seatAt = null; P.x = CP('seatB').x; P.y = CP('seatB').y; menuCampCook(); } return true; }
   if (n.k === 'spot') {
@@ -3569,7 +3569,7 @@ const HUTAN_ZONE = [[110, 600], [260, 592], [305, 560], [305, 330], [380, 282], 
 const HUTAN_OBST = [[825, 485, 78, 34], [730, 448, 50, 12], [922, 448, 50, 12], [750, 553, 50, 12], [662, 507, 20, 10], [995, 505, 20, 10], [945, 550, 20, 10]];
 const hutanStand = (x, y) => { const ix = x / SS, iy = y / SS; return !campBlk(x, y) && inPoly(ix, iy, HUTAN_ZONE) && !HUTAN_OBST.some(([cx, cy, rx, ry]) => Math.hypot((ix - cx) / rx, (iy - cy) / ry) < 1); };
 const GATRA_WOOD = [[241, 556], [597, 838], [539, 555], [1142, 668], [1005, 747], [1504, 576], [841, 817], [1509, 734]]; // v610: dulu tidak ada kayu, tugas 'pungut kayu' mustahil
-const PANTAI_WOOD = [[-880, 520], [-760, 486], [-430, 500], [-330, 488], [-890, 690], [-440, 660], [-20, 820], [620, 830]]; // v610: kayu bakar di padang kemah pantai
+const PANTAI_WOOD = [[-430, 560], [-720, 470], [-460, 480], [-250, 486], [-890, 690], [-440, 660], [-20, 820], [620, 830]]; // v610: kayu bakar di padang kemah pantai
 const HUTAN_WOOD = [[420, 300], [620, 255], [985, 255], [1180, 330], [360, 560], [1180, 520], [350, 500], [700, 700], [1000, 700], [560, 560]];
 const HUTAN_EXIT = { camp: [650, 935], puncak: [1275, 100] };
 // rusa di padang rumput (berkeliaran pelan, kabur kalau Dambi lari)
@@ -3768,7 +3768,7 @@ function drawPuncakFriends(items) {
 }
 function menuCampShop() {
   const C = campState();
-  openMenu(KIOSK[scene] ? `🛒 Warung ${KIOSK[scene].name}` : '🏕️ Pos Jaga Area Camping', body => {
+  openMenu(KUM[scene] ? `🛒 Kios ${KUM[scene].nm}` : KIOSK[scene] ? `🛒 Warung ${KIOSK[scene].name}` : '🏕️ Pos Jaga Area Camping', body => {
     if (KIOSK[scene]) body.append(el('div', { class: 'sub', html: kioskSay() }));
     body.append(el('div', { class: 'sub', html: 'Beli tenda sekali, bisa dipasang berkali-kali di petak ▼. Tenda ✨ mewah: tidur lebih nyenyak (bonus 💡 Ilham).' }));
     body.append(el('h3', {}, '🔥 Bahan masak api unggun'));
@@ -5039,11 +5039,11 @@ function campSceneDraw() {
 // ---- scene PANTAI PALANGPANG
 function menuSaungPantai() {
   openMenu('🐟 Saung Seafood Ciletuh', body => {
-    body.append(el('div', { html: 'Saung nelayan di tepi Pantai Palangpang. Ikan laut dibeli dengan harga bagus, ada juga perlengkapan camping.' }));
+    body.append(el('div', { html: 'Saung nelayan di tepi Pantai Palangpang. Ikan laut dibeli dengan harga bagus' }));
     body.append(el('div', { class: 'big-actions' }, button('🍽️ Masuk ke dalam saung (masak & jualan)', 'orange', () => { closeMenu(); goto('kafe', () => { R.x = WR.door.x; R.y = WR.door.y - 12; R.dir = 'u'; R.carry = []; }); })));
     body.append(el('div', { class: 'sub', html: `Saung Seafood buka ${SHIFTS.kafe.map(sh => `${sh.ic} ${sh.name} <b>${clock(sh.from)}–${clock(sh.to)}</b>${shiftDone('kafe', sh) ? ' ✅' : ''}`).join(' · ')}.` }));
-    body.append(el('div', { class: 'big-actions' }, button('🐟 Jual ikan', 'green', () => { closeMenu(); menuSegar('🐟 Saung Seafood Ciletuh — Jual Ikan'); }),
-      button('⛺ Tenda & bahan masak', 'orange', () => { closeMenu(); menuCampShop(); })));
+    body.append(el('div', { class: 'big-actions' }, button('🐟 Jual ikan', 'green', () => { closeMenu(); menuSegar('🐟 Saung Seafood Ciletuh — Jual Ikan'); })));
+    body.append(el('div', { class: 'sub', html: '⛺ Tenda, bahan masak & umpan dijual di <b>kios Teh Yuyun</b>, di padang kemah.' }));
   });
 }
 const pierPt = () => ({ x: CAMP_SITES.pantai.pier[0] * SS, y: CAMP_SITES.pantai.pier[1] * SS });
@@ -5232,7 +5232,7 @@ const PLANTS = {
   lembur: [['bambu', 1230, 522, 540], ['pisang', 1640, 500, 450], ['kelapa', 2300, 372, 370], ['kelapa', 2440, 366, 335], ['pisang', 2245, 532, 285], ['pisang', 3062, 320, 245],
     ['semak', 300, 938, 110], ['semak', 1000, 940, 105], ['semak', 1900, 932, 100]],
   susur: [['pandan', 520, 938, 190], ['semak', 950, 932, 110], ['semak', 1650, 936, 110], ['pandan', 2150, 938, 180], ['semak', 2760, 934, 110], ['pandan', 3250, 942, 190]],
-  pantai: [['semak', 1560, 940, 100], ['semak', 2000, 940, 100], ['pandan', 1580, 728, 170], ['pandan', -960, 560, 170], ['semak', -890, 940, 100], ['semak', -430, 940, 95]], // pantai: pandan laut, bukan pisang
+  pantai: [['semak', 1560, 940, 100], ['semak', 2000, 940, 100], ['pandan', 1580, 728, 170], ['semak', -890, 940, 100], ['semak', -430, 940, 95]], // pantai: pandan laut, bukan pisang
   hutan: [['pinus', 70, 352, 330], ['pinus', 1645, 935, 400], ['pinus', 35, 735, 380], ['pakis', 230, 845, 110], ['pakis', 870, 805, 100], ['pakis', 1350, 470, 90]],
   bedul: [['bakau', 300, 935, 330], ['bakau', 2150, 265, 220], ['nipah', 540, 705, 170], ['nipah', 930, 535, 140], ['nipah', 2470, 435, 170], ['pakis', 1250, 905, 100], ['pakis', 2000, 932, 100]],
   sarangan: [['pinus', 2700, 448, 300], ['pinus', 3030, 505, 320], ['semak', 1250, 937, 100], ['semak', 2050, 940, 100], ['semak', 2700, 937, 100]],
@@ -5819,7 +5819,7 @@ const sarWW = () => SAR_W * SS;
 const sarScale = y => campScale(y) * 0.92;
 function sarStand(x, y) {
   if (x < 8 || x > sarWW() - 10) return false;
-  const ix = x / SS, iy = y / SS;
+  const ix = x / SS, iy = y / SS; if (kumBlk(ix, iy, 'sarangan')) return false;
   if (!SAR_ZONES.some(z => inPoly(ix, iy, z))) return false;
   return !SAR_BLOCKS.some(([a, b, c, d]) => ix > a && ix < c && iy > b && iy < d);
 }
@@ -5981,7 +5981,7 @@ function menuSegar(title = '🐟 Lapak Ikan Segar', mult = null) {
   const fishPrice = f => mult ? Math.round(fishPriceBase(f) * mult(f) / 500) * 500 : fishPriceBase(f);
   openMenu(title, body => {
     body.append(el('div', { class: 'sub', html: 'Jual ikan mentah. Makin besar dan makin jauh asalnya, makin mahal. Yang kecil dijual duluan, yang besar sayang kalau tidak dimasak. <b>Red Devil</b> dibeli pemerintah (ikan invasif).' }));
-    if (scene === 'hub' && !mult) body.append(el('div', { class: 'sub', html: '🪱 Cari umpan? Ke <b>Lapak Pancing Kang Iwan</b>, sebelah tenda Dambi (kiri Dermaga).' })); else baitEcer(body); body.append(el('h3', {}, '🐟 Jual Ikan'));
+    if (!mult) body.append(el('div', { class: 'sub', html: KUM[scene === 'kafe' ? 'pantai' : scene] ? `🪱 Cari umpan? Ke <b>kios ${KUM[scene === 'kafe' ? 'pantai' : scene].nm}</b>, ${KUM[scene === 'kafe' ? 'pantai' : scene].dekat}.` : '🪱 Cari umpan? Ke <b>Lapak Pancing Kang Iwan</b>, sebelah tenda Dambi (kiri Dermaga).' })); else baitEcer(body); body.append(el('h3', {}, '🐟 Jual Ikan'));
     const g = groupCooler();
     if (!G.cooler.length) { body.append(el('div', { class: 'empty' }, 'Cooler kosong. Pergi mancing dulu!')); return; }
     let total = 0;
@@ -10379,7 +10379,7 @@ const sbS = () => { const S = (G.sb = G.sb || {}); S.lelang = S.lelang || {}; S.
 // =====================================================================
 const SB_W = 2352; let sbCam = 0;
 const sbWW = () => SB_W * SS, sbScale = y => campScale(y) * 0.95;
-const sbStand = (x, y) => { const ix = x / SS, iy = y / SS; return ix > 14 && ix < SB_W - 14 && iy > 556 && iy < 768; };
+const sbStand = (x, y) => { const ix = x / SS, iy = y / SS; return ix > 14 && ix < SB_W - 14 && iy > 556 && iy < 768 && !kumBlk(ix, iy, 'sendangbiru'); };
 const SB_PT = { darsono: [960, 590], rahman: [1820, 612], tini: [330, 596], elf: [70, 690] };
 LAKE.sendangbiru = { poly: [[600, 250], [1470, 250], [1470, 505], [600, 505]], holes: [[[600, 300], [810, 300], [810, 470], [600, 470]], [[840, 300], [1090, 300], [1090, 470], [840, 470]], [[1130, 290], [1380, 290], [1380, 470], [1130, 470]]], yTop: 250 * SS, yBot: 505 * SS, ww: 2352 * SS, flowA: 0.7, sparkA: 1 };
 LAKE.sendangbiru.path = (() => { const p = new Path2D(), add = pts => { pts.forEach(([x, y], i) => i ? p.lineTo(x * SS, y * SS) : p.moveTo(x * SS, y * SS)); p.closePath(); }; add(LAKE.sendangbiru.poly); LAKE.sendangbiru.holes.forEach(add); return p; })();
@@ -15363,6 +15363,38 @@ Object.assign(JWL, {
   tiwi: [agn(4, 15, 17.5, 'kawi', 'Jalan-jalan sebelum sif malam', ['Mumpung belum jaga, Mas. Lihat matahari dulu, nanti malam ketemunya lampu toko.', 'Aku lagi belajar nyanyi keroncong. Latihannya kalau toko sepi.'], { nm: 'Mbak Tiwi', spk: 'tw', key: 'sm_tiwi', hobi: 'nyanyi keroncong' })],
 });
 JWL.ade.push(agn(2, 15, 17, 'dermaga', 'Meracik adonan umpan di Dermaga', ['Essen tiga tetes, bukan empat. Empat itu rakus, ikannya malah curiga.', 'Resep ini cuma tiga orang yang tahu: saya, Pak Haji, sama kucing yang pernah nyolong.', 'Cium, Dam! Kalau kamu lapar, berarti ikannya juga lapar.'], { ...HB, ok: () => glBuka(), oh: 'Hmm… kurang setetes.' }));
+// =====================================================================
+//  KIOS UMPAN PER AREA (v615, permintaan pemilik: umpan jangan dijual di rumah makan). Daerah mancing tanpa SerbaMart/toko pancing/kios kemah punya kios sendiri.
+//  KUM[scene] = posisi (koordinat peta): x,y,w = kios; nx,ny = penjual. Di luar jam jaga = kotak kejujuran, jadi umpan selalu bisa dibeli. Gambar: hasil_ai/kios_umpan/olah.py
+// =====================================================================
+const KUM = {
+  pantai: { img: 'kios_ciletuh', id: 'yuyun', nm: 'Teh Yuyun', r: [-996, 452, 217, 159], x: -888, y: 596, w: 196, nx: -770, ny: 628, dekat: 'di pojok padang kemah, dekat kavling Dambi', say: ['Pelet, udang, lengkap, Kang!', 'Udangnya masih loncat-loncat!', 'Mangga, mampir heula!'] },
+  sarangan: { img: 'kios_sarangan', id: 'bagyo', nm: 'Mas Bagyo', r: [1833, 582, 253, 198], x: 1962, y: 764, w: 216, nx: 2098, ny: 784, dekat: 'di jalan tepi telaga, sebelum dermaga', say: ['Umpane, Mas, anget-anget!', 'Tombro telaga doyan pelet!', 'Monggo, pinarak!'] },
+  sendangbiru: { img: 'kios_sendang', id: 'mukid', nm: 'Cak Mukid', r: [383, 380, 259, 196], x: 512, y: 570, w: 230, nx: 664, ny: 584, dekat: 'di dermaga, sebelah TPI', say: ['Umpan, es, camilan! Lengkap!', 'Udang urip, Mas! Urip!', 'Ojok melaut weteng kosong!'] } };
+for (const k in KUM) { const K = KUM[k]; for (const t of ['siang', 'sore', 'malam']) toLoad[`${K.img}_${t}`] = `assets/extra/${K.img}_${t}.webp`; toLoad['ku_' + K.id] = `assets/npc/ku_${K.id}.webp`; SPR_LAZY.push([new RegExp(`^(${K.img}_\\w+|ku_${K.id})$`), [k]]); }
+function kumBlk(ix, iy, sc) { const K = KUM[sc]; return ix > K.x - K.w * 0.44 && ix < K.x + K.w * 0.44 && iy > K.y - 42 && iy < K.y + 3; }
+const kumJaga = K => { const h = G.minute % 1440 / 60; return h >= 5 && h < 20 && !jwOut(K.id); };
+function kumDraw(sc, items) { const K = KUM[sc]; if (!K || !items || !IMG[K.img + '_siang'] || IMG[K.img + '_siang'].ph) return; const cf = charFilter(), n = tod().malam, [rx, ry, rw, rh] = K.r;
+  items.push({ y: K.y * SS, d: () => { const I = todBlend(K.img + '_', tdw()); if (I) ctx.drawImage(I, rx * SS, ry * SS, rw * SS, rh * SS); if (n > 0.05) kvlGlow(K.x * SS, (K.y - 95) * SS, 95, 0.5 * n); } });
+  const V = IMG['ku_' + K.id], jg = kumJaga(K), px = K.nx * SS, py = K.ny * SS; if (!jg || dist(P.x, P.y, px, py) >= 100) actMark(px, py - (jg ? 112 : 46), py, items); if (!jg || !V || V.ph) return;
+  const tall = sc === 'sarangan' ? 94 : sc === 'pantai' ? 112 * campScale(py) : 104 * sbScale(py), k = tall / 184, near = dist(P.x, P.y, px, py) < 100, t = (now + K.x + 2000) % 14, fr = near ? (now % 3 < 1.2 ? 2 : 0) : t > 9 && t < 11.5 ? 3 : now % 4 < 0.15 ? 1 : 0;
+  items.push({ y: py, d: () => { shadow(px, py, tall * 0.17); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(V, fr * 130, 0, 130, 184, px - 65 * k, py - 184 * k, 130 * k, 184 * k); ctx.restore();
+    if (near) { label(K.nm, px, py - tall - 8, 11, '#ffe9b8'); if (now % 9 < 3.2) speech(px, py - tall - 20, K.say[Math.floor(now / 9) % 3]); } } }); }
+function kumCheck(sc) { const K = KUM[sc]; if (!K || dist(P.x, P.y, K.nx * SS, K.ny * SS) > 58) return false;
+  hint(kumJaga(K) ? `<kbd>E</kbd> 🛒 <b>Kios ${K.nm}</b> · umpan${sc === 'pantai' ? ', tenda & bahan masak' : ' & camilan'}` : `<kbd>E</kbd> 🛒 Kios ${K.nm} · kotak kejujuran, ambil sendiri & bayar pas`); if (hit('e')) kumMenu(sc); return true; }
+function kumMenu(sc) { const K = KUM[sc], jg = kumJaga(K);
+  openMenu(`🛒 Kios ${K.nm}`, body => {
+    body.append(el('div', { class: 'row' }, el('div', { style: `width:64px;height:64px;flex:none;border-radius:50%;background:#e9dcc3 url(assets/npc/ku_${K.id}_potret.webp) 0 0/192px 64px no-repeat${jg ? '' : ';filter:grayscale(1);opacity:.6'}` }),
+      el('div', { class: 'grow', html: jg ? `<b>${K.nm}:</b> <i>"${K.say[G.day % 3]}"</i>` : `📝 Tertulis di kotak: <i>"${jwOut(K.id) ? 'Lagi keluar sebentar' : 'Sudah pulang'}. Ambil sendiri, uangnya masukkan kotak ya."</i> — ${K.nm}` })));
+    baitEcer(body); if (sc === 'pantai') body.append(el('div', { class: 'big-actions' }, button('⛺ Tenda & bahan masak', 'orange', () => { closeMenu(); setTimeout(menuCampShop, 40); })));
+    snackShop(body); body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); }); }
+{ const _p = pasDraw; pasDraw = function (sc, items, cf) { _p(sc, items, cf); if (sc === 'pantai' || sc === 'sarangan') kumDraw(sc, items); }; const _c = pasCheck; pasCheck = function (sc) { return _c(sc) || (sc === 'pantai' || sc === 'sarangan') && kumCheck(sc); }; }
+{ const _l = lhDraw; lhDraw = function (items) { _l(items); kumDraw('sendangbiru', items); }; const _i = lhInteract; lhInteract = function () { return kumCheck('sendangbiru') || _i(); }; }
+Object.assign(SPK, { yy: { name: 'Teh Yuyun', face: 'assets/npc/ku_yuyun_potret.webp' }, bg: { name: 'Mas Bagyo', face: 'assets/npc/ku_bagyo_potret.webp' }, mk: { name: 'Cak Mukid', face: 'assets/npc/ku_mukid_potret.webp' } });
+Object.assign(JWL, {
+  yuyun: [agn(3, 14, 16.5, 'susur', 'Mencari kulit kerang di Susur Pantai', ['Kerang yang bagus Teteh gantung di kios, Kang. Yang jelek? Dibawa pulang juga, kasihan.', 'Kiosnya pakai kotak kejujuran. Kemarin malah kelebihan seribu. Orang mana yang baik begitu?'], { nm: 'Teh Yuyun', spk: 'yy', key: 'ku_yuyun', at: [1050 * SS, 640 * SS], ok: () => isUnlocked('pantai'), hobi: 'merangkai kulit kerang' })],
+  bagyo: [agn(3, 12.5, 15, 'kawi', 'Kulakan pelet, lalu ngopi di Jalan Kawi', ['Kulakan sak jam, ngopine rong jam. Sing penting pelete oleh, Mas.', 'Di sini panas, ya? Sweterku ora tak copot. Iki wis dadi ciri khas.'], { nm: 'Mas Bagyo', spk: 'bg', key: 'ku_bagyo', item: 1, at: [1120 * SS, 692 * SS], ok: () => isUnlocked('kawi') && isUnlocked('sarangan'), hobi: 'merawat burung perkutut' })],
+  mukid: [agn(2, 13, 15.5, 'gatra', 'Leyeh-leyeh di Pantai Gatra', ['Saben dino ndelok segoro, preine yo ndelok segoro. Bedane, saiki karo turu.', 'Aku jualan umpan, tapi mabuk laut, Mas. Ojok kondo-kondo.'], { nm: 'Cak Mukid', spk: 'mk', key: 'ku_mukid', ok: () => sbOpen(), hobi: 'tidur di bawah pohon' })] });
 for (const id in JWL) { for (const J of JWL[id]) if (J.hb) { if (J.hbk === 'kos') { for (const k of DEW_KOS) { if (toLoad['hb_dewi_' + k[0]]) continue; toLoad['hb_dewi_' + k[0]] = `assets/hobi/dewi_${k[0]}.webp`; SPR_LAZY.unshift([new RegExp(`^hb_dewi_${k[0]}$`), ['sekar', 'kawi']]); }
     Object.defineProperties(J, { key: { get: () => 'hb_dewi_' + DEW_KOS[dewN()][0] }, say: { get: () => DEW_KOS[dewN()][2] }, oh: { get: () => DEW_KOS[dewN()][3] } }); continue; }
   const k = id + (J.hbk ? '_' + J.hbk : ''); J.key = 'hb_' + k; toLoad[J.key] = `assets/hobi/${k}.webp`; }
@@ -15468,7 +15500,7 @@ kwIbuTalk = obrW(kwIbuTalk, () => { const K = kawiState(), L = LOVE(); return K.
 sgDartoTalk = obrW(sgDartoTalk, () => homeState().darto && 'darto', true); sgEat = obrW(sgEat, k => k === 'uduk' && 'lumi'); klNisa = obrW(klNisa, () => klRini() ? 'rini' : 'nisa'); klHendri = obrW(klHendri, () => !kisNeed('ujang', 'dok') && 'hendri', true);
 tkShop = obrW(tkShop, () => 'ahong'); kosOohMenu = obrW(kosOohMenu, () => kosS().own && 'ooh'); kosMateTalk = obrW(kosMateTalk, id => id); kkKupat = obrW(kkKupat, () => 'oman'); tbShop = obrW(tbShop, () => 'odih'); kueShop = obrW(kueShop, () => 'oma'); skShop = obrW(skShop, () => bjS().sekar && 'sekar'); bajuMenu = obrW(bajuMenu, shop => shop && scene !== 'sekar' && 'nadia'); stCS = obrW(stCS, () => 'cs');
 glDarsa = obrW(glDarsa, () => !glLive() && 'darsa'); akGatot = obrW(akGatot, () => !akLive() && 'gatot'); menuSerba = obrW(menuSerba, (pl, cat) => !cat && SM_PLACE[pl] && smOpen(pl) && !kisNeed('asep', 'es') && SM_PLACE[pl].who); menuPancing = obrW(menuPancing, () => 'iwan');
-menuCampShop = obrW(menuCampShop, () => KIOSK[scene] && kioskJaga() && { hutan: 'ratna', bedul: 'sum' }[scene]); kkBicara = obrW(kkBicara, () => kkS().met && 'cahya');
+kumMenu = obrW(kumMenu, sc => kumJaga(KUM[sc]) && KUM[sc].id); menuCampShop = obrW(menuCampShop, () => KIOSK[scene] && kioskJaga() && { hutan: 'ratna', bedul: 'sum' }[scene]); kkBicara = obrW(kkBicara, () => kkS().met && 'cahya');
 menuSateSar = obrW(menuSateSar, () => 'sarmi'); menuTokoSar = obrW(menuTokoSar, () => 'yanto'); menuKudaSar = obrW(menuKudaSar, () => 'darmo'); menuSewaSar = obrW(menuSewaSar, () => 'gino');
 // =====================================================================
 //  PASANGAN IKUT — TAHAP 1 (v600, USULAN_PASANGAN_IKUT.md). Setelah menikah, pasangan bisa diajak ikut ke mana saja atau tinggal di rumah.

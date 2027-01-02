@@ -6263,3 +6263,82 @@ ow1 Tiap minggu! Yang gagal Oma makan sendiri, sambil bilang "Enak, kok."
 b1 Memang enak?
 ow0 Kadang. Tapi yang penting dia dengar.
 `;
+// v615: penjual kios umpan per area (Ciletuh, Telaga Sarangan, Sendang Biru)
+OBR_TXT.yuyun = `
+# udang
+yy0 Kang, hati-hati buka embernya. Udang Teteh suka kabur.
+b1 Sampai ke mana kaburnya, Teh?
+yy1 Kemarin sampai sandal Abah Odo. Abah kira kakinya kesemutan.
+# kerang
+yy0 Kulit kerang yang digantung itu Teteh rangkai sendiri.
+b2 Cantik, Teh. Bunyinya juga enak.
+yy1 Kalau bunyinya cepat, angin lagi kencang. Jadi sekalian ramalan cuaca.
+# saung
+yy0 Dulu umpan dititip di Saung Abah. Pernah ketukar sama pesanan orang.
+b2 Waduh! Terus dimakan?
+yy2 Hampir! Untung yang pesan bertanya, kok udangnya masih melambai.
+# ikan
+yy0 Ikan laut di sini pemangsa semua. Kasih pelet, cuma dilirik.
+b0 Jadi pakai udang hidup saja, ya?
+yy1 Iya. Tapi pegang jorannya yang kuat. Yang lapar tarikannya beda.
+# hujan | hujan
+yy0 Kalau hujan begini Teteh pindahkan udangnya ke dalam dulu.
+b1 Takut basah, Teh?
+yy2 ...Kang, itu udang. Aduh, Teteh juga baru sadar!
+# sepi
+yy0 Kalau sepi, Teteh menghitung perahu yang pulang.
+b0 Ada yang ditunggu?
+yy0 Bapak. Dari dulu kebiasaan begitu. Kalau layarnya kelihatan, baru Teteh tutup kios.
+`;
+OBR_TXT.bagyo = `
+# sweter
+bg0 Mas, kok ora nganggo jaket? Sarangan iku adem, lho.
+b1 Tadi pagi kukira cukup pakai semangat.
+bg1 Semangat iku panase mung limang menit. Sisane, ya, sweter.
+# tombro
+bg0 Tombro di telaga ini senang pelet. Datangnya pelan, tapi besar-besar.
+b0 Berarti harus sabar, Mas?
+bg1 Sabar, karo ojok rame. Tombro iku koyo mertua, kaget sithik langsung mundur.
+# perkutut
+bg0 Perkututku wis rong dino ora gelem muni.
+b1 Sakit, Mas?
+bg2 Ngambek. Tak tinggal ndelok bal-balan. Manuk kok cemburu karo tivi.
+# joran
+bg0 Joran yang di samping kios itu bukan dagangan, Mas.
+b0 Lalu buat apa?
+bg0 Titipan pemancing tua. Katanya nanti diambil. Sudah tiga tahun, tetap tak lap tiap pagi.
+# kabut | pagi
+bg0 Pagi begini kabutnya turun sampai meja kios.
+b1 Pembelinya kelihatan, Mas?
+bg1 Ora. Makane tak takoni dhisik, "sopo kuwi?". Kadang sing njawab jaran.
+# sate
+bg0 Bau sate Bu Sarmi iku musuhku.
+b2 Lapar terus, ya?
+bg1 Untung hari ini Rp 20.000, sate Rp 25.000. Saben dino aku nombok, Mas.
+`;
+OBR_TXT.mukid = `
+# mabuk
+mk0 Mas, tak kandani rahasia. Aku iki mabuk laut.
+b2 Lho, jualannya umpan di pelabuhan!
+mk1 Makane jualan umpan, Mas. Sing melaut wong liyo, aku sing ndongakno.
+# handuk
+mk0 Handuk ini sudah ikut aku sepuluh tahun.
+b1 Pernah dicuci, Cak?
+mk2 Lha iki! Kok podho karo pertanyaane bojoku.
+# darsono
+mk0 Pak Darsono itu kalau beli umpan nggak pernah ngomong. Cuma mengangguk.
+b0 Cak Mukid paham maksudnya?
+mk1 Paham. Sekali angguk udang, dua kali pelet. Tiga kali, utang.
+# pelampung
+mk0 Pelampung oranye itu dari kapal almarhum Bapak.
+b0 Makanya digantung di depan, ya?
+mk0 Iya. Biar yang pulang malam tahu, kios ini masih ada yang menunggu.
+# hujan | hujan
+mk0 Hujan begini jangan dipaksa berangkat, Mas.
+b0 Ikannya nggak ke mana-mana, ya?
+mk1 Lha yo. Iwake yo ngiyup koyo awake dhewe.
+# lelang | pagi
+mk0 Pagi-pagi Bu Tini sudah teriak lelang. Nggak perlu alarm aku.
+b1 Ramai terus, Cak.
+mk2 Pernah aku garuk kepala, dikira nawar! Pulang bawa tongkol enam belas kilo.
+`;
