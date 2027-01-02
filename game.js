@@ -612,12 +612,12 @@ const DISH_CROP = {
 };
 
 const UPG = {
-  rod:    { name: 'Joran',          desc: 'Bambu → Fiber → Karbon → Pro → Legenda. Kekuatan ★ joran vs ★ ikan: ikan lebih kuat dari joran = senar cepat tegang', max: 4, cost: [60000, 160000, 380000, 850000] },
-  line:   { name: 'Senar',          desc: 'Umpan bisa turun lebih dalam: ikan lebih besar & langka',   max: 4, cost: [50000, 140000, 330000, 750000] },
-  cooler: { name: 'Cooler Box',     desc: 'Muat lebih banyak ikan (+4)',                    max: 6, cost: [40000, 110000, 220000, 380000, 620000, 950000] },
-  bait:   { name: 'Umpan Racikan',  desc: 'Ikan lebih cepat makan umpan & peluang langka',  max: 3, cost: [55000, 160000, 350000] },
-  decor:  { name: 'Dekor Warung',   desc: 'Pelanggan lebih sabar & tip lebih besar (Lv 4–5: renovasi besar), dikerjakan Tejo Karya', max: 5, cost: [80000, 210000, 420000, 750000, 1300000] },
-  kacamata: { name: 'Kacamata Polarisasi', desc: 'Ikan di bawah air terlihat jelas jenisnya (tanpa kacamata cuma bayangan)', max: 1, cost: [110000] },
+  rod:    { name: 'Joran',          desc: 'Bambu → Fiber → Karbon → Pro → Legenda. Kekuatan ★ joran vs ★ ikan: ikan lebih kuat dari joran = senar cepat tegang', max: 4, cost: [75000, 280000, 750000, 1800000] },
+  line:   { name: 'Senar',          desc: 'Umpan bisa turun lebih dalam: ikan lebih besar & langka',   max: 4, cost: [60000, 240000, 650000, 1500000] },
+  cooler: { name: 'Cooler Box',     desc: 'Muat lebih banyak ikan (+4)',                    max: 6, cost: [50000, 170000, 380000, 700000, 1200000, 2000000] },
+  bait:   { name: 'Umpan Racikan',  desc: 'Ikan lebih cepat makan umpan & peluang langka',  max: 3, cost: [80000, 300000, 700000] },
+  decor:  { name: 'Dekor Warung',   desc: 'Pelanggan lebih sabar & tip lebih besar (Lv 4–5: renovasi besar), dikerjakan Tejo Karya', max: 5, cost: [120000, 380000, 800000, 1500000, 2600000] },
+  kacamata: { name: 'Kacamata Polarisasi', desc: 'Ikan di bawah air terlihat jelas jenisnya (tanpa kacamata cuma bayangan)', max: 1, cost: [160000] },
 };
 for (const k in UPG) { const B = UPG[k].cost, S = B.map(c => Math.round(c * 0.65 / 5000) * 5000); Object.defineProperty(UPG[k], 'cost', { get: () => G && easy() ? S : B }); } // v594 (permintaan pemilik): upgrade dimahalkan supaya harus menabung & memilih; mode Santai 35% lebih murah
 
@@ -2901,9 +2901,9 @@ function pantaiStand(x, y) {
 const TENTS = {
   segitiga_krem: ['Tenda Segitiga Krem', 45000], segitiga_kuning: ['Tenda Segitiga Pinus', 45000], segitiga_hijau: ['Tenda Segitiga Daun', 50000],
   dome_biru: ['Tenda Dome Biru', 60000], dome_oranye: ['Tenda Dome Oranye', 60000], dome_hijau: ['Tenda Dome Hijau', 60000], dome_merah: ['Tenda Dome Merah', 60000],
-  segitiga_batik: ['Tenda Segitiga Batik', 75000], tunnel_putih: ['Tenda Tunnel Putih', 120000], tunnel_gelap: ['Tenda Tunnel Malam', 120000],
-  tipi: ['Tenda Tipi ✨', 180000, 1], bell: ['Tenda Bell ✨', 220000, 1], geodome: ['Geodome ✨', 260000, 1], kabin_hijau: ['Tenda Kabin ✨', 300000, 1],
-  glamping: ['Glamping Mewah ✨', 450000, 1], rumah_panggung: ['Rumah Panggung ✨', 550000, 1],
+  segitiga_batik: ['Tenda Segitiga Batik', 75000], tunnel_putih: ['Tenda Tunnel Putih', 160000], tunnel_gelap: ['Tenda Tunnel Malam', 160000],
+  tipi: ['Tenda Tipi ✨', 280000, 1], bell: ['Tenda Bell ✨', 340000, 1], geodome: ['Geodome ✨', 420000, 1], kabin_hijau: ['Tenda Kabin ✨', 500000, 1],
+  glamping: ['Glamping Mewah ✨', 900000, 1], rumah_panggung: ['Rumah Panggung ✨', 1200000, 1],
 };
 const CAMP_FOOD = { // bahan di lapak camping
   jagung: ['Jagung', 3000, 'jagung_mentah'], singkong: ['Singkong', 2000, 'singkong_mentah'], liwet: ['Paket Nasi Liwet', 10000, 'paket_liwet'], kopi: ['Kopi Tubruk', 2000, 'kopi_tubruk'],
@@ -6970,10 +6970,10 @@ const KW_RUKO = { x: 2305 * KW_K, y: 150 * KW_K, w: 380 * KW_K, h: 600 * KW_K, c
 const KW_SHOP = { kopi: [865, 684], pecel: [1605, 684], bakso: [2870, 690] };
 const KW_NPC = { harto: [2120, 692], tejo: [2500, 694], ibu: [1745, 690] };
 const KW_STEP = [ // tahap bangunan: [nama, biaya, lama (hari), keterangan]
-  ['Beli ruko', 1500000, 0, 'Tanah & ruko lama, surat-surat lengkap. Lewat Pak Harto.'],
-  ['Fondasi & rangka', 800000, 2, 'Ruko lama dibongkar, fondasi baru, tiang beton, perancah bambu.'],
-  ['Dinding & atap', 600000, 2, 'Dinding bata dua lantai, rangka atap, genteng tanah liat.'],
-  ['Dapur & perabot', 500000, 1, 'Dapur, meja kursi, papan nama "Rumah Makan Dambi".'],
+  ['Beli ruko', 2000000, 0, 'Tanah & ruko lama, surat-surat lengkap. Lewat Pak Harto.'],
+  ['Fondasi & rangka', 1100000, 2, 'Ruko lama dibongkar, fondasi baru, tiang beton, perancah bambu.'],
+  ['Dinding & atap', 800000, 2, 'Dinding bata dua lantai, rangka atap, genteng tanah liat.'],
+  ['Dapur & perabot', 700000, 1, 'Dapur, meja kursi, papan nama "Rumah Makan Dambi".'],
 ];
 function kawiState() { return (G.kawi = G.kawi || { st: 0, t: 0, met: false, hartoMet: false, day: -1 }); }
 const kwBusy = () => { const K = kawiState(); return K.st >= 2 && K.st <= 4 && G.day < K.t + KW_STEP[K.st - 1][2]; };
@@ -11791,9 +11791,9 @@ Object.assign(toLoad, { pabrik_dalam: 'assets/bg/pabrik_dalam.webp', pb_m_freeze
 for (const p in OLAH) toLoad['pb_ol_' + p] = olIco(p);
 SPR_LAZY.push([/^pb_ol_/, ['pabrik']], [/^pb_gd/, ['sendangbiru']], [/^pb_m_/, ['pabrik']]);
 const PB_BX = [1712, 160, 384, 220], PB_DOOR = [1925, 572], PB_FZ = 60, PB_GD = 80;
-const PB_MESIN = { freezer: { nm: 'Freezer Besar', pr: 350000, ds: 'Simpan 60 ikan. Ikan tidak menua selama di freezer.', pos: [320, 62, 294, 279], pt: [467, 330] },
-  oven: { nm: 'Oven Pengering', pr: 400000, ds: 'Ikan asin/jambal/cumi asin jadi 2× lebih cepat, tanpa matahari, tidak kehujanan, dibalik otomatis. Muat 12.', pos: [712, 62, 272, 279], pt: [850, 345] },
-  lemari: { nm: 'Lemari Asap Modern', pr: 450000, ds: 'Mengasap 12 ikan sekaligus, 1,5× lebih cepat, mutu minimal ⭐⭐.', pos: [1082, 0, 261, 341], pt: [1215, 360], img: 'asap' } };
+const PB_MESIN = { freezer: { nm: 'Freezer Besar', pr: 550000, ds: 'Simpan 60 ikan. Ikan tidak menua selama di freezer.', pos: [320, 62, 294, 279], pt: [467, 330] },
+  oven: { nm: 'Oven Pengering', pr: 650000, ds: 'Ikan asin/jambal/cumi asin jadi 2× lebih cepat, tanpa matahari, tidak kehujanan, dibalik otomatis. Muat 12.', pos: [712, 62, 272, 279], pt: [850, 345] },
+  lemari: { nm: 'Lemari Asap Modern', pr: 750000, ds: 'Mengasap 12 ikan sekaligus, 1,5× lebih cepat, mutu minimal ⭐⭐.', pos: [1082, 0, 261, 341], pt: [1215, 360], img: 'asap' } };
 Object.assign(RACKS, { oven: { nm: 'Oven Pengering UD Dambi', cap: 12 }, lemari: { nm: 'Lemari Asap UD Dambi', cap: 12 } });
 const pbS = () => { const B = (G.pabrik = G.pabrik || {}); B.m = B.m || {}; B.fz = B.fz || []; B.gd = B.gd || []; return B; };
 const pbOpen = () => !!(G && sbOpen() && (statOf().olah || (G.stat && G.stat.olah) || 0) >= 30 && fHearts('liong') >= 3);
@@ -11912,9 +11912,9 @@ Object.assign(toLoad, { pb_m_presto: 'assets/pabrik/m_presto.webp', pb_m_kaleng:
   pb_kl_merah: 'assets/olah/sarden_merah.webp', pb_kl_biru: 'assets/olah/sarden_biru.webp', pb_kl_hijau: 'assets/olah/sarden_hijau.webp' });
 SPR_LAZY.push([/^pb_kl_/, ['pabrik']]);
 Object.assign(PB_MESIN, {
-  presto: { nm: 'Panci Presto', pr: 300000, ds: 'Ikan presto bertulang lunak (tongkol, lemuru, nila, mujair, ikan mas, bandeng-bandengan…) 2 jam, harga ×2,2. Muat 6. Ikan segar hari ini = ⭐⭐⭐.', pos: [103, 501, 262, 210], pt: [235, 560] },
-  vakum: { nm: 'Vakum Sealer', pr: 250000, ds: 'Kemas olahan kedap udara (Rp 1.000/bungkus): harga ×1,15 dan bisa dititip jual di rak SerbaMart.', pos: [464, 306, 194, 171], pt: [560, 612] },
-  kaleng: { nm: 'Mesin Pengalengan', pr: 900000, ds: 'Sarden kaleng dari lemuru/tongkol/cakalang + saus tomat (tomat kebun atau beli saus Rp 2.000). Harga ×2,5. Main di ban berjalan!', pos: [1180, 530, 468, 181], pt: [1400, 572] } });
+  presto: { nm: 'Panci Presto', pr: 500000, ds: 'Ikan presto bertulang lunak (tongkol, lemuru, nila, mujair, ikan mas, bandeng-bandengan…) 2 jam, harga ×2,2. Muat 6. Ikan segar hari ini = ⭐⭐⭐.', pos: [103, 501, 262, 210], pt: [235, 560] },
+  vakum: { nm: 'Vakum Sealer', pr: 400000, ds: 'Kemas olahan kedap udara (Rp 1.000/bungkus): harga ×1,15 dan bisa dititip jual di rak SerbaMart.', pos: [464, 306, 194, 171], pt: [560, 612] },
+  kaleng: { nm: 'Mesin Pengalengan', pr: 1500000, ds: 'Sarden kaleng dari lemuru/tongkol/cakalang + saus tomat (tomat kebun atau beli saus Rp 2.000). Harga ×2,5. Main di ban berjalan!', pos: [1180, 530, 468, 181], pt: [1400, 572] } });
 PB_BLK.push([110, 600, 360, 705], [1185, 610, 1648, 705]);
 RACKS.presto = { nm: 'Panci Presto UD Dambi', cap: 6 };
 const PB_PRESTO = ['tongkol', 'lemuru', 'nila', 'mujair', 'ikan_mas', 'belanak', 'cakalang', 'nilem', 'tawes', 'sunglir'], PB_KALENG = ['lemuru', 'tongkol', 'cakalang', 'sunglir', 'belanak'];
@@ -12881,17 +12881,17 @@ const KJ = { hit: [], cc: null, tut: 0 };
 // barang bertingkat: satu jenis hanya satu; beli tingkat berikutnya = menggantikan yang lama (yang lama dijual 30%)
 const KJ_TIER = {
   flysheet: [{ nm: 'Terpal Biru', price: 40000, img: 'assets/tenda/flysheet_biru.webp', key: 'cp_flysheet', w: 104, fx: 'Tenda tidak bocor saat hujan.' },
-    { nm: 'Flysheet Parasut', price: 170000, img: 'assets/kemah/flysheet2.webp', key: 'kj_flysheet2', w: 108, fx: 'Tidak bocor + bangun pagi lebih segar (santai +15).' },
-    { nm: 'Tarp Kanvas Besar', price: 400000, img: 'assets/kemah/flysheet3.webp', key: 'kj_flysheet3', w: 116, fx: 'Tidak bocor + santai pagi +15 + lampu tali: malam di kavling santai ×1,2.' }],
+    { nm: 'Flysheet Parasut', price: 260000, img: 'assets/kemah/flysheet2.webp', key: 'kj_flysheet2', w: 108, fx: 'Tidak bocor + bangun pagi lebih segar (santai +15).' },
+    { nm: 'Tarp Kanvas Besar', price: 600000, img: 'assets/kemah/flysheet3.webp', key: 'kj_flysheet3', w: 116, fx: 'Tidak bocor + santai pagi +15 + lampu tali: malam di kavling santai ×1,2.' }],
   lentera: [{ nm: 'Lentera Minyak', price: 45000, img: 'assets/tenda/lentera.webp', key: 'tn_lentera', w: 22, fx: 'Mancing malam: lele & sidat ×1,5.' },
-    { nm: 'Lentera LED', price: 160000, img: 'assets/kemah/lentera2.webp', key: 'kj_lentera2', w: 21, fx: 'Lele & sidat malam ×1,7, cahaya lebih luas.' },
-    { nm: 'Petromaks Kuningan', price: 350000, img: 'assets/kemah/lentera3.webp', key: 'kj_lentera3', w: 23, fx: 'Lele & sidat malam ×2, kavling paling terang.' }],
+    { nm: 'Lentera LED', price: 240000, img: 'assets/kemah/lentera2.webp', key: 'kj_lentera2', w: 21, fx: 'Lele & sidat malam ×1,7, cahaya lebih luas.' },
+    { nm: 'Petromaks Kuningan', price: 520000, img: 'assets/kemah/lentera3.webp', key: 'kj_lentera3', w: 23, fx: 'Lele & sidat malam ×2, kavling paling terang.' }],
   kursi: [{ nm: 'Kursi Lipat', price: 60000, img: 'assets/tenda/kursi.webp', key: 'tn_kursi', w: 40, fx: 'Santai di kemah ×1,3.' },
-    { nm: 'Kursi Kayu Santai', price: 200000, img: 'assets/kemah/kursi2.webp', key: 'kj_kursi2', w: 44, fx: 'Santai di kemah ×1,45.' },
-    { nm: 'Kursi Malas Rotan', price: 430000, img: 'assets/kemah/kursi3.webp', key: 'kj_kursi3', w: 46, fx: 'Santai di kemah ×1,6, duduk di kursi memulihkan ⚡.' }],
+    { nm: 'Kursi Kayu Santai', price: 300000, img: 'assets/kemah/kursi2.webp', key: 'kj_kursi2', w: 44, fx: 'Santai di kemah ×1,45.' },
+    { nm: 'Kursi Malas Rotan', price: 640000, img: 'assets/kemah/kursi3.webp', key: 'kj_kursi3', w: 46, fx: 'Santai di kemah ×1,6, duduk di kursi memulihkan ⚡.' }],
   matras: [{ nm: 'Matras Gulung', price: 50000, img: 'assets/tenda/matras.webp', fx: 'Tidur di tenda: besok segar.' },
-    { nm: 'Matras Angin', price: 190000, img: 'assets/tenda/matras.webp', fx: 'Segar + bangun ⚡ +10.' },
-    { nm: 'Kasur Lipat Busa', price: 390000, img: 'assets/tenda/matras.webp', fx: 'Segar + bangun ⚡ +15 + XP kemah ×2.' }],
+    { nm: 'Matras Angin', price: 280000, img: 'assets/tenda/matras.webp', fx: 'Segar + bangun ⚡ +10.' },
+    { nm: 'Kasur Lipat Busa', price: 580000, img: 'assets/tenda/matras.webp', fx: 'Segar + bangun ⚡ +15 + XP kemah ×2.' }],
 };
 const gTier = k => hasGear(k) ? Math.min(3, ((campState().tier || {})[k] || 1)) : 0;
 const kjT = k => KJ_TIER[k][Math.max(1, gTier(k)) - 1];
@@ -15150,7 +15150,7 @@ const BHN = { bambu: ['Bambu', 4000, 'kebun bambu Lembur Saguling'], tali: ['Tal
 const KPR = [null,
   { nm: 'Jemuran Ikan Asin', uang: 150000, hari: 1, b: { bambu: 12, tali: 6 }, puing: [[1530, 600, 0], [1592, 655, 5], [1665, 700, 2], [1800, 690, 0], [1868, 640, 1]], dapat: 'jemuran 20 ekor, tungku pindang, dan ibu pengolah', img: 'assets/kontrak/jemur_siang.webp' },
   { nm: 'Rumah Asap', uang: 300000, hari: 2, b: { kayu: 10, batu: 12, genteng: 8 }, puing: [[2165, 668, 3], [2200, 720, 1], [2242, 625, 3], [2275, 690, 5]], dapat: 'rumah asap 10 ekor, bisa dijaga Mbok Sarni', img: 'assets/kontrak/ra_rusak.webp' },
-  { nm: 'Gudang Produksi', uang: 1500000, hari: 3, b: { kayu: 15, semen: 10, cat: 4 }, puing: [[1845, 620, 4], [1905, 672, 1], [1965, 615, 4], [2010, 680, 3], [1950, 728, 2]], dapat: 'gudang bersih milik Dambi, siap dipasangi mesin', img: 'assets/pabrik/gd1_siang.webp' }];
+  { nm: 'Gudang Produksi', uang: 2500000, hari: 3, b: { kayu: 15, semen: 10, cat: 4 }, puing: [[1845, 620, 4], [1905, 672, 1], [1965, 615, 4], [2010, 680, 3], [1950, 728, 2]], dapat: 'gudang bersih milik Dambi, siap dipasangi mesin', img: 'assets/pabrik/gd1_siang.webp' }];
 const BHN_PT = { lembur: [['bambu', 1290, 712], ['bambu', 1470, 628], ['bambu', 1655, 720], ['bambu', 1840, 640], ['bambu', 2035, 712], ['bambu', 2200, 630]],
   hutan: [['kayu', 420, 330], ['kayu', 690, 720], ['kayu', 1010, 720], ['kayu', 460, 690], ['batu', 1255, 352], ['batu', 1205, 600], ['batu', 1150, 702], ['batu', 1325, 692]],
   susur: [['kayu', 260, 640], ['kayu', 760, 655], ['tali', 1200, 662], ['kayu', 1400, 650], ['tali', 2260, 655]],
@@ -16700,7 +16700,7 @@ const sgStand = (x, y) => { const ix = x / SS, iy = y / SS; return ix > 16 && ix
 const SG_RUMAH = { x: 1449, y: 473, w: 662, h: 142, cx: 1777 };
 const SG_NPC = { endah: [1640, 668], darto: [3110, 660], lumi: [470, 662] };
 const SG_SHOP = { uduk: [470, 662], contong: [745, 662], rujak: [170, 662], kelontong: [3430, 664] };
-const HOME_PR = 3000000, HOME_DP = 750000, HOME_CICIL = 25000, HOME_DAYS = 100;
+const HOME_PR = 6000000, HOME_DP = 1500000, HOME_CICIL = 50000, HOME_DAYS = 100;
 const RENOV = [ // [kunci, nama, biaya, keterangan]
   ['taman', '🌺 Cat ulang & taman depan', 400000, 'Pagar dicat, taman bunga di halaman. Rumah terlihat dicintai.'],
   ['dapur', '🍳 Dapur lengkap', 350000, 'Kompor baru & rak bumbu: masak di rumah memulihkan ⚡ lebih banyak.'],
@@ -16771,7 +16771,7 @@ function sgEndahTalk() {
 }
 function homeBuy(plan) {
   const H = homeState(), n = plan === 'tunai' ? HOME_PR : HOME_DP; if (!kwPay(n)) return; closeMenu();
-  H.own = true; H.day = G.day; H.plan = plan; H.left = plan === 'cicil' ? HOME_DAYS : 0; H.payDay = G.day; H.debt = 0; gainXp(120, 'membeli rumah');
+  H.own = true; H.day = G.day; H.plan = plan; H.left = plan === 'cicil' ? HOME_DAYS : 0; H.cicil = HOME_CICIL; H.payDay = G.day; H.debt = 0; gainXp(120, 'membeli rumah');
   const L = G.love || {}, sp = L.wed ? FRIENDS[L.id].name : null;
   sgTalk([['en', 1, 'Alhamdulillah. Rumah ini sudah dapat jodohnya.'], ['b', 1, 'Terima kasih, Bu Endah. Saya janji merawatnya baik-baik.']], () =>
     loveCG('assets/rumah/kunci.webp', '🔑 Rumah Pertama Dambi', [
@@ -16803,7 +16803,7 @@ function sgEat(k) {
 // ---- cicilan rumah (otomatis tiap hari) & kunjungan Ibu (kamar tamu)
 function homeTick() {
   if (!G || scene === 'title') return; const H = G.home; if (!H || !H.own) return;
-  if (H.left > 0 && H.payDay !== G.day) { H.payDay = G.day; H.left--; if (G.money >= HOME_CICIL) { G.money -= HOME_CICIL; updateHUD(); toast(`🏡 Cicilan rumah ${rp(HOME_CICIL)} terbayar · sisa ${H.left} hari${H.left ? '' : ' · <b>LUNAS!</b> 🎉'}`, 3000); } else { H.debt = (H.debt || 0) + HOME_CICIL; toast(`🏡 Uang belum cukup untuk cicilan hari ini. Dicatat ${rp(H.debt)}, dibayar otomatis nanti.`, 3600); } }
+  const cicil = () => H.cicil || 25000; if (H.left > 0 && H.payDay !== G.day) { H.payDay = G.day; H.left--; if (G.money >= cicil()) { G.money -= cicil(); updateHUD(); toast(`🏡 Cicilan rumah ${rp(cicil())} terbayar · sisa ${H.left} hari${H.left ? '' : ' · <b>LUNAS!</b> 🎉'}`, 3000); } else { H.debt = (H.debt || 0) + cicil(); toast(`🏡 Uang belum cukup untuk cicilan hari ini. Dicatat ${rp(H.debt)}, dibayar otomatis nanti.`, 3600); } }
   if (H.debt > 0 && G.money >= H.debt + 20000 && !menuOpen) { G.money -= H.debt; toast(`🏡 Tunggakan cicilan ${rp(H.debt)} lunas.`, 2800); H.debt = 0; updateHUD(); }
 }
 setInterval(homeTick, 2500);
@@ -16973,9 +16973,9 @@ function menuRenov() {
 Object.assign(SPK, { by: { name: 'Mas Bayu (Kawi Motor)', face: 'assets/npc/kawi_bayu_potret.webp' } });
 const KW_SHOWROOM = { x: 3066, y: 101, w: 292, h: 544, cx: 3236 }, KW_BAYU = [3200, 700];
 const CAR_SHOP = { // [nama, harga, keterangan, faktor waktu tempuh]
-  suvbox: ['🚙 Mobil bekas kotak', 1200000, 'Murah & irit. Kadang mogok sebentar kalau telat servis.', 1],
-  mpv: ['🚐 MPV keluarga (7 penumpang)', 3000000, 'Nyaman & cepat. Bisa menjemput teman kemah: ajakan kemah berlaku sampai 19:00.', 0.9],
-  jimny: ['🛻 4x4 retro', 5000000, 'Tangguh di jalan hutan: ke Bedul & Situ lebih cepat, Pak Slamet menggratiskan naik perahu karena mobilmu sering dipinjam patroli.', 0.85],
+  suvbox: ['🚙 Mobil bekas kotak', 2200000, 'Murah & irit. Kadang mogok sebentar kalau telat servis.', 1],
+  mpv: ['🚐 MPV keluarga (7 penumpang)', 5000000, 'Nyaman & cepat. Bisa menjemput teman kemah: ajakan kemah berlaku sampai 19:00.', 0.9],
+  jimny: ['🛻 4x4 retro', 9000000, 'Tangguh di jalan hutan: ke Bedul & Situ lebih cepat, Pak Slamet menggratiskan naik perahu karena mobilmu sering dipinjam patroli.', 0.85],
 };
 const SIM_PR = 150000, SERVIS_PR = 30000, SERVIS_DAYS = 14;
 const carState = () => (G.car = G.car || {});
@@ -17319,7 +17319,7 @@ function kwOpeningCG() {
 
 // ---- KAWI TAHAP C1: pilihan tema rumah makan + tema Soto (mini-game racik mangkuk)
 const KW_TEMA = { penyet: { nm: 'Penyetan Arek Dambi', ic: '🌶️', bg: 'kawi_rm', price: 0, il: 0, desc: 'Pecel lele, penyetan, sambal ulek. Mini-game: goreng → ulek → penyet.' },
-  soto: { nm: 'Soto Arek Dambi', ic: '🍜', bg: 'kawi_rm_soto', price: 800000, il: 2, desc: 'Soto lele, soto nila, rawon ikan, soto ayam. Mini-game: racik mangkuk → tuang kuah → taburi koya.' } };
+  soto: { nm: 'Soto Arek Dambi', ic: '🍜', bg: 'kawi_rm_soto', price: 1400000, il: 2, desc: 'Soto lele, soto nila, rawon ikan, soto ayam. Mini-game: racik mangkuk → tuang kuah → taburi koya.' } };
 function kwTema() { const M = kwRm(); M.temas = M.temas || { penyet: 1 }; return KW_TEMA[M.tema] ? M.tema : 'penyet'; }
 const kwRmName = () => KW_TEMA[kwTema()].nm;
 function kwTemaApply() { const t = KW_TEMA[kwTema()], x = annexDone(), t2 = kwTema2(); LAYOUTS.kawi.bg = t.bg + (x ? '_x' : ''); LAYOUTS.kawi.name = t.nm; LOCNAME.penyetan = 'Malang · ' + t.nm + (t2 ? ' + ' + KW_TEMA[t2].ic : '');
@@ -17365,8 +17365,8 @@ function sotoDraw() {
 const RV_SOTO = { 5: ['Kuah sotonya gurih banget, koyanya melimpah!', 'Rawon ikannya unik, kluweknya pas. Juara!'], 4: ['Soto lelenya enak, anget buat malem-malem.', 'Porsi pas, kuah seger.'] };
 
 // ---- KAWI TAHAP C2: ruko sebelah (annex), menu campuran 2 tema, tema Sunda (mini-game kipas bara)
-Object.assign(KW_TEMA, { sunda: { nm: 'Sunda Dambi', ic: '🌿', bg: 'kawi_rm_sunda', price: 1000000, il: 3, desc: 'Pepes ikan, nila bakar, gabus cobek, sayur asem. Mini-game: kipas bara → balik ikan → oles bumbu.' } });
-const ANNEX_COST = 2000000, ANNEX_DAYS = 3, KW_ANNEX = { x: 1820, y: 160, w: 252, h: 492, cx: 1946 }, KW_T0 = LAYOUTS.warung.tables, KW_T_EXTRA = [[522, 596], [758, 596]];
+Object.assign(KW_TEMA, { sunda: { nm: 'Sunda Dambi', ic: '🌿', bg: 'kawi_rm_sunda', price: 1800000, il: 3, desc: 'Pepes ikan, nila bakar, gabus cobek, sayur asem. Mini-game: kipas bara → balik ikan → oles bumbu.' } });
+const ANNEX_COST = 3500000, ANNEX_DAYS = 3, KW_ANNEX = { x: 1820, y: 160, w: 252, h: 492, cx: 1946 }, KW_T0 = LAYOUTS.warung.tables, KW_T_EXTRA = [[522, 596], [758, 596]];
 function kwAnnex() { const M = kwRm(); M.annex = M.annex || { st: 0, t: 0 };
   if (M.annex.st === 1 && G.day >= M.annex.t + ANNEX_DAYS) { M.annex.st = 2; toast('🏠 <b>Ruko sebelah selesai!</b> Meja jadi 6 dan bisa jual <b>2 tema sekaligus</b> (papan menu › 🍽️ Tema).', 6000); sfx('levelup'); kwTemaApply(); }
   return M.annex; }
@@ -17416,8 +17416,8 @@ function sundaDraw() {
 const RV_SUNDA = { 5: ['Pepesnya harum daun pisang, kayak masakan nenek di Bandung!', 'Nila bakarnya juara, lalapannya seger.'], 4: ['Sayur asemnya seger, cocok sama sambel.', 'Enak, berasa makan di saung.'] };
 
 // ---- KAWI TAHAP C3: lantai 2 (tamu rombongan lewat tangga), pesanan katering, tema Padang (mini-game piring bertumpuk)
-Object.assign(KW_TEMA, { padang: { nm: 'Padang Dambi', ic: '🍛', bg: 'kawi_rm_padang', price: 1500000, il: 4, desc: 'Gulai kakap, tongkol balado, gulai kepala ikan, telur balado. Mini-game: tuang gulai → tangkap piring → seimbangkan tumpukan di lengan.' } });
-const LT2_COST = 1500000, LT2_DAYS = 2, STAIR = { x: 1112, y: 572 }, STAIR_SPR = { x: 1088, y: 262, h: 360 };
+Object.assign(KW_TEMA, { padang: { nm: 'Padang Dambi', ic: '🍛', bg: 'kawi_rm_padang', price: 2600000, il: 4, desc: 'Gulai kakap, tongkol balado, gulai kepala ikan, telur balado. Mini-game: tuang gulai → tangkap piring → seimbangkan tumpukan di lengan.' } });
+const LT2_COST = 2800000, LT2_DAYS = 2, STAIR = { x: 1112, y: 572 }, STAIR_SPR = { x: 1088, y: 262, h: 360 };
 function kwLt2() { const M = kwRm(); M.lt2 = M.lt2 || { st: 0, t: 0 };
   if (M.lt2.st === 1 && G.day >= M.lt2.t + LT2_DAYS) { M.lt2.st = 2; toast('🪜 <b>Lantai 2 selesai!</b> Tamu rombongan kini datang & makan di atas, dan pesanan <b>katering</b> mulai masuk (papan menu).', 6500); sfx('levelup'); }
   return M.lt2; }
@@ -17512,8 +17512,8 @@ function padangDraw() {
 const RV_PADANG = { 5: ['Gulai kakapnya kental, nasinya tambah terus!', 'Pelayanan ala Padang, piringnya dibawa bertumpuk. Keren!'], 4: ['Baladonya pedas mantap.', 'Gulai kepala ikannya juara, cuma agak antre.'] };
 
 // ---- KAWI TAHAP C4: rooftop (scene baru, kedai minuman, kencan), tema Bakso Malang (mini-game bentuk pentol), malam Minggu ramai
-Object.assign(KW_TEMA, { bakso: { nm: 'Bakso Dambi', ic: '🍲', bg: 'kawi_rm_bakso', price: 1200000, il: 3, desc: 'Bakso ikan, pentol bakar, siomay ikan, cwie mie Malang. Mini-game: uleni adonan → bentuk pentol berirama → cemplung ke kuah.' } });
-const ROOF_COST = 1200000, ROOF_DAYS = 2;
+Object.assign(KW_TEMA, { bakso: { nm: 'Bakso Dambi', ic: '🍲', bg: 'kawi_rm_bakso', price: 2200000, il: 3, desc: 'Bakso ikan, pentol bakar, siomay ikan, cwie mie Malang. Mini-game: uleni adonan → bentuk pentol berirama → cemplung ke kuah.' } });
+const ROOF_COST = 2200000, ROOF_DAYS = 2;
 function kwRoof() { const M = kwRm(); M.roof = M.roof || { st: 0, t: 0 };
   if (M.roof.st === 1 && G.day >= M.roof.t + ROOF_DAYS) { M.roof.st = 2; toast('🌃 <b>Rooftop selesai!</b> Naik lewat tangga di dalam rumah makan (saat tidak buka). Kedai minuman rooftop ikut menambah penghasilan tiap malam.', 6500); sfx('levelup'); }
   return M.roof; }
@@ -21148,7 +21148,7 @@ function bmStatus(B) {
     ['💞 Paling akrab', FRIENDS[best].name + ' ' + fIcS(best) + fHearts(best)], ['🏆 Piala turnamen', (G.trophies || []).length]];
   const g = el('div', { class: 'bm-stat' }); for (const [k, v] of st) g.append(el('div', { html: `${k}<b>${v}</b>` })); B.append(g);
   { const L = G.love || {}; if (L.id) B.append(el('div', { class: 'bm-card', style: 'margin-top:10px', html: L.wed ? `💍 <b>Menikah dengan ${FRIENDS[L.id].name}</b> sejak hari ke-${L.wed}. ${LOVE_PERK[L.id]}<div class="sub">${homeOwn() ? '🏡 Tinggal di rumah Jl. Sigura-gura 21, Malang.' : '🏕️ Belum punya rumah: tinggal di tenda dulu. Nabung untuk rumah di Jalan Sigura-gura, Malang.'}</div>` : L.engaged ? `💍 Bertunangan dengan <b>${FRIENDS[L.id].name}</b> · pernikahan hari ke-${L.wedDay}` : `💕 Pacaran dengan <b>${FRIENDS[L.id].name}</b> sejak hari ke-${L.since} · kencan ${L.dates || 0}×` })); }
-  { const HM = G.home; if (HM && HM.own) B.append(el('div', { class: 'bm-card', style: 'margin-top:10px', html: `🏡 <b>Rumah Jl. Sigura-gura 21</b> · ${HM.left > 0 ? `cicilan sisa ${HM.left} hari (${rp(HM.left * HOME_CICIL)})${HM.debt ? ` · tunggakan ${rp(HM.debt)}` : ''}` : 'lunas ✅'}${RENOV.filter(r => renovOk(r[0])).length ? ' · renovasi: ' + RENOV.filter(r => renovOk(r[0])).map(r => r[1].split(' ')[0]).join(' ') : ''}` })); }
+  { const HM = G.home; if (HM && HM.own) B.append(el('div', { class: 'bm-card', style: 'margin-top:10px', html: `🏡 <b>Rumah Jl. Sigura-gura 21</b> · ${HM.left > 0 ? `cicilan sisa ${HM.left} hari (${rp(HM.left * (HM.cicil || 25000))})${HM.debt ? ` · tunggakan ${rp(HM.debt)}` : ''}` : 'lunas ✅'}${RENOV.filter(r => renovOk(r[0])).length ? ' · renovasi: ' + RENOV.filter(r => renovOk(r[0])).map(r => r[1].split(' ')[0]).join(' ') : ''}` })); }
   { const CR = G.car; if (CR && (CR.type || CR.sim)) B.append(el('div', { class: 'bm-card', style: 'margin-top:10px', html: CR.type ? `🚗 <b>${CAR_SHOP[CR.type][0].slice(2)}</b> · servis ${G.day - (CR.serv ?? CR.day)} hari lalu${G.day - (CR.serv ?? CR.day) > SERVIS_DAYS ? ' ⚠️' : ''} · pakai lewat tombol 🚗 di halte` : '🪪 Punya SIM A · pilih mobil di Kawi Motor' })); }
   if (G.kawi && G.kawi.st) B.append(el('div', { class: 'bm-card', style: 'margin-top:10px', html: `🏠 <b>Rumah Makan Jalan Kawi:</b> ${G.kawi.st >= 5 ? 'sudah diresmikan 🎉' : `tahap ${G.kawi.st} dari 5`}` }));
 }
