@@ -616,7 +616,7 @@ const UPG = {
   line:   { name: 'Senar',          desc: 'Umpan bisa turun lebih dalam: ikan lebih besar & langka',   max: 4, cost: [30000, 80000, 160000, 300000] },
   cooler: { name: 'Cooler Box',     desc: 'Muat lebih banyak ikan (+4)',                    max: 6, cost: [25000, 60000, 120000, 220000, 380000, 600000] },
   bait:   { name: 'Umpan Racikan',  desc: 'Ikan lebih cepat makan umpan & peluang langka',  max: 3, cost: [35000, 100000, 220000] },
-  decor:  { name: 'Dekor Warung',   desc: 'Pelanggan lebih sabar & tip lebih besar (Lv 4–5: renovasi besar)', max: 5, cost: [50000, 130000, 260000, 480000, 850000] },
+  decor:  { name: 'Dekor Warung',   desc: 'Pelanggan lebih sabar & tip lebih besar (Lv 4–5: renovasi besar), dikerjakan Tejo Karya', max: 5, cost: [50000, 130000, 260000, 480000, 850000] },
   kacamata: { name: 'Kacamata Polarisasi', desc: 'Ikan di bawah air terlihat jelas jenisnya (tanpa kacamata cuma bayangan)', max: 1, cost: [75000] },
 };
 
@@ -730,7 +730,7 @@ const EMO_CAT = {
   keranjang: '🧺', monyet: '🐒', ombak: '🌊', perahu: '🛶⛵🚤', tenda: '⛺🏕️', joran: '🎣🪝', kentongan: '🥁', // v461: kategori belakangan menimpa yang di atas,
   kunang: '🪲', tehhijau: '🍵', tehmerah: '🫖', // v508
 };
-EMO_CAT.medali = '🏅🎖️🎗️'; EMO_CAT.ular = '🐍🐊🪼'; /* v585: ikon yang sesuai artinya (dulu ✨ = medali, 🎯 = piala, 🐊 & 😢 = ular) */ Object.assign(EMO_CAT, { kilau: '✨💫', bintang: '⭐🌟', sasaran: '🎯', ide: '💡', sedih: '😢😭😞😟😖😩🥺💔😮‍💨', senang: '🙂😊😄😆😂😌😎😅🤩🥲🥹😍🥰', buaya: '🐊', cacing: '🪱🟤', udang: '🦐🦞🍤', bunga: '🌼🌺💐🌸', burung: '🕊️🐦🦢🪶', orang: '👥👤👩👵🧓👴👷', lokasi: '📍📌', baju: '👕👔🥋🧢', ranjang: '🛏️', sayur: '🥬🌽🌶️🥒🍅🍆', kapal: '🚢', turun: '⬇️', pabrik: '🏭' });
+EMO_CAT.medali = '🏅🎖️🎗️'; EMO_CAT.ular = '🐍🐊🪼'; /* v585: ikon yang sesuai artinya (dulu ✨ = medali, 🎯 = piala, 🐊 & 😢 = ular) */ Object.assign(EMO_CAT, { kilau: '✨💫', bintang: '⭐🌟', sasaran: '🎯', ide: '💡', sedih: '😢😭😞😟😖😩🥺💔😮‍💨', senang: '🙂😊😄😆😂😌😎😅🤩🥲🥹😍🥰', buaya: '🐊', cacing: '🪱🟤', udang: '🦐🦞🍤', bunga: '🌼🌺💐🌸', burung: '🕊️🐦🦢🪶', orang: '👥👤👩👵🧓👴👷', lokasi: '📍📌', baju: '👕👔🥋🧢', ranjang: '🛏️', sayur: '🥬🌽🌶️🥒🍅🍆', kapal: '🚢', turun: '⬇️', pabrik: '🏭', palu: '🔨🛠️' });
 EMO_CAT.kucing = '🐱😺🐈'; EMO_CAT.peti = '📦'; EMO_CAT.makan += '🍆🧂'; // v528
 const EMO_FILE = { '🎒': 'assets/ui/hud_tas.webp', '🍶': 'assets/ui/ti/jamu.webp', '📱': 'assets/ui/hud_phone.webp', '📖': 'assets/ui/hud_book.webp', '📅': 'assets/ui/hud_day.webp', '⏰': 'assets/ui/hud_time.webp' }; // emoji yang sudah punya ikon HUD
 const EMO_MAP = {}; (() => { const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('id', { granularity: 'grapheme' }) : null;
@@ -7094,6 +7094,7 @@ function kawiUpdate(dt) {
   if (K.st >= 1 && K.st < 5 && G.minute >= 7 * 60 && G.minute < 17 * 60 && near(KW_NPC.tejo, 62)) { hint('<kbd>E</kbd> 💬 Ngobrol dengan <b>Mas Tejo</b> (mandor)'); if (hit('e')) kwTejoTalk(); return; }
   if (K.st >= 5 && kwAnnex().st && Math.abs(ix - KW_ANNEX.cx) < 105 && P.y / SS < 735) { const A = kwAnnex(); hint(A.st === 2 ? `<kbd>E</kbd> 🏠 Masuk <b>${kwRmName()}</b> (ruko sebelah)` : `🔨 Ruko sebelah sedang dibangun · sisa ${Math.max(0, A.t + ANNEX_DAYS - G.day)} hari`); if (A.st === 2 && hit('e')) kwRmEnter(); return; }
   if (Math.abs(ix - KW_RUKO.cx) < 120 && P.y / SS < 735) { hint(`<kbd>E</kbd> 🏠 ${K.st === 0 ? 'Lihat ruko kosong (DIJUAL)' : K.st >= 5 ? 'Rumah Makan Dambi' : 'Periksa pembangunan rumah makan'}`); if (hit('e')) menuKawi(); return; }
+  if (near(KJT.pt, 68)) { hint(kjtBuka() ? '<kbd>E</kbd> 🔨 Masuk kantor <b>Tejo Karya</b> (bahan bangunan & proyek)' : '🔨 Kantor Tejo Karya tutup (Senin–Sabtu 07:00–17:00)'); if (kjtBuka() && hit('e')) kjtEnter(); return; }
   if (near(SM_KAWI.pt, 75) || near([SM_KAWI.nx, SM_KAWI.ny], 60)) { hint('<kbd>E</kbd> 🏪 Masuk <b>SerbaMart 24 jam</b>'); if (hit('e')) mmEnter(); return; }
   for (const k in KW_SHOP) if (near(KW_SHOP[k], 70) && (k !== 'kopi' || G.minute >= 7 * 60) && G.minute < 22 * 60) { hint(`<kbd>E</kbd> 🍽️ Jajan di <b>${{ kopi: 'Kopi Pojok', pecel: 'Pecel Mbok Kawi', bakso: 'Bakso Gendhut' }[k]}</b>`); if (hit('e')) kwEat(k); return; }
   hint(null);
@@ -7111,7 +7112,7 @@ function kawiDraw() {
       if (t.sore > 0 && t.malam < 1 && IMG[`kwr${n}_sore`]) { ctx.globalAlpha = t.sore; ctx.drawImage(IMG[`kwr${n}_sore`], R.x * SS, R.y * SS, R.w * SS, R.h * SS); }
       if (t.malam > 0 && IMG[`kwr${n}_malam`]) { ctx.globalAlpha = t.malam; ctx.drawImage(IMG[`kwr${n}_malam`], R.x * SS, R.y * SS, R.w * SS, R.h * SS); } ctx.globalAlpha = 1; } }
   if (K.st >= 5) annexDraw(t, null, null);
-  smKawiDraw(t); smDoorDraw(t);
+  kjtKawiDraw(t); smKawiDraw(t); smDoorDraw(t);
   if (K.st >= 5) roofLights(t);
   festBunting(t);
   // lampu toko & lampu jalan di malam hari
@@ -7367,7 +7368,7 @@ function menuPapan() {
         button('Semua', '', () => { for (let k = 0; k < 40; k++) { const i = noFish ? -1 : G.cooler.map((f, j) => j).find(j => DISH[d].fish.includes(G.cooler[j].type)); if (!noFish && i === undefined) break; if (!addPortion(d, i)) break; } }, !can), ...(d === 'asin' && typeof olDishBtn === 'function' && olDishBtn(okB, slot) ? [olDishBtn(okB, slot)] : [])));
     }
     // ---- upgrade
-    if (thp >= 2) { body.append(el('h3', {}, 'Dekor')); upgRows(body, ['decor']); }
+    if (thp >= 2) { body.append(el('h3', {}, 'Dekor (Tejo Karya)')); upgRows(body, ['decor']); }
     body.append(el('div', { class: 'sub', html: '🎣 Joran, senar, cooler, dan umpan sekarang dijual <b>Kang Iwan</b> di <b>Lapak Pancing</b>, sebelah tenda Dambi (kiri Dermaga).' }));
   });
 }
@@ -9832,7 +9833,7 @@ function frame(ts) {
       else if (scene === 'teh') tehUpdate(dt);
       else if (scene === 'showroom') showroomUpdate(dt);
       else if (scene === 'pabrik') pabrikUpdate(dt);
-      else if (scene === 'minimarket') mmUpdate(dt); else if (scene === 'tenda') tdUpdate(dt);
+      else if (scene === 'minimarket') mmUpdate(dt); else if (scene === 'kontrak') kontrakUpdate(dt); else if (scene === 'tenda') tdUpdate(dt);
       else if (scene === 'kebun') kebunUpdate(dt);
       else if (scene === 'sendangbiru') sendangbiruUpdate(dt);
       else if (scene === 'gatra') gatraUpdate(dt);
@@ -9878,7 +9879,7 @@ function frame(ts) {
     else if (scene === 'teh') tehDraw();
     else if (scene === 'showroom') showroomDraw();
     else if (scene === 'pabrik') pabrikDraw();
-    else if (scene === 'minimarket') mmDraw(); else if (scene === 'tenda') tdDraw();
+    else if (scene === 'minimarket') mmDraw(); else if (scene === 'kontrak') kontrakDraw(); else if (scene === 'tenda') tdDraw();
     else if (scene === 'kebun') kebunDraw();
     else if (scene === 'sendangbiru') sendangbiruDraw();
     else if (scene === 'gatra') gatraDraw();
@@ -9960,6 +9961,7 @@ function start(g) {
   else if (G.scene === 'showroom') { scene = 'showroom'; P.x = 843 * SS; P.y = 720 * SS; }
   else if (G.scene === 'pabrik') { scene = 'pabrik'; P.x = 857 * SS; P.y = 690 * SS; }
   else if (G.scene === 'tenda') { scene = campState().tent || G.tdHome ? 'tenda' : 'dermaga'; P.x = scene === 'tenda' ? 640 * SS : 300; P.y = scene === 'tenda' ? 600 * SS : 650; }
+  else if (G.scene === 'kontrak') { scene = 'kontrak'; P.x = 843 * SS; P.y = 720 * SS; }
   else if (G.scene === 'minimarket') { scene = 'minimarket'; P.x = 843 * SS; P.y = 720 * SS; }
   else if (G.scene === 'kebun') { scene = 'kebun'; P.x = 841 * SS; P.y = 700 * SS; }
   else if (G.scene === 'gatra' || G.scene === 'tigawarna') { scene = 'gatra'; CAMP_PT = CAMP_SITES.gatra; P.x = 150 * SS; P.y = 430 * SS; }
@@ -10019,7 +10021,7 @@ function bgNeedRe(sc) { const R = {
     warung: /^warung_/, kafe: /^kafe_bg$/, penyetan: /^(kawi_rm|warung_fg)/, rooftop: /^rooftop_/, hutan: new RegExp(`^(hutan_|${PANO3})`), puncak: /^puncak_/,
     bedul: new RegExp(`^(bedul|${PANO3})`), kayak: /^(lorong_|bedul)/, lembur: /^lembur_/, lebak: /^lebak_/, susur: /^susur_/, selam: /^(selam_bg|tiga_uw)$/,
     kawi: /^kawi_(siang|sore|malam)$/, sigura: /^sigura_/, rumah: /^rumah_dalam$/, kawung: /^kawung_/, klinik: /^klinik_dalam$/, kos: /^kos_(kamar|lebar)$/,
-    tokopancing: /^toko_dalam$/, tokobuku: /^tokobuku_dalam$/, distro: /^distro_dalam$/, showroom: /^showroom_dalam$/, pabrik: /^pabrik_dalam$/, minimarket: /^minimarket_dalam$/, tenda: new RegExp(`^(tenda_(d_${tdType()}|d_tepi_${tdUk()}|teras_\\w+)$|${tdPano()}_(siang|sore|malam)$)`), kebun: /^kebun_belakang$/, gatra: /^(gatra_|pano_pantai_)/, tigawarna: /^tigawarna_/, homestay: /^homestay_dalam$/, sendangbiru: /^sendangbiru_/, laut: /^(laut_|pano_laut_)/, galatama: /^galatama_/, akbar: /^akbar_/ };
+    tokopancing: /^toko_dalam$/, tokobuku: /^tokobuku_dalam$/, distro: /^distro_dalam$/, showroom: /^showroom_dalam$/, pabrik: /^pabrik_dalam$/, minimarket: /^minimarket_dalam$/, kontrak: /^kontrak_dalam$/, tenda: new RegExp(`^(tenda_(d_${tdType()}|d_tepi_${tdUk()}|teras_\\w+)$|${tdPano()}_(siang|sore|malam)$)`), kebun: /^kebun_belakang$/, gatra: /^(gatra_|pano_pantai_)/, tigawarna: /^tigawarna_/, homestay: /^homestay_dalam$/, sendangbiru: /^sendangbiru_/, laut: /^(laut_|pano_laut_)/, galatama: /^galatama_/, akbar: /^akbar_/ };
   if (sc === 'perahu') return fishing.loc === 'galatama' ? /^pano_gala_/ : fishing.loc === 'akbar' ? /^pano_akbar_/ : fishing.loc === 'pantai' ? /^pano_pantai_/ : fishing.loc === 'laut' ? /^pano_laut_/ : fishing.loc === 'sarangan' ? /^pano_sar_/ : fishing.loc === 'leuwi' ? /^pano_leuwi_/ : fishing.loc === 'bakau' ? /^lorong_/ : fishing.loc === 'situ' ? new RegExp(`^${PANO3}`) : new RegExp(`^(perahu|${PANO3})`);
   return R[sc] || null; }
 const bgNeed = sc => { const re = bgNeedRe(sc), sk = sc === 'perahu' ? 'perahu:' + fishing.loc : sc; return Object.keys(BG_LAZY).filter(k => SPR_OF[k] ? SPR_OF[k].includes(sk) : re && re.test(k)); };
@@ -11033,7 +11035,7 @@ const OLAH = {
 };
 const OL_QK = [0, 0.85, 1, 1.2], olStar = q => '⭐'.repeat(q), olIco = p => `assets/olah/${p}.webp`;
 const RACKS = { ciletuh: { nm: 'Rak Jemur Kampung Nelayan', cap: 4 }, kebun: { nm: 'Para-para Kebun Rumah', cap: 4 }, kemah: { nm: 'Para-para Lipat (kemah)', cap: 4 }, lahan: { nm: 'Lahan Jemur Koperasi Mina Biru', cap: 20 } };
-const LH_RENT = 100000, LH_WAGE = 15000, OL_PINDANG_MAX = 6;
+const LH_WAGE = 15000, OL_PINDANG_MAX = 6;
 // ---- simpanan (+ pindahkan simpanan lama G.asin / G.asinBag)
 function olS() { const O = (G.olah = G.olah || {}); O.bag = O.bag || []; O.r = O.r || {}; O.n = O.n || 0; O.lahan = O.lahan || {};
   if (G.asinBag && G.asinBag.length) { for (const f of G.asinBag) O.bag.push({ p: 'asin', type: f.type, kg: f.kg, q: 2 }); G.asinBag = []; }
@@ -11049,7 +11051,7 @@ const olFlipOk = R => !R.flip && R.items.some(it => OLAH[it.p].sun && it.g / olD
 function olPrice(o, who) { return Math.round(fishPrice({ type: o.type, kg: o.kg }) * OLAH[o.p].k * OL_QK[o.q] * (who === 'tini' && o.q >= 3 ? 1.1 : 1) / 500) * 500; }
 const olProdOf = (t, lahan) => OL_CUMI.includes(t) ? (lahan ? 'cumiasin' : null) : lahan && OL_TUNA.includes(t) ? 'jambal' : 'asin';
 // ---- tiap 2 detik: waktu jemur jalan, hujan, pekerja lahan, sewa habis
-const lhOn = () => { const L = olS().lahan; return !!(L.until && L.until >= G.day); };
+const lhOn = () => kprS().st >= 1; // v586: jemuran diperbaiki sendiri, tidak disewa
 const lhHired = () => { const L = olS().lahan; return lhOn() && L.hire >= G.day; };
 const sarniHere = () => { const m = G.minute % 1440; return m >= 6 * 60 && m < 17.5 * 60; };
 const lhWorkOn = () => lhHired() && sarniHere();
@@ -11066,7 +11068,7 @@ function olTick() { if (!G || !G.day) return; const O = olS(), nowM = absMin(), 
     if (wetNow) { R.wet += d; if (!R.wetW && R.wet >= 10 && !crew) { R.wetW = 1; toast(`🌧️ Hujan! Jemuran di <b>${RACKS[id].nm}</b> kehujanan. Cepat tutup terpal biar mutunya tidak turun.`, 4200); } }
     if (!rain) R.wetW = 0;
     if (R.items.every(olDone) && !R.doneW) { R.doneW = 1; if (!(G.scene === 'kampung' && id === 'ciletuh')) toast(`☀️ Ikan di <b>${RACKS[id].nm}</b> sudah jadi! Angkat dan masukkan ke tas.`, 3600); } }
-  const L = O.lahan; if (L.until && L.until < G.day && !L.endW) { L.endW = 1; lhStop(true); } }
+}
 setInterval(() => { try { olTick(); } catch (e) { } }, 2000);
 // ---- tas olahan
 const olBag = () => olS().bag;
@@ -11199,29 +11201,15 @@ function olTasRows(body) { const gs = olGroups(); if (!gs.length) return; body.a
 // =====================================================================
 const LH_PT = [1700, 598], LH_RACKS = [[1565, 524], [1705, 526], [1845, 524]], LH_PAPAN = [1478, 530], LH_TUNGKU = [1985, 530], LH_IBU = [[1632, 546, 0], [1902, 552, 2]];
 const SARNI_SAY = ['Ikan asin sing apik iku garame cukup, panase cukup, lan sabar, Le.', 'Biyen bojoku nelayan. Saiki aku sing ngolah, anak-anakku sekolah kabeh saka iwak asin.', 'Nek udan, terpale ndang ditutup. Iwak asin kudanan iku mambu apek.', 'Jambal roti iku asline saka iwak manyung, tapi tuna yo enak dijambal.', 'Pindang kudu digodog karo uyah krosok lan godhong salam. Ojo kesusu.'];
-function lhStop(auto) { const O = olS(), L = O.lahan, R = O.r.lahan; let back = 0, got = 0;
-  if (R && R.items.length) { for (const it of R.items) { if (olDone(it)) { O.bag.push({ p: it.p, type: it.f.type, kg: it.f.kg, q: olQual(R, it) }); got++; } else { G.cooler.push(it.f); back++; } } R.items = []; }
-  L.until = 0; L.hire = 0; save();
-  toast(`${auto ? '📜 Masa sewa lahan jemur Koperasi Mina Biru habis.' : '📜 Sewa lahan jemur dihentikan.'}${got ? ` ${got} olahan jadi masuk tas.` : ''}${back ? ` ${back} ikan yang belum jadi dikembalikan ke cooler.` : ''}`, 5200); }
-function lhMenu() { const O = olS(), L = O.lahan, S = sbS(), ok = (S.nights || 0) >= 1, here = sarniHere();
+function lhMenu() { const O = olS(), L = O.lahan, here = sarniHere();
   openMenu('🐟 Lahan Jemur Koperasi "Mina Biru"', body => {
-    body.append(el('div', { class: 'row' }, sbFace('sarni', here ? 0 : 2), el('div', { class: 'grow', html: here ? `<i>"${L.met ? SARNI_SAY[(G.day + (L.talk || 0)) % SARNI_SAY.length] : 'Monggo, Le! Aku Sarni, ngurusi jemuran koperasi. Bu Tini wis cerita, jare awakmu nelayan anyar sing rajin. Nek arep ngolah iwak, lahane iso disewa.'}"</i>` : '<i>Mbok Sarni sudah pulang (pagi 06:00–17:30). Lahan tetap bisa dipakai.</i>' })));
+    body.append(el('div', { class: 'row' }, sbFace('sarni', here ? 0 : 2), el('div', { class: 'grow', html: here ? `<i>"${L.met ? SARNI_SAY[(G.day + (L.talk || 0)) % SARNI_SAY.length] : 'Monggo, Le! Aku Sarni, ngurusi jemuran koperasi. Bu Tini wis cerita, jare awakmu nelayan anyar sing rajin. Jemurane wis apik, monggo dienggo.'}"</i>` : '<i>Mbok Sarni sudah pulang (pagi 06:00–17:30). Jemuran tetap bisa dipakai.</i>' })));
     if (here) { L.met = 1; L.talk = (L.talk || 0) + 1; }
-    if (!lhOn()) {
-      body.append(el('div', { class: 'sub', html: `📜 <b>Sewa lahan jemur</b>: ${rp(LH_RENT)} / 7 hari · muat <b>20 ekor</b> · produk baru: <b>Ikan Asin Jambal</b>, <b>Cumi Asin</b>, <b>Ikan Pindang</b> (tungku).<br>Bisa bayar <b>Mbok Sarni + 2 ibu pengolah</b> (${rp(LH_WAGE)}/hari) untuk membalik ikan & menutup terpal saat hujan, jadi kamu bisa pergi melaut.` }));
-      if (!ok) body.append(el('div', { class: 'sub', html: '🔒 Koperasi menyewakan lahan untuk nelayan yang sudah <b>pernah melaut menginap</b> (Pak Darsono, berangkat 14:00–16:30).' }));
-      else body.append(el('div', { class: 'big-actions' }, button(`📜 Sewa 7 hari (${rp(LH_RENT)})`, 'green', () => { G.money -= LH_RENT; L.until = G.day + 6; L.since = L.since || G.day; L.endW = 0; L.days = (L.days || 0) + 7; updateHUD(); sfx('coin'); statAdd('lahanSewa');
-        toast('📜 <b>Lahan jemur disewa!</b> Muat 20 ekor. Tuna jadi jambal, cumi jadi cumi asin, tongkol bisa dipindang.', 5000); save(); menuRefresh && menuRefresh(); }, G.money < LH_RENT)));
-    } else {
-      const left = L.until - G.day + 1;
-      body.append(el('div', { class: 'sub', html: `📜 Sewa aktif sampai <b>hari ke-${L.until}</b> (${left} hari lagi). ${lhHired() ? `👩‍🍳 Ibu pengolah bekerja sampai hari ke-${L.hire}.` : '👩‍🍳 Ibu pengolah belum dibayar.'}` }));
-      const R = olR('lahan'); body.append(el('div', { class: 'row' }, el('img', { src: olIco('asin') }), el('div', { class: 'grow', html: `<b>Jemuran</b>: ${R.items.length}/20 ekor${R.items.length ? (R.items.every(olDone) ? ' · ✅ <b>sudah jadi</b>' : ' · ⏳ sedang dijemur') : ''}` }), button('🐟 Buka jemuran', 'green', () => { closeMenu(); setTimeout(() => olRackMenu('lahan'), 50); })));
-      const acts = [button(`📜 Perpanjang 7 hari (${rp(LH_RENT)})`, '', () => { G.money -= LH_RENT; L.until += 7; L.days = (L.days || 0) + 7; L.endW = 0; updateHUD(); sfx('coin'); save(); menuRefresh && menuRefresh(); }, G.money < LH_RENT)];
-      for (const d of [1, 3, 7]) acts.push(button(`👩‍🍳 Bayar ibu pengolah ${d} hari (${rp(LH_WAGE * d)})`, '', () => { const from = lhHired() ? L.hire + 1 : G.day; G.money -= LH_WAGE * d; L.hire = Math.min(L.until, from + d - 1); updateHUD(); sfx('coin'); statAdd('olahUpah', LH_WAGE * d);
-        toast(`👩‍🍳 Mbok Sarni & ibu-ibu menjaga jemuranmu sampai hari ke-${L.hire}. <i>"Tenang wae, Le. Melauto!"</i>`, 3600); save(); menuRefresh && menuRefresh(); }, G.money < LH_WAGE * d || (lhHired() ? L.hire : G.day - 1) + 1 > L.until));
-      acts.push(button('✋ Hentikan sewa', '', () => { closeMenu(); lhStop(false); }));
-      body.append(el('div', { class: 'big-actions' }, ...acts));
-    }
+    body.append(el('div', { class: 'sub', html: `☀️ Jemuran yang Dambi perbaiki sendiri, <b>tanpa sewa</b>. ${lhHired() ? `👩‍🍳 Ibu pengolah bekerja sampai hari ke-${L.hire}.` : '👩‍🍳 Ibu pengolah (pilihan): membalik ikan & menutup terpal saat hujan, jadi kamu bisa pergi melaut.'}` }));
+    const R = olR('lahan'); body.append(el('div', { class: 'row' }, el('img', { src: olIco('asin') }), el('div', { class: 'grow', html: `<b>Jemuran</b>: ${R.items.length}/20 ekor${R.items.length ? (R.items.every(olDone) ? ' · ✅ <b>sudah jadi</b>' : ' · ⏳ sedang dijemur') : ''}` }), button('🐟 Buka jemuran', 'green', () => { closeMenu(); setTimeout(() => olRackMenu('lahan'), 50); })));
+    const acts = []; for (const d of [1, 3, 7]) acts.push(button(`👩‍🍳 Bayar ibu pengolah ${d} hari (${rp(LH_WAGE * d)})`, '', () => { const from = lhHired() ? L.hire + 1 : G.day; G.money -= LH_WAGE * d; L.hire = from + d - 1; updateHUD(); sfx('coin'); statAdd('olahUpah', LH_WAGE * d);
+      toast(`👩‍🍳 Mbok Sarni & ibu-ibu menjaga jemuranmu sampai hari ke-${L.hire}. <i>"Tenang wae, Le. Melauto!"</i>`, 3600); save(); menuRefresh && menuRefresh(); }, G.money < LH_WAGE * d));
+    body.append(el('div', { class: 'big-actions' }, ...acts));
     olSellRows(body, 'tini');
     body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); }); }
 function lhDraw(items) { const on = lhOn(), cf = charFilter(), I = IMG.olah_para;
@@ -11234,10 +11222,10 @@ function lhDraw(items) { const on = lhOn(), cf = charFilter(), I = IMG.olah_para
     if (lhWorkOn() && IMG.sb_ibu) { const B = IMG.sb_ibu; for (const [X, Y, f0] of LH_IBU) { const x = X * SS, y = Y * SS, tall = 96 * sbScale(y), k = tall / 184, f = f0 + (Math.floor(now / 1.6 + X) % 2);
       items.push({ y, d: () => { shadow(x, y, tall * 0.18); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(B, f * 150, 0, 150, 184, x - 75 * k, y - 184 * k, 150 * k, 184 * k); ctx.restore(); } }); } } }
   if (sarniHere()) { const nr = dist(P.x, P.y, LH_PT[0] * SS, LH_PT[1] * SS) < 120 * SS, fr = nr ? (now % 3 < 1.2 ? 2 : 0) : (on && now % 8 < 2.5 ? 3 : now % 4 < 0.15 ? 1 : 0);
-    sbNpc('sarni', [LH_PT[0] + 40, LH_PT[1] - 10], fr, 'Mbok Sarni', items, on ? ['Iwake wis garing setengah!', 'Panase apik dino iki.', 'Ojo lali dibalik, Le.'] : ['Lahan jemur iso disewa, Le!', 'Iwak asin Sendang Biru!']); }
+    sbNpc('sarni', [LH_PT[0] + 40, LH_PT[1] - 10], fr, 'Mbok Sarni', items, on ? ['Iwake wis garing setengah!', 'Panase apik dino iki.', 'Ojo lali dibalik, Le.'] : ['Jemurane ambruk kabeh, Le…', 'Biyen kene iki rame, lho.']); }
   else actMark(LH_PT[0] * SS, (LH_PT[1] - 80) * SS, LH_PT[1] * SS, items); }
 function lhInteract() { if (dist(P.x, P.y, LH_PT[0] * SS, LH_PT[1] * SS) > 72 * SS) return false;
-  const done = olRackDone('lahan'); hint(`<kbd>E</kbd> 🐟 ${sarniHere() ? '<b>Mbok Sarni</b> · ' : ''}Lahan jemur Koperasi Mina Biru${lhOn() ? (done ? ' — <b>ikan sudah jadi!</b>' : olRackBusy('lahan') ? ' (sedang dijemur)' : '') : ' · titip olah / sewa'}`);
+  const done = olRackDone('lahan'); hint(`<kbd>E</kbd> 🐟 ${sarniHere() ? '<b>Mbok Sarni</b> · ' : ''}${lhOn() ? 'Jemuran' : 'Jemuran rusak'} Koperasi Mina Biru${lhOn() ? (done ? ' — <b>ikan sudah jadi!</b>' : olRackBusy('lahan') ? ' (sedang dijemur)' : '') : ' · ada ceritanya'}`);
   if (hit('e')) lhMenu(); return true; }
 setTimeout(() => { SB_PT.rahman = [2120, 612]; }, 0);
 // ---- badge
@@ -11262,10 +11250,10 @@ const TT_DEST = {
 };
 const ttS = () => { const O = olS(); O.titip = O.titip || []; O.gudang = O.gudang || []; O.kirim = O.kirim || { rumah: [], kos: [] }; O.kq = O.kq || []; return O; };
 const ttBusy = () => ttS().titip.reduce((a, b) => a + b.items.length, 0);
-const ttOk = () => (sbS().nights || 0) >= 1;
+const ttOk = () => kprS().st >= 1, raOk = () => kprS().st >= 2; // v586: koperasi diperbaiki dulu
 const ttDestOk = d => d === 'rumah' ? homeOwn() : d === 'kos' ? !!kosS().own : d === 'warung' ? !!(G.recipes && (G.recipes.asin || G.recipes.pindang)) : true;
-const ttList = () => G.cooler.map((f, i) => [f, i]).filter(([f]) => (olSea(f.type) && olProdOf(f.type, true)) || (typeof olAsapOf === 'function' && olAsapOf(f.type)));
-const ttAs = (f, i, pd) => typeof olAsapOf === 'function' && olAsapOf(f.type) && (pd.includes('a' + i) || !olSea(f.type)); // v482: diasap
+const ttList = () => G.cooler.map((f, i) => [f, i]).filter(([f]) => (olSea(f.type) && olProdOf(f.type, true)) || (raOk() && olAsapOf(f.type)));
+const ttAs = (f, i, pd) => raOk() && olAsapOf(f.type) && (pd.includes('a' + i) || !olSea(f.type)); // v482: diasap
 const ttFishNm = t => FISH[t] ? FISH[t].name.replace('Ikan ', '') : t;
 const ttMsg = text => { G.replyQ = G.replyQ || []; G.replyQ.push({ from: 'sarni', text, at: absMin() + 1 }); };
 setTimeout(() => { CONTACTS.sarni = { name: 'Mbok Sarni (Koperasi Mina Biru)', ic: '🧕' }; }, 0);
@@ -11273,7 +11261,6 @@ setTimeout(() => { CONTACTS.sarni = { name: 'Mbok Sarni (Koperasi Mina Biru)', i
 function titipMenu(fromDock) { const O = ttS(), here = sarniHere();
   openMenu('👩‍🍳 Titip Olah ke Koperasi Mina Biru', body => {
     body.append(el('div', { class: 'row' }, sbFace('sarni', fromDock ? 1 : 0), el('div', { class: 'grow', html: `<i>"${fromDock ? 'Wah, oleh akeh, Le! Iwake titipno mbok wae, ben diolah ibu-ibu. Awakmu ngaso.' : 'Titipno wae, Le. Ibu-ibu sing mbelah, nggarami, njemur, mbalik. Awakmu tinggal terima beres.'}"</i>` })));
-    if (!ttOk()) { body.append(el('div', { class: 'sub', html: '🔒 Koperasi menerima titipan dari nelayan yang sudah <b>pernah melaut menginap</b> bareng Pak Darsono.' })); body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); return; }
     body.append(el('div', { class: 'sub', html: `Upah ibu pengolah <b>${rp(TT_UPAH)}</b>/ekor (pindang & diasap ${rp(TT_UPAH_P)}). Lele & belut otomatis diasap. Semua dikerjakan: belah, garami, jemur, balik, tutup terpal saat hujan. Mutu <b>⭐⭐</b>, kadang ⭐⭐⭐. Maks ${TT_MAX} ekor sedang diolah.` }));
     // gudang koperasi
     if (O.gudang.length) { const n = O.gudang.length, soon = Math.min(...O.gudang.map(g => g.until));
@@ -11290,7 +11277,7 @@ function titipMenu(fromDock) { const O = ttS(), here = sarniHere();
     if (!here && !fromDock) { body.append(el('div', { class: 'sub', html: '👩‍🍳 Ibu-ibu pengolah sudah pulang (06:00–17:30). Titip lagi besok pagi.' })); body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); return; }
     if (!list.length) { body.append(el('div', { class: 'empty' }, 'Belum ada ikan laut di cooler. Melaut dulu bareng Pak Darsono!')); body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); return; }
     const cbs = [];
-    for (const [f, i] of list) { const sea = olSea(f.type), ap = olAsapOf(f.type), p = sea ? olProdOf(f.type, true) : ap, canP = OL_PINDANG.includes(f.type);
+    for (const [f, i] of list) { const sea = olSea(f.type), ap = raOk() ? olAsapOf(f.type) : null, p = sea ? olProdOf(f.type, true) : ap, canP = OL_PINDANG.includes(f.type);
       const cb = el('input', { type: 'checkbox' }); cb.onchange = () => { if (cb.checked) pick.push(i); else pick.splice(pick.indexOf(i), 1); upd(); }; cbs.push(cb);
       const row = el('label', { class: 'row' }, cb, el('img', { src: toLoad['f_' + f.type] }), el('div', { class: 'grow', html: `${FISH[f.type].name} ${f.kg.toFixed(1)} kg <span class="sub">segar ${rp(fishPrice(f))} → ${OLAH[p].nm} ±${rp(olPrice({ p, type: f.type, kg: f.kg, q: 2 }))}</span>` }));
       if (canP) { const pb = el('input', { type: 'checkbox' }); pb.onchange = () => { if (pb.checked) pindang.push(i); else pindang.splice(pindang.indexOf(i), 1); upd(); }; row.append(el('span', { class: 'sub', style: 'white-space:nowrap' }, pb, ' pindang')); }
@@ -11347,10 +11334,10 @@ function petiInteract(where) { const L = (ttS().kirim[where] || []); if (!L.leng
     items.push({ y, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, 0, 0, fw, I.height, x - w / 2, y - h, w, h); ctx.restore(); } }); } }; }
 // ---- menu lahan & sandar kapal
 { const _lhm = lhMenu; lhMenu = function () { if (!ttOk()) return _lhm(); openMenu('🐟 Koperasi Mina Biru', body => {
-    body.append(el('div', { class: 'row' }, sbFace('sarni', 0), el('div', { class: 'grow', html: '<i>"Arep njemur dhewe ning lahan sewaan, opo titip diolahke ibu-ibu?"</i>' })));
+    body.append(el('div', { class: 'row' }, sbFace('sarni', 0), el('div', { class: 'grow', html: '<i>"Arep njemur dhewe, opo titip diolahke ibu-ibu?"</i>' })));
     const O = ttS(), info = [ttBusy() ? `⏳ ${ttBusy()} sedang diolah` : '', O.gudang.length ? `📦 ${O.gudang.length} di gudang` : ''].filter(Boolean).join(' · ');
     body.append(el('div', { class: 'big-actions' }, button(`👩‍🍳 Titip olah ke ibu-ibu${info ? ` (${info})` : ''}`, 'green', () => { closeMenu(); setTimeout(() => titipMenu(false), 50); }),
-      button('☀️ Lahan jemur sewaan (olah sendiri)', '', () => { closeMenu(); setTimeout(_lhm, 50); }), button('Tutup', 'orange', closeMenu))); }); }; }
+      button('☀️ Jemuran (olah sendiri)', '', () => { closeMenu(); setTimeout(_lhm, 50); }), ...(kprS().st < 3 ? [button(`🔨 Perbaiki ${KPR[kprN()].nm}`, '', () => { closeMenu(); setTimeout(() => kprMenu(kprN()), 50); })] : []), button('Tutup', 'orange', closeMenu))); }); }; }
 { const _ld = ltDock; ltDock = function (auto) { const was = LT.docking; _ld(auto); if (was) return;
   setTimeout(() => { if (scene === 'sendangbiru' && !menuOpen && ttOk() && sarniHere() && ttList().length && ttBusy() < TT_MAX) titipMenu(true); }, 2200); }; }
 
@@ -11444,10 +11431,10 @@ function asapMenu(id) { const R = olR(id), Rk = RACKS[id], O = olS(), kop = id =
     body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); }); }
 // ---- rumah asap di Sendang Biru (sebelah tungku pindang)
 function asapPuffs(x, y, n, k) { const A = IMG.fx_asap; if (!A) return; const aw = A.width / 4; for (let i = 0; i < n; i++) { const tt = (now * 0.35 + i / n) % 1, f = Math.floor(now * 6 + i) % 4; ctx.save(); ctx.globalAlpha = 0.55 * (1 - tt); ctx.drawImage(A, f * aw, 0, aw, A.height, x - 20 * k + Math.sin(now + i) * 8 * k + (i - n / 2) * 14 * k, y - tt * 70 * k - 30 * k, 44 * k, 44 * k * A.height / aw); ctx.restore(); } }
-{ const _d = lhDraw; lhDraw = function (items) { _d(items); const I = IMG.olah_rumahasap; if (!I || !ttOk()) return; const x = RA_PT[0] * SS, y = RA_PT[1] * SS, h = 180 * sbScale(y) / 0.95, w = h * I.width / I.height, cf = charFilter(), busy = olRackBusy('asap');
+{ const _d = lhDraw; lhDraw = function (items) { _d(items); const I = IMG.olah_rumahasap; if (!I || !raOk()) return; const x = RA_PT[0] * SS, y = RA_PT[1] * SS, h = 180 * sbScale(y) / 0.95, w = h * I.width / I.height, cf = charFilter(), busy = olRackBusy('asap');
   items.push({ y, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, x - w / 2, y - h, w, h); ctx.restore(); if (busy) asapPuffs(x, y - h * 0.82, 3, SS * 1.1); } });
   actMark(x, y - h - 10, y, items); }; }
-{ const _i = lhInteract; lhInteract = function () { if (ttOk() && dist(P.x, P.y, RA_PT[0] * SS, (RA_PT[1] + 20) * SS) < 80 * SS) { const done = olRackDone('asap');
+{ const _i = lhInteract; lhInteract = function () { if (raOk() && dist(P.x, P.y, RA_PT[0] * SS, (RA_PT[1] + 20) * SS) < 80 * SS) { const done = olRackDone('asap');
     hint(`<kbd>E</kbd> 💨 Rumah Asap Koperasi${done ? ' — <b>sudah jadi!</b>' : olRackBusy('asap') ? ' (sedang diasap)' : ''}`); if (hit('e')) asapMenu('asap'); return true; } return _i(); }; }
 // ---- para-para asap kecil di kebun rumah
 { const _d = olKebunDraw; olKebunDraw = function (items) { _d(items); if (!olS().asapKebun) return; const I = IMG.olah_asapkecil; if (!I) return; const x = KB_ASAP[0] * SS, y = KB_ASAP[1] * SS, fw = I.width / 2, h = 175 * SS, w = h * fw / I.height, busy = olRackBusy('asapkebun');
@@ -11693,7 +11680,7 @@ toLoad.bd_pemasok = 'assets/badge/pemasok.webp';
 // =====================================================================
 //  RUMAH PRODUKSI "UD DAMBI MINA" — TAHAP 2A (v484, USULAN_PABRIK.md)
 //  Gudang tua koperasi di Pelabuhan Sendang Biru (tempelan latar gd{1,2,3}_{siang,sore,malam}, kotak PB_BX piksel latar).
-//  Sewa Rp 300.000/28 hari → beli Rp 2,5 jt (setelah 28 hari). Renovasi Mas Tejo: 1 gudang tua → 2 bersih & dicat → 3 papan nama.
+//  v586: tidak disewa lagi, diperbaiki lewat Koperasi Terbengkalai tahap 3. Renovasi Mas Tejo: 1 gudang tua → 2 bersih & dicat → 3 papan nama.
 //  Scene `pabrik` (latar assets/bg/pabrik_dalam.webp): freezer besar (60 ikan, tidak menua), oven pengering (RACKS.oven, 2× cepat,
 //  tanpa matahari), lemari asap modern (RACKS.lemari, 12 ikan, 1,5× cepat, mutu min ⭐⭐), rak gudang produk (80 olahan).
 //  Gambar & skrip: hasil_ai/pabrik/ (gen.sh, gen2.sh, gen3.sh, olah.py).
@@ -11702,7 +11689,7 @@ for (const n of [1, 2, 3]) for (const t of ['siang', 'sore', 'malam']) toLoad[`p
 Object.assign(toLoad, { pabrik_dalam: 'assets/bg/pabrik_dalam.webp', pb_m_freezer: 'assets/pabrik/m_freezer.webp', pb_m_oven: 'assets/pabrik/m_oven.webp', pb_m_asap: 'assets/pabrik/m_asap.webp' });
 for (const p in OLAH) toLoad['pb_ol_' + p] = olIco(p);
 SPR_LAZY.push([/^pb_ol_/, ['pabrik']], [/^pb_gd/, ['sendangbiru']], [/^pb_m_/, ['pabrik']]);
-const PB_BX = [1712, 160, 384, 220], PB_DOOR = [1925, 572], PB_RENT = 300000, PB_BUY = 2500000, PB_FZ = 60, PB_GD = 80;
+const PB_BX = [1712, 160, 384, 220], PB_DOOR = [1925, 572], PB_FZ = 60, PB_GD = 80;
 const PB_MESIN = { freezer: { nm: 'Freezer Besar', pr: 350000, ds: 'Simpan 60 ikan. Ikan tidak menua selama di freezer.', pos: [320, 62, 294, 279], pt: [467, 330] },
   oven: { nm: 'Oven Pengering', pr: 400000, ds: 'Ikan asin/jambal/cumi asin jadi 2× lebih cepat, tanpa matahari, tidak kehujanan, dibalik otomatis. Muat 12.', pos: [712, 62, 272, 279], pt: [850, 345] },
   lemari: { nm: 'Lemari Asap Modern', pr: 450000, ds: 'Mengasap 12 ikan sekaligus, 1,5× lebih cepat, mutu minimal ⭐⭐.', pos: [1082, 0, 261, 341], pt: [1215, 360], img: 'asap' } };
@@ -11715,38 +11702,23 @@ const pbLv = () => pbS().rv || 1;
 const pbSay = t => openMenu('👩‍🍳 Mbok Sarni', body => { body.append(el('div', { class: 'row' }, sbFace('sarni', 0), el('div', { class: 'grow', html: `<i>"${t}"</i>` })), el('div', { class: 'big-actions' }, button('Matur nuwun, Mbok', 'green', closeMenu))); });
 const pbMsg = text => { G.replyQ = G.replyQ || []; G.replyQ.push({ from: 'sarni', text, at: absMin() + 1 }); };
 setInterval(() => { try { if (!G || !G.day) return; const B = pbS();
-  if (!B.intro && pbOpen()) { B.intro = G.day; G.replyQ = G.replyQ || []; G.replyQ.push({ from: 'liong', text: 'Dambi, olahanmu makin rapi. Di ujung Pelabuhan Sendang Biru ada <b>gudang tua koperasi</b> yang lama kosong. Sewa saja, pasang mesin, jadikan rumah produksi. Saya siap ambil hasilnya.', at: absMin() + 1 }); save(); }
+  if (!B.intro && pbOpen()) { B.intro = G.day; G.replyQ = G.replyQ || []; G.replyQ.push({ from: 'liong', text: 'Dambi, olahanmu makin rapi. Di ujung Pelabuhan Sendang Biru ada <b>gudang tua koperasi</b> yang lama kosong. Perbaiki bersama koperasi, pasang mesin, jadikan rumah produksi. Saya siap ambil hasilnya.', at: absMin() + 1 }); save(); }
   if (B.rvTo && G.day >= B.rvT && G.minute >= 8 * 60) { B.rv = B.rvTo; B.rvTo = 0; toast(B.rv === 3 ? '🪧 Papan nama <b>UD Dambi Mina</b> sudah terpasang! Koh Liong membayar olahanmu +5%.' : '🧹 Gudang sudah bersih & dicat. Mas Tejo pamit pulang ke Malang.', 5000); gainXp(40, 'renovasi gudang'); save(); }
-  if (B.rent && !B.own) {
-    if (G.day >= B.due - 3 && B.remind !== B.due && G.day < B.due) { B.remind = B.due; pbMsg(`Le, sewa gudang <b>${rp(PB_RENT)}</b> jatuh tempo hari ke-${B.due}. Siapkan uangnya ya.`); }
-    if (G.day >= B.due && G.minute >= 7 * 60) { if (G.money >= PB_RENT) { G.money -= PB_RENT; B.due += 28; B.late = 0; if (B.locked) { B.locked = 0; toast('🔓 Sewa gudang lunas. Gudang UD Dambi Mina dibuka lagi.', 4000); } else toast(`🏭 Sewa gudang ${rp(PB_RENT)} dibayar otomatis (28 hari).`, 3500); updateHUD(); save(); }
-      else if (!B.late) { B.late = G.day; pbMsg('Le, uang sewa gudang kurang. Ibu tunggu 7 hari ya, setelah itu gudang terpaksa dikunci (barangmu aman di dalam).'); }
-      else if (G.day - B.late >= 7 && !B.locked) { B.locked = 1; pbMsg('Ngapunten, Le. Gudang dikunci dulu sampai sewanya lunas. Mesin & barangmu tetap aman.'); save(); } } }
 } catch (e) { } }, 2500);
 // ---- menu gudang (di depan pintu)
-function pbMenu() { const B = pbS();
+function pbMenu() { const B = pbS(); if (!pbRented()) return kprMenu(3);
   openMenu(`🏭 ${pbLv() >= 3 && pbRented() ? 'UD Dambi Mina' : 'Gudang Tua Koperasi'}`, body => {
     body.append(el('img', { src: `assets/pabrik/gd${pbRented() ? pbLv() : 1}_siang.webp`, style: 'display:block;margin:2px auto 6px;height:120px;max-width:100%;object-fit:contain' }));
-    if (!pbRented()) {
-      body.append(el('div', { html: `Gudang koperasi yang lama kosong. Bisa disewa jadi <b>rumah produksi olahan ikan</b>: pasang mesin, simpan stok, olah lebih banyak tanpa tergantung matahari.<div class="sub">Sewa <b>${rp(PB_RENT)}</b> per 28 hari (dipotong otomatis). Setelah 28 hari boleh dibeli <b>${rp(PB_BUY)}</b>.</div>` }));
-      if (!pbOpen()) { const ol = statOf().olah || 0; body.append(el('div', { class: 'dlg-req', html: `🔒 Syarat: sudah mengolah 30 ikan (${Math.min(ol, 30)}/30) & Koh Liong ${fIc('liong')}3 (${fHearts('liong')}/3).` })); }
-      body.append(el('div', { class: 'big-actions' }, button(`🔑 Sewa (${rp(PB_RENT)})`, 'green', () => { if (G.money < PB_RENT) return toast('Uangnya kurang.');
-        G.money -= PB_RENT; Object.assign(B, { rent: G.day, due: G.day + 28, rv: B.rv || 1 }); updateHUD(); sfx('coin'); gainXp(30, 'sewa gudang'); closeMenu();
-        setTimeout(() => pbSay('Iki kuncine, Le. Gudange wis suwe kosong, rodo reged. Nek arep dirapikan, Mas Tejo tukang saka Malang iso dipanggil. Mugo-mugo laris!'), 80); save(); }, !pbOpen() || G.money < PB_RENT),
-        button('Tutup', 'orange', closeMenu))); return; }
     const rows = [];
-    rows.push(B.own ? '🏠 <b>Milik sendiri</b>, tidak bayar sewa lagi.' : `🔑 Disewa sejak hari ${B.rent} · sewa berikutnya hari <b>${B.due}</b> (${rp(PB_RENT)})${B.late ? ` · <b style="color:#c0392b">telat, ${B.locked ? 'DIKUNCI' : 'tenggang sampai hari ' + (B.late + 7)}</b>` : ''}`);
+    rows.push('🏠 <b>Hak pakai selamanya</b> dari koperasi, tanpa sewa.');
     rows.push(`🧰 Mesin: ${Object.keys(PB_MESIN).map(k => (B.m[k] ? '✅ ' : '▫️ ') + PB_MESIN[k].nm).join(' · ')}`);
     rows.push(`🧊 Freezer ${B.fz.length}/${B.m.freezer ? PB_FZ : 0} ikan · 📦 Gudang produk ${B.gd.length}/${PB_GD}`);
     body.append(el('div', { class: 'sub', html: rows.join('<br>') }));
     if (B.rvTo) body.append(el('div', { class: 'dlg-req', html: `🚧 Mas Tejo sedang ${B.rvTo === 2 ? 'membersihkan & mengecat gudang' : 'memasang papan nama'}. Selesai hari <b>${B.rvT}</b> jam 08:00.` }));
     const acts = [];
     if (!pbLocked()) acts.push(button('🚪 Masuk', 'green', () => { closeMenu(); pbEnter(); }));
-    if (!B.rvTo && pbLv() === 1) acts.push(button('🧹 Bersihkan & cat (Rp 400.000, 2 hari)', '', () => pbRenov(2, 400000, 2), G.money < 400000));
-    if (!B.rvTo && pbLv() === 2) acts.push(button('🪧 Papan nama "UD Dambi Mina" (Rp 300.000, 1 hari)', '', () => pbRenov(3, 300000, 1), G.money < 300000));
-    if (!B.own && B.rent && G.day - B.rent >= 28) acts.push(button(`🏠 Beli gudang (${rp(PB_BUY)})`, 'orange', () => { if (G.money < PB_BUY) return toast('Uangnya belum cukup.');
-      G.money -= PB_BUY; B.own = G.day; B.locked = 0; B.late = 0; updateHUD(); sfx('coin'); gainXp(120, 'beli gudang'); closeMenu(); toast('🏠 Gudang resmi <b>milikmu</b>! Tidak perlu bayar sewa lagi.', 5000); save(); }, G.money < PB_BUY));
-    if (pbLocked() && G.money >= PB_RENT) acts.push(button(`💰 Lunasi sewa (${rp(PB_RENT)})`, 'green', () => { G.money -= PB_RENT; B.due = G.day + 28; B.late = 0; B.locked = 0; updateHUD(); closeMenu(); toast('🔓 Sewa lunas, gudang dibuka.', 3000); save(); }));
+    if (!B.rvTo && pbLv() === 1) acts.push(button('🧹 Panggil Tejo Karya: bersihkan & cat (Rp 400.000, 2 hari)', '', () => pbRenov(2, 400000, 2), G.money < 400000));
+    if (!B.rvTo && pbLv() === 2) acts.push(button('🪧 Panggil Tejo Karya: papan nama "UD Dambi Mina" (Rp 300.000, 1 hari)', '', () => pbRenov(3, 300000, 1), G.money < 300000));
     body.append(el('div', { class: 'big-actions' }, ...acts, button('Tutup', 'orange', closeMenu))); }); }
 function pbRenov(to, cost, days) { const B = pbS(); if (G.money < cost) return toast('Uangnya kurang.');
   G.money -= cost; B.rvTo = to; B.rvT = G.day + days; updateHUD(); sfx('coin'); closeMenu();
@@ -11756,7 +11728,7 @@ function pbOutDraw() { const B = pbS(), lv = pbRented() ? pbLv() : 1, k = `pb_gd
   const im = IMG[k + 'siang']; drawTOD(k + 'siang', k + 'sore', k + 'malam', 0, 0, im.width, im.height, PB_BX[0] * SS, PB_BX[1] * SS, PB_BX[2] * SS, PB_BX[3] * SS);
   if (B.rvTo) { const x = (PB_BX[0] + PB_BX[2] / 2) * SS, y = (PB_BX[1] + PB_BX[3] - 20) * SS; asapPuffs(x - 60 * SS, y, 2, SS * 0.7); if (now % 1.2 < 0.12) sfx('step'); label('🚧 sedang direnovasi', x, (PB_BX[1] + 40) * SS, 12, '#ffe08a'); } }
 { const _d = lhDraw; lhDraw = function (items) { _d(items); const x = PB_DOOR[0] * SS, y = PB_DOOR[1] * SS; actMark(x, y - 70 * SS, y, items);
-    if (dist(P.x, P.y, x, y) < 140 * SS) items.push({ y: y - 30 * SS, d: () => label(pbRented() ? (pbLv() >= 3 ? '🏭 UD Dambi Mina' : '🏭 Gudang (disewa)') : '🏚️ Gudang tua koperasi', x, y - 52 * SS, 12, '#ffe9b8') }); }; }
+    if (dist(P.x, P.y, x, y) < 140 * SS) items.push({ y: y - 30 * SS, d: () => label(pbRented() ? (pbLv() >= 3 ? '🏭 UD Dambi Mina' : '🏭 Gudang produksi') : '🏚️ Gudang tua koperasi', x, y - 52 * SS, 12, '#ffe9b8') }); }; }
 { const _i = lhInteract; lhInteract = function () { if (dist(P.x, P.y, PB_DOOR[0] * SS, PB_DOOR[1] * SS) < 55 * SS) {
     hint(pbRented() ? `<kbd>E</kbd> 🏭 ${pbLv() >= 3 ? '<b>UD Dambi Mina</b>' : 'Gudang produksi'}${pbLocked() ? ' (dikunci)' : ''}` : '<kbd>E</kbd> 🏚️ Gudang tua koperasi'); if (hit('e')) pbMenu(); return true; } return _i(); }; }
 // ---- ruang dalam (scene pabrik)
@@ -12918,7 +12890,7 @@ function kcPetInteract(s, inHome) { const C = kbS().cat; if (dist(P.x, P.y, s.x 
 toLoad.rn_payung = 'assets/extra/payung.webp?p2';
 for (let i = 12; i <= 16; i++) { toLoad['nd_walk' + i] = `assets/npc/walk_daerah${i}.webp?t3`; WALKSHEET[45 + i] = ['nd_walk' + i, 10]; } // 57 jas hujan biru, 58 ponco pink, 59 nelayan jas kuning, 60 petani caping, 61 anak main hujan
 const RAIN_COAT = { 57: 1, 58: 1, 59: 1, 60: 1, 61: 1 };
-const RN_INDOOR = /^(rumah|kos|klinik|tokopancing|tokobuku|distro|showroom|minimarket|pabrik|homestay|tenda|warung|kafe|penyetan|selam|title|laut)$/;
+const RN_INDOOR = /^(rumah|kos|klinik|tokopancing|tokobuku|distro|showroom|minimarket|kontrak|pabrik|homestay|tenda|warung|kafe|penyetan|selam|title|laut)$/;
 const rnOut = () => !RN_INDOOR.test(scene);
 const rnHash = v => { const s = Math.sin(v * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
 const rnS = () => (G.rn = G.rn || { payung: 0, jas: 0, warn: 0 });
@@ -13044,7 +13016,7 @@ function bjSiapkan() { const B = G && bjS(); if (!B || (!B.topi && !B.kostum)) r
 // v572: topi berlapis per arah (permintaan pemilik: harus menyatu, wajah tetap). Lembar assets/baju/topi_lapis.webp (hasil_ai/topi_rapi/lapis.py), sel 200×190:
 // kolom 0-2 rambut (depan, kanan, belakang) yang dipasang DI BELAKANG piksel asli, 3-5 topinya. Titik kepala frame 0 lembar jalan = BJ_REF.
 const BJ_HAT = { caping: 0, rimba: 1, kupluk: 2, iket: 3, koboi: 4, bunga: 5, helm: 6, pet: 7, kupluk2: 8, mahkota: 9, k_hijau: 10, k_ungu: 11, k_iket: 12 }, BJ_REF = [[64, 6], [78.5, 3], [65.5, 2]];
-const bjArah = a => BJ_LB[a] ? BJ_LB[a].d : /gondang|sitrod|belut/.test(a) ? 1 : /_up/.test(a) ? 2 : /_(left|right)|cast|reel|catch|sit$/.test(a) ? 1 : 0;
+const bjArah = a => BJ_LB[a] ? BJ_LB[a].d : /gondang|sitrod|belut|angkut/.test(a) ? 1 : /_up/.test(a) ? 2 : /_(left|right)|cast|reel|catch|sit$/.test(a) ? 1 : 0;
 function bjLapis(g, kol, anim, topi, cx, top, u, clip, im = IMG.bj_lapis, d = bjArah(anim)) { const r = BJ_HAT[topi]; if (r === undefined || !im || im.ph) return false;
   const [rx, ry] = BJ_REF[d]; g.save(); if (clip) { g.beginPath(); g.rect(...clip); g.clip(); g.globalCompositeOperation = 'destination-over'; }
   g.translate(cx, top); if (/_left|^pel_l/.test(anim)) g.scale(-1, 1); g.drawImage(im, (kol + d) * 200, r * 190, 200, 190, -(rx + 30) * u, -(ry + 50) * u, 200 * u, 190 * u); g.restore(); return true; }
@@ -13074,11 +13046,11 @@ const BJ_ORIG = {}, BJ_DONE = {}; let bjTint = null;
 // v572: topi lain dulu ditempel di atas topi asli Dambi (dobel, menutupi mata dari samping). Sekarang topi asli dihapus dari lembarnya:
 // bagian kepala jadi rambut, lidah topi & kacamata jadi transparan. BJ_KEP[kunci][frame] = {cx, top, w, bot} letak kepala yang sebenarnya.
 // v584: semua lembar gaya Dambi ikut topi, warna & kostum. d = arah kepala (0 depan, 1 samping kanan, 2 belakang), topi = skala kepala terhadap lembar jalan, lewat = frame tanpa topi. Lembar baru: tambah di sini.
-const BJ_KEP = {}, BJ_BISA = /^b_(idle|walk_\w+|run_\w+|wave|cast|reel|catch|ngemil|sit|sitrod|gondang|belut|belut2)(_r\d)?$/; // senter kepala (nyuluh, _lamp) tetap topi asli
+const BJ_KEP = {}, BJ_BISA = /^b_(idle|walk_\w+|run_\w+|wave|cast|reel|catch|ngemil|sit|sitrod|gondang|belut|belut2|angkut)(_r\d)?$/; // senter kepala (nyuluh, _lamp) tetap topi asli
 const BJ_LB = { bambi_camp_hd: { w: 295, h: 377, n: 12, d: 1, topi: 1.8, dagu: 50, kx: 26, lewat: [10], dd: { 11: 0 } }, bambi_kursi: { w: 200, h: 220, n: 4, d: 0, topi: 1 }, bambi_kupat: { w: 200, h: 220, n: 4, d: 0, topi: 1, nampan: 1 }, bambi_makan: { w: 200, h: 220, n: 5, d: 0, topi: 1, nampan: 1 }, bambi_ulur: { w: 300, h: 250, n: 4, d: 1, topi: 1 }, bambi_cumi: { w: 360, h: 300, n: 4, d: 1, topi: 1 },
   td_gitar: { w: 200, h: 220, n: 2, d: 0, topi: 1, krem: 0.5 }, kt_bambi: { w: 200, h: 260, n: 4, d: 1, topi: 1, kx0: 34 }, bambi_masak: { w: 180, h: 290, n: 4, d: 2, topi: 1 }, bambi_kuda: { w: 340, h: 240, n: 4, d: 1, topi: 0.6, pad: 7 } };
 for (const k in PELHD) BJ_LB[k] = { ...PELHD[k], d: /_u/.test(k) ? 2 : /_(r|l)/.test(k) ? 1 : 0, topi: k === 'pel_d' ? 1.06 : 1.14, nampan: /pelb_|serve/.test(k) };
-const BJ_U = { b_belut2: 0.87, b_sit: 1.25 }, BJ_KOTAK = { b_gondang: { 0: [42, 18, 173, 73, 76, 91], 1: [43, 18, 171, 74, 76, 91], 2: [87, 22, 214, 79, 122, 92], 3: [92, 26, 213, 94], 4: [55, 20, 187, 76, 88, 91], 5: [57, 20, 185, 76, 90, 91], 6: [64, 48, 193, 103, 100, 120], 7: [32, 16, 164, 74, 66, 89] }, b_belut2: { 0: [95, 40, 190, 97], 1: [98, 26, 192, 92], 2: [95, 18, 183, 83], 5: [96, 10, 186, 85] }, b_sitrod: { 1: [26, 20, 146, 88] }, bambi_camp_hd: { 0: [40, 8, 255, 114], 5: [25, 8, 255, 116], 9: [14, 8, 225, 117] } }; // topi yang warnanya menempel ke kaos/joran: daerah cari dibatasi
+const BJ_U = { b_belut2: 0.87, b_angkut: 0.88, b_sit: 1.25 }, BJ_KOTAK = { b_angkut: { 0: [90, 74, 175, 129] }, b_gondang: { 0: [42, 18, 173, 73, 76, 91], 1: [43, 18, 171, 74, 76, 91], 2: [87, 22, 214, 79, 122, 92], 3: [92, 26, 213, 94], 4: [55, 20, 187, 76, 88, 91], 5: [57, 20, 185, 76, 90, 91], 6: [64, 48, 193, 103, 100, 120], 7: [32, 16, 164, 74, 66, 89] }, b_belut2: { 0: [95, 40, 190, 97], 1: [98, 26, 192, 92], 2: [95, 18, 183, 83], 5: [96, 10, 186, 85] }, b_sitrod: { 1: [26, 20, 146, 88] }, bambi_camp_hd: { 0: [40, 8, 255, 114], 5: [25, 8, 255, 116], 9: [14, 8, 225, 117] } }; // topi yang warnanya menempel ke kaos/joran: daerah cari dibatasi
 const bjLembar = k => BJ_LB[k] || (BJ_BISA.test(k) && !/_lamp/.test(k) ? SPR[bjKepKey(k).slice(2)] : null), BJ_KUNCI = /^(b_|bambi_|pel_|pelb_|kt_bambi$|td_gitar$|hammock_bambi$)/;
 // kostum di pose selain jalan/lari: jaket = warna kaos & rompi [hue, sat, terang], topi lapis yang sama dengan kostumnya
 const BJ_GAYA = { pangsi: { j: [230, 0.06, 0.17], topi: 'iket' }, pendaki: { j: [26, 0.9, 0.5], topi: 'k_hijau' }, nelayan: { j: [214, 0.4, 0.42], topi: 'k_iket' }, kembar: { j: [216, 0.45, 0.5], topi: 'k_hijau' }, kunang: { j: [166, 0.62, 0.45], topi: 'k_ungu' } };
@@ -15015,6 +14987,166 @@ ctBedulUpdate = (o => function (dt) { o(dt); mnyKemah(dt); })(ctBedulUpdate); ct
 kayakStart = (o => function () { KY.mny = null; MNY.daun = []; o(); })(kayakStart); kayakReturn = (o => function (a) { KY.mny = null; MNY.daun = []; o(a); })(kayakReturn);
 { const _rr = rqRows; rqRows = function (body, where) { if (where === 'kemah' && scene === 'bedul') { const B = bakau(); body.append(el('div', { class: 'row' }, el('img', { src: 'assets/camp/kotakmakan.webp', style: 'width:48px;height:48px' }), el('div', { class: 'grow', html: `<b>Kotak Makan Rapat</b>${B.kotak ? ' ✅' : ''}<div class="sub">Camilan di kemah Bedul aman dari monyet.</div>` }),
   B.kotak ? el('b', {}, 'Sudah punya') : button(`Beli ${rp(35000)}`, 'orange', () => { if (G.money < 35000) return toast('💸 Uangnya kurang.', 1800); G.money -= 35000; B.kotak = 1; sfx('coin'); updateHUD(); save(); menuRefresh && menuRefresh(); }, G.money < 35000))); } return _rr(body, where); }; }
+// =====================================================================
+//  KOPERASI TERBENGKALAI + KANTOR KONSTRUKSI "TEJO KARYA" (v586, USULAN_RENOVASI_OLAHAN.md)
+//  Ide pemilik: area pengasinan & pengasapan tidak disewa, tapi diperbaiki Dambi: bersihkan puing → kumpulkan bahan → bayar tukang.
+//  G.kop {st 0–3 tahap selesai, mulai, b{tahap: [puing]}, setor{bahan}, on {n, t}, syukur}, bahan di tangan G.bhn.
+//  Tahap 1 jemuran (lhOn), 2 rumah asap (raOk), 3 gudang produksi (G.pabrik.own). Tidak ada sewa lagi.
+//  Kantor: scene `kontrak`, ruko merah di kiri SerbaMart Jalan Kawi (Senin–Sabtu 07:00–17:00): toko bahan + Papan Proyek.
+//  Gambar & skrip: hasil_ai/koperasi/ (gen.sh, olah.py). Awalan fungsi: kpr (koperasi), kjt (kantor), bhn (bahan).
+// =====================================================================
+const BHN = { bambu: ['Bambu', 4000, 'kebun bambu Lembur Saguling'], tali: ['Tali Tambang', 6000, 'Pelabuhan Sendang Biru & Susur Pantai'], kayu: ['Kayu', 8000, 'Hutan Pinus & Susur Pantai (kayu hanyut)'], batu: ['Batu Kali', 5000, 'tepi sungai Hutan Pinus'], genteng: ['Genteng', 6000, ''], semen: ['Semen', 25000, ''], cat: ['Cat', 30000, ''] };
+const KPR = [null,
+  { nm: 'Jemuran Ikan Asin', uang: 150000, hari: 1, b: { bambu: 12, tali: 6 }, puing: [[1530, 600, 0], [1592, 655, 5], [1665, 700, 2], [1800, 690, 0], [1868, 640, 1]], dapat: 'jemuran 20 ekor, tungku pindang, dan ibu pengolah', img: 'assets/kontrak/jemur_siang.webp' },
+  { nm: 'Rumah Asap', uang: 300000, hari: 2, b: { kayu: 10, batu: 12, genteng: 8 }, puing: [[2165, 668, 3], [2200, 720, 1], [2242, 625, 3], [2275, 690, 5]], dapat: 'rumah asap 10 ekor, bisa dijaga Mbok Sarni', img: 'assets/kontrak/ra_rusak.webp' },
+  { nm: 'Gudang Produksi', uang: 1500000, hari: 3, b: { kayu: 15, semen: 10, cat: 4 }, puing: [[1845, 620, 4], [1905, 672, 1], [1965, 615, 4], [2010, 680, 3], [1950, 728, 2]], dapat: 'gudang bersih milik Dambi, siap dipasangi mesin', img: 'assets/pabrik/gd1_siang.webp' }];
+const BHN_PT = { lembur: [['bambu', 1290, 712], ['bambu', 1470, 628], ['bambu', 1655, 720], ['bambu', 1840, 640], ['bambu', 2035, 712], ['bambu', 2200, 630]],
+  hutan: [['kayu', 420, 330], ['kayu', 690, 720], ['kayu', 1010, 720], ['kayu', 460, 690], ['batu', 1255, 352], ['batu', 1205, 600], ['batu', 1150, 702], ['batu', 1325, 692]],
+  susur: [['kayu', 260, 640], ['kayu', 760, 655], ['tali', 1200, 662], ['kayu', 1400, 650], ['tali', 2260, 655]],
+  sendangbiru: [['tali', 250, 705], ['tali', 720, 715], ['tali', 1180, 710], ['tali', 1390, 640]] };
+const BHN_N = { bambu: 3, kayu: 2, batu: 3, tali: 1 };
+let KPA = null;
+const bhnS = () => (G.bhn = G.bhn || {}), bhnImg = k => `assets/kontrak/bh_${k}.webp`;
+function kprS() { if (G.kop) return G.kop; const O = G.olah || {}, L = O.lahan || {}, B = G.pabrik || {}, r = O.r || {}, isi = q => !!(q && q.items && q.items.length); // simpanan lama: yang sudah pernah memakai tidak mengulang
+  const st = B.own || B.rent ? 3 : L.days || L.since || (O.titip || []).length || (O.gudang || []).length || (O.kq || []).length || isi(r.lahan) || isi(r.asap) || ((sbS().nights || 0) >= 1 && ((statOf() || {}).olah || 0) > 0) ? 2 : 0;
+  G.kop = { st, b: {}, setor: {} }; if (st) { G.kop.mulai = G.day; G.kop.syukur = st >= 3 ? 1 : 0; }
+  if (B.own) { G.money += 1000000; setTimeout(() => toast('🏭 Gudang Sendang Biru sekarang hak pakai dari koperasi. Karena dulu sudah kamu beli, koperasi mengembalikan <b>Rp 1.000.000</b>.', 6500), 3000); }
+  if (B.rent && !B.own) { B.own = G.day; B.late = 0; B.locked = 0; setTimeout(() => toast('🏭 Kabar baik! Gudang Sendang Biru <b>tidak perlu disewa lagi</b>, jadi hak pakai Dambi selamanya.', 6000), 3000); }
+  return G.kop; }
+const kprBuka = () => sbOpen() && (sbS().nights || 0) >= 1, kprBisa = n => n < 3 ? kprBuka() : kprBuka() && pbOpen(), kprN = () => Math.min(3, kprS().st + 1);
+const kprPuing = n => { const K = kprS(), D = K.b[n] || []; return K.st >= n || (K.on && K.on.n === n) ? [] : KPR[n].puing.map((p, i) => ({ i, x: p[0], y: p[1], f: p[2] })).filter(p => !D.includes(p.i)); };
+const kprSetor = (n, k) => Math.min(KPR[n].b[k], ((kprS().setor[n] || {})[k]) || 0), kprBahanOk = n => Object.keys(KPR[n].b).every(k => kprSetor(n, k) >= KPR[n].b[k]), kprSiap = n => !kprPuing(n).length && kprBahanOk(n);
+const bhnKurang = k => { const K = kprS(), n = kprN(); if (!K.mulai || K.st >= 3 || K.on || !kprBisa(n) || !KPR[n].b[k]) return 0; return Math.max(0, KPR[n].b[k] - kprSetor(n, k) - (bhnS()[k] || 0)); };
+// ---- bahan tergeletak: hanya muncul selama masih dibutuhkan
+function bhnToday() { const K = kprS(); if (!K.ambil || K.ambil.d !== G.day) K.ambil = { d: G.day, s: [] }; return K.ambil.s; }
+function bhnSpots(sc) { const L = BHN_PT[sc]; if (!L || !G || !G.day) return []; const T = bhnToday(); return L.map(([k, x, y], i) => ({ i, k, x: x * SS, y: y * SS, id: sc + i })).filter(s => bhnKurang(s.k) > 0 && !T.includes(s.id) && hash01(G.day * 5.1 + s.i * 3.7 + sc.length * 2.3) < 0.7); }
+// bahan didahulukan dari petunjuk lain di titik itu (pungut kayu bakar, ngobrol): begitu diambil, titiknya kosong lagi
+function bhnDekat() { if (menuOpen || fadeTo || nap || HOLD || camp.sit || camp.cook || ujang.dlg || !BHN_PT[scene]) return null; const s = bhnSpots(scene).map(s => ({ ...s, d: dist(P.x, P.y, s.x, s.y) })).sort((a, b) => a.d - b.d)[0]; return s && s.d < 42 ? s : null; }
+function bhnAmbil(s) { const B = BHN[s.k], n = Math.min(BHN_N[s.k], bhnKurang(s.k)); bhnS()[s.k] = (bhnS()[s.k] || 0) + n; bhnToday().push(s.id); sfx('pop'); energyAdd(-2); pickGot(bhnImg(s.k), n); const r = bhnKurang(s.k); toast(`${icoH(bhnImg(s.k))} +${n} <b>${B[0]}</b>. ${r ? `Masih kurang ${r}.` : 'Sudah cukup! Setor ke Mbok Sarni.'}`, 2600); }
+const bhnWrap = f => function (dt) { const s = bhnDekat(); if (s && hit('e')) { bhnAmbil(s); return f(dt); } const r = f(dt); if (s && !menuOpen) hint(`<kbd>E</kbd> Ambil ${icoH(bhnImg(s.k))} ${BHN[s.k][0]} untuk koperasi`); return r; };
+lemburUpdate = bhnWrap(lemburUpdate); hutanUpdate = bhnWrap(hutanUpdate); susurUpdate = bhnWrap(susurUpdate);
+{ const _d = drawPlayer; drawPlayer = function (scale) { const L = BHN_PT[scene] ? bhnSpots(scene) : []; if (!L.length) return _d(scale);
+  const g = s => { const im = IMG['kpr_bh_' + s.k]; if (!im || !(im.width > 1)) return; const z = 42 * clamp(scale, 0.45, 1.1); shadow(s.x, s.y + 2, z * 0.42); ctx.drawImage(im, s.x - z / 2, s.y - z + 4, z, z); drawKilau(s.x + z * 0.3, s.y - z, s.i * 2, 16); };
+  for (const s of L) if (s.y <= P.y) g(s); _d(scale); for (const s of L) if (s.y > P.y) g(s); }; }
+// ---- bersih-bersih puing: Dambi membungkuk → mengangkat → memanggul → menyeka keringat
+SPR.angkut = { w: 240, h: 257, n: 4, ax: 120, k: 2.7128 };
+function kprBersih(p, n) { if ((G.energy || 0) < 3) return toast('⚡ Dambi terlalu lelah untuk mengangkat puing. Makan atau istirahat dulu.'); KPA = { t: 0, p, n, s: 0 }; P.flip = p.x * SS < P.x; hint(null); sfx('pop'); }
+function kprBersihUpdate(dt) { const A = KPA; A.t += dt; P.moving = false; if (A.s < 1 && A.t > 0.7) { A.s = 1; sfx('stepwood'); } if (A.s < 2 && A.t > 1.5) { A.s = 2; sfx('stepwood'); const K = kprS(); (K.b[A.n] = K.b[A.n] || []).push(A.p.i); }
+  if (A.t < 3) return; KPA = null; energyAdd(-3); advanceTime(10); gainXp(6, 'bersih-bersih'); const r = kprPuing(A.n).length, bonus = A.p.f === 2 ? 'tali' : A.p.f === 1 || A.p.f === 5 ? 'kayu' : null, dpt = bonus && bhnKurang(bonus) > 0;
+  if (dpt) { bhnS()[bonus] = (bhnS()[bonus] || 0) + 1; pickGot(bhnImg(bonus), 1); }
+  toast(r ? `🧹 Satu tumpukan beres, tinggal <b>${r}</b> lagi.${dpt ? ` Dapat 1 ${BHN[bonus][0].toLowerCase()} yang masih bagus!` : ''}` : `✅ <b>${KPR[A.n].nm}</b> sudah bersih dari puing!${kprBahanOk(A.n) ? ' Tinggal panggil Mas Tejo.' : ' Sekarang kumpulkan bahannya.'}`, 3200); save(); }
+{ const _u = bhnWrap(sendangbiruUpdate); sendangbiruUpdate = function (dt) { if (KPA && !menuOpen) { ambientUpdate(dt, 'sendangbiru'); windUpdate(dt, 'leaf'); hint(null); return kprBersihUpdate(dt); } return _u(dt); }; }
+{ const _d = drawPlayer; drawPlayer = function (scale) { if (!KPA || scene !== 'sendangbiru') return _d(scale); const t = KPA.t, f = t < 0.7 ? 0 : t < 1.5 ? 1 : t < 2.3 ? 2 : 3; shadow(P.x, P.y, 20 * scale); drawChar('angkut', f, P.x, P.y + (f === 2 ? -Math.abs(Math.sin(t * 9)) * 2 : 0), scale, !!P.flip); }; }
+// ---- cerita & papan perbaikan
+function kprCerita() { const K = kprS(); closeMenu();
+  narrate('🏚️ Koperasi Mina Biru', [['sr', 2, 'Kowe bocah sing melu Pak Darsono melaut sewengi kae, yo Le? Aku Mbok Sarni. Biyen koperasi iki rame, ibu-ibu njemur iwak karo ngguyu bareng.'],
+    ['n', 0, 'Lalu ombak besar datang. Jemuran patah, atap rumah asap terbang, gudang ditinggal kosong. Sekarang tinggal Mbok Sarni yang menyapu halamannya tiap pagi.'],
+    ['b', 2, 'Sayang banget, Mbok. Padahal ikan di sini melimpah.'],
+    ['sr', 0, 'Nek awakmu gelem ndandani, panggonan iki oleh mbok enggo sak lawase. Ora usah mbayar sewa. Koperasi mung pengin urip maneh.'],
+    ['b', 1, 'Siap, Mbok! Aku bersihin puingnya, aku cari bahannya. Tukangnya aku panggil Mas Tejo dari Malang.'],
+    ['sr', 1, 'Alhamdulillah… Mbok melu mbantu sak isone, Le.']], () => { K.mulai = G.day; toast('🔨 <b>Misi: hidupkan lagi Koperasi Mina Biru!</b> Mulai dari jemuran: bersihkan puing, kumpulkan bambu & tali.', 5500); save(); setTimeout(() => { if (!menuOpen) kprMenu(1); }, 500); }); }
+function kprMenu(n) { const K = kprS(), T = KPR[n], lalu = n > K.st + 1;
+  openMenu(`🔨 Perbaiki: ${T.nm}`, body => {
+    body.append(el('img', { src: T.img, style: 'display:block;margin:2px auto 6px;height:112px;max-width:100%;object-fit:contain' }));
+    const tutup = () => body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu)));
+    if (!kprBuka()) { body.append(el('div', { html: `Tempat ini dulu milik Koperasi Mina Biru, sekarang rusak dan kosong.<div class="dlg-req">🔒 Kenalan dulu dengan kehidupan nelayan: <b>melaut menginap</b> bersama Pak Darsono (berangkat 14:00–16:30).</div>` })); return tutup(); }
+    if (!K.mulai) { body.append(el('div', { html: 'Tempat ini dulu ramai, sekarang rusak dan kosong. Mbok Sarni pasti tahu ceritanya.' })); body.append(el('div', { class: 'big-actions' }, button('💬 Dengarkan Mbok Sarni', 'green', () => { if (!sarniHere()) return toast('Mbok Sarni ada jam 06:00–17:30.'); kprCerita(); }), button('Nanti dulu', 'orange', closeMenu))); return; }
+    if (lalu) { body.append(el('div', { class: 'dlg-req', html: `🔒 Selesaikan dulu: <b>${KPR[K.st + 1].nm}</b>.` })); return tutup(); }
+    if (n === 3 && !pbOpen()) { const ol = statOf().olah || 0; body.append(el('div', { class: 'dlg-req', html: `🔒 Koperasi mau yakin dulu usahanya jalan: sudah mengolah 30 ikan (${Math.min(ol, 30)}/30) & Koh Liong ${fIc('liong')}3 (${fHearts('liong')}/3).` })); return tutup(); }
+    if (K.on) { body.append(el('div', { class: 'dlg-req', html: `🚧 Mas Tejo dan tukangnya sedang bekerja. Selesai <b>hari ke-${K.on.t}</b> jam 08:00.` })); return tutup(); }
+    const P0 = kprPuing(n).length, all = T.puing.length, H = bhnS();
+    body.append(el('div', { class: 'sub', html: `Hasilnya: <b>${T.dapat}</b>. Tanpa sewa, selamanya.` }));
+    body.append(el('div', { class: 'row', html: `<div class="grow">${P0 ? '⬜' : '✅'} <b>1. Bersihkan puing</b> ${all - P0}/${all}<div class="sub">Dekati tumpukan puing di sekitar sini.</div></div>` }));
+    body.append(el('div', { class: 'row', html: `<div class="grow">${kprBahanOk(n) ? '✅' : '⬜'} <b>2. Kumpulkan bahan</b></div>` }));
+    for (const k in T.b) { const d = kprSetor(n, k), pny = H[k] || 0, B = BHN[k]; body.append(el('div', { class: 'row' }, el('img', { src: bhnImg(k) }), el('div', { class: 'grow', html: `<b>${B[0]}</b> ${d}/${T.b[k]}${d >= T.b[k] ? ' ✅' : pny ? ` · dibawa ${pny}` : ''}<div class="sub">${B[2] ? `Cari di ${B[2]}, atau beli ${rp(B[1])}` : `Beli ${rp(B[1])}`} di kantor Tejo Karya, Jalan Kawi</div>` }))); }
+    body.append(el('div', { class: 'row', html: `<div class="grow">⬜ <b>3. Panggil Mas Tejo</b> · ongkos tukang ${rp(T.uang)} · ${T.hari} hari</div>` }));
+    const bawa = Object.keys(T.b).some(k => (H[k] || 0) > 0 && kprSetor(n, k) < T.b[k]), acts = [];
+    if (bawa) acts.push(button('📦 Setor semua bahan', 'green', () => { const S = (K.setor[n] = K.setor[n] || {}); let j = 0; for (const k in T.b) { const q = Math.min(H[k] || 0, T.b[k] - kprSetor(n, k)); if (q > 0) { S[k] = (S[k] || 0) + q; H[k] -= q; j += q; } } sfx('catch'); toast(`📦 ${j} bahan disetor.`, 2200); save(); menuRefresh && menuRefresh(); }));
+    acts.push(button(`🔨 Panggil Mas Tejo (${rp(T.uang)})`, kprSiap(n) ? 'green' : '', () => kprMulai(n), !kprSiap(n) || G.money < T.uang));
+    body.append(el('div', { class: 'big-actions' }, ...acts)); if (kprSiap(n) && G.money < T.uang) body.append(el('div', { class: 'sub', html: `💰 Uangnya kurang ${rp(T.uang - G.money)}.` })); tutup(); }); }
+function kprMulai(n) { const K = kprS(), T = KPR[n]; if (K.on || !kprSiap(n) || G.money < T.uang) return; G.money -= T.uang; K.on = { n, t: G.day + T.hari }; updateHUD(); sfx('coin'); gainXp(40, 'membangun'); closeMenu();
+  toast(`🔨 <b>Mas Tejo:</b> "Siap, Mas! Tukang saya langsung berangkat." Selesai <b>hari ke-${K.on.t}</b>.`, 4800); save(); }
+function kprTick() { if (!G || !G.day || scene === 'title') return; const K = kprS();
+  if (!K.ann && K.st < 1 && kprBuka()) { K.ann = 1; ttMsg('Le, aku Mbok Sarni, tukang nyapu koperasi. Jemuran lan rumah asap ning Pelabuhan Sendang Biru wis suwe rusak. Nek sempat, mampiro yo. Mbok pengin crito.'); }
+  if (!K.ann3 && K.st === 2 && !K.on && kprBisa(3)) { K.ann3 = 1; ttMsg('Le, olahanmu wis akeh. Saiki gudang tuwa ning mburi iso didandani. Mampir mrene, tak tuduhi sing dibutuhke.'); }
+  if (K.on && (G.day > K.on.t || (G.day === K.on.t && G.minute >= 480))) { const n = K.on.n, T = KPR[n]; K.on = null; K.st = Math.max(K.st, n); if (n === 3) { const B = pbS(); B.own = G.day; B.rv = Math.max(2, B.rv || 1); B.rvTo = 0; }
+    sfx('levelup'); gainXp(80, 'koperasi'); toast(`🎉 <b>${T.nm} selesai diperbaiki!</b> Terbuka: ${T.dapat}.`, 6000); ttMsg(n === 3 ? 'Gudange wis rampung, Le! Resik, putih, apik tenan. Mampiro, ibu-ibu wis nyiapke tumpeng.' : `${T.nm} wis dadi, Le! Ayo dienggo. Ibu-ibu seneng kabeh.`); save(); }
+  if (K.st >= 3 && !K.syukur && scene === 'sendangbiru' && !menuOpen && !fadeTo && fade <= 0 && !ujang.dlg && !KPA && sarniHere() && !isRaining()) kprSyukuran(); }
+setInterval(() => { try { kprTick(); } catch (e) { } }, 1500);
+function kprSyukuran() { const K = kprS(); K.syukur = G.day; const ov = el('div', { class: 'meal-cg' }); ov.innerHTML = '<img src="assets/extra/cg_syukuran_koperasi.webp" alt=""><div class="meal-title">🎉 Syukuran Koperasi Mina Biru</div>'; $('wrap').append(ov); sfx('catch');
+  narrate('🎉 Syukuran Koperasi', [['n', 0, 'Tikar digelar di halaman koperasi. Jemuran berdiri lagi, asap tipis keluar dari rumah asap, gudang putih bersih di belakangnya.'],
+    ['sr', 1, 'Wis suwe halaman iki ora krungu wong ngguyu, Le. Matur nuwun yo. Iki panggonanmu saiki.'],
+    ['tj', 1, 'Bambunya pilihan, Mas. Ombak setinggi apa pun, jemuran ini tetap berdiri!'],
+    ['dn', 1, 'Mulai saiki hasil laute ora usah didol mentah kabeh. Diolah dhewe, regane luwih apik.'],
+    ['b', 1, 'Kita jalanin bareng ya. Aku nggak bakal bisa beresin ini sendirian.']],
+    () => { ov.remove(); gainXp(120, 'syukuran'); G.money += 100000; G.ilham = (G.ilham || 0) + 2; updateHUD(); toast('🎉 Koperasi Mina Biru hidup lagi! Amplop syukuran dari warga <b>+Rp 100.000</b> dan 💡 +2 Ilham.', 6000); save(); }); }
+// ---- gambar & interaksi di Pelabuhan Sendang Biru
+function kprTukang(x, y, j, cf, items) { const tall = 108 * sbScale(y * SS) / (0.88 * SS), ph = (now * 0.12 + j * 0.37) % 1, jalan = j % 2 && ph < 0.5; kwNpc('kw_tukang', x + (jalan ? Math.sin(ph * 2 * Math.PI) * 55 : 0), y, tall, j % 2 ? (jalan ? 2 : 3) : Math.floor(now * 3.2 + j) % 2, jalan && Math.cos(ph * 2 * Math.PI) < 0, cf, items); }
+{ const _p = pbOutDraw; pbOutDraw = function () { _p(); if (kprS().st >= 1 || !IMG.kpr_jemur_siang || IMG.kpr_jemur_siang.ph) return; const I = IMG.kpr_jemur_siang; drawTOD('kpr_jemur_siang', 'kpr_jemur_sore', 'kpr_jemur_malam', 0, 0, I.width, I.height, 1580 * SS, 342 * SS, 360 * SS, 174 * SS); }; }
+{ const _d = lhDraw; lhDraw = function (items) { _d(items); const K = kprS(), cf = charFilter();
+  if (K.st < 2) { const I = IMG.kpr_ra; if (I) { const x = RA_PT[0] * SS, y = RA_PT[1] * SS, h = 180 * sbScale(y) / 0.95, w = h * I.width / I.height; items.push({ y, d: () => { ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, x - w / 2, y - h, w, h); ctx.restore(); } }); if (K.st === 1) actMark(x, y - h - 10, y, items); } }
+  const I = IMG.kpr_puing, n = kprN(); if (I && K.st < 3) for (const t of [n]) for (const p of kprPuing(t)) { // hanya puing tahap sekarang, supaya dermaga tidak penuh
+    if (KPA && KPA.n === t && KPA.p.i === p.i && KPA.t > 0.7) continue; const x = p.x * SS, y = p.y * SS, w = 68 * sbScale(y) / 0.95, h = w * 150 / 192;
+    items.push({ y: y - 2, d: () => { shadow(x, y - 3, w * 0.4); ctx.save(); if (cf) ctx.filter = cf; ctx.drawImage(I, p.f * 192, 0, 192, 150, x - w / 2, y - h, w, h); ctx.restore(); if (t === n && K.mulai && kprBisa(t) && !K.on) drawKilau(x + w * 0.3, y - h, p.i * 2, 15); } }); }
+  if (K.on && G.minute >= 480 && G.minute < 990 && !isRaining()) { const c = [0, 1560, 2215, 1925][K.on.n], mx = c + (K.on.n === 2 ? -180 : 110); kprTukang(c - 70, 612, 0, cf, items); kprTukang(c + 20, 628, 1, cf, items); kwNpc('kw_tejo', mx, 606, 108 * sbScale(606 * SS) / (0.88 * SS), now % 7 < 2 ? 3 : now % 4 < 0.15 ? 1 : 0, false, cf, items, 'Mas Tejo', dist(P.x, P.y, mx * SS, 606 * SS) < 90 * SS); } }; }
+{ const _i = lhInteract; lhInteract = function () { const K = kprS(), n = kprN();
+  if (K.st < 3 && !K.on) { const p = kprPuing(n).map(p => ({ ...p, d: dist(P.x, P.y, p.x * SS, p.y * SS) })).sort((a, b) => a.d - b.d)[0];
+    if (p && p.d < 46 * SS) { if (K.mulai && kprBisa(n)) { hint(`<kbd>E</kbd> 🧹 Angkut puing (${KPR[n].nm}, sisa ${kprPuing(n).length})`); if (hit('e')) kprBersih(p, n); } else if (kprBuka() && !K.mulai) hint('🏚️ Puing koperasi lama. Ngobrol dulu dengan <b>Mbok Sarni</b>.'); else return _i(); return true; } }
+  if (K.st < 2 && dist(P.x, P.y, RA_PT[0] * SS, (RA_PT[1] + 20) * SS) < 80 * SS) { hint('<kbd>E</kbd> 🏚️ Rumah asap yang rusak'); if (hit('e')) kprMenu(K.mulai ? 2 : 1); return true; }
+  return _i(); }; }
+{ const _m = lhMenu; lhMenu = function () { const K = kprS(); if (K.st < 1) return kprMenu(1); return _m(); }; }
+// ---------- Kantor konstruksi Tejo Karya, Jalan Kawi ----------
+const KJT = { x: 280, y: 422, w: 220, h: 214, pt: [390, 690] }, KJT_BLK = [[0, 0, 1672, 262], [40, 0, 300, 575], [490, 240, 1190, 505], [1180, 160, 1672, 352], [1415, 300, 1672, 575], [0, 0, 30, 941], [1645, 0, 1672, 941]];
+const kjtBuka = () => dow(G.day) !== 7 && G.minute >= 420 && G.minute < 1020, KJT_PT = { meja: [840, 560], papan: [400, 330], kiri: [340, 500], kanan: [1290, 420] };
+const kjtStand = (x, y) => { const ix = x / SS, iy = y / SS; if (iy > 745 && ix > 720 && ix < 965 && iy < 800) return true; if (ix < 30 || ix > 1640 || iy < 262 || iy > 745) return false; return !KJT_BLK.some(b => ix > b[0] && ix < b[2] && iy > b[1] && iy < b[3]); };
+const KJT_SAY = ['Bangunan bagus itu fondasinya sabar, Mas.', 'Bambu Saguling itu kuat. Kalau sempat, cari sendiri saja, lebih hemat.', 'Ini maket rumah impian saya, Mas. Belum kebangun, duitnya dipakai sekolah anak.', 'Helm dulu, baru naik perancah. Itu aturan nomor satu di sini.', 'Yang penting jangan pelit semen, Mas. Nanti retak, saya yang malu.'];
+let kjtTalk = 0;
+function kjtEnter() { if (!kjtBuka()) return; goto('kontrak', () => { P.x = 843 * SS; P.y = 735 * SS; P.dir = 'up'; kjtTalk = now + 3; sfx('bell'); const K = kprS(); if (!K.kantor) { K.kantor = G.day; toast('🔨 <b>Mas Tejo:</b> "Selamat datang di kantor saya, Mas! Semua proyek & bahan bangunan ada di sini."', 4500); } }); }
+function kjtKeluar() { goto('kawi', () => { P.x = KJT.pt[0] * SS; P.y = KJT.pt[1] * SS; P.dir = 'down'; kwCam = clamp(P.x - W / 2, 0, kwWW() - W); }); }
+function kontrakUpdate(dt) { if (menuOpen) return; walkUpdate(dt, 150, kjtStand, klScale); advanceTime(dt * TIME_K); const near = (p, r) => dist(P.x, P.y, p[0] * SS, p[1] * SS) < r * SS;
+  if (P.y / SS > 760) { hint('<kbd>E</kbd> / terus ↓ 🚪 keluar ke Jalan Kawi'); if (hit('e') || P.y / SS > 795) kjtKeluar(); return; }
+  if (near(KJT_PT.meja, 190)) { hint('<kbd>E</kbd> 💬 <b>Mas Tejo</b> · proyek & bahan bangunan'); if (hit('e')) { kjtTalk = now + 3; kjtMenu(); } return; }
+  if (near(KJT_PT.papan, 130)) { hint('<kbd>E</kbd> 📋 <b>Papan Proyek</b>'); if (hit('e')) kjtProyek(); return; }
+  if (near(KJT_PT.kiri, 120) || near(KJT_PT.kanan, 150)) { hint('<kbd>E</kbd> 🧱 <b>Bahan bangunan</b>'); if (hit('e')) kjtToko(); return; }
+  hint(null); }
+function kjtMenu() { const K = kprS(); K.obrol = (K.obrol || 0) + 1; openMenu('🔨 Tejo Karya', body => {
+  body.append(el('div', { class: 'row' }, el('div', { style: 'width:80px;height:80px;flex:none;border-radius:50%;background:#e9dcc3 url(assets/npc/kawi_tejo_potret.webp) 0/240px 80px no-repeat' }), el('div', { class: 'grow', html: `<i>"${KJT_SAY[K.obrol % KJT_SAY.length]}"</i>` })));
+  body.append(el('div', { class: 'big-actions' }, button('📋 Papan Proyek', 'green', () => { closeMenu(); setTimeout(kjtProyek, 50); }), button('🧱 Beli bahan bangunan', '', () => { closeMenu(); setTimeout(kjtToko, 50); }), button('Tutup', 'orange', closeMenu))); }); }
+function kjtToko() { openMenu('🧱 Bahan Bangunan', body => { const H = bhnS(), K = kprS(), n = kprN();
+  body.append(el('div', { class: 'sub', html: K.mulai && K.st < 3 && !K.on && kprBisa(n) ? `Yang dibutuhkan sekarang: <b>${KPR[n].nm}</b>, Koperasi Mina Biru.` : 'Bahan dipakai untuk memperbaiki Koperasi Mina Biru di Sendang Biru. Proyek lain sudah termasuk bahan.' }));
+  for (const k in BHN) { const r = bhnKurang(k), B = BHN[k]; if (!r && !(H[k] > 0)) continue; const beli = q => () => { if (G.money < B[1] * q) return toast('Uangnya kurang.'); G.money -= B[1] * q; H[k] = (H[k] || 0) + q; updateHUD(); sfx('coin'); menuRefresh && menuRefresh(); };
+    body.append(el('div', { class: 'row' }, el('img', { src: bhnImg(k) }), el('div', { class: 'grow', html: `<b>${B[0]}</b> · ${rp(B[1])}<div class="sub">Dibawa ${H[k] || 0} · ${r ? `masih kurang <b>${r}</b>` : 'sudah cukup'}</div>` }), ...(r ? [button('+1', 'green', beli(1), G.money < B[1]), ...(r > 1 ? [button(`+${r} (${rp(B[1] * r)})`, '', beli(r), G.money < B[1] * r)] : [])] : []))); }
+  if (!Object.keys(BHN).some(k => bhnKurang(k) || H[k] > 0)) body.append(el('div', { class: 'empty' }, 'Belum ada bahan yang dibutuhkan.'));
+  body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); }); }
+function kjtDekor() { openMenu('🔨 Dekor Warung (Tejo Karya)', body => { upgRows(body, ['decor']); body.append(el('div', { class: 'big-actions' }, button('⬅ Papan Proyek', '', () => { closeMenu(); setTimeout(kjtProyek, 50); }), button('Tutup', 'orange', closeMenu))); }); }
+function kjtProyek() { openMenu('📋 Papan Proyek', body => { const buka = f => () => { closeMenu(); setTimeout(f, 50); }, baris = (ok, nm, ket, btn) => body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `${ok === 2 ? '✅' : ok === 1 ? '🔨' : '⬜'} <b>${nm}</b><div class="sub">${ket}</div>` }), ...(btn ? [btn] : [])));
+  const K = kawiState(), sisa = t => `sisa ${Math.max(0, t - G.day)} hari`;
+  body.append(el('div', { class: 'sub', html: 'Semua pekerjaan bangunan Dambi dikerjakan Tejo Karya. Bisa dipesan di sini, atau langsung di tempatnya (Mas Tejo ditelepon).' }));
+  { const lv = G.upg.decor || 0, U = UPG.decor; body.append(el('h3', {}, '🍲 Warung Sambelan, Pasar')); baris(lv >= U.max ? 2 : 0, `Dekor Warung Lv ${lv}/${U.max}`, lv >= U.max ? 'Sudah paling bagus.' : `Berikutnya ${rp(U.cost[lv])}${lv >= 3 ? ' · renovasi besar' : ''}`, lv < U.max ? button('Lihat', 'green', buka(kjtDekor)) : null); }
+  body.append(el('h3', {}, '🍽️ Rumah Makan, Jalan Kawi'));
+  if (K.st < 5) { const S = KW_STEP[Math.min(K.st, 3)]; baris(kwBusy() ? 1 : 0, 'Rumah Makan Dambi', K.st === 0 ? 'Beli rukonya dulu lewat Pak Harto.' : kwBusy() ? `${KW_STEP[K.st - 1][0]} · sisa ${kwLeft()} hari` : K.st === 4 ? 'Selesai dibangun, tinggal diresmikan di rukonya.' : `Berikutnya: ${S[0]} · ${rp(S[1])} · ${S[2]} hari`, K.st >= 1 && K.st < 4 && !kwBusy() ? button('Kerjakan', 'green', buka(kwTejoTalk)) : null); }
+  else { baris(2, 'Rumah Makan Dambi', 'Sudah diresmikan.'); const A = kwAnnex(), L = kwLt2(), R = kwRoof(), sy = kwTemaReady() ? '' : ' · 🔒 100 pelanggan & ★4';
+    baris(A.st, 'Ruko sebelah', A.st === 1 ? sisa(A.t + ANNEX_DAYS) : `${rp(ANNEX_COST)} · ${ANNEX_DAYS} hari${A.st ? '' : sy}`, A.st ? null : button('Kerjakan', 'green', buka(kwAnnexBuild), !kwTemaReady()));
+    baris(L.st, 'Lantai 2', L.st === 1 ? sisa(L.t + LT2_DAYS) : `${rp(LT2_COST)} · ${LT2_DAYS} hari${L.st ? '' : sy}`, L.st ? null : button('Kerjakan', 'green', buka(kwLt2Build), !kwTemaReady()));
+    baris(R.st, 'Rooftop', R.st === 1 ? sisa(R.t + ROOF_DAYS) : `${rp(ROOF_COST)} · ${ROOF_DAYS} hari${R.st ? '' : L.st === 2 ? '' : ' · 🔒 butuh lantai 2'}`, R.st ? null : button('Kerjakan', 'green', buka(kwRoofBuild), L.st !== 2)); }
+  body.append(el('h3', {}, '🏠 Rumah Sigura-gura'));
+  if (!homeOwn()) baris(0, 'Renovasi rumah', 'Belum punya rumah. Ada yang dijual di Jalan Sigura-gura.'); else { const R = homeState().renov || {}, n = RENOV.filter(r => renovOk(r[0])).length; baris(n === RENOV.length ? 2 : RENOV.some(r => R[r[0]] != null && !renovOk(r[0])) ? 1 : 0, 'Renovasi rumah', `${n}/${RENOV.length} selesai`, n < RENOV.length ? button('Lihat', 'green', buka(menuRenov)) : null); }
+  if (sbOpen()) { body.append(el('h3', {}, '🐟 Koperasi Mina Biru, Sendang Biru')); const Q = kprS();
+    for (let n = 1; n <= 3; n++) { const on = Q.on && Q.on.n === n, kini = Q.mulai && n === Q.st + 1 && kprBisa(n) && !Q.on; baris(Q.st >= n ? 2 : on ? 1 : 0, KPR[n].nm, Q.st >= n ? 'Sudah diperbaiki.' : on ? sisa(Q.on.t) : kini ? (kprSiap(n) ? `Siap dikerjakan · ${rp(KPR[n].uang)} · ${KPR[n].hari} hari` : `Puing ${KPR[n].puing.length - kprPuing(n).length}/${KPR[n].puing.length} · bahan: ${Object.keys(KPR[n].b).map(k => `${BHN[k][0].toLowerCase()} ${Math.min(KPR[n].b[k], kprSetor(n, k) + (bhnS()[k] || 0))}/${KPR[n].b[k]}`).join(', ')}`) : Q.mulai ? '🔒 Belum waktunya' : 'Temui Mbok Sarni di Pelabuhan Sendang Biru.', kini && kprSiap(n) ? button('Kerjakan', 'green', () => kprMulai(n), G.money < KPR[n].uang) : null); }
+    if (Q.st >= 3) { const B = pbS(), lv = pbLv(); if (lv < 2) baris(B.rvTo === 2 ? 1 : 0, 'Cat & bersihkan gudang', B.rvTo ? sisa(B.rvT) : 'Rp 400.000 · 2 hari', B.rvTo ? null : button('Kerjakan', 'green', () => pbRenov(2, 400000, 2), G.money < 400000));
+      baris(lv >= 3 ? 2 : B.rvTo === 3 ? 1 : 0, 'Papan nama UD Dambi Mina', lv >= 3 ? 'Sudah terpasang.' : B.rvTo === 3 ? sisa(B.rvT) : `Rp 300.000 · 1 hari${lv < 2 ? ' · 🔒 setelah dicat' : ''}`, lv >= 3 || B.rvTo ? null : button('Kerjakan', 'green', () => pbRenov(3, 300000, 1), lv < 2 || G.money < 300000)); } }
+  body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu))); }); }
+function kontrakDraw() { const t = tod(), I = IMG.kontrak_dalam; if (I) ctx.drawImage(I, 0, 0, W, H); if (t.malam > 0) { ctx.save(); ctx.fillStyle = `rgba(20,30,60,${0.07 * t.malam})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  const items = [], T = IMG.kw_tejo; if (T && I) { const nr = dist(P.x, P.y, KJT_PT.meja[0] * SS, KJT_PT.meja[1] * SS) < 240 * SS, fr = kjtTalk > now ? 2 : nr ? (now % 3 < 1.2 ? 2 : 0) : now % 11 > 7 ? 3 : now % 4 < 0.15 ? 1 : 0, tall = 225 * SS, k = tall / 184, x = 815 * SS, y = 440 * SS;
+    ctx.drawImage(T, fr * 112, 0, 112, 184, x - 56 * k, y - 184 * k, 112 * k, 184 * k); const sx = I.width / 1672, sy = I.height / 941; ctx.drawImage(I, 715 * sx, 335 * sy, 200 * sx, 120 * sy, 715 * SS, 335 * SS, 200 * SS, 120 * SS); if (nr) label('Mas Tejo', x, y - 184 * k - 8, 13); } // meja di depan Mas Tejo
+  actMark(1000 * SS, 235 * SS, KJT_PT.meja[1] * SS, items); actMark(880 * SS, 30 * SS, 330 * SS, items); actMark(180 * SS, 200 * SS, KJT_PT.kiri[1] * SS, items); actMark(1275 * SS, 150 * SS, KJT_PT.kanan[1] * SS, items);
+  if (Math.floor(G.minute / 60) % 2) { const ws = WALKSHEET[[53, 55, 50, 18][G.day % 4]]; if (ws && IMG[ws[0]]) { const w = mmWalker({ path: [[1300, 640], [1300, 420], [1300, 640], [1080, 660]], sp: 0.03, ph: 0 }); items.push({ y: w.y * SS, d: () => { const kk = klScale(w.y * SS) * 0.55, row = { d: 0, l: 1, r: 2, u: 3 }[w.dir], f = w.moving ? Math.floor(now * 7) % 4 : 0; shadow(w.x * SS, w.y * SS, 14); ctx.drawImage(IMG[ws[0]], (row * 4 + f) * 112, 0, 112, 184, w.x * SS - 56 * kk, w.y * SS - 184 * kk, 112 * kk, 184 * kk); } }); } }
+  items.push({ y: P.y, d: () => drawPlayer(klScale(P.y)) }); items.sort((a, b) => a.y - b.y).forEach(i => i.d()); }
+function kjtKawiDraw(t) { if (!IMG.kpr_kantor_siang) return; const R = KJT, d = k => ctx.drawImage(IMG[k], R.x * SS, R.y * SS, R.w * SS, R.h * SS); d('kpr_kantor_siang'); if (t.sore > 0 && t.malam < 1 && IMG.kpr_kantor_sore) { ctx.globalAlpha = t.sore; d('kpr_kantor_sore'); } if (t.malam > 0 && IMG.kpr_kantor_malam) { ctx.globalAlpha = t.malam; d('kpr_kantor_malam'); } ctx.globalAlpha = 1; }
+Object.assign(LOCNAME, { kontrak: 'Kantor Tejo Karya' }); Object.assign(PLACE_NAME, { kontrak: 'Tejo Karya' }); LOC_NEW.kontrak = 'kota';
+Object.assign(toLoad, { kontrak_dalam: 'assets/bg/kontrak_dalam.webp', kpr_ra: 'assets/kontrak/ra_rusak.webp', kpr_puing: 'assets/kontrak/puing.webp', b_angkut: 'assets/bambi_hd/angkut.webp' });
+for (const t of ['siang', 'sore', 'malam']) { toLoad['kpr_kantor_' + t] = `assets/kontrak/kantor_${t}.webp`; toLoad['kpr_jemur_' + t] = `assets/kontrak/jemur_${t}.webp`; } for (const k in BHN) if (BHN[k][2]) toLoad['kpr_bh_' + k] = bhnImg(k);
+SPR_LAZY.push([/^kpr_kantor_/, ['kawi']], [/^(kpr_jemur_\w+|kpr_ra|kpr_puing|b_angkut)$/, ['sendangbiru']], [/^kpr_bh_/, ['lembur', 'hutan', 'susur', 'sendangbiru']]);
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
@@ -16039,8 +16171,8 @@ function rmIbuTalk() {
 }
 function menuRenov() {
   const R = homeState().renov = homeState().renov || {};
-  openMenu('🔨 Renovasi Rumah (Mas Tejo)', body => {
-    body.append(el('div', { class: 'sub', html: 'Mas Tejo & tukangnya dari Jalan Kawi. Satu renovasi selesai besok pagi.' }));
+  openMenu('🔨 Renovasi Rumah (Tejo Karya)', body => {
+    body.append(el('div', { class: 'sub', html: 'Dikerjakan Mas Tejo & tukangnya dari <b>Tejo Karya</b>, Jalan Kawi. Satu renovasi selesai besok pagi.' }));
     for (const [k, nm, pr, ds] of RENOV) { const st = R[k] == null ? '' : renovOk(k) ? ' ✅' : ' 🔨 selesai besok';
       body.append(el('div', { class: 'row' }, el('div', { class: 'grow', html: `<b>${nm}</b>${st}<div class="sub">${ds} · ${rp(pr)}</div>` }), button('Pesan', 'green', () => { if (!kwPay(pr)) return; R[k] = G.day + 1; closeMenu(); sfx('bell'); toast(`🔨 <b>${nm}</b> dikerjakan Mas Tejo. Selesai besok pagi!`, 3600); save(); }, R[k] != null || G.money < pr))); }
     body.append(el('div', { class: 'big-actions' }, button('Tutup', 'orange', closeMenu)));
@@ -16199,7 +16331,7 @@ function exitList() { const R0 = 0, L0 = Math.PI, D0 = Math.PI / 2, U0 = -Math.P
     case 'lembur': A.push([(LB_W - 70) * SS, 665 * SS, R0, lbCam, 0], [(LK_ENTRY[0] - 78) * SS, 772 * SS, Math.PI * 0.75, lbCam, 0]); break; // v470: panah di pojok kiri bawah papan (dulu menutupi tulisan SAWAH LEBAK), serong kiri-bawah
     case 'lebak': A.push([70 * SS, 665 * SS, L0, lkCam, 0]); break;
     case 'kawung': A.push([60 * SS, 655 * SS, L0, kkCam, 0]); break;
-    case 'klinik': case 'tokopancing': case 'tokobuku': case 'kos': case 'showroom': case 'minimarket': A.push([843 * SS, 775 * SS, D0, 0, 0]); break;
+    case 'klinik': case 'tokopancing': case 'tokobuku': case 'kos': case 'showroom': case 'minimarket': case 'kontrak': A.push([843 * SS, 775 * SS, D0, 0, 0]); break;
     case 'tenda': A.push([600 * SS, 850 * SS, D0, tdCam, 0]); if (P.x > 1100 * SS) A.push([1995 * SS, 700 * SS, 0, tdCam, 0]); break;
     case 'pabrik': A.push([857 * SS, 760 * SS, D0, 0, 0]); break;
     case 'galatama': case 'akbar': A.push([72 * SS, 845 * SS, L0, 0, 0]); break;
@@ -16456,7 +16588,7 @@ function kwTema2() { const M = kwRm(), t = M.tema2; return annexDone() && t && K
 function kwAnnexBuild() {
   const A = kwAnnex();
   kwTalk([['tj', 2, 'Mas Dambi! Ruko sebelah yang gelap itu pemiliknya mau lepas. Kalau dibeli, temboknya kita jebol, jadi satu sama rumah makan. Meja tambah, menunya bisa dobel!']], () => openMenu('🏗️ Bangun Ruko Sebelah', body => {
-    body.append(el('div', { class: 'dlg-req', html: `💰 <b>${rp(ANNEX_COST)}</b> (beli + renovasi) · ⏳ ${ANNEX_DAYS} hari, tukang Mas Tejo<div class="sub">Hasil: <b>6 meja</b> (dari 4), pintu tembus di dinding kiri, dan <b>menu campuran 2 tema</b> sekaligus.${kwTemaReady() ? '' : '<br>🔒 Butuh target Penyetan: 100 pelanggan & ★4.'}</div>` }));
+    body.append(el('div', { class: 'dlg-req', html: `💰 <b>${rp(ANNEX_COST)}</b> (beli + renovasi) · ⏳ ${ANNEX_DAYS} hari, dikerjakan Tejo Karya<div class="sub">Hasil: <b>6 meja</b> (dari 4), pintu tembus di dinding kiri, dan <b>menu campuran 2 tema</b> sekaligus.${kwTemaReady() ? '' : '<br>🔒 Butuh target Penyetan: 100 pelanggan & ★4.'}</div>` }));
     body.append(el('div', { class: 'big-actions' }, button(`🔨 Bangun (${rp(ANNEX_COST)})`, 'green', () => { if (G.money < ANNEX_COST) return; G.money -= ANNEX_COST; A.st = 1; A.t = G.day; sfx('bell'); gainXp(60, 'membangun'); closeMenu(); toast(`🏗️ Ruko sebelah mulai dibangun. Selesai ${ANNEX_DAYS} hari lagi. Rumah makan tetap bisa buka.`, 4500); }, !kwTemaReady() || G.money < ANNEX_COST), button('Nanti dulu', 'orange', closeMenu)));
   }));
 }
@@ -16506,7 +16638,7 @@ const lt2Done = () => kwLt2().st === 2;
 function kwLt2Build() {
   const L2 = kwLt2();
   kwTalk([['tj', 0, 'Lantai atas ruko ini masih kosong, Mas. Kita pasang tangga kayu, lantai papan, tikar lesehan. Rombongan kantor atau keluarga besar pasti suka makan di atas!']], () => openMenu('🪜 Bangun Lantai 2', body => {
-    body.append(el('div', { class: 'dlg-req', html: `💰 <b>${rp(LT2_COST)}</b> · ⏳ ${LT2_DAYS} hari, tukang Mas Tejo<div class="sub">Hasil: tangga ke <b>ruang lesehan lantai 2</b>. Saat buka, <b>tamu rombongan</b> (3 orang) naik ke atas: antar pesanan mereka ke tangga, bayar ×1,3 + tip. Juga membuka <b>pesanan katering</b> harian.${kwTemaReady() ? '' : '<br>🔒 Butuh target Penyetan: 100 pelanggan & ★4.'}</div>` }));
+    body.append(el('div', { class: 'dlg-req', html: `💰 <b>${rp(LT2_COST)}</b> · ⏳ ${LT2_DAYS} hari, dikerjakan Tejo Karya<div class="sub">Hasil: tangga ke <b>ruang lesehan lantai 2</b>. Saat buka, <b>tamu rombongan</b> (3 orang) naik ke atas: antar pesanan mereka ke tangga, bayar ×1,3 + tip. Juga membuka <b>pesanan katering</b> harian.${kwTemaReady() ? '' : '<br>🔒 Butuh target Penyetan: 100 pelanggan & ★4.'}</div>` }));
     body.append(el('div', { class: 'big-actions' }, button(`🔨 Bangun (${rp(LT2_COST)})`, 'green', () => { if (G.money < LT2_COST) return; G.money -= LT2_COST; L2.st = 1; L2.t = G.day; sfx('bell'); gainXp(50, 'membangun'); closeMenu(); toast(`🪜 Lantai 2 mulai dikerjakan. Selesai ${LT2_DAYS} hari lagi.`, 4000); }, !kwTemaReady() || G.money < LT2_COST), button('Nanti dulu', 'orange', closeMenu)));
   }));
 }
@@ -16602,7 +16734,7 @@ const roofDone = () => kwRoof().st === 2;
 function kwRoofBuild() {
   const RF = kwRoof();
   kwTalk([['tj', 2, 'Mas, atap ruko ini datar, lho. Kita bikin rooftop: lantai kayu, lampu gantung, kedai minuman. Dari atas kelihatan Gunung Arjuno sama lampu kota Malang. Romantis, Mas!']], () => openMenu('🌃 Bangun Rooftop', body => {
-    body.append(el('div', { class: 'dlg-req', html: `💰 <b>${rp(ROOF_COST)}</b> · ⏳ ${ROOF_DAYS} hari, tukang Mas Tejo<div class="sub">Hasil: <b>rooftop</b> dengan kedai minuman (penghasilan tambahan tiap malam buka, ×1,5 di malam Minggu), tempat santai menikmati pemandangan, dan <b>kencan rooftop</b>.${lt2Done() ? '' : '<br>🔒 Butuh lantai 2 selesai dulu.'}</div>` }));
+    body.append(el('div', { class: 'dlg-req', html: `💰 <b>${rp(ROOF_COST)}</b> · ⏳ ${ROOF_DAYS} hari, dikerjakan Tejo Karya<div class="sub">Hasil: <b>rooftop</b> dengan kedai minuman (penghasilan tambahan tiap malam buka, ×1,5 di malam Minggu), tempat santai menikmati pemandangan, dan <b>kencan rooftop</b>.${lt2Done() ? '' : '<br>🔒 Butuh lantai 2 selesai dulu.'}</div>` }));
     body.append(el('div', { class: 'big-actions' }, button(`🔨 Bangun (${rp(ROOF_COST)})`, 'green', () => { if (G.money < ROOF_COST) return; G.money -= ROOF_COST; RF.st = 1; RF.t = G.day; sfx('bell'); gainXp(50, 'membangun'); closeMenu(); toast(`🌃 Rooftop mulai dikerjakan. Selesai ${ROOF_DAYS} hari lagi.`, 4000); }, !lt2Done() || G.money < ROOF_COST), button('Nanti dulu', 'orange', closeMenu)));
   }));
 }
@@ -19398,7 +19530,7 @@ function faintWhere() { // 'klinik' atau scene dasar lokasi jauh
   if (scene === 'sarangan') return 'sarangan';
   if (['bedul', 'kayak', 'patroli'].includes(scene)) return 'bedul';
   if (['sendangbiru', 'laut', 'gatra', 'tigawarna', 'homestay', 'pabrik'].includes(scene)) return 'sendangbiru';
-  if (['kawi', 'sigura', 'rumah', 'penyetan', 'rooftop', 'akbar'].includes(scene)) return 'kawi';
+  if (['kawi', 'sigura', 'rumah', 'penyetan', 'rooftop', 'akbar', 'kontrak'].includes(scene)) return 'kawi';
   return 'klinik'; }
 const FAINT_PLACE = { pantai: ['Pustu Ciletuh', 'Bu Bidan Euis'], sarangan: ['Puskesmas Plaosan', 'Bu Bidan Sri'], bedul: ['Puskesmas Muncar', 'Bu Bidan Ningsih'], kawi: ['Puskesmas Kawi', 'Bu Bidan Lestari'], sendangbiru: ['Puskesmas Tambakrejo', 'Bu Bidan Rahayu'] };
 function faint() { const to = faintWhere(), cost = 30000, pay = Math.min(G.money, cost);
@@ -20741,7 +20873,7 @@ function kalEv(d) { const w = dow(d), E = [], add = (ic, nm, jam, tp, ket, jenis
   if (lgOpen()) { const t = lgWhere(d); if (t) add('💰', 'Koh Liong datang', '09:00–15:00', { hub: 'Pasar', pantai: 'Kampung Nelayan Ciletuh', sendangbiru: 'TPI Sendang Biru' }[t], 'Membeli ikan langka dan ikan besar dengan harga tinggi.', 'lain'); }
   if (G.love && G.love.engaged && !G.love.wed && G.love.wedDay === d) add('💍', 'Hari pernikahan', '', '', 'Jangan sampai lupa!', 'lain');
   if (G.kos && G.kos.own && G.kos.due === d) add('🏠', 'Bayar kos', '', 'Pondok Kawung', 'Dibayar otomatis kalau uangnya cukup.', 'lain');
-  if (G.pabrik && G.pabrik.rent && !G.pabrik.own && G.pabrik.due === d) add('🏠', 'Bayar sewa gudang', '', 'Sendang Biru', 'Dibayar otomatis kalau uangnya cukup.', 'lain');
+  if (G.kop && G.kop.on && G.kop.on.t === d) add('🔨', `${KPR[G.kop.on.n].nm} selesai`, '08:00', 'Sendang Biru', 'Perbaikan koperasi oleh Mas Tejo.', 'lain');
   if (G.cuti && !G.cuti.end && d === G.day + Math.max(0, cutiLeft())) add('📋', 'Cuti selesai', '', '', 'Waktunya menentukan pilihan.', 'lain');
   return E; }
 const kalLagi = d => d === G.day ? 'hari ini' : d === G.day + 1 ? 'besok' : `${d - G.day} hari lagi`;
