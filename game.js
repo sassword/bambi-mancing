@@ -7624,8 +7624,8 @@ const LAYOUTS = {
   kafe: { bg: 'kafe_bg', fg: null, exit: 'pantai', name: 'Saung Seafood', menuTitle: 'Menu Laut', noKasir: true, walkK: 1.15, // orang berdiri dulu terlalu kecil dibanding meja saung
     chefSprite: 'abah_odo', chefH: 138, chefLines: [['Ikan segar dari laut, langsung dibakar!', 'Sebentar lagi matang, Nak!', 'Wangi begini, turis pasti suka!'], ['Iya, Nak, ada pesanan?', 'Angin laut enak ya…', 'Abah senang masak buat turis!']], noBoardText: true, payAtSeat: true,
     depth: y => clamp(1.3 + (y - 495) * 0.0029, 1.2, 1.9), // perspektif: makin dekat kamera makin besar (sebanding meja & bangku)
-    wr: { floorTop: 405, door: { x: 640, y: 700 }, drink: { x: 582, y: 418 }, board: { x: 690, y: 470 }, kasir: { x: 1105, y: 350 } },
-    potX0: 588, potY: 340, potStep: 44.75, potReach: 88, potPick: x => x > 596 && x < 712 ? clamp(Math.round((x - 600) / 26), 0, 4) : -1,
+    wr: { floorTop: 405, door: { x: 640, y: 700 }, drink: { x: 535, y: 418 }, board: { x: 690, y: 470 }, kasir: { x: 1105, y: 350 } },
+    potX0: 588, potY: 340, potStep: 44.75, potReach: 88, potPick: x => x > 566 && x < 792 ? clamp(Math.round((x - 588) / 44.75), 0, 4) : -1, // v607: wadah yang terambil = yang tepat di depan Dambi
     tables: [
       { cx: 430, hw: 105, top: 393, bottom: 445, sitY: 400, appY: 396, sortY: 498, ov: 'ov_t1', ovR: [318, 362, 257, 138], seats: [375, 485], floorY: 495, stools: [[390, 447], [462, 452], [541, 447, 'l']], tier: 2, aisle: 515 },
       { cx: 845, hw: 98, top: 393, bottom: 445, sitY: 400, appY: 396, sortY: 498, ov: 'ov_t2', ovR: [705, 362, 243, 138], seats: [790, 900], floorY: 495, stools: [[740, 442, 'r'], [815, 452], [886, 452]], tier: 2, aisle: 515 },
@@ -8815,8 +8815,8 @@ function drawBambiBody() {
 }
 function warungUI() {
   const S = resto.S;
-  hpUI(() => { const hp = HZ.on, lw = hp ? 500 : 360; roundRect(hp ? 400 : 12, hp ? 668 : 612, lw, hp ? 40 : 34, 10, 'rgba(30,15,5,.88)', '#e0a650');
-  label(`🏮 Buka · sisa ${Math.max(0, Math.ceil(S.len - S.t))} dtk · puas ${S.served} · kecewa ${S.lost}${(S.combo || 0) >= 2 ? ` · 🔥 combo ×${S.combo}` : ''}`, hp ? 418 : 24, hp ? 688 : 629, hp ? 19 : 14, '#ffd76a', 'left'); });
+  hpUI(() => { const hp = HZ.on, cb = (S.combo || 0) >= 2, lw = hp ? (cb ? 600 : 500) : cb ? 440 : 360; roundRect(hp ? 640 - lw / 2 : 12, hp ? 668 : 612, lw, hp ? 40 : 34, 10, 'rgba(30,15,5,.88)', '#e0a650');
+  label(`🏮 Buka · sisa ${Math.max(0, Math.ceil(S.len - S.t))} dtk · puas ${S.served} · kecewa ${S.lost}${(S.combo || 0) >= 2 ? ` · 🔥 combo ×${S.combo}` : ''}`, hp ? 658 - lw / 2 : 24, hp ? 688 : 629, hp ? 19 : 14, '#ffd76a', 'left'); });
   for (const p of S.pops) { if (p.coin) wdraw('coin', p.x, p.y - p.t * 30 - 14, 0.7, false, Math.min(1, 2 - p.t)); label(p.text, p.x, p.y - p.t * 30, 18, '#9cff8a'); }
 }
 
@@ -15500,7 +15500,7 @@ ktIyahTalk = obrW(ktIyahTalk, () => ktS().basket && 'iyah'); ktWiraTalk = obrW(k
 lhMenu = obrW(lhMenu, () => sarniHere() && kprS().st >= 1 && (olS().lahan || {}).met && 'sarni'); pbStaffTalk = obrW(pbStaffTalk, id => pbSt()[id] && pbSt()[id].mood >= 30 && id);
 kwIbuTalk = obrW(kwIbuTalk, () => { const K = kawiState(), L = LOVE(); return K.met && !(K.st === 4 && kwDone()) && !(L.id && !L.restu && fHearts(L.id) >= 10) && 'ibu'; }, true); rmIbuTalk = obrW(rmIbuTalk, () => 'ibu'); kjtMenu = obrW(kjtMenu, () => 'tejo'); bayuTalk = obrW(bayuTalk, () => 'bayu');
 sgDartoTalk = obrW(sgDartoTalk, () => homeState().darto && 'darto', true); sgEat = obrW(sgEat, k => k === 'uduk' && 'lumi'); klNisa = obrW(klNisa, () => klRini() ? 'rini' : 'nisa'); klHendri = obrW(klHendri, () => !kisNeed('ujang', 'dok') && 'hendri', true);
-tkShop = obrW(tkShop, () => 'ahong'); kosOohMenu = obrW(kosOohMenu, () => kosS().own && 'ooh'); kosMateTalk = obrW(kosMateTalk, id => id); kkKupat = obrW(kkKupat, () => 'oman'); tbShop = obrW(tbShop, () => 'odih'); kueShop = obrW(kueShop, () => 'oma'); skShop = obrW(skShop, () => bjS().sekar && 'sekar'); bajuMenu = obrW(bajuMenu, shop => shop && 'nadia'); stCS = obrW(stCS, () => 'cs');
+tkShop = obrW(tkShop, () => 'ahong'); kosOohMenu = obrW(kosOohMenu, () => kosS().own && 'ooh'); kosMateTalk = obrW(kosMateTalk, id => id); kkKupat = obrW(kkKupat, () => 'oman'); tbShop = obrW(tbShop, () => 'odih'); kueShop = obrW(kueShop, () => 'oma'); skShop = obrW(skShop, () => bjS().sekar && 'sekar'); bajuMenu = obrW(bajuMenu, shop => shop && scene !== 'sekar' && 'nadia'); stCS = obrW(stCS, () => 'cs');
 glDarsa = obrW(glDarsa, () => !glLive() && 'darsa'); akGatot = obrW(akGatot, () => !akLive() && 'gatot'); menuSerba = obrW(menuSerba, (pl, cat) => !cat && SM_PLACE[pl] && smOpen(pl) && !kisNeed('asep', 'es') && SM_PLACE[pl].who); menuPancing = obrW(menuPancing, () => 'iwan');
 menuCampShop = obrW(menuCampShop, () => KIOSK[scene] && kioskJaga() && { hutan: 'ratna', bedul: 'sum' }[scene]); kkBicara = obrW(kkBicara, () => kkS().met && 'cahya');
 menuSateSar = obrW(menuSateSar, () => 'sarmi'); menuTokoSar = obrW(menuTokoSar, () => 'yanto'); menuKudaSar = obrW(menuKudaSar, () => 'darmo'); menuSewaSar = obrW(menuSewaSar, () => 'gino');
