@@ -5258,3 +5258,466 @@ b0 Syukurlah…
 gn0 Besoknya saya diajak naik perahu lagi. Saya nangis. Mbah bilang, "Kenalan dulu, nanti dia nggak galak."
 gn1 Sekarang dayungnya saya yang pegang. Masih yang itu juga.
 `;
+// v601: Katya, peneliti tumbuhan dari Karelia, Rusia. Kalau malu ia bergumam bahasa Rusia; arti dalam kurung hanya untuk pemain. Mulai ♥8 Dambi mengerti.
+OBR_TXT.katya = `
+# nomor | h0-5
+ky0 Nomor tujuh belas bertambah satu daun hari ini.
+b0 Kamu kasih nomor ke rumput?
+ky0 Pakis. Dan ya. Kalau diberi nama, nanti saya sedih waktu mereka dicabut petugas kebersihan.
+b1 Nomor tujuh belas kayaknya sudah dikasih nama, deh.
+ky2 …Borya. Jangan bilang siapa-siapa.
+# mangga | h0-6
+ky0 Ibu kos bilang "mangga" waktu saya lewat. Saya jawab, "Terima kasih, saya sudah makan buah."
+b1 Mangga itu artinya "silakan", Katya.
+ky2 Satu bulan! Satu bulan saya menolak buah yang tidak ada!
+b1 Ibu kos nggak pernah meluruskan?
+ky1 Beliau malah memberi saya mangga sungguhan. Sekarang saya punya sebelas.
+# jam | h1-7
+ky0 Di negara saya, jam tujuh artinya jam tujuh. Di sini ada "jam tujuhan".
+b0 Itu antara jam tujuh sampai… kira-kira delapan.
+ky0 Saya sudah membuat grafiknya. Tukang kupat tahu paling tepat. Kang Yogi tidak masuk grafik.
+b1 Aku di mana?
+ky2 Kamu… terlalu sering datang lebih awal. Merusak rata-rata.
+# sambal
+ky0 Kemarin saya makan sambal satu sendok. Warnanya cantik, saya kira saus tomat.
+b2 Satu sendok penuh?! Terus gimana?
+ky0 Saya melihat masa kecil saya. Lalu melihat masa depan.
+b1 Jadi kapok?
+ky1 Tidak. Hari ini dua sendok. Ini soal harga diri.
+# semut
+ky0 Semut di tembok ini berjalan satu baris. Kalau bertemu, mereka berhenti, lalu saling menyentuh kepala.
+b0 Kata orang sini, mereka lagi salaman.
+ky1 Salaman. Hm. Jurnal ilmiah menyebutnya pertukaran feromon. Saya lebih suka versimu.
+b1 Boleh dikutip, kok.
+ky0 "Dambi, komunikasi pribadi, sambil bau ikan." Sudah saya tulis.
+# ojek | h0-7
+ky0 Saya naik ojek hari ini. Sopirnya bertanya asal saya, umur saya, dan kapan saya menikah.
+b1 Itu basa-basi, Katya. Artinya dia ramah.
+ky0 Di Rusia, orang duduk di sebelah saya dua belas jam di kereta. Tidak bertanya nama pun.
+b0 Mana yang lebih enak?
+ky2 …Yang tahu nama saya. Sedikit lebih enak.
+# daunpisang
+ky0 Daun pisang bisa jadi piring, payung, dan bungkus nasi. Satu tumbuhan, tiga pekerjaan.
+b0 Kalau di Rusia?
+ky0 Pohon birch. Jadi sapu, jadi sepatu, airnya diminum.
+b1 Berarti kita sama-sama suka merepotkan pohon.
+ky1 Itu kesimpulan yang buruk. Dan benar.
+# pagi1 | pagi
+ky0 Selamat pagi. Embunnya masih ada di ujung daun. Lihat cepat, nanti jam delapan sudah pergi.
+b0 Kamu tiap pagi keluar cuma buat ini?
+ky0 Embun tidak bisa difoto. Selalu kalah cantik. Jadi harus didatangi.
+b1 Kayak matahari terbit di waduk.
+ky1 Oh. Jadi kamu mengerti. Bagus. Saya tidak perlu menjelaskan banyak-banyak.
+# pagi2 | pagi, h2-10
+ky2 Kamu melihat saya menguap tadi?
+b0 Nggak. Eh, iya. Sedikit.
+ky0 Saya tidur jam dua. Ada tokek di kamar. Saya menunggu dia selesai bicara.
+b1 Katanya kalau tokeknya bunyi tujuh kali, rezeki datang.
+ky0 Dua belas kali. Saya hitung. Semoga rezekinya bisa disimpan di kulkas.
+# sore1 | sore
+ky0 Cahaya jam segini miring. Tulang daunnya kelihatan semua, seperti peta sungai.
+b0 Wah, iya. Yang ini mirip Citarum.
+ky1 Kamu melihat sungai, saya melihat daun. Menarik.
+b1 Padahal gambarnya sama.
+ky2 …Iya. Jangan bilang hal seperti itu tiba-tiba. Pensil saya jadi jatuh.
+# hujan1 | hujan | u1
+ky0 Hujan pertama yang saya lihat di sini turun dari langit yang masih cerah. Saya kira ada yang menyiram dari atap.
+b1 Hujan panas, namanya.
+ky0 Bahasa kalian punya nama untuk semuanya.
+b0 Bahasa Rusia juga, kan?
+ky1 Untuk salju, iya. Untuk hujan yang bikin orang tersenyum, tidak ada.
+# ngijih1 | ngijih | u1
+ky0 Musim basah. Semua temboknya hijau. Petugas kelurahan mau mengeroknya besok.
+b0 Terus kamu bagaimana?
+ky0 Saya menempelkan tulisan: "Sedang diteliti. Terima kasih." Dengan cap universitas.
+b1 Berhasil?
+ky1 Mereka menambahkan pagar kecil. Dan bangku untuk saya. Orang-orang di sini… aneh. Aneh yang baik.
+# halodo1 | halodo | u1
+ky0 Tiga puluh tiga derajat. Di Karelia, suhu segini masuk berita.
+b0 Minum dulu, Katya. Mukamu merah.
+ky2 Ini karena matahari!
+b0 Iya, makanya kusuruh minum.
+ky2 …Oh. Ya. Tentu saja. Karena matahari.
+# baret | t1, h2-6
+b0 Baretnya nggak panas dipakai tiap hari?
+ky0 Panas. Tapi ini rajutan Nenek. Katanya, supaya saya gampang ditemukan di tengah hutan.
+b1 Terbukti. Dari ujung jalan aku sudah lihat.
+ky2 Kamu mencari saya dari ujung jalan?
+b2 Eh. Maksudku… kebetulan kelihatan.
+# nadanama | t1
+ky0 Kamu menyebut nama saya dengan nada naik di belakang. "Katya?" Seperti bertanya terus.
+b0 Harusnya gimana?
+ky0 Turun. Katya. Seperti menaruh cangkir di meja.
+b0 Katya.
+ky2 …Cukup. Sudah benar. Tidak usah diulang-ulang.
+# hutanpinus | t1, h4-7, L_hutan
+ky0 Saya sudah ke hutan pinusmu. Sendirian, Sabtu lalu.
+b0 Gimana? Mirip rumah?
+ky0 Baunya sama. Saya sampai berdiri lama sekali. Lalu ada monyet lewat.
+b1 Di Karelia nggak ada monyet.
+ky1 Tidak ada. Jadi saya ingat saya di mana. Dan anehnya, saya senang.
+# borya | t2
+ky2 Nomor tujuh belas kering. Borya. Sudah saya siram, tapi…
+b0 Coba pindahkan ke tempat teduh. Mang Ujang bilang, yang layu jangan dimarahi, didinginkan dulu.
+ky0 Itu nasihat untuk tanaman?
+b1 Untuk orang, sebenarnya.
+ky1 …Ty dobryy. (Rusia: "kamu baik hati") Itu, hm, nama pupuk.
+# kartupos | t2
+ky0 Saya menulis kartu pos untuk Nenek. Gambarnya waduk. Saya kehabisan tempat untuk menulis.
+b0 Cerita apa saja, sampai penuh?
+ky0 Tentang pakis. Tentang tukang kupat tahu. Tentang… cuaca.
+b1 Ini ada namaku?
+ky2 Itu nama cuaca! Cuaca lokal! Kembalikan kartunya!
+# tali | t2
+b0 Tali sepatumu lepas, Katya.
+ky0 Saya tahu. Saya sedang… membiarkannya bernapas.
+b1 Sepatu perlu bernapas?
+ky2 Kamu berdiri di situ terlalu lama, jadi saya lupa caranya mengikat. Puas?
+# dingin | t2, malam
+ky0 Malam di sini dua puluh derajat. Orang-orang memakai jaket. Di Karelia ini hari musim panas yang panas.
+b0 Jadi kamu nggak kedinginan?
+ky0 Sama sekali tidak.
+b0 Kok tangannya dimasukkan ke lengan baju?
+ky2 …Ruki zamyorzli. (Rusia: "tanganku kedinginan") Saya sedang meniru kura-kura. Untuk penelitian.
+# kamus1 | t3 | x
+ky0 Kamus itu. Coba saya lihat. …Kamu memberi tanda di halaman-halaman ini?
+b0 Kata-kata yang pernah kamu gumamkan.
+ky2 "Hangat", "akhirnya", "risol"?! Risol bukan bahasa Rusia!
+b1 Aku sempat cari setengah jam.
+ky1 Hahaha! Ya ampun. Hahaha! …Jangan lihat saya tertawa. Ya sudah, lihat saja.
+# tebak | t3
+ky0 Permainan. Saya bilang satu kata, kamu tebak. Zvezda.
+b0 …Bintang?
+ky0 Benar. Solntse.
+b0 Matahari. Yang itu gampang.
+ky2 Dorogoy. …Jangan dijawab. Cari sendiri di kamus. Nanti. Di rumah. Jangan di depan saya.
+# hitung | t3
+ky0 Saya menghitung. Dalam satu minggu kamu lewat sini enam kali.
+b0 Yang satu hari aku ke mana, ya?
+ky0 Rabu. Hujan. Saya membawa dua payung. Lalu membawa pulang dua payung.
+b1 Maaf, ya.
+ky1 Tidak perlu minta maaf. Cukup jangan ada Rabu lagi.
+# pacar1 | pacar
+ky1 Rybka! …Kenapa semua orang di trotoar menengok?
+b1 Kamu teriaknya kencang. Dan mereka penasaran itu bahasa apa.
+ky0 Mang Oman tanya artinya. Saya jawab, "ikan kecil". Sekarang beliau memanggilmu begitu juga.
+b2 Tadi pagi! Pantas!
+ky1 Hahaha. Harga kupat tahunya turun tidak?
+# pacar2 | pacar
+ky0 Saya punya daftar. "Hal yang tidak ada di buku bergambar waktu saya kecil."
+b0 Apa saja isinya?
+ky0 Bau tanah sehabis hujan. Suara tokek. Gorengan. Kamu.
+b1 Nomor empat?
+ky2 Nomornya tidak berdasarkan urutan penting! …Besok saya susun ulang.
+# pacar3 | pacar
+ky2 Saya latihan mengatakan sesuatu. Tanpa bergumam. Dengarkan baik-baik, hanya sekali.
+b0 Aku dengar.
+ky2 Hari ini… saya… senang… karena kamu datang.
+b1 Nggak pakai bahasa Rusia sama sekali.
+ky1 Saya tahu. Kaki saya lemas. Ayo duduk.
+# nikah1 | nikah, pagi
+ky0 Bangun, Rybka. Embunnya tinggal dua puluh menit.
+b0 Lima menit lagi…
+ky0 Baik. Saya akan melihatnya sendirian. Dengan dua cangkir teh. Dan menangis sedikit.
+b1 Iya, iya, aku bangun.
+ky1 Bagus. Saya tidak akan menangis, sebenarnya. Tapi berhasil.
+# nikah2 | nikah
+ky0 Nenek bertanya apakah kamu sudah gemuk.
+b2 Kok pertanyaannya begitu?
+ky0 Di rumah kami, kalau suami tetap kurus, istrinya dianggap tidak bisa memasak.
+b1 Terus kamu jawab apa?
+ky1 Saya bilang kamu berat ikan, bukan berat badan. Beliau puas.
+# nikah3 | nikah, rumah
+ky0 Semua pot di rumah ini sudah saya beri nomor. Dapur nomor satu sampai enam.
+b0 Aku nomor berapa?
+ky2 Kamu bukan pot.
+b1 Yah.
+ky1 …Nol. Nomor nol. Semua hitungan dimulai dari situ.
+# nikah4 | nikah
+ky0 Saya masih bergumam kalau gugup. Kebiasaan.
+b0 Sekarang kan aku ngerti semuanya.
+ky0 Justru itu. Dulu saya bergumam supaya kamu tidak tahu.
+b0 Kalau sekarang?
+ky1 Sekarang supaya cuma kamu yang tahu.
+# nikah5 | nikah, malam
+ky0 Di Karelia, musim panas mataharinya hampir tidak tidur. Langitnya putih sampai pagi.
+b0 Nggak bisa lihat bintang, dong?
+ky0 Tidak bisa. Jadi waktu kecil, bintang buat saya hanya cerita musim dingin.
+b1 Di sini tiap malam ada. Kecuali mendung.
+ky1 Kalau mendung pun ada lampu perahumu. Cukup.
+# nikah6 | nikah, hujan
+ky1 Hujan! Cepat, keluarkan semua pot!
+b2 Katya, baju jemurannya!
+ky0 Oh. …Baju juga boleh diselamatkan. Setelah pot.
+b1 Bajuku yang mana yang basah?
+ky2 Semua. Maaf, Rybka. Tapi lihat pakisnya. Bahagia sekali.
+# langka | langka | u3
+ky2 {ikan}? Yang hanya ada beberapa baris di buku saya?! Jangan dimasak dulu!
+b0 Mau digambar?
+ky0 Diukur. Digambar. Lalu saya pura-pura tidak lihat ketika kamu menggorengnya.
+b1 Siap, Bu Peneliti.
+ky1 Kamu tahu orang meneliti seumur hidup untuk melihat ini sekali? Dan kamu menaruhnya di ember.
+# bos | bos | u3
+ky2 Kamu melawan {ikan}? Sendirian? Dengan tali setipis itu?
+b0 Iya. Tanganku masih gemetar.
+ky0 Duduk. Tarik napas. Saya marah, tapi nanti. Sekarang duduk dulu.
+b1 Kok marah?
+ky2 Karena saya baru tahu sekarang! Molodets… (Rusia: "hebat") Itu omelan. Omelan yang keras.
+# pingsan | pingsan | u3
+ky0 Suster Nisa bilang kamu pingsan. Di klinik itu. Delapan puluh langkah dari sini.
+b0 Maaf. Aku lupa makan.
+ky2 Saya lewat di depannya pagi itu. Saya lewat, dan tidak tahu.
+b0 Katya…
+ky0 Ini roti, telur, dan teh. Saya akan berdiri di sini sampai habis. Saya orang Rusia. Saya kuat berdiri lama.
+`;
+// v601, PASANGAN IKUT TAHAP 2: obrolan berdua per tempat (kunci = IKT_TEMPAT di game.js), sekali saja tiap tempat
+OBR_TXT.ikut_rani = `
+# kebun
+ra1 Dam, aku baru sadar. Dulu tanaman di meja kantorku plastik, dan tetap kelihatan layu.
+b1 Yang ini asli. Kalau lupa disiram, dia protes beneran.
+ra0 Justru itu enaknya. Ada yang nungguin kita, tapi nggak kirim email.
+b0 Mau tanam apa musim depan?
+ra1 Cabai. Terus tiap panen kufoto, kukirim ke grup kantor. Judulnya "laporan kuartal".
+# resto
+ra0 Sini nampannya. Dua tahun ngantar berkas antar-divisi, masa ngantar lele nggak bisa.
+b1 Lelenya lebih berharga dari berkas.
+ra1 Dan yang nerima lebih senang! Tadi bapak-bapak itu bilang "alhamdulillah". Berkasku nggak pernah digituin.
+b0 Kalau capek bilang, ya.
+ra2 Kalau capek aku duduk di kasir, pura-pura rapat. Aku ahlinya.
+# kemah
+ra1 Ingat nggak, api pertamaku di Situ? Lima belas menit, hasilnya asap.
+b1 Sekarang kamu yang ngajarin orang.
+ra0 Aku simpan korek yang waktu itu. Masih ada, di kotak yang sama dengan tiket bus pertamaku.
+b0 Kenapa disimpan?
+ra1 Soalnya dari situ hidupku mulai bau asap. Dan aku nggak mau yang lain.
+# puncak
+ra2 Dam… awannya di bawah kita. Di BAWAH.
+b1 Lantai berapa dulu kantor kita?
+ra0 Dua puluh tiga. Tiap hari di atas, tapi nggak pernah merasa tinggi.
+b0 Kalau sekarang?
+ra1 Sekarang rasanya kayak naik pangkat. Gajinya angin, bonusnya kamu.
+# pantai
+ra1 Tebak aku lagi apa. Aku lagi nggak ngapa-ngapain!
+b1 Hebat. Biasanya kamu sudah bikin daftar.
+ra0 Ada, kok. Satu: lihat ombak. Dua: ulangi nomor satu.
+b0 Nomor tiga?
+ra2 Pinjam topimu. Anginnya jahat sama rambutku.
+# teh
+ra0 Dulu aku minum teh dari mesin. Tombol tiga. Rasanya kayak kardus yang punya cita-cita.
+b1 Yang ini kita petik sendiri.
+ra1 Makanya aku nggak rela minumnya cepat-cepat. Tadi jarinya sampai hijau, lho.
+b0 Nanti kuseduhkan. Nggak pakai tombol.
+ra1 Nah. Itu kalimat paling romantis yang pernah kudengar soal minuman.
+# malang
+ra0 Ini jalan yang dulu kamu lewati tiap pulang sekolah?
+b0 Iya. Di tikungan itu aku pernah jatuh dari sepeda. Di situ juga. Di situ juga.
+ra1 Dam, ini bukan jalan kenangan. Ini peta kecelakaan.
+b1 Tapi yang nolong selalu beda orang. Jadi kenal satu jalan.
+ra0 Pantas semua orang di sini nyapa kamu. Kamu jatuhnya merata.
+# laut
+ra2 Kapalnya kecil banget dari dekat, ya. Lautnya nggak.
+b0 Kalau takut, tunggu di darat juga nggak apa-apa.
+ra0 Takut, sih. Tapi lebih takut dengar ceritanya dari kamu doang. Kamu suka melebih-lebihkan.
+b1 Ikannya memang sebesar itu!
+ra1 Nah, kan. Aku ikut. Aku saksi resmi, lengkap dengan kamera.
+`;
+OBR_TXT.ikut_nirmala = `
+# kebun
+ni0 Di sekolah, Teteh suruh murid menanam kacang dalam gelas. Tiap anak menamai kacangnya.
+b0 Yang tumbuh paling tinggi siapa?
+ni1 Namanya "Juragan". Yang punya paling pendiam di kelas. Sejak itu dia berani angkat tangan.
+b1 Gara-gara kacang?
+ni0 Gara-gara ada yang tumbuh karena dia, A. Orang dewasa juga begitu, nya.
+# resto
+ni0 Punten, mejanya Teteh lap dulu. Sok, Bapak, calik.
+b1 Teteh kalau ngomong sama tamu kayak lagi masuk kelas.
+ni1 Ih, tadi malah ada yang mengangkat tangan mau pesan, A! Teteh refleks bilang, "Ya, silakan, Dede."
+b1 Bapak-bapaknya marah?
+ni1 Malah senyum. Katanya sudah empat puluh tahun nggak dipanggil Dede.
+# kemah
+ni0 Kalau dengar api begini, Teteh ingat Abah almarhum. Beliau suka mendongeng sambil membetulkan kayu.
+b0 Dongeng apa?
+ni0 Selalu yang sama. Kancil dan buaya. Tapi akhirnya beda-beda, tergantung Abah lagi lapar atau tidak.
+b1 Coba, versi lapar.
+ni1 Kancilnya mengajak buaya botram. Tamat. Semuanya kenyang.
+# puncak
+ni1 Masya Allah, A… awannya seperti kertas yang belum ditulisi.
+b0 Kalau ditulisi, Teteh mau tulis apa?
+ni0 Hmm. Tanggal hari ini. Sama siapa yang berdiri di sebelah Teteh.
+b1 Cuma itu?
+ni2 Kalau kepanjangan nanti keburu ditiup angin, A.
+# pantai
+ni0 A, coba injak pasirnya, terus lihat ke belakang. Jejak kita jalannya sejajar.
+b1 Punyaku miring.
+ni1 Soalnya Aa jalannya sambil lihat laut. Punya Teteh miring juga, tuh.
+b0 Teteh lihat apa?
+ni2 …Lihat Aa yang lihat laut. Sudah, jalan lagi.
+# teh
+ni0 Nini Teteh dulu pemetik di kebun seberang bukit. Tangannya kasar, tapi kalau mengelus kepala, halus pisan.
+b0 Pantas Teteh metiknya cepat.
+ni1 Diajari sambil nyanyi. Kalau lagunya habis, keranjangnya harus penuh.
+b1 Lagunya panjang?
+ni1 Panjang sekali kalau Teteh lagi malas, A. Diulang-ulang bagian tengahnya.
+# malang
+ni0 Di sini orang bicaranya cepat, nya, A. Teteh baru mau menjawab, mereka sudah sampai cerita berikutnya.
+b1 Lama-lama biasa. Kuncinya angguk dulu.
+ni1 Teteh sudah mengangguk. Hasilnya, kita punya tiga bungkus kerupuk yang tidak Teteh pesan.
+b1 Ya sudah, kita makan.
+ni1 Alhamdulillah, enak. Lain kali Teteh angguk lagi.
+# laut
+ni2 Lautnya dalam pisan, nya, A? Teteh mah biasa waduk. Waduk ada pinggirnya.
+b0 Pegangan di tiang sini. Pak Darsono sudah empat puluh tahun di laut.
+ni0 Bismillah. Teteh ikut. Nanti murid-murid pasti bertanya, "Bu, lautnya asin betulan?"
+b1 Terus Teteh jawab apa?
+ni1 "Ibu sudah coba. Betul asin, anak-anak." Ilmu harus dibuktikan, A.
+`;
+OBR_TXT.ikut_wulan = `
+# kebun
+wu1 Kang, Teteh tadi nyiram, terus kaki Teteh ikut disiram. Kebiasaan pantai, harus basah.
+b1 Tanamannya kebagian nggak?
+wu0 Kebagian! Cuma Teteh heran, tanah di sini diam saja. Pasir mah kalau disiram langsung ngumpet.
+b0 Kangen pantai?
+wu1 Kangen dikit. Tapi cabai di pantai mah nggak ada yang mau tumbuh. Di sini Teteh bisa pamer ke Ibu.
+# resto
+wu1 Rombongan enam orang, arah jam dua! Silakan lewat sini, awas kepala, awas kucing!
+b1 Teh, ini rumah makan, bukan tur tebing.
+wu0 Sama saja, Kang. Yang penting tamunya selamat sampai tujuan. Tujuannya nasi.
+b0 Tadi mereka tepuk tangan, lho.
+wu1 Iya! Teteh kasih tahu sejarah sambalnya. Dua menit. Dijamin tambah pedas.
+# kemah
+wu0 Kang, dengar. Kalau di pantai, malamnya ada ombak. Di sini yang bunyi kayu.
+b0 Lebih suka yang mana?
+wu1 Yang ada Akangnya. …Eh, maksudnya yang ada makanannya! Jagungnya mana?
+b1 Sudah terlambat, Teh. Sudah kedengaran.
+wu2 Ya sudah, dua-duanya. Tapi jagungnya tetap harus ada.
+# puncak
+wu2 KANG! Ini dulu dasar laut, terus naik, terus jadi gunung! Dan sekarang ditutup awan kayak laut lagi!
+b1 Teteh semangat banget.
+wu0 Gimana nggak? Batunya kayak bilang, "Saya dari laut, lho. Nih, saya bawa oleh-oleh."
+b0 Batu bisa ngomong, ya.
+wu1 Bisa, kalau pendengarnya sabar. Akang kan sabar. Makanya Teteh pilih.
+# pantai
+wu1 Selamat datang di kantor Teteh! Langit-langitnya tinggi, lantainya pasir, bosnya kepiting.
+b1 Hari ini kan libur, Teh.
+wu0 Libur mah justru bahaya. Lihat, itu ada plastik. Itu juga. Sebentar, Kang!
+b0 Sini, aku ambil yang sebelah sana.
+wu1 Nah, ini baru kencan. Yang lain bawa bunga, Akang bawa karung.
+# teh
+wu0 Kebun teh itu aneh, Kang. Rapi pisan. Kayak rambut orang yang mau difoto.
+b1 Kalau tebing?
+wu1 Tebing mah rambut bangun tidur. Tapi Teteh sayang dua-duanya.
+b0 Hati-hati, jalannya licin habis hujan.
+wu1 Akang lupa siapa pemandunya? …Aduh! Nggak, nggak jatuh. Itu demonstrasi.
+# malang
+wu0 Kang, di kota ini nggak ada laut, tapi orangnya ramai kayak pasar ikan. Teteh betah!
+b1 Tadi Teteh ngobrol sama siapa, lama banget?
+wu1 Sama tukang parkir. Dia tahu nama semua batu di taman. Ternyata dia yang masang.
+b1 Jadi teman baru?
+wu1 Teman baru! Katanya kalau ke sini lagi, parkir gratis. Padahal kita jalan kaki.
+# laut
+wu1 Nah! Ini baru laut beneran, Kang! Bapak pasti iri Teteh naik kapal sebesar ini.
+b0 Ombaknya lebih besar dari Ciletuh.
+wu0 Lutut ditekuk, jangan dilawan. Kalau kapalnya ke kiri, ikut saja. Kayak joget.
+b1 Aku nggak bisa joget, Teh.
+wu1 Justru ombaknya yang ngajarin! Ayo, satu, dua… tuh, bisa!
+`;
+OBR_TXT.ikut_dewi = `
+# kebun
+de0 Mas, tanah sing apik iku ambune kayak ampas kopi. Coba cium.
+b0 …Iya, mirip!
+de1 Soale memang tak campur ampas kopi. Tiga kantong dari Kopi Pojok.
+b1 Pantas cabainya melek terus.
+de1 Hahaha! Besok kalau berbuah warnanya hitam, aku nggak tanggung jawab.
+# resto
+de0 Gantian, Mas. Biasanya kamu yang duduk di tempatku. Sekarang aku yang kerja di tempatmu.
+b1 Gajinya berapa, Mbak?
+de0 Sepiring nasi, sambel, karo ngguyu siji.
+b1 Ketawanya sekarang atau nanti?
+de1 Lho, barusan kamu sudah. Lunas. Wis, meja pojok minta tambah nasi!
+# kemah
+de0 Kopi di gunung iku curang, Mas. Bubuk murah pun rasanya jadi mahal.
+b0 Kenapa bisa begitu?
+de0 Tangannya dingin, gelasnya panas. Ditambah nggak ada yang buru-buru.
+b1 Berarti rahasianya bukan di kopinya.
+de1 Ssst. Ojok bilang pelangganku. Nanti mereka kemah semua, kedaiku sepi.
+# puncak
+de2 Waduh, Mas. Iki langit opo susu?
+b1 Lautan awan, Dew.
+de1 Kayak busa susu yang baru dituang. Aku gatal pengen nggambar hati di tengahnya.
+b0 Besar banget nanti hatinya.
+de2 Ben. Sekalian. Sing ndelok lak cuma kamu.
+# pantai
+de0 Aku arek gunung, Mas. Pertama lihat laut umur sepuluh. Aku kira itu langit yang jatuh.
+b0 Terus?
+de1 Aku lari, mau ngasih tahu Ibu supaya diangkat lagi.
+b1 Sekarang sudah tahu itu laut?
+de1 Wis. Tapi tiap ke sini, aku tetap lihat ke atas dulu. Mastikno langite sik genep.
+# teh
+de0 Barista kopi masuk kebun teh. Rasane kayak pindah agama, Mas. Ojok dilaporno Pakdhe.
+b1 Aman. Rahasia kita.
+de0 Tapi jujur, teh itu sopan. Kopi masuk langsung mbentak: tangi! Teh ngetok pintu dulu.
+b1 Kalau kamu kopi atau teh, Dew?
+de1 Aku sing nggawe. Jadi dua-duanya nurut karo aku.
+# malang
+de1 Selamat datang di kampungku, Mas! …Lho, iyo, kampungmu juga.
+b1 Kita ini sebenarnya sering papasan waktu kecil, ya?
+de0 Mesti. Mungkin di tukang es lilin. Kamu beli merah, aku beli hijau, terus pulang beda arah.
+b0 Dua puluh tahun kemudian arahnya sama.
+de2 …Halah. Arek iki saiki pinter ngomong. Ayo, mlaku.
+# laut
+de0 Mas, kapalnya goyang. Kopiku tadi pagi ikut goyang di dalam.
+b2 Mau pulang saja?
+de0 Ojok! Lihat titik paling jauh, napas pelan. Pakdhe yang ngajari, waktu naik truk kopi.
+b0 Gimana, mendingan?
+de1 Mendingan. Saiki endi iwake? Aku sudah nahan mual, minimal dapat cakalang!
+`;
+OBR_TXT.ikut_katya = `
+# kebun
+ky0 Tanah di sini tidak pernah tidur. Di Karelia, tujuh bulan tanahnya sekeras batu.
+b0 Terus Nenek berkebun gimana?
+ky0 Lima bulan dikebut. Kentang, kubis, bawang. Selebihnya menunggu, sambil melihat katalog bibit.
+b1 Di sini bisa tanam terus, lho.
+ky1 Saya tahu. Nenek sampai tidak percaya. Saya kirim foto cabai bulan Januari. Beliau membalas, "Foto editan."
+# resto
+ky0 Meja tiga selesai. Meja lima minta sambal. Meja satu bertanya apakah saya artis.
+b1 Kamu jawab apa?
+ky0 Saya jawab, "Saya ahli pakis." Mereka memesan lalapan.
+b1 Berarti promosi berhasil.
+ky1 Tentu. Saya jelaskan khasiat kemangi selama satu menit. Lalapannya sekarang habis.
+# kemah
+ky0 Waktu kecil, kami membakar kentang di abu, di tepi danau. Kulitnya hitam, tangannya hitam, semuanya hitam.
+b1 Besok kita coba pakai singkong.
+ky0 Singkong. Kentang yang tinggal di daerah tropis. Saya setuju.
+b0 Terus abunya dioles ke hidung, kayak anak-anak.
+ky2 Dari mana kamu tahu kami melakukan itu?! …Oh. Semua anak ternyata sama.
+# puncak
+ky2 Ini… seperti danau di pagi bulan Oktober. Kabutnya menutup semuanya, tinggal pucuk pinus.
+b0 Jadi kangen rumah?
+ky0 Anehnya tidak. Dulu kalau lihat kabut begini, saya ingin cepat pulang.
+b0 Sekarang?
+ky1 Sekarang saya sudah di rumah. Rumahnya sedang berdiri di sebelah saya, pakai topi ikan.
+# pantai
+ky0 Pandan laut. Akarnya seperti kaki. Dia berdiri begitu supaya tidak dibawa ombak.
+b1 Berarti dia keras kepala.
+ky0 Dia punya alasan untuk tinggal. Itu berbeda dengan keras kepala.
+b0 Oh, ya?
+ky2 Kenapa kamu senyum? Saya sedang bicara soal PANDAN.
+# teh
+ky1 Di Rusia semua rumah punya samovar. Teh diminum pagi, siang, sore, dan waktu ada masalah.
+b0 Kalau masalahnya besar?
+ky0 Dua cangkir. Dengan selai.
+b1 Selai di dalam teh?
+ky1 Jangan menilai dulu. Kalian menaruh es batu di dalam teh. Kita sama-sama punya dosa.
+# malang
+ky0 Ibumu menggandeng keranjang saya, membawa saya ke pasar, dan memperkenalkan saya ke empat puluh orang.
+b1 Maaf, ya. Ibu memang begitu.
+ky0 Beliau bilang, "Iki mantuku, teko Rusia, pinter godong-godongan." Saya minta artinya ditulis.
+b1 "Ini menantuku, dari Rusia, pintar soal dedaunan."
+ky2 …Saya tahu. Saya cuma mau dengar sekali lagi.
+# laut
+ky0 Danau saya kelihatan seperti laut. Tapi lautmu tidak kelihatan seperti danau. Curang.
+b0 Kakekmu mancing di atas es, ya?
+ky0 Dia melubangi esnya, duduk di ember, dan diam enam jam. Kalau ditanya dapat apa, jawabnya "dapat tenang".
+b1 Aku pasti cocok sama beliau.
+ky1 Ya. Kalian berdua akan duduk diam, dan saya serta Nenek yang mengobrol. Sempurna.
+`;
