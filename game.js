@@ -108,7 +108,7 @@ const IMG = {};
 const toLoad = {
   dermaga: 'assets/bg/dermaga.webp', hub_siang: 'assets/bg/hub_siang.webp?s4', hub_malam: 'assets/bg/hub_malam.webp?s4',
   perahu: 'assets/bg/perahu_noboat.webp', dalam: 'assets/bg/dalam.webp', boat: 'assets/bg/boat.webp',
-  bus_img: 'assets/extra/bus.webp', bus_atas: 'assets/extra/bus_atas.webp', bus_atas_malam: 'assets/extra/bus_atas_malam.webp', bus_anim: 'assets/extra/bus_anim.webp', papan_info: 'assets/extra/papan_info.webp', burung: 'assets/extra/burung.webp', kucing: 'assets/extra/kucing.webp', papan_seru: 'assets/extra/papan_seru.webp', bus_anim_m: 'assets/extra/bus_anim_m.webp', situ_siang: 'assets/bg/situ_siang.webp', situ_sore: 'assets/bg/situ_sore.webp', situ_malam: 'assets/bg/situ_malam.webp', pano_siang: 'assets/bg/pano_siang.webp', pano_sore: 'assets/bg/pano_sore.webp', pano_malam: 'assets/bg/pano_malam.webp', camp_siang: 'assets/bg/camp_siang.webp?k2', pantai_siang: 'assets/bg/pantai_siang.webp?k2', pantai_sore: 'assets/bg/pantai_sore.webp?k2', pantai_malam: 'assets/bg/pantai_malam.webp?k2', pano_pantai_siang: 'assets/bg/pano_pantai_siang.webp', pano_pantai_sore: 'assets/bg/pano_pantai_sore.webp', pano_pantai_malam: 'assets/bg/pano_pantai_malam.webp', camp_sore: 'assets/bg/camp_sore.webp?k2', camp_malam: 'assets/bg/camp_malam.webp?k2', sarangan_siang: 'assets/bg/sarangan_siang.webp', sarangan_sore: 'assets/bg/sarangan_sore.webp', sarangan_malam: 'assets/bg/sarangan_malam.webp', sarangan2_siang: 'assets/bg/sarangan2_siang.webp', sarangan2_sore: 'assets/bg/sarangan2_sore.webp', sarangan2_malam: 'assets/bg/sarangan2_malam.webp', pano_sar_siang: 'assets/bg/pano_sar_siang.webp', pano_sar_sore: 'assets/bg/pano_sar_sore.webp', pano_sar_malam: 'assets/bg/pano_sar_malam.webp',
+  bus_img: 'assets/extra/bus.webp', bus_atas: 'assets/extra/bus_atas.webp', bus_atas_malam: 'assets/extra/bus_atas_malam.webp', bus_anim: 'assets/extra/bus_anim.webp', papan_info: 'assets/extra/papan_info.webp', burung: 'assets/extra/burung.webp', kucing: 'assets/extra/kucing.webp', papan_seru: 'assets/extra/papan_seru.webp', bus_anim_m: 'assets/extra/bus_anim_m.webp', situ_siang: 'assets/bg/situ_siang.webp', situ_sore: 'assets/bg/situ_sore.webp', situ_malam: 'assets/bg/situ_malam.webp', pano_siang: 'assets/bg/pano_siang.webp', pano_sore: 'assets/bg/pano_sore.webp', pano_malam: 'assets/bg/pano_malam.webp', camp_siang: 'assets/bg/camp_siang.webp?k2', pantai_siang: 'assets/bg/pantai_siang.webp?k3', pantai_sore: 'assets/bg/pantai_sore.webp?k3', pantai_malam: 'assets/bg/pantai_malam.webp?k3', pano_pantai_siang: 'assets/bg/pano_pantai_siang.webp', pano_pantai_sore: 'assets/bg/pano_pantai_sore.webp', pano_pantai_malam: 'assets/bg/pano_pantai_malam.webp', camp_sore: 'assets/bg/camp_sore.webp?k2', camp_malam: 'assets/bg/camp_malam.webp?k2', sarangan_siang: 'assets/bg/sarangan_siang.webp', sarangan_sore: 'assets/bg/sarangan_sore.webp', sarangan_malam: 'assets/bg/sarangan_malam.webp', sarangan2_siang: 'assets/bg/sarangan2_siang.webp', sarangan2_sore: 'assets/bg/sarangan2_sore.webp', sarangan2_malam: 'assets/bg/sarangan2_malam.webp', pano_sar_siang: 'assets/bg/pano_sar_siang.webp', pano_sar_sore: 'assets/bg/pano_sar_sore.webp', pano_sar_malam: 'assets/bg/pano_sar_malam.webp',
   dermaga_sore: 'assets/bg/dermaga_sore.webp', dermaga_malam: 'assets/bg/dermaga_malam.webp',
   perahu_sore: 'assets/bg/perahu_sore.webp', perahu_malam: 'assets/bg/perahu_malam.webp', wh_walk_blue: 'assets/warung_hd/walk_blue.webp?b2', wh_walk_hijab: 'assets/warung_hd/walk_hijab.webp?s3', wh_walk_bapak: 'assets/warung_hd/walk_bapak.webp?s3', wh_walk_topi: 'assets/warung_hd/walk_topi.webp?s3', wh_walk_turis: 'assets/warung_hd/walk_turis.webp?s3', wh_walk_anak_sd: 'assets/warung_hd/walk_anak_sd.webp?s3', wh_walk_petani: 'assets/warung_hd/walk_petani.webp?s3', wh_walk_ibu: 'assets/warung_hd/walk_ibu.webp?s3', wh_walk_ujang: 'assets/warung_hd/walk_ujang.webp?s3', titian_kayu: 'assets/extra/titian_kayu.webp', titian_bambu: 'assets/extra/titian_bambu.webp', ujang_mancing: 'assets/warung_hd/ujang_mancing.webp', rakit: 'assets/extra/rakit.webp', rakit_samping: 'assets/extra/rakit_samping.webp',
   waiter: 'assets/warung_hd/waiter.webp', pelayan: 'assets/warung_hd/bambi_pelayan.webp',
@@ -2732,9 +2732,9 @@ const CAMP_SITES = {
     spots: [{ id: 'A', x: 638, y: 827, big: { cx: 638, cy: 835, rx: 178, ry: 74 } }, { id: 'B', x: 1203, y: 826, big: { cx: 1203, cy: 834, rx: 175, ry: 74 } },
       { id: 'C', x: 510, y: 1150, big: { cx: 510, cy: 1158, rx: 175, ry: 78 } }, { id: 'D', x: 1283, y: 1150, big: { cx: 1283, cy: 1158, rx: 168, ry: 76 } },
       { id: 'E', x: 910, y: 1286, big: { cx: 910, cy: 1295, rx: 190, ry: 84 } }] }, // peta diperpanjang ke bawah: api unggun di tengah, 5 kavling besar (B khusus Dambi)
-  pantai: { fire: [495, 699], seatB: [413, 722], stall: [1333, 578], halte: [1240, 748], pier: [722, 362], fireBase: [495, 673],
-    spots: [{ id: 'A', x: 233, y: 643, big: { cx: 233, cy: 650, rx: 140, ry: 45 } }, { id: 'B', x: 332, y: 800, big: { cx: 332, cy: 808, rx: 225, ry: 66 } },
-      { id: 'C', x: 697, y: 735, big: { cx: 697, cy: 742, rx: 108, ry: 42 } }] }, // api unggun di tengah, 3 kavling (B paling besar, khusus Dambi)
+  pantai: { fire: [715, 782], seatB: [623, 802], stall: [1333, 578], halte: [1240, 748], pier: [722, 362], fireBase: [715, 755],
+    spots: [{ id: 'A', x: 172, y: 642, big: { cx: 172, cy: 648, rx: 105, ry: 34 } }, { id: 'B', x: 293, y: 785, big: { cx: 293, cy: 797, rx: 255, ry: 90 } },
+      { id: 'C', x: 469, y: 641, big: { cx: 469, cy: 647, rx: 105, ry: 34 } }] }, // v609: kavling Dambi (B) dilebarkan ke kiri, api unggun pindah ke tempat terbuka di kanan
 };
 let CAMP_PT = CAMP_SITES.camp;                                      // lokasi camping aktif (ikut scene)
 const campSite = () => scene === 'pantai' ? 'pantai' : scene === 'hutan' ? 'hutan' : scene === 'bedul' ? 'bedul' : scene === 'gatra' ? 'gatra' : 'camp';
@@ -2753,10 +2753,11 @@ const PANTAI_ZONES = [
   [[80, 477], [200, 450], [640, 447], [1160, 447], [1187, 554], [1667, 559], [1667, 599], [1207, 607], [960, 603], [800, 583], [747, 575], [400, 562], [80, 572]],
   [[660, 335], [780, 330], [862, 500], [765, 500]],                                    // dermaga kayu
   [[760, 575], [960, 599], [1067, 737], [1580, 741], [1580, 857], [1207, 861], [1147, 837], [1053, 803], [933, 690], [827, 662], [747, 650]], // jalan ke halte & parkir
-  [[80, 600], [400, 592], [693, 637], [827, 663], [800, 730], [720, 757], [667, 810], [627, 877], [440, 877], [240, 883], [80, 850], [40, 757]], // padang camping
+  [[75, 612], [400, 604], [560, 625], [700, 672], [790, 694], [815, 672], [885, 668], [890, 700], [860, 745], [865, 800], [890, 850], [700, 880], [560, 890], [240, 893], [80, 850], [22, 790], [22, 690]], // padang camping (v609)
 ];
-const PANTAI_BLOCKS = [[966, 650, 992, 705], [395, 470, 545, 545], // [966..] = batang kelapa dekat jalur halte (tipis, jalur diagonal tetap terbuka) [590, 470, 720, 552], [905, 430, 1065, 527], [725, 520, 830, 577], [1085, 440, 1190, 560], [380, 686, 448, 726], [420, 638, 498, 666], [530, 646, 600, 676], [515, 702, 595, 738],
-  [45, 548, 318, 608], [312, 522, 402, 588], [398, 560, 505, 628], [505, 588, 705, 648], [590, 845, 720, 941], [0, 875, 175, 941]]; // perahu, peti, rak ikan, kayu duduk · pagar tali + batu + semak antara pantai & camping (masuk lewat jalan setapak kanan) · batu bawah
+const PANTAI_BLOCKS = [[966, 650, 992, 705], [395, 470, 545, 545], [590, 470, 720, 552], [905, 470, 1065, 527], [725, 520, 830, 577], [1085, 480, 1190, 560], // batang kelapa dekat jalur halte (tipis, jalur diagonal tetap terbuka), perahu, peti, rak ikan
+  [630, 712, 714, 731], [762, 712, 826, 741], [590, 766, 660, 800], [744, 780, 826, 814], // bangku kayu api unggun (v609)
+  [45, 548, 318, 602], [312, 522, 402, 592], [398, 560, 505, 612], [505, 588, 705, 640], [690, 640, 812, 692], [0, 885, 190, 941], [540, 880, 720, 941]]; // pagar tali + batu + semak antara pantai & camping (masuk lewat jalan setapak kanan) · batu bawah
 // ---- peta pantai lebar (kamera mengikuti Dambi) — aktif kalau gambar perluasan pantai2_* ada
 const PANTAI_EXT = () => !!(IMG.pantai2_siang && IMG.pantai2_sore && IMG.pantai2_malam);
 const pantaiExtW = () => PANTAI_EXT() ? IMG.pantai2_siang.width * (941 / IMG.pantai2_siang.height) * SS : 0; // lebar perluasan (bisa ½ atau 1 layar)
@@ -2892,7 +2893,7 @@ function pantaiStand(x, y) {
   if (!PANTAI_ZONES.some(z => inPoly(ix, iy, z)) && !(ext && PANTAI_ZONES_EXT.some(z => inPoly(ix, iy, z)))) return false;
   if (PANTAI_BLOCKS.some(([a, b, c, d]) => ix > a && ix < c && iy > b && iy < d)) return false;
   if (ext && PANTAI_BLOCKS_EXT.some(([a, b, c, d]) => ix > a && ix < c && iy > b && iy < d)) return false;
-  return Math.hypot(ix - 495, (iy - 686) / 0.55) > 50;                                  // lingkaran batu api unggun
+  return Math.hypot(ix - 715, (iy - 767) / 0.55) > 56;                                  // lingkaran batu api unggun
 }
 const TENTS = {
   segitiga_krem: ['Tenda Segitiga Krem', 45000], segitiga_kuning: ['Tenda Segitiga Pinus', 45000], segitiga_hijau: ['Tenda Segitiga Daun', 50000],
@@ -6108,7 +6109,7 @@ const BK_FIRE_SAY = ['Api unggunnya hangat, Mas.', 'Ayo duduk, cerita-cerita.', 
 const BK_FIRE_OFF = [[-145, -35], [145, -35], [-99, 93], [99, 93]]; // posisi berdiri di sekitar api unggun (relatif ke titik api)
 // kursi pekemah di bangku kayu sekitar api unggun (titik kaki, koordinat gambar); kursi Dambi (seatB) & teman (seatN/N2) tidak dipakai pekemah
 const FIRE_SEATS = { camp: [[848, 1125], [958, 1125], [773, 1050], [1033, 1050]], hutan: [[751, 573], [663, 523], [992, 523], [945, 568], [920, 464]],
-  bedul: [[1587, 534], [1845, 534], [1688, 591], [1748, 591], [1797, 464]], pantai: [[458, 667], [565, 677], [555, 734]] };
+  bedul: [[1587, 534], [1845, 534], [1688, 591], [1748, 591], [1797, 464]], pantai: [[671, 732], [794, 745], [784, 816]] };
 const FSC = { t: -1, r: null };
 function fireSeat(site, i) { const P0 = CAMP_SITES[site] || CAMP_PT; // kursi teman (Dimas/Sari) hanya disisakan kalau mereka memang menginap di sini malam ini
   if (FSC.t !== now) { FSC.t = now; FSC.r = { dimas: !!campOwner('dimas'), sari: !!campOwner('sari') }; }
@@ -14226,7 +14227,7 @@ const KK_LAGU = { dermaga: 'Dermaga Saguling', situ: 'Situ Datar Buana', hutan: 
 function kkMusik() { openMenu('🎵 Kotak Musik', body => { const K = kkS(); body.append(el('div', { class: 'sub' }, 'Lagu pilihanmu diputar terus saat menjelajah. Rumah makan yang sedang buka dan festival tetap memakai lagunya sendiri.'));
     const b = el('div', { class: 'big-actions' }); b.append(button('Ikut tempat' + (K.lagu ? '' : ' ✓'), K.lagu ? '' : 'green', () => { K.lagu = null; save(); })); for (const k in KK_LAGU) if (trkHas[k] || TRACKS[k]) b.append(button(KK_LAGU[k] + (K.lagu === k ? ' ✓' : ''), K.lagu === k ? 'green' : '', () => { K.lagu = k; save(); })); body.append(b); body.append(el('div', { class: 'big-actions' }, button('↩️ Kembali', '', () => kkMenu(false)))); }); }
 // ---- Aki Cahya, pedagang malam di dekat api unggun semua tempat kemah (19:00–00:30). Saudara kembar Abah Odih.
-const KK_AKI = { camp: [1125, 990], hutan: [1000, 590], bedul: [1890, 600], pantai: [610, 640], gatra: [985, 655] }; // dekat tempat siang Kang Jaka (JK_DAY), malam kosong
+const KK_AKI = { camp: [1125, 990], hutan: [1000, 590], bedul: [1890, 600], pantai: [874, 688], gatra: [985, 655] }; // dekat tempat siang Kang Jaka (JK_DAY), malam kosong
 function kkAkiPos() { const s = campSite(), q = KK_AKI[s], m = G.minute; if (!q || !['camp', 'hutan', 'bedul', 'pantai', 'gatra'].includes(scene) || !(m >= 19 * 60 && m < 24.5 * 60)) return null; return { x: q[0] * SS, y: q[1] * SS }; }
 { const _m = campMarks; campMarks = function (items) { _m(items); kkLampuKemah(items); kkAkiDraw(items); }; }
 function kkLampuKemah(items) { const id = kkOn('lampu'), C = campState(); if (!id || !C.tent || (C.tent.site || 'camp') !== campSite()) return; const sp = CAMP_PT.spots.find(o => o.id === C.tent.spot), im = IMG['tn_' + C.tent.type]; if (!sp || !im || im.ph) return;
@@ -14302,7 +14303,7 @@ const LIAR = {
   puncak: { k: ['pakis', 'jamur', 'salam'], p: [[96, 557], [189, 278], [99, 394], [640, 538], [926, 394]] },
   teh: { k: ['pakis', 'jahe', 'salam', 'cabai'], p: [[700, 462], [1126, 460], [1961, 462], [830, 560], [1687, 560]] },
   lebak: { k: ['genjer', 'kangkung', 'keong'], p: [[620, 455], [820, 455], [1160, 550], [960, 550]] },
-  pantai: { k: ['kelapa', 'pandan', 'siput'], p: [[244, 370], [94, 409], [673, 492], [496, 618]] },
+  pantai: { k: ['kelapa', 'pandan', 'siput'], p: [[250, 486], [330, 480], [862, 556], [606, 672]] },
   sendangbiru: { k: ['kelapa', 'pandan', 'daun'], p: [[95, 604], [560, 604], [1000, 604], [1476, 604]] },
   gatra: { k: ['kelapa', 'pandan', 'siput'], p: [[560, 300], [167, 496], [394, 655], [1172, 576], [556, 650]] },
 };
@@ -18038,8 +18039,8 @@ function botramGo(pick, gu) {
 // =====================================================================
 FRIENDS.jaka = { name: 'Kang Jaka', ic: '🎒', face: 'assets/npc/jaka_potret.webp', role: 'Pendaki senior & vlogger kemah "Jaka Ngaprak"', where: 'Berpindah-pindah lokasi kemah (07:00–22:00, kadang libur ngedit vlog)', day: 6 };
 SPK.jk = { name: 'Kang Jaka', face: 'assets/npc/jaka_potret.webp' };
-const JK_SEAT = { camp: [958, 1125], hutan: [751, 573], bedul: [1587, 534], pantai: [565, 677] };  // kursi api unggun malam (disisakan dari pekemah lain)
-const JK_DAY = { camp: [1085, 1010], hutan: [1000, 590], bedul: [1890, 600], pantai: [610, 640] };   // berdiri siang hari, di pinggir lingkaran api
+const JK_SEAT = { camp: [958, 1125], hutan: [751, 573], bedul: [1587, 534], pantai: [794, 745] };  // kursi api unggun malam (disisakan dari pekemah lain)
+const JK_DAY = { camp: [1085, 1010], hutan: [1000, 590], bedul: [1890, 600], pantai: [874, 688] };   // berdiri siang hari, di pinggir lingkaran api
 const jkState = () => (G.jaka = G.jaka || { met: 0, ch: -1, base: 0, done: 0, ask: 0 });
 function jakaSite() { // lokasi hari ini (null = libur / di luar jam / hujan)
   if (jwOut('jaka')) return null;
