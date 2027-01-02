@@ -543,7 +543,7 @@ body.hp #dlg { zoom: 1.2; left: calc((1280px / 1.2 - 860px - 40px) / 2); bottom:
 body.hp #menu-card { zoom: 1.26; max-height: 556px; } body.hp #menu-card:has(canvas) { zoom: 1.1; max-height: 640px; } body.hp #menu-card:has(.tm-wrap) { zoom: 1.13; max-height: 620px; }
 body.hp #phone-body { width: 540px; height: 556px; zoom: 1.26; } body.hp #bm .bm-book { zoom: 1.2; } body.hp #bm .sub { font-size: 14px; }
 body.hp #menu, body.hp #bm, body.hp #phone, body.hp .meal-cg { box-shadow: 0 0 0 600px rgba(8, 8, 12, .5); }
-body.hp #story, body.hp #wrap > div[style*="inset: 0px"] { box-shadow: 0 0 0 600px #000; }
+body.hp #story, body.hp #wrap > div[style*="inset: 0px"], body.hp #wrap > div[style*="inset:0"] { box-shadow: 0 0 0 600px #000; }
 body.hp.scene-mode #wrap::before, body.hp.scene-mode #wrap::after { left: -600px; right: -600px; }
 body.hp.tur #dlg { top: 62px; bottom: auto; }
 /* v576 tanda barang terbeli */
