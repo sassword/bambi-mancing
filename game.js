@@ -6539,7 +6539,7 @@ function gonKayakDraw(kx, bob) { const y = KY_Y - 13 + bob, C = KY.croc, awas = 
   gonBadan(kx, y, KY.fx, GON.q, rot, false, fr);
   const t = ctKayakFrame(), p = C && C.ph === 'snatch' && C.t > 0.35 ? 6 : t >= 0 ? t : awas ? 0 : KY.card ? 7 : KY.pose ? KY.pose.fr : Math.abs(KY.v) > 25 ? 1 : 0;
   if (catOwned()) drawCatSpr(3, awas ? 0 : Math.floor(now / 20) % 3 === 2 ? 2 : 0, kx - KY.fx * 176, y - 17, 0.95, !fl);
-  drawChar('gondang', p, kx, y, 1.02, fl); gonBadan(kx, y, KY.fx, GON.q, rot, true); gonBuih(kx, KY_Y + 28 + bob * 0.3, KY.fx, GON.q, Math.min(1, Math.abs(KY.v) / 200));
+  iktKayak(kx, y, fl, KY.fx); drawChar('gondang', p, kx, y, 1.02, fl); gonBadan(kx, y, KY.fx, GON.q, rot, true); gonBuih(kx, KY_Y + 28 + bob * 0.3, KY.fx, GON.q, Math.min(1, Math.abs(KY.v) / 200));
   if (KY.tali) { const q = KY.tali; ctx.strokeStyle = '#3a2a16'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.quadraticCurveTo(q[2], q[3], q[4], q[5]); ctx.stroke(); ctx.strokeStyle = '#e6d6a8'; ctx.lineWidth = 1.4; ctx.stroke(); }
   if (KY.say) { ctx.font = 'bold 13px "Trebuchet MS", sans-serif'; const w = ctx.measureText(KY.say.s).width / 2 + 18; speech(clamp(kx - KY.f * 296, w, W - w), y - 158, KY.say.s); } }
 function gonMancing(y, fl, depan) { const q = 0.475, fx = fl ? -1 : 1, rot = Math.sin(now * 1.3) * 0.005 + Math.sin((1 - (KY.gun || 0)) * 22) * 0.05 * (KY.gun || 0); // layar mancing: perahu yang sama, lebih kecil
@@ -6874,6 +6874,7 @@ function busRide(from, dep, car) {
     if (bi.complete && bi.width) { const nf = car ? 2 : 1, bh = car ? 130 : po.n === 'BARAYA' ? 190 : 205, bw = bh * bi.width / nf / bi.height, gy = car ? 672 : 690, bx = 640 - bw / 2 + cv2, by = gy - bh + Math.abs(Math.sin(el2 * 14)) * -2.5;
       c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(bx + bw / 2, gy, bw * 0.48, 10, 0, 0, Math.PI * 2); c.fill();
       c.filter = td.malam > 0.4 ? 'brightness(.6)' : td.sore > 0.4 ? 'sepia(.2) brightness(.95)' : 'none'; if (nf > 1) c.drawImage(bi, (Math.floor(el2 * 8) % 2) * bi.width / 2, 0, bi.width / 2, bi.height, bx, by, bw, bh); else c.drawImage(bi, bx, by, bw, bh); c.filter = 'none';
+      iktJendela(c, bx, by, bw, bh, car, el2);
       if (catOwned() && IMG.kucing) { const ch = bh * (car ? 0.34 : 0.3), cw = ch * CAT_CW / CAT_CH, cx = bx + bw * (car ? 0.38 : 0.62), wy = by + bh * (car ? 0.2 : 0.13), wb = by + bh * (car ? 0.5 : 0.385), bob = Math.sin(el2 * 3) * 1.5; // v501: Si Oyen ikut, mengintip di jendela
         c.save(); c.beginPath(); c.rect(cx - cw, wy, cw * 2, wb - wy); c.clip(); c.drawImage(IMG.kucing, (el2 % 6 < 4.6 ? 0 : 1) * CAT_CW, 3 * CAT_CH, CAT_CW, CAT_CH, cx - cw / 2, wb - ch * 0.62 + bob, cw, ch); c.restore(); }
       if (IMG.fx_asap) { c.globalAlpha = 0.45; c.drawImage(IMG.fx_asap, (Math.floor(el2 * 6) % 4) * 128, 0, 128, 128, bx - 46, 690 - 62, 46, 46); c.globalAlpha = 1; }
@@ -9355,8 +9356,10 @@ const fishing = {
     if (catOwned() && this.loc === 'leuwi') lwCat(sc * 0.95, this.state);
     else if (catOwned()) { const cx = BOAT.x - BOAT.face * (raft ? 44 : this.loc === 'bakau' ? 104 : 58), st = this.state; // Si Oyen ikut di perahu / rakit
       drawCatSpr(3, st === 'caught' ? 1 : st === 'idle' && Math.floor(now / 20) % 3 === 2 && Math.abs(BOAT.vx) < 5 ? 2 : 0, cx, BOAT.y + 2, sc * 0.95, !fl); }
+    iktPerahu(this, sc, raft); // v600: pasangan ikut mancing
     ctx.restore();
     if (this.loc === 'leuwi') lwFront(); else if (!raft) { const cf = charFilter(); if (cf) ctx.filter = cf; drawBoat(Math.round(IMG.boat.height * 0.62)); ctx.filter = 'none'; } // lambung depan menutupi kaki
+    iktSenar(this, by0, sc);
     // senar
     if (this.hook && this.state !== 'caught') {
       const h = this.hook;
@@ -15368,6 +15371,143 @@ tkShop = obrW(tkShop, () => 'ahong'); kosOohMenu = obrW(kosOohMenu, () => kosS()
 glDarsa = obrW(glDarsa, () => !glLive() && 'darsa'); akGatot = obrW(akGatot, () => !akLive() && 'gatot'); menuSerba = obrW(menuSerba, (pl, cat) => !cat && SM_PLACE[pl] && smOpen(pl) && !kisNeed('asep', 'es') && SM_PLACE[pl].who); menuPancing = obrW(menuPancing, () => 'iwan');
 menuCampShop = obrW(menuCampShop, () => KIOSK[scene] && kioskJaga() && { hutan: 'ratna', bedul: 'sum' }[scene]); kkBicara = obrW(kkBicara, () => kkS().met && 'cahya');
 menuSateSar = obrW(menuSateSar, () => 'sarmi'); menuTokoSar = obrW(menuTokoSar, () => 'yanto'); menuKudaSar = obrW(menuKudaSar, () => 'darmo'); menuSewaSar = obrW(menuSewaSar, () => 'gino');
+// =====================================================================
+//  PASANGAN IKUT — TAHAP 1 (v600, USULAN_PASANGAN_IKUT.md). Setelah menikah, pasangan bisa diajak ikut ke mana saja atau tinggal di rumah.
+//  G.ikut = {m: 'ikut'|'rumah', dtg: menit absolut datang, pul: hari sudah pulang duluan, en, enD, n: {d, ikan, belut}, sk, info}. IK = keadaan sesaat (tidak disimpan).
+//  Jalan di belakang Dambi lewat jejak kakinya (tidak menembus air/bangunan), ikut naik bus/mobil/perahu, mancing sendiri, ngobok belut + jaga ember, petik teh.
+//  Gambar assets/pasangan/<id>_{jalan,mancing,kebun}.webp (hasil_ai/pasangan_ikut/olah.py).
+// =====================================================================
+function iktMuat(id) { for (const k of ['jalan', 'mancing', 'kebun']) if (!IMG[`ik_${id}_${k}`]) { const I = new Image(); I.src = `assets/pasangan/${id}_${k}.webp`; IMG[`ik_${id}_${k}`] = I; } } // dimuat hanya untuk pasangan yang dinikahi
+const IKT_KERJA = { rani: [[2, 4], 'kerja jarak jauh dari laptop'], nirmala: [[1, 3], 'mengajar di sekolah'], wulan: [[6, 7], 'memandu tur geopark yang ramai'], dewi: [[5, 6], 'jaga Kopi Pojok yang lagi ramai'] }; // 2 hari kerja seminggu, 07:00–16:00
+const IKT_MAX = { ikan: 5, belut: 3 }, IKT_TIP = { rani: [[46, 139], [44, 124], [48, 146]], nirmala: [[47, 136], [44, 124], [51, 154]], wulan: [[53, 145], [48, 123], [53, 149]], dewi: [[45, 125], [46, 110], [53, 144]] }; // ujung joran per gerakan (dari olah.py)
+const IKT_KATA = {
+  rani: { ajak: 'Ikut! Sebentar, aku ambil ransel dulu. Hari ini kita ke mana, Dam?', datang: 'Aku sudah di sini, Dam!', pulang: 'Aku pulang duluan ya, Dam. Jangan kemalaman.', capek: 'Dam, istirahat sebentar yuk. Kakiku protes.', habis: 'Aku benar-benar capek, Dam. Aku pulang duluan, ya.', ikan: ['Dapat! Lihat, Dam, aku dapat!', 'Ini lebih seru dari rapat mana pun!'], penuh: 'Coolernya penuh, yang ini aku lepas lagi ya.', lepas: 'Yah, lepas! Padahal sudah terasa.', belut: ['Geli! Tapi dapat! Hahaha!', 'Aku pegang belut, Dam! Cepat, embernya!'], usir: 'Hus! Ini belut kami, tahu!', teh: 'Aku juga dapat segenggam. Pucuknya harum sekali.', semangat: 'Ayo, Dam! Pelan-pelan!', lomba: 'Aku jadi suporter dulu. Semangat, Dam!', foto: 'Jangan gerak, Dam! Cekrek. Nah, ini bagus sekali.',
+    L: ['Dulu aku cuma lihat tempat ini dari foto kirimanmu. Sekarang aku ada di dalam fotonya.', 'Sinyalnya hilang. Anehnya, aku malah senang.', 'Dam, kamu tahu? Jam segini dulu aku lagi mengejar lift.', 'Kalau kamu capek bilang ya. Kalau aku capek, aku pasti bilang duluan.'] },
+  nirmala: { ajak: 'Hayu, A. Teteh pakai sandal dulu, nya. Bekal minumnya sudah siap.', datang: 'Punten, A. Teteh sudah sampai.', pulang: 'Teteh pulang duluan, nya, A. Hati-hati di jalan.', capek: 'A, istirahat dulu sebentar, nya. Teteh cape.', habis: 'Aduh, Teteh sudah cape pisan, A. Teteh pulang duluan, nya.', ikan: ['Alhamdulillah, dapat, A!', 'Lucu pisan ikannya. Murid Teteh pasti nanya namanya.'], penuh: 'Coolernya penuh, A. Yang ini Teteh lepas lagi, nya.', lepas: 'Aduh, lepas, A!', belut: ['Ih, licin pisan! Tapi dapat, A!', 'Waktu kecil Teteh jago ngobok, lho, A.'], usir: 'Hus, hus! Jangan nakal, nya!', teh: 'Dua daun satu pucuk, A. Ieu bagian Teteh.', semangat: 'Sabar, A. Pelan-pelan!', lomba: 'Teteh mah mendoakan saja dari sini, A.',
+    L: ['Jalan sama Aa teh jadi pelan. Teteh suka, jadi sempat lihat bunga.', 'Kalau ada murid Teteh lewat, Aa jangan kaget kalau dipanggil Pak Guru, nya.', 'Aa jangan lupa minum. Dari tadi Teteh hitung baru dua teguk.', 'Hari libur teh paling enak begini, A. Teu buru-buru.'] },
+  wulan: { ajak: 'Siap, Kang! Topi sudah, sandal sudah. Berangkat!', datang: 'Teteh datang, Kang! Mana ikannya?', pulang: 'Teteh pulang duluan, Kang! Nanti cerita, nya!', capek: 'Kang, duduk dulu lah. Pemandu juga manusia, hehe.', habis: 'Baterai Teteh habis, Kang. Teteh pulang duluan, nya!', ikan: ['Naik! Anak nelayan mah nggak bisa dibohongi ikan!', 'Hahaha, Teteh dapat duluan, Kang!'], penuh: 'Coolernya penuh, Kang. Teteh lepas lagi, biar besar dulu.', lepas: 'Wah, lepas! Pintar juga ikannya.', belut: ['Dapat! Ini mah lebih licin dari karang, Kang!', 'Hahaha, muka Teteh kena lumpur, nya?'], usir: 'Heh, berang-berang! Cari sendiri sana!', teh: 'Teteh dapat juga, Kang. Tangan pantai bisa metik teh, tuh!', semangat: 'Tahan, Kang! Jangan dipaksa!', lomba: 'Teteh sorak dari sini, Kang! Ayooo!',
+    L: ['Kang, lihat lapisan batunya. Itu dulu dasar laut, lho.', 'Biasanya Teteh yang bawa rombongan. Sekarang rombongannya cuma satu, tapi paling susah diatur, hehe.', 'Angin begini biasanya ikan lagi naik. Percaya sama Teteh.', 'Ada sampah sedikit, Teteh kantongi dulu, nya. Kebiasaan.'] },
+  dewi: { ajak: 'Ayo, Mas! Tak bawa termos sekalian. Siapa tahu butuh kopi.', datang: 'Aku wis tekan, Mas!', pulang: 'Aku pulang duluan ya, Mas. Ojok kemalaman.', capek: 'Mas, leren sek yo. Kakiku pegel.', habis: 'Aku wis capek banget, Mas. Aku pulang duluan, ya.', ikan: ['Oleh, Mas! Aku oleh iwak!', 'Sabar menunggu kopi, sabar menunggu ikan. Podo ae ternyata.'], penuh: 'Cooler-nya penuh, Mas. Tak lepas lagi, yo.', lepas: 'Walah, lepas, Mas!', belut: ['Waduh, lunyu! Tapi dapat, Mas!', 'Iki enak dibuat belut penyet, Mas.'], usir: 'Hus! Belut iki wis ono sing duwe!', teh: 'Aku barista kopi, tapi metik teh yo iso, Mas.', semangat: 'Alon-alon, Mas! Ojok dipaksa!', lomba: 'Aku dadi suporter ae, Mas. Semangat, rek!', bekal: 'Mas, iki tak gawakno cemilan. Simpan di tas, yo.',
+    L: ['Enak yo, Mas, jalan tanpa dengar mesin kopi.', 'Nanti malam kamu yang masak, aku yang bikin minum. Adil, kan?', 'Ambune tanah habis hujan iku mirip kopi baru digiling, Mas.', 'Kalau ada warung lucu, mampir ya. Aku mau lihat cara mereka bikin kopi.'] },
+};
+const IK = { on: false, x: 0, y: 0, d: 'd', tr: [], sc: null, mv: false, sp: 0, idle: 0, a: 0, say: null, act: null, tg: null, lv: 0, last: 0, lt: 0, fr: -1, mc: null, next: 0, bel: 0, join: 0, ngt: 0 };
+const iktId = () => { const L = G && G.love; return L && L.wed && PASANGAN.includes(L.id) ? L.id : null; };
+const iktS = () => (G.ikut = G.ikut || { m: 'rumah', en: 100 }), iktN = () => { const I = iktS(); if (!I.n || I.n.d !== G.day) I.n = { d: G.day, ikan: 0, belut: 0 }; return I.n; };
+const iktKerjaHari = (id, d = G.day) => IKT_KERJA[id][0].includes(dow(d)), iktKerja = id => iktKerjaHari(id) && G.minute >= 7 * 60 && G.minute < 16 * 60;
+const iktBersama = id => IK.on && iktId() === id, iktLelah = () => iktS().en < 15;
+const iktKata = k => { const v = IKT_KATA[iktId()][k]; return Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v; };
+const iktNgomong = (s, t = 3.4) => { if (s) IK.say = { s, t, d: t }; };
+function iktMau() { const id = iktId(), I = iktS(), m = G.minute; if (!id || I.m !== 'ikut' || I.pul === G.day || iktKerja(id) || absMin() < (I.dtg || 0)) return false; return m >= 6 * 60 && (m < 21 * 60 || !!campState().tent); } // kemah = boleh sampai malam
+const IKT_TUNGGU = /^(perahu|kayak|laut|selam|patroli|warung|kafe|penyetan|tenda)$/; // jangan pulang di tengah perahu / rumah makan
+function iktAjak(hp) { const id = iktId(), I = iktS(), nm = FRIENDS[id].name; if (!id) return;
+  if (iktKerjaHari(id) && G.minute < 16 * 60) return toast(`💼 Hari ini <b>${nm}</b> ${IKT_KERJA[id][1]}. Setelah jam 16:00 bisa diajak.`, 3800);
+  if (I.pul === G.day) return toast(`😴 <b>${nm}</b> sudah capek hari ini. Besok pagi dia ikut lagi.`, 3200);
+  const S = !hp && spotOf(id); I.m = 'ikut'; I.dtg = hp ? absMin() + 20 : 0;
+  if (hp) toast(`📱 <b>${nm}</b>: "${iktKata('ajak')}"<br>Sampai di tempatmu ±20 menit lagi.`, 4600);
+  else { if (S && S.scene === scene) { IK.on = true; IK.sc = scene; IK.x = S.x; IK.y = S.y; IK.tr = []; IK.a = 1; IK.join = absMin(); IK.ngt = 1; iktNgomong(iktKata('ajak')); } toast(`🤝 <b>${nm}</b> ikut jalan bareng Dambi.`, 2800); } save(); }
+function iktPulang(ket) { const id = iktId(); iktS().m = 'rumah'; iktNgomong(iktKata('pulang')); toast(`🏡 <b>${FRIENDS[id].name}</b> ${ket || 'pulang duluan'}. Ajak lagi kapan saja lewat obrolan atau HP › Kenalan.`, 3600); save(); }
+function iktMenu() { const id = iktId(), I = iktS(), N = iktN(), D = fData(id); if (!id) return; if (D.lastTalk !== G.day || sceneReady(id)) return pasTalk(id); D.flavDay = G.day;
+  friendChat(id, (iktLelah() ? iktKata('capek') : iktKata('L')) + `<div class="dlg-req">⚡ Tenaga ${Math.round(I.en)}% · 🐟 Ikan ${N.ikan}/${IKT_MAX.ikan} · 🧺 Belut ${N.belut}/${IKT_MAX.belut} hari ini</div>`, iktLelah() ? 0 : 1, loveActs(id)); }
+{ const _l = loveActs; loveActs = function (id) { const o = _l(id); if (!loveIs(id)) return o; o.push(IK.on ? ['🏡 Pulang duluan', '', () => iktPulang()] : iktS().m === 'ikut' ? ['🏡 Di rumah saja', '', () => iktPulang('di rumah saja')] : ['🤝 Ayo ikut', 'green', () => iktAjak(false)]); return o; }; }
+const iktBmTombol = (ab, id) => iktS().m === 'ikut' ? ab('🏡 Minta di rumah saja', () => iktPulang('di rumah saja')) : ab('🤝 Ajak ikut', () => iktAjak(true));
+const iktBmTxt = id => { const I = iktS(), h = IKT_KERJA[id][0].map(d => HARI[d]).join(' & '); return `<div class="sub">🤝 ${IK.on ? `Sedang ikut Dambi · tenaga ${Math.round(I.en)}%` : I.m === 'ikut' ? I.pul === G.day ? 'Sudah pulang, besok ikut lagi' : iktKerjaHari(id) ? 'Menyusul setelah jam kerja' : 'Siap ikut (06:00–21:00)' : 'Di rumah'} · kerja tiap ${h}</div>`; };
+// selama ikut, dia tidak ada di tempat biasanya
+{ const _s = spouseSpot; spouseSpot = function (id) { if (iktBersama(id)) return null; const s = _s(id); if (s || !loveIs(id) || !homeOwn() || iktKerjaHari(id) || jwOut0(id) || (campState().tent && scene === (campState().tent.site || 'camp'))) return s;
+    const [hx, hy] = spouseHomeSpot(); return { scene: 'rumah', x: hx * SS, y: hy * SS, sc: y => rmScale(y) * 1.12 }; }; } // hari libur: siang juga di rumah
+function jwOut0(id) { const J = JW[id], m = G.minute; return !!(J && jwDay(id) && m >= J.from * 60 && m < J.to * 60 && !isRaining()); }
+{ const _o = jwOut; jwOut = function (id) { return iktBersama(id) ? false : _o(id); }; const _p = pasOn; pasOn = function (id) { return iktBersama(id) ? false : _p(id); }; }
+const IKT_LOK = { situ: 'camp', teh: 'camp', puncak: 'hutan', kavling: 'dermaga', warung: 'hub', kafe: 'pantai', rumah: 'sigura', kebun: 'sigura', lebak: 'lembur', galatama: 'lembur', selam: 'susur', kayak: 'bedul', patroli: 'bedul', laut: 'sendangbiru', gatra: 'sendangbiru', tigawarna: 'sendangbiru', homestay: 'sendangbiru', pabrik: 'sendangbiru', penyetan: 'kawi', rooftop: 'kawi', showroom: 'kawi', minimarket: 'kawi', kontrak: 'kawi', akbar: 'kawi', kawung: 'hub', klinik: 'hub', kos: 'hub', tokopancing: 'hub', tokobuku: 'hub', distro: 'hub', stasiun: 'hub' };
+{ const _f = friendNow; friendNow = function (id) { if (!iktBersama(id)) return _f(id); const s = scene === 'perahu' ? { situ: 'camp', pantai: 'pantai', sarangan: 'sarangan', leuwi: 'hutan', bakau: 'bedul', laut: 'sendangbiru', galatama: 'lembur', akbar: 'kawi' }[fishing.loc] || 'dermaga' : IKT_LOK[scene] || scene; return [MAP_LOC[s] ? s : 'dermaga', 'Jalan bareng Dambi', true]; }; }
+// ---- keadaan tiap 0,4 detik: datang, pulang, tenaga
+function iktTick() { if (!G || scene === 'title' || !loadDone) return; const id = iktId(); if (!id) { IK.on = false; return; } iktMuat(id); const I = iktS(), t = absMin();
+  if (I.enD !== G.day) { I.enD = G.day; I.en = 100; }
+  if (!I.info && G.tut < 0 && !menuOpen && !fadeTo && !resto.active && G.minute >= 7 * 60 && G.minute < 20 * 60 && G.day > G.love.wed) { I.info = 1; toast(`🤝 Sekarang <b>${FRIENDS[id].name}</b> bisa diajak <b>ikut</b>: mancing, cari belut, atau petik teh berdua. Ajak lewat obrolan atau HP › Kenalan.`, 7000); save(); }
+  const dM = clamp(t - (IK.lt || t), 0, 240); IK.lt = t; if (IK.on && dM > 0) I.en = clamp(I.en + dM / 60 * (nap || DINE || camp.sit ? 15 : -3), 0, 100);
+  const mau = iktMau(); if (mau && !IK.on) { if (fadeTo || menuOpen || BOARD || nap) return; IK.on = true; IK.sc = null; IK.join = t; if (!IK.ngt) { IK.ngt = 1; iktNgomong(iktKata('datang')); } }
+  else if (!mau && IK.on) { if (IKT_TUNGGU.test(scene) || menuOpen || fadeTo || BOARD || nap) return; if (!IK.lv) { IK.lv = 1.7; IK.act = IK.tg = null; if (iktS().m === 'ikut') { iktNgomong(iktKata('pulang')); toast(`🏡 <b>${FRIENDS[id].name}</b> ${iktKerja(id) ? 'berangkat kerja' : 'pulang duluan'}.`, 2600); } } }
+  else if (mau && IK.on) { if (I.en <= 2) { I.pul = G.day; iktNgomong(iktKata('habis')); save(); } else if (iktLelah() && IK.cpk !== G.day) { IK.cpk = G.day; iktNgomong(iktKata('capek'), 4.5); toast(`😮‍💨 <b>${FRIENDS[id].name}</b> mulai capek. Duduk, istirahat, atau makan bareng supaya tenaganya pulih.`, 4200); }
+    if (I.sk !== G.day && t - IK.join > 60 && !menuOpen && !fadeTo && !nap && !IKT_TUNGGU.test(scene) && IK.idle > 1) { // kebiasaan kecil tiap orang, 1× sehari
+      if (id === 'rani') { I.sk = G.day; iktNgomong(iktKata('foto')); sfx('click'); santaiAdd(12, '📷 Rani memotret Dambi diam-diam'); }
+      if (id === 'dewi') { I.sk = G.day; const k = SNACK[RM_SNACK.dewi] ? RM_SNACK.dewi : 'lemper'; mnyAmbil(k, 1); iktNgomong(iktKata('bekal')); toast(`${icoH('assets/camp/' + SNACK[k][2] + '.webp')} Mbak Dewi memberi <b>${SNACK[k][0]}</b> untuk bekal.`, 3000); } } } }
+setInterval(() => { try { iktTick(); } catch (e) { console.error(e); } }, 400);
+{ const _s = snackEat; snackEat = function (k) { const r = _s(k); if (IK.on) iktS().en = Math.min(100, iktS().en + 10); return r; }; } // ngemil berdua
+// ---- jalan di belakang Dambi lewat jejaknya
+function iktMulai() { IK.sc = scene; const s = P.dir === 'right' ? -1 : P.dir === 'left' ? 1 : (P.x > 200 ? -1 : 1); IK.x = P.x + s * 30; IK.y = P.y - 1; IK.tr = [[P.x, P.y]]; IK.idle = 0; IK.mv = false; IK.act = IK.tg = null; IK.bel = Math.max(IK.bel, absMin() + 15); }
+function iktArah(dx, dy) { IK.d = Math.abs(dx) > Math.abs(dy) * 0.8 ? (dx < 0 ? 'l' : 'r') : dy < 0 ? 'u' : 'd'; }
+function iktKe(tx, ty, v) { const d = dist(IK.x, IK.y, tx, ty); if (d <= v) { IK.x = tx; IK.y = ty; return true; } const dx = (tx - IK.x) / d, dy = (ty - IK.y) / d; IK.x += dx * v; IK.y += dy * v; iktArah(dx, dy); return false; }
+function iktGerak(s) { if (IK.fr === now) return; const dt = clamp(now - IK.last, 0, 0.05); IK.last = now; IK.fr = now; IK.s = s;
+  if (IK.sc !== scene) iktMulai(); if (IK.say && (IK.say.t -= dt) <= 0) IK.say = null; IK.a = IK.lv > 0 ? IK.a : Math.min(1, IK.a + dt * 2.5);
+  if (IK.lv > 0) { IK.lv -= dt; IK.mv = false; if (IK.lv < 0.7) IK.a = Math.max(0, IK.lv / 0.7); if (IK.lv <= 0) { IK.on = false; IK.lv = 0; IK.a = 0; IK.ngt = 0; } return; }
+  const T = IK.tr, L = T[T.length - 1]; if (!L || dist(L[0], L[1], P.x, P.y) > 9) T.push([P.x, P.y]); if (T.length > 120) T.shift();
+  if (dist(IK.x, IK.y, P.x, P.y) > 560) return iktMulai();
+  if (IK.duduk) { IK.duduk = false; IK.tr = [[P.x, P.y]]; IK.act = IK.tg = null; IK.sp = 90; IK.idle = 0; IK.mv = !iktKe(P.x - 68, P.y + 3, 90 * dt); if (!IK.mv) { IK.d = now % 12 < 5 ? 'd' : 'r'; IK.sp = 0; } IK.dk = !IK.mv; if (IK.dk && !menuOpen && !fadeTo && !nap && hit('v')) iktMenu(); return; } // Dambi duduk di bangku: menunggu di samping
+  if (IK.act) { IK.mv = false; const jx = IK.x - P.x; if (scene === 'teh' && Math.abs(jx) < 58 * s) IK.x += (jx > 0 ? 1 : -1) * 60 * s * dt; if ((IK.act.t += dt) >= IK.act.d) { const f = IK.act.fn; IK.act = null; if (f) f(); } return; }
+  if (!menuOpen && iktBelut(dt)) return;
+  let len = 0, p = [P.x, P.y]; for (let i = T.length - 1; i >= 0; i--) { len += dist(p[0], p[1], T[i][0], T[i][1]); p = T[i]; } len += dist(p[0], p[1], IK.x, IK.y); // sisa jalan lewat jejak
+  const gap = 52 * s, lurus = dist(IK.x, IK.y, P.x, P.y); IK.mv = false;
+  if (lurus < gap * 1.15 && !(IK.sp > 0 && lurus > gap)) { IK.sp = 0; IK.idle += dt; if (lurus < gap) T.splice(0, Math.max(0, T.length - 1)); if (!P.moving && lurus < 40 * s && IK.idle > 0.25) { const k = IK.x < P.x || (IK.x === P.x && P.dir !== 'left') ? -1 : 1; iktKe(P.x + k * 46 * s, IK.y, 70 * s * dt); IK.mv = true; } else if (!P.moving && IK.idle > 0.6) { const dx = P.x - IK.x; IK.d = IK.idle % 9 > 4.5 ? 'd' : dx > 0 ? 'r' : 'l'; } }
+  else { IK.idle = 0; IK.sp = clamp(70 * s + (len - gap) * 2.6, 60 * s, 430 * s); let v = IK.sp * dt; IK.mv = true; while (v > 0 && T.length) { const q = T[0], d = dist(IK.x, IK.y, q[0], q[1]); if (T.length === 1 && dist(IK.x, IK.y, P.x, P.y) < gap) break; iktKe(q[0], q[1], Math.min(v, d)); if (d <= v) T.shift(); v -= Math.max(d <= v ? d : v, 0.01); } if (!T.length) IK.mv = false; }
+  const dk = lurus < 90 * s; IK.dk = dk; if (dk && !menuOpen && !fadeTo && !nap && hit('v')) iktMenu(); }
+// ---- gambar
+const IKT_ROW = { d: 0, l: 1, r: 2, u: 3 };
+function iktSel(sheet, f, x, y, tall, flip, a = 1) { const I = IMG[`ik_${iktId()}_${sheet}`]; if (!I || I.ph || !I.width) return false; const n = sheet === 'jalan' ? 16 : 4, fw = I.width / n, k = tall / 184, cf = charFilter();
+  ctx.save(); if (a < 1) ctx.globalAlpha *= a; if (cf) ctx.filter = cf; ctx.translate(px(x), px(y)); if (flip) ctx.scale(-1, 1); ctx.drawImage(I, f * fw, 0, fw, 184, -fw * k / 2, -182 * k, fw * k, tall); ctx.restore(); return true; }
+const iktHilang = () => boardHide() || (typeof ANG !== 'undefined' && ANG && ANG.gone) || (typeof stGo !== 'undefined' && stGo && stGo.inT > 0) || scene === 'tenda';
+function iktGambar(s) { if (!IK.on || IK.a <= 0 || iktHilang()) return; const x = IK.x, y = IK.y, tall = 99 * s, A = IK.act, mud = scene === 'lebak' && lkInMud(x / SS, y / SS), sq = mud ? 12 * s : 0; // kaki terbenam lumpur
+  if (!mud) { ctx.save(); ctx.globalAlpha *= IK.a; shadow(x, y, tall * 0.17); ctx.restore(); }
+  if (mud) { ctx.save(); ctx.beginPath(); ctx.rect(x - 300, y - 600, 600, 600); ctx.clip(); }
+  if (IK.lv > 0) { const I = IMG['pas_' + iktId()]; if (I && !I.ph && I.width > 2) { const fw = I.width / 4, k = 96 * s / I.height, cf = charFilter(); ctx.save(); ctx.globalAlpha *= IK.a; if (cf) ctx.filter = cf; ctx.drawImage(I, 2 * fw, 0, fw, I.height, x - fw * k / 2, y - 96 * s, fw * k, 96 * s); ctx.restore(); } } // melambai lalu pulang
+  else if (A) iktSel('kebun', A.f(A.t), x + (A.g ? Math.sin(now * 22) * 1.2 : 0), y + sq + (A.g ? Math.sin(now * 9) * 1.5 : 0), tall, A.fl, IK.a);
+  else iktSel('jalan', IKT_ROW[IK.d] * 4 + (IK.mv ? Math.floor(now * clamp(IK.sp / (30 * s), 5, 10)) % 4 : 0), x, y + sq, tall, false, IK.a);
+  if (mud) { ctx.restore(); ctx.fillStyle = 'rgba(60,38,18,.7)'; ctx.beginPath(); ctx.ellipse(x, y, 17 * s, 4.6 * s, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(200,220,230,.35)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x, y, (19 + Math.sin(now * 3) * 2) * s, 5.6 * s, 0, 0, 7); ctx.stroke(); }
+  if (isRaining() && rnOut() && !A && !IK.lv) umbDraw(x, y, 96 * s, 2, IK.d, 1.5);
+  if (!IK.say && IK.dk && IK.idle > 1.2 && !menuOpen && !LAYAR_SENTUH && !DINE) label('V 💬 ngobrol', x, y + 15 * s, 11, '#ffe9b8'); }
+function iktSay(x, y) { if (!IK.say || menuOpen || !IK.on) return; ctx.save(); ctx.globalAlpha *= Math.min(1, IK.say.t * 3, (IK.say.d - IK.say.t) * 5 + 0.2); speech(x, y, enT(IK.say.s)); ctx.restore(); }
+const iktBungkus = (s, fn) => { if (!IK.on) return fn(); iktGerak(s); const dpn = IK.y > P.y; if (!dpn) iktGambar(s); fn(); if (dpn) iktGambar(s); if (!iktHilang()) iktSay(IK.x, IK.y - 106 * s); };
+let iktDlm = false;
+{ const _d = drawPlayer; drawPlayer = function (s) { if (iktDlm || !IK.on) return _d(s); iktBungkus(s, () => _d(s)); }; }
+{ const _l = lkPlayerDraw; lkPlayerDraw = function () { iktDlm = true; try { iktBungkus(lkScale(P.y), _l); } finally { iktDlm = false; } }; const _k = ktPlayerDraw; ktPlayerDraw = function () { iktDlm = true; try { iktBungkus(ktSit && ktSit.in ? ktSeatSc() : ktScale(P.y), _k); } finally { iktDlm = false; } }; }
+{ const _m = campMarks; campMarks = function (items) { _m(items); if (IK.on && (camp.sit || camp.pitch) && items) { const s = campScale(P.y); IK.duduk = camp.sit; iktGerak(s); items.push({ y: IK.y - 0.5, d: () => { iktGambar(s); iktSay(IK.x, IK.y - 106 * s); } }); } }; } // Dambi duduk: pasangan berdiri di dekatnya
+// ---- mancing berdua: pasangan mancing sendiri di belakang Dambi (hanya ikan Umum/Sedang yang sudah dikenal)
+const iktBisaMancing = l => IK.on && l !== 'laut' && IMG[`ik_${iktId()}_mancing`];
+function iktPilihIkan(l) { const L = locFish(l).filter(k => G.dex[k] && !FISH[k].boss && ['Umum', 'Sedang'].includes(FISH[k].rar)); if (!L.length) return null; const w = k => FISH[k].rar === 'Umum' ? 3 : 1; let r = Math.random() * L.reduce((a, k) => a + w(k), 0); return L.find(k => (r -= w(k)) < 0) || L[0]; }
+const iktJeda = l => (iktId() === 'wulan' ? (l === 'pantai' || l === 'bakau' ? 28 : 38) : 45) * (0.8 + Math.random() * 0.4);
+function iktMancing(dt) { const f = fishing, l = f.loc; if (!iktBisaMancing(l) || menuOpen) return; const t = absMin(), N = iktN(), I = iktS(); let M = IK.mc; if (!M || M.l !== l || now - M.last > 2) M = IK.mc = { l, st: 'tunggu', t: 0, x: null, at: t + iktJeda(l), last: now }; M.last = now; M.t += dt; if (IK.say && (IK.say.t -= dt) <= 0) IK.say = null;
+  const lomba = lombaLive(l); if (f.state === 'fight' && !M.sem) { M.sem = 1; if (Math.random() < 0.6) iktNgomong(iktKata('semangat'), 2.4); } if (f.state === 'idle') { M.sem = 0; if (hit('v')) return iktMenu(); }
+  if (lomba) { if (!M.lom) { M.lom = 1; iktNgomong(iktKata('lomba')); } M.st = 'sorak'; return; } if (M.st === 'sorak') M.st = 'tunggu';
+  if (M.st === 'tunggu') { if (t < M.at || N.ikan >= IKT_MAX.ikan || iktLelah() || f.state === 'fight' || f.state === 'bite') return; M.k = iktPilihIkan(l); if (!M.k) { M.at = t + 30; return; } M.st = 'tarik'; M.t = 0; sfx('splash', 0.5); }
+  else if (M.st === 'tarik' && M.t > 2.3) { M.at = t + iktJeda(l); M.t = 0; if (Math.random() < 0.12) { M.st = 'tunggu'; return iktNgomong(iktKata('lepas')); }
+    const F = FISH[M.k], C = l === 'bakau' ? KY.basket : G.cooler, mx = l === 'bakau' ? 10 : coolerMax(); I.en = Math.max(0, I.en - 8); M.st = 'dapat'; if (C.length >= mx) return iktNgomong(iktKata('penuh'));
+    const kg = +(F.kg[0] + (F.kg[1] - F.kg[0]) * (0.1 + Math.random() * 0.45)).toFixed(2); C.push({ type: M.k, kg, d: G.day, ...(ASAL_K[l] ? { asal: l } : {}) }); N.ikan++; sfx('pop'); updateHUD(); save(); iktNgomong(iktKata('ikan')); toast(`🐟 <b>${FRIENDS[iktId()].name}</b> dapat <b>${F.name}</b> ${kg.toFixed(1)} kg! (${N.ikan}/${IKT_MAX.ikan} hari ini)`, 2800); }
+  else if (M.st === 'dapat' && M.t > 2.2) { M.st = 'tunggu'; M.t = 0; } }
+{ const _u = fishing.update; fishing.update = function (dt) { _u.call(this, dt); iktMancing(dt); }; }
+const iktPose = M => M.st === 'tarik' ? 2 : M.st === 'dapat' ? 3 : M.st === 'sorak' ? 1 : iktLelah() || now % 11 > 9.6 ? 1 : 0;
+function iktPerahu(f, sc, raft) { const M = IK.mc; if (!iktBisaMancing(f.loc) || !M) return; const B = BOAT, lw = f.loc === 'leuwi', jauh = lw ? 74 : raft ? 96 : f.loc === 'bakau' ? 76 : 108, tx = lw ? Math.min(1262, B.x + jauh) : B.x - B.face * jauh;
+  if (M.x == null || Math.abs(M.x - tx) > 260) M.x = tx; const d = tx - M.x, v = 210 / 60; M.jln = lw && Math.abs(d) > 3; if (lw) M.x += clamp(d, -v, v); else M.x = tx;
+  const y = B.y + 2, tall = 99 * sc; M.y = y; M.fl = lw ? true : B.face > 0; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(M.x, y - 1, 16, 4, 0, 0, 7); ctx.fill();
+  if (M.jln) iktSel('jalan', (d > 0 ? 8 : 4) + Math.floor(now * 8) % 4, M.x, y, tall); else iktSel('mancing', iktPose(M), M.x + (M.st === 'tarik' ? Math.sin(now * 20) * 0.8 : 0), y, tall, M.fl); }
+function iktSenar(f, by0, sc) { const M = IK.mc; if (!iktBisaMancing(f.loc) || !M || M.x == null) return; const dy = by0 - BOAT.y, k = 99 * sc / 184, id = iktId(), ps = iktPose(M), s = M.fl ? -1 : 1, lw = f.loc === 'leuwi', oy = -106 * sc + dy;
+  if (!M.jln && ps < 3 && !(M.st === 'sorak')) { const [tx, th] = IKT_TIP[id][ps], x0 = M.x + s * tx * k, y0 = M.y + dy - th * k, tr = M.st === 'tarik', x1 = lw ? Math.min(730, M.x - 150) : x0 + s * (f.loc === 'bakau' ? 6 : 34) + (tr ? Math.sin(now * 5) * 12 : 0), yw = WATER_Y + 4, yd = yw + (tr ? 34 + Math.sin(now * 7) * 8 : 84 + Math.sin(now * 1.1) * 4);
+    ctx.strokeStyle = 'rgba(240,248,255,.75)'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo((x0 + x1) / 2, lw ? y0 - 6 : y0 + 10, x1, yw); ctx.lineTo(x1, yd); ctx.stroke();
+    if (tr) { const I = IMG['f_' + M.k]; if (I && !I.ph && I.width > 2) { const w = 40, h = w * I.height / I.width; ctx.save(); ctx.globalAlpha = 0.9; ctx.translate(x1, yd + 6); ctx.rotate(-1.1 + Math.sin(now * 12) * 0.25); ctx.drawImage(I, -w / 2, -h / 2, w, h); ctx.restore(); } for (let i = 0; i < 4; i++) { const u = (now * 1.8 + i / 4) % 1; ctx.fillStyle = `rgba(235,250,255,${0.8 * (1 - u)})`; ctx.beginPath(); ctx.arc(x1 + (i - 1.5) * 9 * (0.5 + u), yw - Math.sin(u * 3.14) * 13, 2.2 - u, 0, 7); ctx.fill(); } }
+    else umpanDraw({ x: x1, y: yd }, 'cacing', 'sink'); }
+  if (M.st === 'dapat' && M.k) { const I = IMG['f_' + M.k], u = Math.min(1, M.t / 0.5); if (I && !I.ph && I.width > 2) { const w = 52, h = w * I.height / I.width; ctx.save(); ctx.globalAlpha = Math.min(1, (2.2 - M.t) * 3) * u; ctx.drawImage(I, M.x - w / 2, M.y + dy - 99 * sc - 8 - u * 10 - h / 2, w, h); ctx.restore(); } }
+  iktSay(clamp(M.x, 170, W - 170), M.y + oy - (M.st === 'dapat' ? 26 : 0)); }
+function iktKayak(kx, y, fl, fx) { if (!IK.on) return; const x = kx - fx * 116; iktSel('jalan', fl ? 4 : 8, x, y - 16, 99 * 0.98); if (IK.say) { IK.say.t -= 1 / 60; if (IK.say.t <= 0) IK.say = null; else if (!KY.say) iktSay(clamp(x, 170, W - 170), y - 124); } } // menumpang gondang-gandung
+// ---- belut berdua: pasangan turun ke lumpur sendiri (siang, maks 3/hari) + menjaga ember dari berang-berang
+function iktBelut(dt) { if (scene !== 'lebak') return false; let g = IK.tg; const m = G.minute, N = iktN(), L = lkS();
+  if (!g) { if (m < 7 * 60 || m >= 17 * 60 || N.belut >= IKT_MAX.belut || iktLelah() || absMin() < IK.bel || P.moving || LK.grab || LK.urek || isRaining()) return false; let p = null; for (let i = 0; i < 40 && !p; i++) { const x = P.x / SS + (Math.random() - 0.5) * 420, y = Math.random() < 0.5 ? 470 + Math.random() * 110 : 765 + Math.random() * 70; if (x > 40 && lkInMud(x, y) && Math.abs(x * SS - P.x) > 50) p = [x * SS, y * SS]; } IK.bel = absMin() + 40; if (!p) return false; g = IK.tg = { x: p[0], y: p[1] }; }
+  if (dist(P.x, P.y, g.x, g.y) > 620) { IK.tg = null; return false; } IK.sp = 95; IK.mv = true; IK.idle = 0; if (!iktKe(g.x, g.y, 95 * dt)) return true;
+  const fl = Math.random() < 0.5; IK.tg = null; amb.fx.push({ kind: 'splash', x: g.x, y: g.y, t: 0, s: 0.4, a: 0.8 }); IK.act = { t: 0, d: 3.2, g: 1, fl, f: () => 0, fn: () => { IK.tr = [[P.x, P.y]]; const I = iktS(); I.en = Math.max(0, I.en - 10);
+    if (Math.random() < 0.22) return iktNgomong(iktKata('lepas')); if (G.cooler.length >= coolerMax()) return iktNgomong(iktKata('penuh')); const kg = +(0.15 + Math.random() * 0.3).toFixed(2); G.cooler.push({ type: 'belut', kg, d: G.day }); const d = G.dex.belut = G.dex.belut || { n: 0, max: 0 }; d.n++; d.max = Math.max(d.max, kg); N.belut++; L.emb = (L.emb || 0) + 1; statAdd('belut'); updateHUD(); save(); sfx('splash');
+    iktNgomong(iktKata('belut')); toast(`🧺 <b>${FRIENDS[iktId()].name}</b> dapat <b>belut</b> ${kg.toFixed(2)} kg! (${N.belut}/${IKT_MAX.belut} hari ini)`, 2800); IK.act = { t: 0, d: 2.2, fl: false, f: () => 1 }; } }; return true; }
+{ const _b = brUpdate; brUpdate = function (dt) { if (IK.on && !IK.tg && !IK.act && !iktLelah() && BR.on && BR.st === 'nyolong' && dist(BR.x * SS, BR.y * SS, IK.x, IK.y) < 170) { BR.st = 'kabur'; BR.t = 0; sfx('splash'); iktNgomong(iktKata('usir')); toast(`🦦 <b>${FRIENDS[iktId()].name}</b> menjaga ember. Berang-berangnya kabur!`, 2800); } _b(dt); }; }
+// ---- petik teh berdua: pucuk +50% (Teh Nirmala +75%)
+{ const _p = ktPickGame; ktPickGame = function (perak, done) { return _p(perak, (n, good, bad) => { const ikut = IK.on && !perak && !iktLelah(), x = ikut ? Math.max(1, Math.round(n * (iktId() === 'nirmala' ? 0.75 : 0.5))) : 0; done(n + x, good, bad);
+    if (x) { iktS().en = Math.max(0, iktS().en - 6); IK.act = { t: 0, d: 3.4, g: 0, fl: IK.x > P.x, f: t => t < 2 ? 2 : 3 }; iktNgomong(iktKata('teh'), 4); setTimeout(() => toast(`🍃 Termasuk <b>+${x} genggam</b> dari ${FRIENDS[iktId()].name}.`, 2800), 900); } }); }; }
+// ---- di jendela bus / mobil
+function iktJendela(c, bx, by, bw, bh, car, t) { if (!IK.on) return; const I = IMG[`ik_${iktId()}_jalan`]; if (!I || I.ph || !I.width) return; const [q, qx, q0, q1] = car ? [0.56, 0.45, 0.1, 0.37] : bh < 200 ? [0.5, 0.5, 0.2, 0.45] : [0.48, 0.557, 0.14, 0.385], h = bh * q, k = h / 184, cx = bx + bw * qx, wy = by + bh * q0, wb = by + bh * q1; /* tinggi kepala & letak jendela (minibus / bus besar) */ c.save(); c.beginPath(); c.rect(cx - 56 * k, wy, 112 * k, wb - wy); c.clip(); c.drawImage(I, 8 * 112, 0, 112, 184, cx - 56 * k, wy + 2 + Math.sin(t * 3 + 1) * 1.2, 112 * k, h); c.restore(); }
+
 lazySplit(); // v448: latar & sprite khusus area dipisah dari muat awal
 let loaded = 0, loadDone = false; const total = Object.keys(toLoad).length, loadFail = [];
 function loadFinish() { // dipanggil sekali: saat semua aset selesai, atau oleh pengaman waktu kalau ada aset yang macet
@@ -20283,7 +20423,7 @@ function chPushPick() { const met = id => chMet(id) && FRIENDS[id], C = [], v = 
 function chTick() { if (!G || !G.day || typeof absMin !== 'function') return; const P0 = (G.chatPush = G.chatPush || {}), m = G.minute % 1440;
   if (P0.day !== G.day) { const n = hash01(G.day * 7.3) < 0.55 ? 1 : 2; P0.day = G.day; P0.at = Array.from({ length: n }, (_, i) => 8 * 60 + Math.floor(hash01(G.day * 3.1 + i * 5.7) * 12 * 60)).sort((a, b) => a - b); P0.done = 0; P0.ids = []; P0.lv = {}; }
   if (P0.done < P0.at.length && m >= P0.at[P0.done] && m < 22 * 60) { P0.done++; const C = chPushPick().filter(c => !P0.ids.includes(c[0])); if (C.length) { const c = C[Math.floor(hash01(G.day * 1.9 + P0.done) * C.length)]; P0.ids.push(c[0]); chPushMsg(c[0], c[1], c[2]); } }
-  const L = G.love, id = L && L.id; if (id && FRIENDS[id] && (L.wed || L.since)) { const v = chVoice(id)[0];
+  const L = G.love, id = L && L.id; if (id && FRIENDS[id] && (L.wed || L.since) && !iktBersama(id)) { const v = chVoice(id)[0];
     if (m >= 7 * 60 && m < 10 * 60 && P0.lv.am !== G.day) { P0.lv.am = G.day; chPushMsg(id, chPick([`Pagi, ${v}! Jangan lupa sarapan ya. 💕`, `Selamat pagi, ${v}. Semoga hari ini ikannya banyak! 💕`, `Pagi ${v}~ semangat hari ini. 💕`], 4)); }
     if (m >= 21 * 60 && m < 22 * 60 && P0.lv.pm !== G.day) { P0.lv.pm = G.day; chPushMsg(id, !L.wed && L.lastDate != null && G.day - L.lastDate >= 7 ? `${v}, sudah seminggu kita belum jalan bareng… kencan yuk? 🥺` : chPick([`Selamat malam, ${v}. Mimpi indah ya. 🌙`, `Sudah malam, ${v}. Jangan begadang! 🌙`], 6)); } } }
 setInterval(() => { try { chTick(); } catch (e) { } }, 3000);
@@ -20581,9 +20721,10 @@ function bmTeman(B) {
     const cd = el('div', { class: 'bm-card', html: `<div class="bm-face" style="${faceStyle(F)}">${F.face ? '' : F.ic}</div><div style="flex:1;min-width:0"><b>${F.name}</b>${F.cand ? ` <span class="bm-cand">${loveIs(id) ? '💍 pasangan hidup' : lovePartner() === id ? '💕 pacar' : '💍 calon pasangan'}</span>` : ''} <span class="sub">${F.role}</span>
       <div>${heartStr(h, id)}</div><div class="sub">${D.lastTalk === G.day ? '✅ Sudah ngobrol hari ini' : '💬 Belum ngobrol hari ini'} · 🎉 hari spesial ${HARI[F.day]}${fSpecial(id) ? ' <b>(hari ini!)</b>' : ''}</div>
       <div class="sub">📍 Sekarang: ${loc ? MAP_LOC[loc][2] + ' · ' : ''}${act}</div>
-      ${jwAgendaTxt(id)}
+      ${loveIs(id) ? iktBmTxt(id) : ''}${jwAgendaTxt(id)}
       <div class="sub">💖 ${likes.length ? 'Suka: ' + likes.join(', ') : 'Kesukaan belum diketahui'}${no.length ? ` · 😖 ${no.join(', ')}` : ''}</div>${sTxt ? `<div class="sub">${sTxt}</div>` : ''}<div class="bm-acts"></div></div>` }); g.append(cd);
     const acts = cd.querySelector('.bm-acts'), ab = (t, fn, dis) => { const b = el('button', { class: 'btn green', style: 'font-size:12px;padding:4px 9px;margin:4px 4px 0 0' }, t); b.disabled = !!dis; b.onclick = () => { fn(); bmRender(); }; acts.append(b); };
+    if (loveIs(id)) iktBmTombol(ab, id);
     if (CAMP_FRIENDS.includes(id)) ab(bkmInv() && inviteNow(id) ? '🔥 Lihat janjian kemah' : '🔥 Kemah bareng', () => { bmClose(); setTimeout(bkmMenu, 60); }); }
   B.append(g); jwWargaCard(B);
   { const got = Object.keys(G.hperk || {}).filter(k => PK_TXT[k]); if (got.length) B.append(el('div', { class: 'bm-card', style: 'margin-top:10px;display:block', html: '<b>🎁 Hadiah dari adegan</b>' + got.map(k => `<div class="sub">${PK_TXT[k]}</div>`).join('') })); }
@@ -20936,6 +21077,7 @@ function touchCtx() { { const n = pgPanah(); if (PG && inResto()) return n ? [['
     for (const kb of hEl.querySelectorAll('kbd')) { const k = (kb.dataset.k || kb.textContent.trim()).toUpperCase(); if (seen.has(k) || k.length !== 1) continue; seen.add(k); out.push([k.toLowerCase(), k, kb.dataset.k ? kb.innerHTML : '']); } }
   if (!seen.has('K')) { if (typeof CAT !== 'undefined' && CAT.sc === scene && dist(P.x, P.y, CAT.x, CAT.y) < 75) out.push(['k', 'K', '🐱 Kucing']);
     else if (scene === 'kayak' && KY.croc && KY.croc.ph === 'warn' && bakau().kent) out.push(['k', 'K', '🥁 Kentongan']); }
+  if (IK.on && !menuOpen && (scene === 'perahu' ? fishing.state === 'idle' && iktBisaMancing(fishing.loc) : IK.dk && IK.sc === scene && !IK.mv && !iktHilang() && now - IK.last < 0.5)) out.push(['v', 'V', '💬 ' + FRIENDS[iktId()].name]);
   return out.slice(0, 3);
 }
 // v528: nama tombol besar sesuai keadaan; null = tombolnya disembunyikan (di darat cukup sentuh layar)
